@@ -183,7 +183,7 @@ coin.addEventListener('pointerdown',e=>{
 });
 for(const eventName of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(eventName,e=>activeCoinPointers.delete(e.pointerId));
 async function initializeOnlineGame(){
- countEl.textContent='...';coin.disabled=true;
+ render();coin.disabled=true;
  try{
   const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
   if(sessionError)throw sessionError;
@@ -202,7 +202,7 @@ async function initializeOnlineGame(){
   onlineReady=true;coin.disabled=false;render();
  }catch(error){
   console.error('MM online initialization failed',error);
-  countEl.textContent='اتصال ناموفق';coin.disabled=true;
+  render();coin.disabled=true;
  }
 }
 window.addEventListener('DOMContentLoaded',()=>{history.pushState({mmGameGuard:true},'',location.href);});
