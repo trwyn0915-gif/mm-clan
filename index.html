@@ -149,7 +149,9 @@ function sound(){
   window.setTimeout(()=>{try{master.disconnect()}catch(e){}},500);
  }catch(e){console.warn('Crystal click sound unavailable',e)}
 }
-coin.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();coins++;render();try{localStorage.setItem('mm_clicker_coins',String(coins))}catch(e){}const rect=coin.getBoundingClientRect();const x=Number.isFinite(e.clientX)?e.clientX:rect.left+rect.width/2;const y=Number.isFinite(e.clientY)?e.clientY:rect.top+rect.height/2;const pop=document.createElement('span');pop.className='tap-pop';pop.textContent='+1';pop.style.left=(x-rect.left)+'px';pop.style.top=(y-rect.top-5)+'px';coin.appendChild(pop);requestAnimationFrame(()=>pop.classList.add('show'));window.setTimeout(()=>pop.remove(),1600);sound()});
+const activeCoinPointers=new Set();
+coin.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();if(activeCoinPointers.has(e.pointerId)||activeCoinPointers.size>=4)return;activeCoinPointers.add(e.pointerId);coins++;render();try{localStorage.setItem('mm_clicker_coins',String(coins))}catch(e){}const rect=coin.getBoundingClientRect();const x=Number.isFinite(e.clientX)?e.clientX:rect.left+rect.width/2;const y=Number.isFinite(e.clientY)?e.clientY:rect.top+rect.height/2;const pop=document.createElement('span');pop.className='tap-pop';pop.textContent='+1';pop.style.left=(x-rect.left)+'px';pop.style.top=(y-rect.top-5)+'px';coin.appendChild(pop);requestAnimationFrame(()=>pop.classList.add('show'));window.setTimeout(()=>pop.remove(),1600);sound()});
+for(const eventName of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(eventName,e=>activeCoinPointers.delete(e.pointerId));
 function closeCoinDialog(){coinInput.blur();coinDialog.hidden=true;coinDialogError.textContent='';}
 editCoinsBtn.addEventListener('click',()=>{coinInput.value=String(coins);coinDialogError.textContent='';coinDialog.hidden=false;coinInput.focus();coinInput.select();});
 cancelCoinsBtn.addEventListener('click',closeCoinDialog);
