@@ -20,7 +20,7 @@ body{min-height:100svh;display:grid;place-items:center}.game{position:relative;w
 @keyframes tapFloat{0%{opacity:0;transform:translate(-50%,0) scale(.8)}15%{opacity:1}55%{opacity:1}100%{opacity:0;transform:translate(-50%,-125px) scale(1.15)}}
 @media(prefers-reduced-motion:reduce){#coinCanvas,.stage-track span{transition:none}.tap-pop.show{animation:none;opacity:1}}
 
-#mmCaptchaGate{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.42);direction:rtl}
+#mmAuthStatus{max-width:340px;margin:14px auto 0;color:#fff;font-size:14px;line-height:1.9;text-align:center;display:none}\n#mmCaptchaGate{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.42);direction:rtl}
 #mmCaptchaGate.show{display:flex}
 .mm-captcha-card{width:min(100%,360px);padding:24px 18px;border-radius:18px;background:#fff;color:#20242a;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.22)}
 .mm-captcha-card p{margin:0 0 18px;font-size:15px;line-height:1.8}
@@ -234,17 +234,28 @@ coin.addEventListener('pointerdown',e=>{
  coins=serverBalance+inFlightRequestIds.length+pendingRequestIds.length;render();
 });
 for(const eventName of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(eventName,e=>activeCoinPointers.delete(e.pointerId));
+const GUEST_ACCOUNT_MARKER='mm_guest_account_created_v1';
+const AUTH_STORAGE_KEY='sb-nnvcwtwmmhmaivkmunkv-auth-token';
+const authStatus=document.getElementById('mmAuthStatus');
 async function initializeOnlineGame(){
  render();coin.disabled=true;
  try{
+  // Remember an existing local session before getSession can refresh or clear a stale token.
+  const hadStoredAuth=localStorage.getItem(AUTH_STORAGE_KEY)!==null;
+  const hadGuestAccount=localStorage.getItem(GUEST_ACCOUNT_MARKER)==='1'||hadStoredAuth;
   const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
   if(sessionError)throw sessionError;
   let session=sessionData.session;
-  if(!session){
+  if(session){
+   localStorage.setItem(GUEST_ACCOUNT_MARKER,'1');
+  }else{
+   // Never silently create a replacement wallet for a browser that already had a guest account.
+   if(hadGuestAccount)throw new Error('نشست حساب قبلی در دسترس نیست. برای جلوگیری از ساخت حساب جدید و نمایش موجودی صفر، ثبت‌نام خودکار متوقف شد. اطلاعات مرورگر را پاک نکن.');
    const captchaToken=await getTurnstileToken();
    const {data,error}=await supabaseClient.auth.signInAnonymously({options:{captchaToken}});
    if(error)throw error;
    session=data.session;
+   if(session)localStorage.setItem(GUEST_ACCOUNT_MARKER,'1');
   }
   if(!session?.user?.is_anonymous)throw new Error('Anonymous guest session required.');
   const {data:balance,error}=await supabaseClient.rpc('mm_get_my_wallet');
@@ -252,9 +263,13 @@ async function initializeOnlineGame(){
   serverBalance=Number(balance||0);
   if(!Number.isSafeInteger(serverBalance)||serverBalance<0)throw new Error('Invalid server wallet balance.');
   coins=serverBalance;
-  onlineReady=true;countEl.style.visibility='visible';coin.disabled=false;render();
+  onlineReady=true;countEl.style.visibility='visible';authStatus.style.display='none';coin.disabled=false;render();
  }catch(error){
   console.error('MM online initialization failed',error);
+  const message=String(error?.message||'').includes('نشست حساب قبلی')
+   ?error.message
+   :'اتصال به حساب بازی ناموفق بود. حساب جدیدی ساخته نشد؛ چند لحظه بعد صفحه را تازه‌سازی کن.';
+  authStatus.textContent=message;authStatus.style.display='block';
   render();coin.disabled=true;
  }
 }
