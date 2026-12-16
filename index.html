@@ -5,22 +5,22 @@
 <meta name="theme-color" content="#000"><title>کلیکر MM</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#000;color:#fff;font-family:Tahoma,Arial,sans-serif}
-body{min-height:100svh;display:grid;place-items:center}.game{width:min(100%,520px);min-height:100svh;padding:28px 20px 24px;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+body{min-height:100svh;display:grid;place-items:center}.game{width:min(100%,520px);min-height:100svh;padding:34px 20px;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
 .brand{font-size:13px;letter-spacing:4px;color:#999;margin-top:8px}h1{font-size:25px;color:#ffd83d;margin:8px 0 0}
-.balance{text-align:center;margin-top:24px}.balance small{display:block;color:#aaa;font-size:14px;margin-bottom:8px}.count{font-size:clamp(34px,10vw,48px);font-weight:800;font-variant-numeric:tabular-nums;color:#fff}
+.balance{text-align:center;margin-top:8vh}.count{font-size:clamp(34px,10vw,48px);font-weight:800;font-variant-numeric:tabular-nums;color:#fff}
 .coin-wrap{flex:1;display:grid;place-items:center;width:100%;min-height:300px}
 .coin{width:min(78vw,340px);aspect-ratio:1;border:0;background:transparent;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .08s;filter:drop-shadow(0 0 24px #ffbd0050)}
 .coin:active{transform:scale(.94)}.coin img{width:100%;height:100%;object-fit:contain;display:block;user-select:none;pointer-events:none}
-.hint{color:#aaa;font-size:13px;margin:0 0 24px}.bottom{width:100%;display:flex;justify-content:center;align-items:center;gap:12px}
+
 
 .float{position:fixed;pointer-events:none;color:#ffe45c;font-weight:bold;font-size:22px;animation:up .65s ease-out forwards;text-shadow:0 2px 10px #ffb000}
 @keyframes up{from{opacity:1;transform:translateY(0) scale(.9)}to{opacity:0;transform:translateY(-85px) scale(1.25)}}
 </style></head>
 <body><main class="game">
-<header><div class="brand">MM WORLD</div><h1>کلیکر MM</h1></header>
-<section class="balance"><small>موجودی سکه</small><div class="count" id="count">۰</div></section>
-<div class="coin-wrap"><button class="coin" id="coin" aria-label="برای دریافت یک سکه کلیک کن"><img src="assets/mm-coin-hq.webp" alt="سکه بازی MM"></button></div>
-<p class="hint">برای دریافت سکه، روی سکه بزن!</p>
+
+<section class="balance"><div class="count" id="count">۰</div></section>
+<div class="coin-wrap"><button class="coin" id="coin" aria-label="دریافت سکه"><svg viewBox="0 0 512 512" role="img" aria-label="سکه طلایی" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff47a"/><stop offset=".22" stop-color="#ffcf00"/><stop offset=".58" stop-color="#ff9d00"/><stop offset=".82" stop-color="#d94b00"/><stop offset="1" stop-color="#7a2500"/></linearGradient><linearGradient id="face" x1=".15" y1="0" x2=".85" y2="1"><stop stop-color="#fff45b"/><stop offset=".35" stop-color="#ffdb00"/><stop offset=".72" stop-color="#ff9e00"/><stop offset="1" stop-color="#f36a00"/></linearGradient><linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><filter id="shadow"><feGaussianBlur stdDeviation="7"/></filter></defs><circle cx="256" cy="256" r="246" fill="#ffb400" opacity=".22" filter="url(#shadow)"/><circle cx="256" cy="256" r="238" fill="url(#rim)" stroke="#7d2900" stroke-width="8"/><circle cx="256" cy="256" r="211" fill="url(#face)" stroke="#ffed42" stroke-width="8"/><circle cx="256" cy="256" r="168" fill="url(#face)" stroke="#c84a00" stroke-width="10"/><path d="M92 159Q145 55 263 49Q157 86 103 199Z" fill="url(#shine)" opacity=".8"/><path d="M111 111Q146 76 189 67" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".7"/><path d="M305 412L404 292Q378 388 305 412Z" fill="#ffef62" opacity=".3"/></svg></button></div>
+
 
 </main>
 <script>
