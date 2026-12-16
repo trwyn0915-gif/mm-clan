@@ -15,10 +15,10 @@ body{min-height:100svh;display:grid;place-items:center}.game{position:relative;w
 #coinCanvas{display:block;width:100%;height:100%;transition:transform .16s;filter:none}
 .coin.loading #coinCanvas{opacity:.15}
 .tap-pop{position:absolute;z-index:3;left:0;top:0;opacity:0;pointer-events:none;color:#fff;font-size:25px;font-weight:900;white-space:nowrap;text-shadow:0 2px 9px rgba(0,0,0,.3);transform:translate(-50%,0)}
-.tap-pop.show{animation:tapFloat 1.9s ease-out}
+.tap-pop.show{animation:tapFloat 3s linear}
 .stage-track{position:absolute;top:18px;left:16px;right:16px;width:auto;max-width:680px;height:10px;margin:0 auto;border-radius:20px;overflow:hidden;background:rgba(255,255,255,.25)}
 .stage-track span{display:block;width:0;height:100%;border-radius:20px;background:var(--glow,#ffd34d);transition:width .25s ease,background .25s ease}
-@keyframes tapFloat{0%{opacity:0;transform:translate(-50%,0) scale(.8)}18%{opacity:1}100%{opacity:0;transform:translate(-50%,-75px) scale(1.15)}}
+@keyframes tapFloat{0%{opacity:0;transform:translate(-50%,0) scale(.8)}15%{opacity:1}55%{opacity:1}100%{opacity:0;transform:translate(-50%,-75px) scale(1.15)}}
 @media(prefers-reduced-motion:reduce){#coinCanvas,.stage-track span{transition:none}.tap-pop.show{animation:none;opacity:1}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -76,7 +76,7 @@ function render(){countEl.textContent=fmt(coins);let index=0;for(let i=1;i<20;i+
  stageFill.style.width=(index===19?100:Math.max(0,Math.min(100,((coins-thresholds[index])/(thresholds[index+1]-thresholds[index]))*100)))+'%';
 }
 function sound(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C(),o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(780,c.currentTime);o.frequency.exponentialRampToValueAtTime(420,c.currentTime+.075);g.gain.setValueAtTime(.12,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.09);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.1);o.onended=()=>c.close()}catch(e){}}
-coin.addEventListener('click',e=>{coins++;render();try{localStorage.setItem('mm_clicker_coins',String(coins))}catch(e){}const rect=coin.getBoundingClientRect();const x=e.clientX||rect.left+rect.width/2;const y=e.clientY||rect.top+rect.height/2;const pop=document.createElement('span');pop.className='tap-pop';pop.textContent='+1';pop.style.left=(x-rect.left)+'px';pop.style.top=(y-rect.top-5)+'px';coin.appendChild(pop);requestAnimationFrame(()=>pop.classList.add('show'));window.setTimeout(()=>pop.remove(),1000);sound()});
+coin.addEventListener('click',e=>{coins++;render();try{localStorage.setItem('mm_clicker_coins',String(coins))}catch(e){}const rect=coin.getBoundingClientRect();const x=e.clientX||rect.left+rect.width/2;const y=e.clientY||rect.top+rect.height/2;const pop=document.createElement('span');pop.className='tap-pop';pop.textContent='+1';pop.style.left=(x-rect.left)+'px';pop.style.top=(y-rect.top-5)+'px';coin.appendChild(pop);requestAnimationFrame(()=>pop.classList.add('show'));window.setTimeout(()=>pop.remove(),3100);sound()});
 function closeCoinDialog(){coinInput.blur();coinDialog.hidden=true;coinDialogError.textContent='';}
 editCoinsBtn.addEventListener('click',()=>{coinInput.value=String(coins);coinDialogError.textContent='';coinDialog.hidden=false;coinInput.focus();coinInput.select();});
 cancelCoinsBtn.addEventListener('click',closeCoinDialog);
