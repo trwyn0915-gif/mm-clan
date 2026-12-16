@@ -2,126 +2,36 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="theme-color" content="#000000">
 <title>کلیکر MM</title>
 <style>
-:root{color-scheme:dark;font-family:Tahoma,Arial,sans-serif}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:#000;color:#fff}
-body{min-height:100svh;display:flex;justify-content:center;align-items:center;overflow:hidden}
-.game{width:min(100%,520px);min-height:100svh;display:flex;flex-direction:column;align-items:center;padding:26px 20px 30px;position:relative}
-.brand{font-size:14px;letter-spacing:3px;color:#a3a3a3;margin:10px 0 24px;font-weight:bold}
-.balance{width:min(100%,360px);border:1px solid #393939;background:#101010;border-radius:18px;padding:14px 18px;text-align:center;box-shadow:0 8px 30px #000}
-.balance-label{font-size:13px;color:#a3a3a3;margin-bottom:8px}
-.balance-value{font-size:clamp(30px,8vw,42px);font-weight:900;direction:ltr;font-variant-numeric:tabular-nums;color:#ffdc35;text-shadow:0 0 18px #ffb00055}
-.coin-stage{flex:1;display:flex;align-items:center;justify-content:center;width:100%;min-height:320px;position:relative}
-.coin-button{width:min(72vw,290px);height:min(72vw,290px);max-width:290px;max-height:290px;border:0;padding:0;background:transparent;cursor:pointer;touch-action:manipulation;display:grid;place-items:center;filter:drop-shadow(0 10px 22px #ffb00025);transition:transform .08s ease; -webkit-tap-highlight-color:transparent}
-.coin-button:active{transform:scale(.94)}
-.coin-art{width:100%;height:100%;display:block;object-fit:contain;user-select:none;-webkit-user-drag:none}
-.coin-fallback{width:100%;height:100%;border-radius:50%;border:12px solid #ffbd18;background:radial-gradient(circle at 35% 25%,#fff5a2,#ffdc22 35%,#f28a00 72%,#9c3700);box-shadow:inset 0 0 0 7px #ffe76b,inset 0 0 0 14px #b85b00,0 0 30px #ffb00055;display:grid;place-items:center;color:#8a3100;font-size:70px;font-weight:bold}
-.coin-fallback span{filter:drop-shadow(0 2px 1px #fff)}
-.level{font-size:14px;color:#c5c5c5;margin-top:12px}
-.progress{width:min(100%,300px);height:7px;border-radius:99px;background:#262626;margin-top:12px;overflow:hidden}
-.progress>span{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9b00,#ffe66a);border-radius:99px;transition:width .25s}
-.hint{font-size:12px;color:#777;margin-top:16px}
-.float{position:absolute;pointer-events:none;color:#ffe36a;font-weight:900;font-size:26px;text-shadow:0 2px 8px #f80;animation:rise .75s ease-out forwards}
-@keyframes rise{from{opacity:1;transform:translateY(0) scale(.8)}to{opacity:0;transform:translateY(-85px) scale(1.25)}}
-.reset{margin-top:10px;background:transparent;border:1px solid #333;color:#888;padding:8px 14px;border-radius:10px;font:inherit;font-size:11px}
-.reset:active{background:#222}
+html,body{margin:0;min-height:100%;background:#000;color:#fff;font-family:Tahoma,Arial,sans-serif}
+body{min-height:100svh;display:flex;justify-content:center}
+.page{width:min(100%,560px);min-height:100svh;padding:18px 12px 24px;display:flex;flex-direction:column;align-items:center}
+.brand{font-size:13px;letter-spacing:3px;color:#aaa;font-weight:bold;margin:8px 0 7px}
+h1{font-size:21px;margin:0 0 16px;color:#ffdc35}
+.game-frame{width:100%;height:min(76svh,760px);min-height:520px;border:1px solid #333;border-radius:18px;overflow:hidden;background:#101010;box-shadow:0 12px 38px #ffb00012}
+.game-frame iframe{display:block;width:100%;height:100%;border:0;background:#101010}
+.fallback{font-size:12px;color:#888;text-align:center;margin:14px 0 0;line-height:1.9}
+a{color:#ffd54a;text-decoration:none}
 </style>
 </head>
 <body>
-<main class="game">
+<main class="page">
   <div class="brand">MM WORLD</div>
-  <section class="balance" aria-live="polite">
-    <div class="balance-label">موجودی سکه</div>
-    <div class="balance-value" id="balance">0</div>
+  <h1>کلیکر MM</h1>
+  <section class="game-frame" aria-label="بازی کلیکر سکه">
+    <iframe
+      src="https://html-classic.itch.zone/html/18125620/index.html?v=1782648037"
+      title="Coin Clicker Simulator"
+      allow="autoplay; fullscreen; gamepad"
+      allowfullscreen
+      loading="eager"
+      referrerpolicy="strict-origin-when-cross-origin"></iframe>
   </section>
-  <section class="coin-stage" id="stage">
-    <button class="coin-button" id="coin" aria-label="برای دریافت یک سکه کلیک کن">
-      <img class="coin-art" id="coinArt" alt="سکه لول فعلی" draggable="false">
-      <div class="coin-fallback" id="fallback"><span>MM</span></div>
-    </button>
-  </section>
-  <div class="level" id="level">لول ۱ · سکه پایه</div>
-  <div class="progress"><span id="progress"></span></div>
-  <div class="hint">برای دریافت سکه روی آیکون وسط صفحه بزن</div>
-  <button class="reset" id="reset" type="button">شروع دوباره</button>
+  <p class="fallback">اگر بازی داخل کادر بارگذاری نشد، <a href="https://medianeutek1.itch.io/coin-clicker-simulator" target="_blank" rel="noopener noreferrer">نسخه اصلی بازی را باز کن</a>.</p>
 </main>
-<script>
-(() => {
-  // آیکون‌ها به ترتیب تصاویر ارسالی؛ فایل‌ها در پوشه assets قرار می‌گیرند.
-  const levels = [
-    {at:0, name:'سکه پایه', file:'assets/coin-01.webp'},
-    {at:500, name:'ستاره', file:'assets/coin-02.webp'},
-    {at:1000, name:'تاج', file:'assets/coin-03.webp'},
-    {at:2000, name:'ستاره افتخار', file:'assets/coin-04.webp'},
-    {at:4000, name:'تاج آبی', file:'assets/coin-05.webp'},
-    {at:8000, name:'نشان بالدار', file:'assets/coin-06.webp'},
-    {at:16000, name:'ستاره سلطنتی', file:'assets/coin-07.webp'},
-    {at:32000, name:'تاج بنفش', file:'assets/coin-08.webp'},
-    {at:64000, name:'تاج سرخ', file:'assets/coin-09.webp'},
-    {at:128000, name:'آخرین لول', file:'assets/coin-10.webp'}
-  ];
-  const $ = id => document.getElementById(id);
-  let coins = 0;
-  try { coins = Math.max(0, Number(localStorage.getItem('mm-clicker-coins')) || 0); } catch {}
-  let audio;
-  function playSound(){
-    try {
-      audio ||= new (window.AudioContext || window.webkitAudioContext)();
-      if(audio.state === 'suspended') audio.resume();
-      const now = audio.currentTime;
-      const osc = audio.createOscillator(), gain = audio.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(740, now);
-      osc.frequency.exponentialRampToValueAtTime(1180, now + .055);
-      gain.gain.setValueAtTime(.0001, now);
-      gain.gain.exponentialRampToValueAtTime(.12, now + .008);
-      gain.gain.exponentialRampToValueAtTime(.0001, now + .12);
-      osc.connect(gain); gain.connect(audio.destination);
-      osc.start(now); osc.stop(now + .13);
-    } catch {}
-  }
-  function currentLevel(){
-    let index = 0;
-    for(let i=0;i<levels.length;i++) if(coins >= levels[i].at) index = i;
-    return index;
-  }
-  function render(){
-    const index = currentLevel(), item = levels[index], next = levels[index+1];
-    $('balance').textContent = coins.toLocaleString('en-US');
-    $('level').textContent = 'لول ' + (index+1) + ' · ' + item.name;
-    $('coinArt').src = item.file;
-    $('coinArt').onerror = () => { $('coinArt').style.display='none'; $('fallback').style.display='grid'; };
-    $('coinArt').onload = () => { $('coinArt').style.display='block'; $('fallback').style.display='none'; };
-    if(next){
-      const pct = Math.max(0,Math.min(100,(coins-item.at)/(next.at-item.at)*100));
-      $('progress').style.width = pct + '%';
-    } else $('progress').style.width = '100%';
-  }
-  $('coin').addEventListener('click', event => {
-    coins += 1;
-    try { localStorage.setItem('mm-clicker-coins', String(coins)); } catch {}
-    playSound();
-    render();
-    const rect = $('stage').getBoundingClientRect();
-    const pop = document.createElement('span');
-    pop.className='float'; pop.textContent='+1';
-    pop.style.left=(event.clientX-rect.left-10)+'px';
-    pop.style.top=(event.clientY-rect.top-8)+'px';
-    $('stage').appendChild(pop);
-    setTimeout(()=>pop.remove(),800);
-  });
-  $('reset').addEventListener('click',()=>{
-    if(!confirm('همه سکه‌ها از صفر شروع شوند؟')) return;
-    coins=0;
-    try { localStorage.setItem('mm-clicker-coins','0'); } catch {}
-    render();
-  });
-  render();
-})();
-</script>
 </body>
 </html>
