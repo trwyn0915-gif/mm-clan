@@ -160,6 +160,7 @@ coin.addEventListener('pointerdown',e=>{
  requestAnimationFrame(()=>pop.classList.add('show'));window.setTimeout(()=>pop.remove(),1600);sound();
  const requestId=crypto.randomUUID();
  clickQueue=clickQueue.then(async()=>{
+  if(!onlineReady)return;
   const {data,error}=await supabaseClient.rpc('mm_register_coin_click',{p_request_id:requestId});
   if(error)throw error;
   if(!data?.accepted){coins=Number(data?.balance??coins-1);render();return;}
@@ -193,7 +194,7 @@ async function initializeOnlineGame(){
  }
 }
 window.addEventListener('DOMContentLoaded',()=>{history.pushState({mmGameGuard:true},'',location.href);});
-window.addEventListener('popstate',()=>{if(!coinDialog.hidden)closeCoinDialog();history.pushState({mmGameGuard:true},'',location.href);});
+window.addEventListener('popstate',()=>{history.pushState({mmGameGuard:true},'',location.href);});
 render();
 initializeOnlineGame();
 </script></body></html>
