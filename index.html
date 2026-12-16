@@ -103,7 +103,7 @@ window.addEventListener('mm-stage-change',e=>showModel(e.detail));
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm';
 const supabaseClient=createClient('https://nnvcwtwmmhmaivkmunkv.supabase.co','sb_publishable_D-OsVMVlwlmNIo4aNkyyAA_XEGhJ9mP',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 const countEl=document.getElementById('count'),coin=document.getElementById('coin'),stageFill=document.getElementById('stageFill');
-let coins=0,onlineReady=false,clickQueue=Promise.resolve();
+let coins=0,onlineReady=false,serverBalance=0,pendingRequestIds=[],batchInFlight=false;
 const fmt=n=>new Intl.NumberFormat('en-US').format(n),fmtFa=n=>new Intl.NumberFormat('fa-IR').format(n);
 const stages=[{label:'سکه',glow:'#ffd34d'},{label:'دسته سکه',glow:'#ffcf55'},{label:'جواهر',glow:'#b8c5d6'},{label:'جواهر کمیاب',glow:'#45a9ff'},{label:'جواهر حماسی',glow:'#a76bff'},{label:'جواهر افسانه‌ای',glow:'#e6a3ff'},{label:'زمرد',glow:'#4be08b'},{label:'شمش طلا',glow:'#ffc247'},{label:'دسته اسکناس',glow:'#ffe08a'},{label:'کیسه سکه',glow:'#dca83e'},{label:'چیپ اعتباری',glow:'#78c8ff'},{label:'یاقوت',glow:'#ff5b73'},{label:'مروارید',glow:'#fff1ce'},{label:'توکن',glow:'#a78bfa'},{label:'جام قهرمانی',glow:'#ffd34d'},{label:'تاج طلا',glow:'#ffb72e'},{label:'صندوق',glow:'#aeb8c7'},{label:'صندوق کمیاب',glow:'#4aa8ff'},{label:'صندوق حماسی',glow:'#a76bff'},{label:'صندوق افسانه‌ای',glow:'#ffca3a'}];
 const thresholds=[0,500,1000,2000,4000];while(thresholds.length<20)thresholds.push(thresholds[thresholds.length-1]*2);
@@ -147,6 +147,27 @@ function sound(){
   window.setTimeout(()=>{try{master.disconnect()}catch(e){}},500);
  }catch(e){console.warn('Crystal click sound unavailable',e)}
 }
+async function flushClickBatch(){
+ if(!onlineReady||batchInFlight||pendingRequestIds.length===0)return;
+ batchInFlight=true;
+ const batch=pendingRequestIds.splice(0,100);
+ try{
+  const {data,error}=await supabaseClient.rpc('mm_register_coin_click_batch',{p_request_ids:batch});
+  if(error)throw error;
+  const nextBalance=Number(data?.balance);
+  if(!Number.isSafeInteger(nextBalance)||nextBalance<0)throw new Error('Invalid batch response from server.');
+  serverBalance=nextBalance;
+  coins=serverBalance+pendingRequestIds.length;
+  render();
+  if(Number(data?.rejected_count)>0)console.warn('Server rejected clicks over the allowed rate:',data.rejected_count);
+ }catch(error){
+  console.error('Server batch sync failed; retaining click IDs for safe retry',error);
+  pendingRequestIds=batch.concat(pendingRequestIds);
+ }finally{
+  batchInFlight=false;
+ }
+}
+window.setInterval(flushClickBatch,1000);
 const activeCoinPointers=new Set();
 coin.addEventListener('pointerdown',e=>{
  if(!onlineReady||(e.pointerType==='mouse'&&e.button!==0))return;
@@ -157,17 +178,8 @@ coin.addEventListener('pointerdown',e=>{
  const rect=coin.getBoundingClientRect(),x=Number.isFinite(e.clientX)?e.clientX:rect.left+rect.width/2,y=Number.isFinite(e.clientY)?e.clientY:rect.top+rect.height/2;
  const pop=document.createElement('span');pop.className='tap-pop';pop.textContent='+1';pop.style.left=(x-rect.left)+'px';pop.style.top=(y-rect.top-5)+'px';coin.appendChild(pop);
  requestAnimationFrame(()=>pop.classList.add('show'));window.setTimeout(()=>pop.remove(),1600);sound();
- const requestId=crypto.randomUUID();
- clickQueue=clickQueue.then(async()=>{
-  if(!onlineReady)return;
-  const {data,error}=await supabaseClient.rpc('mm_register_coin_click',{p_request_id:requestId});
-  if(error)throw error;
-  if(!data?.accepted){coins=Number(data?.balance??coins-1);render();return;}
-  coins=Number(data.balance);render();
- }).catch(error=>{
-  console.error('Server failed to record click',error);
-  onlineReady=false;coin.disabled=true;countEl.textContent='اتصال ناموفق';
- });
+ pendingRequestIds.push(crypto.randomUUID());
+ coins=serverBalance+pendingRequestIds.length;render();
 });
 for(const eventName of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(eventName,e=>activeCoinPointers.delete(e.pointerId));
 async function initializeOnlineGame(){
@@ -184,8 +196,9 @@ async function initializeOnlineGame(){
   if(!session?.user?.is_anonymous)throw new Error('Anonymous guest session required.');
   const {data:balance,error}=await supabaseClient.rpc('mm_get_my_wallet');
   if(error)throw error;
-  coins=Number(balance||0);
-  if(!Number.isSafeInteger(coins)||coins<0)throw new Error('Invalid server wallet balance.');
+  serverBalance=Number(balance||0);
+  if(!Number.isSafeInteger(serverBalance)||serverBalance<0)throw new Error('Invalid server wallet balance.');
+  coins=serverBalance;
   onlineReady=true;coin.disabled=false;render();
  }catch(error){
   console.error('MM online initialization failed',error);
