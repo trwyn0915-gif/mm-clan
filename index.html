@@ -7,6 +7,7 @@
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#00B7E0;color:#fff;font-family:Tahoma,Arial,sans-serif}
 body{min-height:100svh;display:grid;place-items:center}.game{position:relative;width:100%;min-height:100svh;padding:24px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;padding-top:54px}
 .edit-coins{position:fixed;right:12px;bottom:12px;z-index:10;margin:0;padding:6px 12px;border:1px solid rgba(255,255,255,.65);border-radius:9px;background:rgba(0,0,0,.12);color:#fff;font:12px Tahoma,Arial,sans-serif;cursor:pointer}.edit-coins:active{transform:scale(.96)}
+.coin-dialog[hidden]{display:none}.coin-dialog{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.48)}.coin-dialog-card{width:min(100%,340px);padding:20px;border-radius:16px;background:#fff;color:#18313b;box-shadow:0 12px 40px rgba(0,0,0,.25)}.coin-dialog-title{margin:0 0 14px;font-size:16px}.coin-dialog-input{width:100%;padding:12px;border:1px solid #9aabb2;border-radius:9px;font:16px Tahoma,Arial,sans-serif;direction:ltr;text-align:center}.coin-dialog-error{min-height:20px;margin:8px 0;color:#b42318;font-size:12px}.coin-dialog-actions{display:flex;gap:10px}.coin-dialog-actions button{flex:1;padding:10px;border:0;border-radius:9px;background:#00a6cf;color:white;font:14px Tahoma,Arial,sans-serif}.coin-dialog-actions button.cancel{background:#e8eef0;color:#263b42}
 .balance{text-align:center;margin:0;transform:translate(.15px,20px);z-index:2}.count{font-size:clamp(34px,10vw,48px);font-weight:800;font-variant-numeric:tabular-nums;color:#fff}
 .coin-wrap{display:grid;place-items:center;width:100%;min-height:0;transform:translateY(-25px)}
 .coin{position:relative;width:min(78vw,340px);aspect-ratio:1;border:0;background:transparent;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:grid;place-items:center}
@@ -25,6 +26,7 @@ body{min-height:100svh;display:grid;place-items:center}.game{position:relative;w
 <body><main class="game">
 <div class="stage-track"><span id="stageFill"></span></div><section class="balance"><div class="count" id="count">۰</div></section><button class="edit-coins" id="editCoins" type="button">تغییر موقت سکه‌ها</button>
 <div class="coin-wrap"><button class="coin loading" id="coin" aria-label="دریافت سکه"><canvas id="coinCanvas"></canvas><span class="tap-pop" id="tapPop">+1</span></button></div>
+<div class="coin-dialog" id="coinDialog" hidden><div class="coin-dialog-card" role="dialog" aria-modal="true" aria-labelledby="coinDialogTitle"><h2 class="coin-dialog-title" id="coinDialogTitle">تعداد جدید سکه‌ها را وارد کن</h2><input class="coin-dialog-input" id="coinInput" type="text" inputmode="numeric" pattern="[0-9۰-۹٠-٩]*" autocomplete="off" aria-label="تعداد سکه‌ها"><p class="coin-dialog-error" id="coinDialogError"></p><div class="coin-dialog-actions"><button type="button" id="confirmCoins">تأیید</button><button type="button" class="cancel" id="cancelCoins">لغو</button></div></div></div>
 </main>
 <script type="module">
 import * as THREE from 'three';
@@ -80,6 +82,8 @@ window.addEventListener('mm-stage-change',e=>showModel(e.detail));
 <script>
 const countEl=document.getElementById('count'),coin=document.getElementById('coin'),stageFill=document.getElementById('stageFill'),tapPop=document.getElementById('tapPop');
 const editCoinsBtn=document.getElementById('editCoins');
+const coinDialog=document.getElementById('coinDialog'),coinInput=document.getElementById('coinInput'),coinDialogError=document.getElementById('coinDialogError');
+const confirmCoinsBtn=document.getElementById('confirmCoins'),cancelCoinsBtn=document.getElementById('cancelCoins');
 let coins=0;try{coins=Number(localStorage.getItem('mm_clicker_coins')||0);if(!Number.isFinite(coins)||coins<0)coins=0}catch(e){}
 const fmt=n=>new Intl.NumberFormat('en-US').format(n),fmtFa=n=>new Intl.NumberFormat('fa-IR').format(n);
 const stages=[{label:'سکه',glow:'#ffd34d'},{label:'دسته سکه',glow:'#ffcf55'},{label:'جواهر',glow:'#b8c5d6'},{label:'جواهر کمیاب',glow:'#45a9ff'},{label:'جواهر حماسی',glow:'#a76bff'},{label:'جواهر افسانه‌ای',glow:'#e6a3ff'},{label:'زمرد',glow:'#4be08b'},{label:'شمش طلا',glow:'#ffc247'},{label:'دسته اسکناس',glow:'#ffe08a'},{label:'کیسه سکه',glow:'#dca83e'},{label:'چیپ اعتباری',glow:'#78c8ff'},{label:'یاقوت',glow:'#ff5b73'},{label:'مروارید',glow:'#fff1ce'},{label:'توکن',glow:'#a78bfa'},{label:'جام قهرمانی',glow:'#ffd34d'},{label:'تاج طلا',glow:'#ffb72e'},{label:'صندوق',glow:'#aeb8c7'},{label:'صندوق کمیاب',glow:'#4aa8ff'},{label:'صندوق حماسی',glow:'#a76bff'},{label:'صندوق افسانه‌ای',glow:'#ffca3a'}];
@@ -91,5 +95,12 @@ function render(){countEl.textContent=fmt(coins);let index=0;for(let i=1;i<20;i+
 }
 function sound(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C(),o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(780,c.currentTime);o.frequency.exponentialRampToValueAtTime(420,c.currentTime+.075);g.gain.setValueAtTime(.12,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.09);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.1);o.onended=()=>c.close()}catch(e){}}
 coin.addEventListener('click',()=>{coins++;render();try{localStorage.setItem('mm_clicker_coins',String(coins))}catch(e){}tapPop.classList.remove('show');void tapPop.offsetWidth;tapPop.classList.add('show');sound()});
-editCoinsBtn.addEventListener('click',()=>{const value=prompt('تعداد جدید سکه‌ها را وارد کن:',String(coins));if(value===null)return;const normalized=value.trim().replace(/[٬,\s]/g,'');if(!/^\d+$/.test(normalized)){alert('لطفاً یک عدد صحیح و غیرمنفی وارد کن.');return}const next=Number(normalized);if(!Number.isSafeInteger(next)){alert('این عدد بیش از حد بزرگ است.');return}coins=next;render();try{localStorage.setItem('mm_clicker_coins',String(coins))}catch(e){alert('ذخیره‌سازی در این مرورگر ممکن نشد.')} });render();
+function closeCoinDialog(){coinInput.blur();coinDialog.hidden=true;coinDialogError.textContent='';}
+editCoinsBtn.addEventListener('click',()=>{coinInput.value=String(coins);coinDialogError.textContent='';coinDialog.hidden=false;coinInput.focus();coinInput.select();});
+cancelCoinsBtn.addEventListener('click',closeCoinDialog);
+confirmCoinsBtn.addEventListener('click',()=>{const normalized=coinInput.value.trim().replace(/[٬,\s]/g,'').replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));if(!/^\d+$/.test(normalized)){coinDialogError.textContent='لطفاً یک عدد صحیح و غیرمنفی وارد کن.';return}const next=Number(normalized);if(!Number.isSafeInteger(next)){coinDialogError.textContent='این عدد بیش از حد بزرگ است.';return}coins=next;render();try{localStorage.setItem('mm_clicker_coins',String(coins));closeCoinDialog();}catch(e){coinDialogError.textContent='ذخیره‌سازی در این مرورگر ممکن نشد.';}});
+coinInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();confirmCoinsBtn.click();}else if(e.key==='Escape'){e.preventDefault();closeCoinDialog();}});
+window.addEventListener('DOMContentLoaded',()=>{history.pushState({mmGameGuard:true},'',location.href);});
+window.addEventListener('popstate',()=>{if(!coinDialog.hidden)closeCoinDialog();history.pushState({mmGameGuard:true},'',location.href);});
+render();
 </script></body></html>
