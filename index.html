@@ -1,38 +1,35 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<meta name="theme-color" content="#000000">
-<title>کلیکر MM</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#000"><title>کلیکر MM</title>
 <style>
-*{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:#000;color:#fff;font-family:Tahoma,Arial,sans-serif}
-body{min-height:100svh;display:flex;justify-content:center}
-.page{width:min(100%,560px);min-height:100svh;padding:18px 12px 24px;display:flex;flex-direction:column;align-items:center}
-.brand{font-size:13px;letter-spacing:3px;color:#aaa;font-weight:bold;margin:8px 0 7px}
-h1{font-size:21px;margin:0 0 16px;color:#ffdc35}
-.game-frame{width:100%;height:min(76svh,760px);min-height:520px;border:1px solid #333;border-radius:18px;overflow:hidden;background:#101010;box-shadow:0 12px 38px #ffb00012}
-.game-frame iframe{display:block;width:100%;height:100%;border:0;background:#101010}
-.launch{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:14px;padding:12px 18px;border-radius:14px;background:#ffdc35;color:#111;font-size:16px;font-weight:bold;text-decoration:none}
-.note{font-size:12px;color:#999;text-align:center;margin:10px 0 0;line-height:1.9}
-</style>
-</head>
-<body>
-<main class="page">
-  <div class="brand">MM WORLD</div>
-  <h1>کلیکر MM</h1>
-  <section class="game-frame" aria-label="بازی کلیکر سکه">
-    <iframe
-      src="https://html-classic.itch.zone/html/18125620/index.html?v=1782648037"
-      title="Coin Clicker Simulator"
-      allow="autoplay; fullscreen; gamepad"
-      allowfullscreen
-      loading="eager"
-      referrerpolicy="strict-origin-when-cross-origin"></iframe>
-  </section>
-  <a class="launch" href="https://medianeutek1.itch.io/coin-clicker-simulator" target="_blank" rel="noopener noreferrer">▶ اجرای مستقیم بازی سکه‌ای</a>
-  <p class="note">اگر بازی داخل کادر باز نشد، دکمهٔ بالا نسخهٔ اصلی را در صفحه‌ای جداگانه باز می‌کند.</p>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#000;color:#fff;font-family:Tahoma,Arial,sans-serif}
+body{min-height:100svh;display:grid;place-items:center}.game{width:min(100%,520px);min-height:100svh;padding:28px 20px 24px;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.brand{font-size:13px;letter-spacing:4px;color:#999;margin-top:8px}h1{font-size:25px;color:#ffd83d;margin:8px 0 0}
+.balance{text-align:center;margin-top:24px}.balance small{display:block;color:#aaa;font-size:14px;margin-bottom:8px}.count{font-size:clamp(34px,10vw,48px);font-weight:800;font-variant-numeric:tabular-nums;color:#fff}
+.coin-wrap{flex:1;display:grid;place-items:center;width:100%;min-height:300px}
+.coin{width:min(78vw,340px);aspect-ratio:1;border:0;background:transparent;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .08s;filter:drop-shadow(0 0 24px #ffbd0050)}
+.coin:active{transform:scale(.94)}.coin img{width:100%;height:100%;object-fit:contain;display:block;user-select:none;pointer-events:none}
+.hint{color:#aaa;font-size:13px;margin:0 0 24px}.bottom{width:100%;display:flex;justify-content:center;align-items:center;gap:12px}
+.reset{border:1px solid #444;border-radius:12px;background:#151515;color:#bbb;padding:11px 20px;font:inherit;font-size:13px}
+.float{position:fixed;pointer-events:none;color:#ffe45c;font-weight:bold;font-size:22px;animation:up .65s ease-out forwards;text-shadow:0 2px 10px #ffb000}
+@keyframes up{from{opacity:1;transform:translateY(0) scale(.9)}to{opacity:0;transform:translateY(-85px) scale(1.25)}}
+</style></head>
+<body><main class="game">
+<header><div class="brand">MM WORLD</div><h1>کلیکر MM</h1></header>
+<section class="balance"><small>موجودی سکه</small><div class="count" id="count">۰</div></section>
+<div class="coin-wrap"><button class="coin" id="coin" aria-label="برای دریافت یک سکه کلیک کن"><img src="assets/mm-coin.webp" alt="سکه بازی MM"></button></div>
+<p class="hint">برای دریافت سکه، روی سکه بزن!</p>
+<footer class="bottom"><button class="reset" id="reset">شروع دوباره</button></footer>
 </main>
-</body>
-</html>
+<script>
+const countEl=document.getElementById('count'),coin=document.getElementById('coin');
+let coins=0;try{coins=Number(localStorage.getItem('mm_clicker_coins')||0);if(!Number.isFinite(coins)||coins<0)coins=0}catch(e){}
+const fmt=n=>new Intl.NumberFormat('fa-IR').format(n);
+function render(){countEl.textContent=fmt(coins)}
+function sound(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C(),o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(780,c.currentTime);o.frequency.exponentialRampToValueAtTime(420,c.currentTime+.075);g.gain.setValueAtTime(.12,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.09);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.1);o.onended=()=>c.close()}catch(e){}}
+coin.addEventListener('click',e=>{coins++;render();try{localStorage.setItem('mm_clicker_coins',String(coins))}catch(e){}sound();const f=document.createElement('span');f.className='float';f.textContent='+۱';f.style.left=e.clientX+'px';f.style.top=e.clientY+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),700)});
+document.getElementById('reset').addEventListener('click',()=>{if(confirm('موجودی سکه از صفر شروع شود؟')){coins=0;try{localStorage.setItem('mm_clicker_coins','0')}catch(e){}render()}});
+render();
+</script></body></html>
