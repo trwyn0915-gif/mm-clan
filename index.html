@@ -31,7 +31,7 @@ body{min-height:100svh;display:grid;place-items:center}.game{position:relative;w
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body><main class="game">
-<div class="stage-track"><span id="stageFill"></span></div><section class="balance"><div class="count" id="count"></div><div id="mmAuthStatus" role="status" aria-live="polite"></div></section>
+<div class="stage-track"><span id="stageFill"></span></div><section class="balance"><div class="count" id="count"></div></section>
 <div class="coin-wrap"><button class="coin loading" id="coin" aria-label="دریافت سکه" disabled><canvas id="coinCanvas"></canvas></button></div>
 
 </main>
@@ -237,7 +237,6 @@ coin.addEventListener('pointerdown',e=>{
 for(const eventName of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(eventName,e=>activeCoinPointers.delete(e.pointerId));
 const GUEST_ACCOUNT_MARKER='mm_guest_account_created_v1';
 const AUTH_STORAGE_KEY='sb-nnvcwtwmmhmaivkmunkv-auth-token';
-const authStatus=document.getElementById('mmAuthStatus');
 async function initializeOnlineGame(){
  render();coin.disabled=true;
  try{
@@ -264,13 +263,13 @@ async function initializeOnlineGame(){
   serverBalance=Number(balance||0);
   if(!Number.isSafeInteger(serverBalance)||serverBalance<0)throw new Error('Invalid server wallet balance.');
   coins=serverBalance;
-  onlineReady=true;countEl.style.visibility='visible';authStatus.style.display='none';coin.disabled=false;render();
+  onlineReady=true;countEl.style.visibility='visible';coin.disabled=false;render();
  }catch(error){
   console.error('MM online initialization failed',error);
   const message=String(error?.message||'').includes('نشست حساب قبلی')
    ?error.message
    :'اتصال به حساب بازی ناموفق بود. حساب جدیدی ساخته نشد؛ چند لحظه بعد صفحه را تازه‌سازی کن.';
-  authStatus.textContent=message;authStatus.style.display='block';
+  console.warn('MM auth status:',message);
   render();coin.disabled=true;
  }
 }
