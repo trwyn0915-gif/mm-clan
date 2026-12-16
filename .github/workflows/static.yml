@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -23,6 +23,25 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Add original 3D GLB asset to repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -fL "https://d2ol7oe51mr4n9.cloudfront.net/user_3K50FCJs1msSTbBAWUvYyhaT9CO/2c9f68a7-2483-462b-bebc-7d84f0711457.glb" -o mm-icons.glb
+          test "$(wc -c < mm-icons.glb)" -gt 1000000
+          if ! git diff --quiet -- mm-icons.glb; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add mm-icons.glb
+            git commit -m "Add original 3D icon asset [skip ci]"
+            git push
+          elif [ ! -f mm-icons.glb ] || ! git ls-files --error-unmatch mm-icons.glb >/dev/null 2>&1; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add mm-icons.glb
+            git commit -m "Add original 3D icon asset [skip ci]"
+            git push
+          fi
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site
