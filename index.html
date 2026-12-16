@@ -19,6 +19,13 @@ body{min-height:100svh;display:grid;place-items:center}.game{position:relative;w
 .stage-track span{display:block;width:0;height:100%;border-radius:20px;background:var(--glow,#ffd34d);transition:width .25s ease,background .25s ease}
 @keyframes tapFloat{0%{opacity:0;transform:translate(-50%,0) scale(.8)}15%{opacity:1}55%{opacity:1}100%{opacity:0;transform:translate(-50%,-125px) scale(1.15)}}
 @media(prefers-reduced-motion:reduce){#coinCanvas,.stage-track span{transition:none}.tap-pop.show{animation:none;opacity:1}}
+
+#mmCaptchaGate{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.42);direction:rtl}
+#mmCaptchaGate.show{display:flex}
+.mm-captcha-card{width:min(100%,360px);padding:24px 18px;border-radius:18px;background:#fff;color:#20242a;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.22)}
+.mm-captcha-card p{margin:0 0 18px;font-size:15px;line-height:1.8}
+#mmCaptchaWidget{display:flex;justify-content:center;min-height:66px}
+#mmCaptchaMessage{margin-top:12px;color:#b42318;font-size:13px;line-height:1.6}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -27,6 +34,13 @@ body{min-height:100svh;display:grid;place-items:center}.game{position:relative;w
 <div class="coin-wrap"><button class="coin loading" id="coin" aria-label="دریافت سکه" disabled><canvas id="coinCanvas"></canvas></button></div>
 
 </main>
+<div id="mmCaptchaGate" role="dialog" aria-modal="true" aria-label="تأیید امنیتی">
+ <div class="mm-captcha-card">
+  <p>برای ساخت حساب مهمان، تأیید امنیتی را انجام بده.</p>
+  <div id="mmCaptchaWidget"></div>
+  <div id="mmCaptchaMessage" aria-live="polite"></div>
+ </div>
+</div>
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -103,6 +117,38 @@ window.addEventListener('mm-stage-change',e=>showModel(e.detail));
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm';
 const supabaseClient=createClient('https://nnvcwtwmmhmaivkmunkv.supabase.co','sb_publishable_D-OsVMVlwlmNIo4aNkyyAA_XEGhJ9mP',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 const countEl=document.getElementById('count'),coin=document.getElementById('coin'),stageFill=document.getElementById('stageFill');
+const captchaGate=document.getElementById('mmCaptchaGate'),captchaMessage=document.getElementById('mmCaptchaMessage');
+const TURNSTILE_SITE_KEY='0x4AAAAAAGzDsQZrUu_nF7n5';
+let turnstileApiPromise=null,turnstileWidgetId=null;
+function loadTurnstile(){
+ if(window.turnstile)return Promise.resolve();
+ if(turnstileApiPromise)return turnstileApiPromise;
+ turnstileApiPromise=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+  script.async=true;script.defer=true;
+  script.onload=()=>window.turnstile?resolve():reject(new Error('Cloudflare Turnstile did not initialize.'));
+  script.onerror=()=>{turnstileApiPromise=null;reject(new Error('Could not load Cloudflare Turnstile.'))};
+  document.head.appendChild(script);
+ });
+ return turnstileApiPromise;
+}
+async function getTurnstileToken(){
+ await loadTurnstile();
+ captchaGate.classList.add('show');captchaMessage.textContent='';
+ return new Promise((resolve,reject)=>{
+  const options={
+   sitekey:TURNSTILE_SITE_KEY,
+   theme:'light',
+   language:'fa',
+   callback:token=>{captchaGate.classList.remove('show');captchaMessage.textContent='';resolve(token)},
+   'expired-callback':()=>{captchaMessage.textContent='زمان تأیید تمام شد؛ لطفاً دوباره تأیید کن.';if(turnstileWidgetId!==null)window.turnstile.reset(turnstileWidgetId)},
+   'error-callback':()=>{captchaMessage.textContent='بارگذاری تأیید امنیتی ناموفق بود. اتصال اینترنت را بررسی و صفحه را تازه‌سازی کن.';if(turnstileWidgetId!==null)window.turnstile.reset(turnstileWidgetId);return false}
+  };
+  if(turnstileWidgetId===null)turnstileWidgetId=window.turnstile.render('#mmCaptchaWidget',options);
+  else window.turnstile.reset(turnstileWidgetId);
+ });
+}
 countEl.style.visibility='hidden';
 let coins=0,onlineReady=false,serverBalance=0,pendingRequestIds=[],inFlightRequestIds=[],batchInFlight=false;
 const fmt=n=>new Intl.NumberFormat('en-US').format(n),fmtFa=n=>new Intl.NumberFormat('fa-IR').format(n);
@@ -195,7 +241,8 @@ async function initializeOnlineGame(){
   if(sessionError)throw sessionError;
   let session=sessionData.session;
   if(!session){
-   const {data,error}=await supabaseClient.auth.signInAnonymously();
+   const captchaToken=await getTurnstileToken();
+   const {data,error}=await supabaseClient.auth.signInAnonymously({options:{captchaToken}});
    if(error)throw error;
    session=data.session;
   }
