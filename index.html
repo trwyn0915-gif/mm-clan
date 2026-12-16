@@ -41,21 +41,60 @@ const fill=new THREE.DirectionalLight(0x9bdcff,1.4);fill.position.set(4,-2,4);sc
 const rim=new THREE.DirectionalLight(0xffd77a,2);rim.position.set(0,3,-4);scene.add(rim);
 const turntable=new THREE.Group();scene.add(turntable);
 const names=['001-coin','003-coin-stack','005-gem-round','007-gem-round-rare','009-gem-round-epic','011-gem-round-legendary','013-gem-emerald','015-gold-bar-stack','017-banknote-roll','019-coin-pouch','021-credit-chip','023-ruby-cluster','025-pearl-in-shell','027-token-disc','029-trophy-cup','031-gold-crown','073-chest','075-chest-rare','077-chest-epic','079-chest-legendary'];
-const models=new Map();let activeModel=null,modelReady=false;
+const models=new Map();let activeModel=null,modelReady=false,desiredStage=0,gltfScene=null,preloadIndex=0;
+const builtModels=new Set();
 function buildModel(sceneRoot,prefix){
  const selected=[],rootNodes=[];sceneRoot.updateMatrixWorld(true);
  sceneRoot.traverse(o=>{if(o.name===prefix)rootNodes.push(o)});
  for(const root of rootNodes)root.traverse(o=>{if(o.isMesh&&!selected.includes(o))selected.push(o)});
  if(!selected.length)sceneRoot.traverse(o=>{if(o.isMesh&&(o.name===prefix||o.name.startsWith(prefix+'/')))selected.push(o)});
  const group=new THREE.Group();
- for(const mesh of selected){const clone=new THREE.Mesh(mesh.geometry,Array.isArray(mesh.material)?mesh.material.map(m=>m.clone()):mesh.material.clone());clone.matrix.copy(mesh.matrixWorld);clone.matrixAutoUpdate=false;clone.castShadow=true;clone.receiveShadow=true;group.add(clone)}
+ for(const mesh of selected){const material=Array.isArray(mesh.material)?mesh.material.map(m=>m.clone()):mesh.material.clone();const clone=new THREE.Mesh(mesh.geometry,material);clone.matrix.copy(mesh.matrixWorld);clone.matrixAutoUpdate=false;clone.castShadow=true;clone.receiveShadow=true;group.add(clone)}
  if(!selected.length)return group;
  const bounds=new THREE.Box3().setFromObject(group),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3()),scale=3.15/(Math.max(size.x,size.y,size.z)||1);
  group.scale.setScalar(scale);group.position.set(-center.x*scale,-center.y*scale,-center.z*scale);return group;
 }
-function showModel(index){if(!modelReady)return;if(activeModel){turntable.remove(activeModel);activeModel=null}const next=models.get(names[index]);if(!next){console.warn('Missing 3D model:',names[index]);return}activeModel=next;turntable.add(activeModel)}
+function showModel(index){
+ desiredStage=Math.max(0,Math.min(names.length-1,Number(index)||0));
+ if(!modelReady)return;
+ const next=models.get(names[desiredStage]);if(!next)return;
+ if(activeModel)turntable.remove(activeModel);
+ activeModel=next;turntable.add(activeModel);
+}
+function buildNamedModel(index){
+ if(builtModels.has(index)||!gltfScene)return;
+ builtModels.add(index);
+ const name=names[index],model=buildModel(gltfScene,name);
+ if(model.children.length)models.set(name,model);
+ if(index===desiredStage&&model.children.length)showModel(index);
+}
+function preloadRemainingModels(){
+ if(builtModels.size>=names.length)return;
+ const run=()=>{
+  if(builtModels.size>=names.length)return;
+  let index=desiredStage;
+  if(builtModels.has(index)){while(preloadIndex<names.length&&builtModels.has(preloadIndex))preloadIndex++;index=preloadIndex}
+  if(index<names.length)buildNamedModel(index);
+  if(builtModels.size<names.length){
+   if('requestIdleCallback'in window)requestIdleCallback(run,{timeout:500});
+   else window.setTimeout(run,40);
+  }
+ };
+ if('requestIdleCallback'in window)requestIdleCallback(run,{timeout:500});
+ else window.setTimeout(run,40);
+}
 const loader=new GLTFLoader();
-loader.load('./mm-icons.glb',gltf=>{for(const name of names){const model=buildModel(gltf.scene,name);if(model.children.length)models.set(name,model)}modelReady=true;coin.classList.remove('loading');if(!models.size){console.error('No named 3D models found in GLB');return}const savedStage=Number(document.documentElement.dataset.mmStage||0);showModel(Math.max(0,Math.min(names.length-1,savedStage)))},undefined,error=>{console.error('GLB load failed',error)});
+loader.load('./mm-icons.glb',gltf=>{
+ gltfScene=gltf.scene;
+ const savedStage=Math.max(0,Math.min(names.length-1,Number(document.documentElement.dataset.mmStage||0)));
+ desiredStage=savedStage;
+ buildNamedModel(savedStage);
+ modelReady=true;
+ coin.classList.remove('loading');
+ if(models.has(names[savedStage]))showModel(savedStage);
+ else console.error('Initial 3D model not found:',names[savedStage]);
+ preloadRemainingModels();
+},undefined,error=>{console.error('GLB load failed',error)});
 function resize(){const w=canvas.clientWidth||340,h=canvas.clientHeight||340;renderer.setSize(w,h,false);camera.left=-2.05;camera.right=2.05;camera.top=2.05;camera.bottom=-2.05;camera.updateProjectionMatrix()}
 if('ResizeObserver'in window)new ResizeObserver(resize).observe(canvas);window.addEventListener('resize',resize);resize();
 function animate(){requestAnimationFrame(animate);renderer.render(scene,camera)}animate();
