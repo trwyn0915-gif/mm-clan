@@ -6,7 +6,7 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#00B7E0;color:#fff;font-family:Tahoma,Arial,sans-serif}
 body{min-height:100svh;display:grid;place-items:center}.game{position:relative;width:100%;min-height:100svh;padding:24px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;padding-top:54px}
-.balance{text-align:center;margin:0;transform:translate(2px,15px);z-index:2}.count{font-size:clamp(34px,10vw,48px);font-weight:800;font-variant-numeric:tabular-nums;color:#fff}
+.balance{text-align:center;margin:0;transform:translate(1px,20px);z-index:2}.count{font-size:clamp(34px,10vw,48px);font-weight:800;font-variant-numeric:tabular-nums;color:#fff}
 .coin-wrap{display:grid;place-items:center;width:100%;min-height:0;transform:translateY(-25px)}
 .coin{position:relative;width:min(78vw,340px);aspect-ratio:1;border:0;background:transparent;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:grid;place-items:center}
 .coin:active #coinCanvas{transform:scale(.90)}
@@ -69,7 +69,7 @@ loader.load('./mm-icons.glb',gltf=>{
  for(const name of names){const model=buildModel(gltf.scene,name);if(model.children.length)models.set(name,model)}
  modelReady=true;coin.classList.remove('loading');
  if(!models.size){console.error('No named 3D models found in GLB');return}
- showModel(0);
+ const savedStage=Number(document.documentElement.dataset.mmStage||0);showModel(Math.max(0,Math.min(names.length-1,savedStage)));
 },undefined,error=>{console.error('GLB load failed',error)});
 function resize(){const w=canvas.clientWidth||340,h=canvas.clientHeight||340;renderer.setSize(w,h,false);camera.left=-2.05;camera.right=2.05;camera.top=2.05;camera.bottom=-2.05;camera.updateProjectionMatrix()}
 if('ResizeObserver'in window)new ResizeObserver(resize).observe(canvas);window.addEventListener('resize',resize);resize();
@@ -84,7 +84,7 @@ const stages=[{label:'سکه',glow:'#ffd34d'},{label:'دسته سکه',glow:'#ff
 const thresholds=[0,500,1000,2000,4000];while(thresholds.length<20)thresholds.push(thresholds[thresholds.length-1]*2);
 let currentStage=-1;
 function render(){countEl.textContent=fmt(coins);let index=0;for(let i=1;i<20;i++){if(coins>=thresholds[i])index=i;else break}
- if(index!==currentStage){currentStage=index;coin.style.setProperty('--glow',stages[index].glow);coin.setAttribute('aria-label','دریافت سکه؛ '+stages[index].label);window.dispatchEvent(new CustomEvent('mm-stage-change',{detail:index}))}
+ document.documentElement.dataset.mmStage=String(index);if(index!==currentStage){currentStage=index;coin.style.setProperty('--glow',stages[index].glow);coin.setAttribute('aria-label','دریافت سکه؛ '+stages[index].label);window.dispatchEvent(new CustomEvent('mm-stage-change',{detail:index}))}
  stageFill.style.width=(index===19?100:Math.max(0,Math.min(100,((coins-thresholds[index])/(thresholds[index+1]-thresholds[index]))*100)))+'%';
 }
 function sound(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C(),o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(780,c.currentTime);o.frequency.exponentialRampToValueAtTime(420,c.currentTime+.075);g.gain.setValueAtTime(.12,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.09);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.1);o.onended=()=>c.close()}catch(e){}}
