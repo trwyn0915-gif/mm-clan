@@ -103,6 +103,7 @@ window.addEventListener('mm-stage-change',e=>showModel(e.detail));
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm';
 const supabaseClient=createClient('https://nnvcwtwmmhmaivkmunkv.supabase.co','sb_publishable_D-OsVMVlwlmNIo4aNkyyAA_XEGhJ9mP',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 const countEl=document.getElementById('count'),coin=document.getElementById('coin'),stageFill=document.getElementById('stageFill');
+countEl.style.visibility='hidden';
 let coins=0,onlineReady=false,serverBalance=0,pendingRequestIds=[],inFlightRequestIds=[],batchInFlight=false;
 const fmt=n=>new Intl.NumberFormat('en-US').format(n),fmtFa=n=>new Intl.NumberFormat('fa-IR').format(n);
 const stages=[{label:'سکه',glow:'#ffd34d'},{label:'دسته سکه',glow:'#ffcf55'},{label:'جواهر',glow:'#b8c5d6'},{label:'جواهر کمیاب',glow:'#45a9ff'},{label:'جواهر حماسی',glow:'#a76bff'},{label:'جواهر افسانه‌ای',glow:'#e6a3ff'},{label:'زمرد',glow:'#4be08b'},{label:'شمش طلا',glow:'#ffc247'},{label:'دسته اسکناس',glow:'#ffe08a'},{label:'کیسه سکه',glow:'#dca83e'},{label:'چیپ اعتباری',glow:'#78c8ff'},{label:'یاقوت',glow:'#ff5b73'},{label:'مروارید',glow:'#fff1ce'},{label:'توکن',glow:'#a78bfa'},{label:'جام قهرمانی',glow:'#ffd34d'},{label:'تاج طلا',glow:'#ffb72e'},{label:'صندوق',glow:'#aeb8c7'},{label:'صندوق کمیاب',glow:'#4aa8ff'},{label:'صندوق حماسی',glow:'#a76bff'},{label:'صندوق افسانه‌ای',glow:'#ffca3a'}];
@@ -204,7 +205,7 @@ async function initializeOnlineGame(){
   serverBalance=Number(balance||0);
   if(!Number.isSafeInteger(serverBalance)||serverBalance<0)throw new Error('Invalid server wallet balance.');
   coins=serverBalance;
-  onlineReady=true;coin.disabled=false;render();
+  onlineReady=true;countEl.style.visibility='visible';coin.disabled=false;render();
  }catch(error){
   console.error('MM online initialization failed',error);
   render();coin.disabled=true;
