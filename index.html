@@ -1,79 +1,92 @@
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#00B7E0"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><title>کلیکر MM</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#00B7E0;color:#fff;font-family:Tahoma,Arial,sans-serif}
 body{min-height:100svh;display:grid;place-items:center}.game{width:100%;min-height:100svh;padding:24px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px}
-.brand{font-size:13px;letter-spacing:4px;color:#999;margin-top:8px}h1{font-size:25px;color:#ffd83d;margin:8px 0 0}
-.balance{text-align:center;margin:0;transform:translateY(5px)}.count{font-size:clamp(34px,10vw,48px);font-weight:800;font-variant-numeric:tabular-nums;color:#fff}
+.balance{text-align:center;margin:0;transform:translateY(5px);z-index:2}.count{font-size:clamp(34px,10vw,48px);font-weight:800;font-variant-numeric:tabular-nums;color:#fff}
 .coin-wrap{display:grid;place-items:center;width:100%;min-height:0;transform:translateY(-25px)}
-.coin{position:relative;width:min(78vw,340px);aspect-ratio:1;border:0;background:transparent;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;filter:none}
-.coin:active .coin-art{transform:scale(.93) rotate(-3deg)}
-.coin-art{display:block;width:100%;height:100%;background-image:url('./mm-clicker-icons.svg');background-repeat:no-repeat;background-size:500% 400%;background-position:0 0;filter:drop-shadow(0 10px 18px var(--glow,#ffd34d));transition:transform .16s,filter .3s;will-change:transform}
-.coin-art.stage-change{animation:stagePop .48s cubic-bezier(.2,.8,.2,1)}
-.tap-pop{position:absolute;z-index:2;left:50%;top:14%;opacity:0;pointer-events:none;color:#fff;font-size:25px;font-weight:900;text-shadow:0 2px 9px rgba(0,0,0,.3);transform:translate(-50%,0)}
+.coin{position:relative;width:min(78vw,340px);aspect-ratio:1;border:0;background:transparent;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:grid;place-items:center}
+.coin:active #coinCanvas{transform:scale(.93) rotate(-3deg)}
+#coinCanvas{display:block;width:100%;height:100%;transition:transform .16s;filter:drop-shadow(0 10px 18px var(--glow,#ffd34d))}
+.coin.loading #coinCanvas{opacity:.15}
+.tap-pop{position:absolute;z-index:3;left:50%;top:14%;opacity:0;pointer-events:none;color:#fff;font-size:25px;font-weight:900;text-shadow:0 2px 9px rgba(0,0,0,.3);transform:translate(-50%,0)}
 .tap-pop.show{animation:tapFloat .62s ease-out}
 .stage-label{margin-top:8px;font-size:15px;font-weight:800;color:#fff;text-shadow:0 1px 5px rgba(0,0,0,.12)}
 .stage-track{width:170px;height:6px;margin:10px auto 0;border-radius:20px;overflow:hidden;background:rgba(255,255,255,.25)}
 .stage-track span{display:block;width:0;height:100%;border-radius:20px;background:var(--glow,#ffd34d);transition:width .25s ease,background .25s ease}
 .stage-meta{margin-top:8px;font-size:11px;color:rgba(255,255,255,.9)}
-@keyframes stagePop{0%{transform:scale(.78) rotate(-7deg)}55%{transform:scale(1.09) rotate(3deg)}100%{transform:scale(1) rotate(0)}}
 @keyframes tapFloat{0%{opacity:0;transform:translate(-50%,8px) scale(.8)}18%{opacity:1}100%{opacity:0;transform:translate(-50%,-55px) scale(1.15)}}
-@media(prefers-reduced-motion:reduce){.coin-art,.stage-track span{transition:none}.coin-art.stage-change,.tap-pop.show{animation:none}}
-</style></head>
+@media(prefers-reduced-motion:reduce){#coinCanvas,.stage-track span{transition:none}.tap-pop.show{animation:none}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
 <body><main class="game">
-
-<section class="balance"><div class="count" id="count">۰</div><div class="stage-label" id="stageLabel">سکه</div><div class="stage-track"><span id="stageFill"></span></div><div class="stage-meta" id="stageMeta"></div></section>
-<div class="coin-wrap"><button class="coin" id="coin" aria-label="دریافت سکه"><span class="coin-art" id="coinArt" aria-hidden="true"></span><span class="tap-pop" id="tapPop">+1</span></button></div>
-
-
+<section class="balance"><div class="count" id="count">۰</div><div class="stage-label" id="stageLabel">سکه</div><div class="stage-track"><span id="stageFill"></span></div><div class="stage-meta" id="stageMeta">در حال بارگذاری مدل سه‌بعدی…</div></section>
+<div class="coin-wrap"><button class="coin loading" id="coin" aria-label="دریافت سکه"><canvas id="coinCanvas"></canvas><span class="tap-pop" id="tapPop">+1</span></button></div>
 </main>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const canvas=document.getElementById('coinCanvas'),coin=document.getElementById('coin');
+const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(360,360,false);renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;
+const scene=new THREE.Scene();const camera=new THREE.OrthographicCamera(-2.05,2.05,2.05,-2.05,.1,100);camera.position.set(0,0,8);camera.lookAt(0,0,0);
+scene.add(new THREE.HemisphereLight(0xffffff,0x546078,2.2));
+const key=new THREE.DirectionalLight(0xffffff,3.2);key.position.set(-3,5,7);scene.add(key);
+const fill=new THREE.DirectionalLight(0x9bdcff,1.4);fill.position.set(4,-2,4);scene.add(fill);
+const rim=new THREE.DirectionalLight(0xffd77a,2);rim.position.set(0,3,-4);scene.add(rim);
+const turntable=new THREE.Group();scene.add(turntable);
+const names=['001-coin','003-coin-stack','005-gem-round','007-gem-round-rare','009-gem-round-epic','011-gem-round-legendary','013-gem-emerald','015-gold-bar-stack','017-banknote-roll','019-coin-pouch','021-credit-chip','023-ruby-cluster','025-pearl-in-shell','027-token-disc','029-trophy-cup','031-gold-crown','073-chest','075-chest-rare','077-chest-epic','079-chest-legendary'];
+const models=new Map();let activeModel=null,modelReady=false;
+function buildModel(source,prefix){
+ const group=new THREE.Group(),meshes=[];
+ source.updateMatrixWorld(true);
+ source.traverse(o=>{if(o.isMesh&&o.name.startsWith(prefix+'/'))meshes.push(o)});
+ if(!meshes.length)source.traverse(o=>{if(o.isMesh&&o.name===prefix)meshes.push(o)});
+ for(const mesh of meshes){const clone=mesh.clone();clone.geometry=mesh.geometry;clone.material=Array.isArray(mesh.material)?mesh.material.map(m=>m.clone()):mesh.material.clone();clone.matrix.copy(mesh.matrixWorld);clone.matrixAutoUpdate=false;group.add(clone)}
+ const bounds=new THREE.Box3().setFromObject(group),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
+ const largest=Math.max(size.x,size.y,size.z)||1,scale=3.15/largest;
+ group.scale.setScalar(scale);group.position.set(-center.x*scale,-center.y*scale,-center.z*scale);
+ return group;
+}
+function showModel(index){
+ if(!modelReady)return;
+ if(activeModel){turntable.remove(activeModel);activeModel=null}
+ const next=models.get(names[index]);if(!next)return;
+ activeModel=next.clone(true);turntable.add(activeModel);
+}
+const loader=new GLTFLoader();
+loader.load('./mm-icons.glb',gltf=>{
+ for(const name of names){const m=buildModel(gltf.scene,name);if(m.children.length)models.set(name,m)}
+ modelReady=true;coin.classList.remove('loading');showModel(0);
+ if(!models.size)document.getElementById('stageMeta').textContent='مدل سه‌بعدی پیدا نشد';
+},undefined,error=>{console.error('GLB load failed',error);document.getElementById('stageMeta').textContent='بارگذاری مدل سه‌بعدی ناموفق بود'});
+function resize(){const w=canvas.clientWidth||340,h=canvas.clientHeight||340;renderer.setSize(w,h,false);camera.left=-2.05;camera.right=2.05;camera.top=2.05;camera.bottom=-2.05;camera.updateProjectionMatrix()}
+if('ResizeObserver'in window)new ResizeObserver(resize).observe(canvas);window.addEventListener('resize',resize);resize();
+function animate(){requestAnimationFrame(animate);if(activeModel)turntable.rotation.y+=.006;renderer.render(scene,camera)}animate();
+window.addEventListener('mm-stage-change',e=>showModel(e.detail));
+</script>
 <script>
-const countEl=document.getElementById('count'),coin=document.getElementById('coin'),coinArt=document.getElementById('coinArt'),stageLabel=document.getElementById('stageLabel'),stageMeta=document.getElementById('stageMeta'),stageFill=document.getElementById('stageFill'),tapPop=document.getElementById('tapPop');
+const countEl=document.getElementById('count'),coin=document.getElementById('coin'),stageLabel=document.getElementById('stageLabel'),stageMeta=document.getElementById('stageMeta'),stageFill=document.getElementById('stageFill'),tapPop=document.getElementById('tapPop');
 let coins=0;try{coins=Number(localStorage.getItem('mm_clicker_coins')||0);if(!Number.isFinite(coins)||coins<0)coins=0}catch(e){}
 const fmt=n=>new Intl.NumberFormat('en-US').format(n),fmtFa=n=>new Intl.NumberFormat('fa-IR').format(n);
 const stages=[
-{label:'سکه',glow:'#ffd34d'},
-{label:'دسته سکه',glow:'#ffcf55'},
-{label:'جواهر',glow:'#b8c5d6'},
-{label:'جواهر کمیاب',glow:'#45a9ff'},
-{label:'جواهر حماسی',glow:'#a76bff'},
-{label:'جواهر افسانه‌ای',glow:'#e6a3ff'},
-{label:'زمرد',glow:'#4be08b'},
-{label:'شمش طلا',glow:'#ffc247'},
-{label:'دسته اسکناس',glow:'#ffe08a'},
-{label:'کیسه سکه',glow:'#dca83e'},
-{label:'چیپ اعتباری',glow:'#78c8ff'},
-{label:'یاقوت',glow:'#ff5b73'},
-{label:'مروارید',glow:'#fff1ce'},
-{label:'توکن',glow:'#a78bfa'},
-{label:'جام قهرمانی',glow:'#ffd34d'},
-{label:'تاج طلا',glow:'#ffb72e'},
-{label:'صندوق',glow:'#aeb8c7'},
-{label:'صندوق کمیاب',glow:'#4aa8ff'},
-{label:'صندوق حماسی',glow:'#a76bff'},
-{label:'صندوق افسانه‌ای',glow:'#ffca3a'}
-];
+{label:'سکه',glow:'#ffd34d'},{label:'دسته سکه',glow:'#ffcf55'},{label:'جواهر',glow:'#b8c5d6'},{label:'جواهر کمیاب',glow:'#45a9ff'},{label:'جواهر حماسی',glow:'#a76bff'},{label:'جواهر افسانه‌ای',glow:'#e6a3ff'},{label:'زمرد',glow:'#4be08b'},{label:'شمش طلا',glow:'#ffc247'},{label:'دسته اسکناس',glow:'#ffe08a'},{label:'کیسه سکه',glow:'#dca83e'},{label:'چیپ اعتباری',glow:'#78c8ff'},{label:'یاقوت',glow:'#ff5b73'},{label:'مروارید',glow:'#fff1ce'},{label:'توکن',glow:'#a78bfa'},{label:'جام قهرمانی',glow:'#ffd34d'},{label:'تاج طلا',glow:'#ffb72e'},{label:'صندوق',glow:'#aeb8c7'},{label:'صندوق کمیاب',glow:'#4aa8ff'},{label:'صندوق حماسی',glow:'#a76bff'},{label:'صندوق افسانه‌ای',glow:'#ffca3a'}];
 const thresholds=[0,500,1000,2000,4000];while(thresholds.length<20)thresholds.push(thresholds[thresholds.length-1]*2);
 let currentStage=-1;
 function render(){
- countEl.textContent=fmt(coins);
- let index=0;for(let i=1;i<20;i++){if(coins>=thresholds[i])index=i;else break}
- if(index!==currentStage){
-  currentStage=index;
-  const col=index%5,row=Math.floor(index/5);
-  coinArt.style.backgroundPosition=(col*25)+'% '+(row*(100/3))+'%';
-  coin.style.setProperty('--glow',stages[index].glow);
-  coinArt.classList.remove('stage-change');void coinArt.offsetWidth;coinArt.classList.add('stage-change');
-  coin.setAttribute('aria-label','دریافت سکه؛ '+stages[index].label);
- }
+ countEl.textContent=fmt(coins);let index=0;for(let i=1;i<20;i++){if(coins>=thresholds[i])index=i;else break}
+ if(index!==currentStage){currentStage=index;coin.style.setProperty('--glow',stages[index].glow);coin.setAttribute('aria-label','دریافت سکه؛ '+stages[index].label);window.dispatchEvent(new CustomEvent('mm-stage-change',{detail:index}))}
  stageLabel.textContent=stages[index].label;
- if(index===19)stageMeta.textContent='مرحلهٔ نهایی؛ هر ۲۰ آیکون را باز کردی!';
+ if(index===19)stageMeta.textContent='مرحلهٔ نهایی؛ هر ۲۰ مدل سه‌بعدی را باز کردی!';
  else stageMeta.textContent='مرحله '+fmtFa(index+1)+' از ۲۰  •  مرحلهٔ بعد: '+fmtFa(thresholds[index+1])+' سکه';
- const progress=index===19?100:Math.max(0,Math.min(100,((coins-thresholds[index])/(thresholds[index+1]-thresholds[index]))*100));
- stageFill.style.width=progress+'%';
+ stageFill.style.width=(index===19?100:Math.max(0,Math.min(100,((coins-thresholds[index])/(thresholds[index+1]-thresholds[index]))*100)))+'%';
 }
 function sound(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C(),o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(780,c.currentTime);o.frequency.exponentialRampToValueAtTime(420,c.currentTime+.075);g.gain.setValueAtTime(.12,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.09);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.1);o.onended=()=>c.close()}catch(e){}}
 coin.addEventListener('click',()=>{coins++;render();try{localStorage.setItem('mm_clicker_coins',String(coins))}catch(e){}tapPop.classList.remove('show');void tapPop.offsetWidth;tapPop.classList.add('show');sound()});
