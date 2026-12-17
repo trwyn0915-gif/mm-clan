@@ -15,7 +15,7 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 .coin.loading #coinCanvas{opacity:.15}
 .tap-pop{position:absolute;z-index:3;left:0;top:0;opacity:0;pointer-events:none;color:#FFD34D;font-size:25px;font-weight:900;white-space:nowrap;text-shadow:0 2px 9px rgba(0,0,0,.3);transform:translate(-50%,0)}
 .tap-pop.show{animation:tapFloat 1.5s linear}
-.stage-track{position:absolute;top:18px;left:16px;right:16px;width:auto;max-width:680px;height:28px;margin:0 auto;padding:6px;border:2px solid #626b72;border-radius:20px;overflow:hidden;background:#343a40;box-shadow:0 5px 18px rgba(0,0,0,.16);box-sizing:border-box}
+.stage-track{position:fixed;top:18px;left:16px;right:16px;width:auto;max-width:680px;height:28px;margin:0 auto;padding:6px;border:2px solid #626b72;border-radius:20px;overflow:hidden;background:#343a40;box-shadow:0 5px 18px rgba(0,0,0,.16);box-sizing:border-box;z-index:9400}
 .stage-track span{display:block;width:0;height:100%;border-radius:20px;background:var(--glow,#ffd34d);transition:width .25s ease,background .25s ease}
 @keyframes tapFloat{0%{opacity:0;transform:translate(-50%,0) scale(.8)}15%{opacity:1}55%{opacity:1}100%{opacity:0;transform:translate(-50%,-125px) scale(1.15)}}
 @media(prefers-reduced-motion:reduce){#coinCanvas,.stage-track span{transition:none}.tap-pop.show{animation:none;opacity:1}}
@@ -49,9 +49,9 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 .mm-page{display:none}
 .mm-page.page-active{display:flex}
 #mmClickerPage{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
-#mmUpgradeOverlay,#mmGiftPage,#mmDepositPage,#mmLeaderboardPage{position:fixed;inset:0;z-index:20;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:0 0 calc(112px + env(safe-area-inset-bottom));background:#00B7E0;direction:rtl}
+#mmUpgradeOverlay,#mmGiftPage,#mmDepositPage,#mmLeaderboardPage{position:fixed;inset:0;z-index:20;display:none;align-items:flex-start;justify-content:center;overflow:hidden;padding:0 0 calc(112px + env(safe-area-inset-bottom));background:#00B7E0;direction:rtl}
 #mmUpgradeOverlay.page-active,#mmGiftPage.page-active,#mmDepositPage.page-active,#mmLeaderboardPage.page-active{display:flex}
-#mmUpgradeOverlay .mm-upgrade-panel{width:100%;max-width:none;max-height:none;min-height:100%;margin:0;border:0;border-radius:0;background:#00B7E0;color:#fff;box-shadow:none}#mmUpgradeOverlay .mm-upgrade-head{background:#00B7E0;color:#fff;padding:22px 18px 14px}#mmUpgradeOverlay #mmUpgradeSummary{color:#e8faff}#mmUpgradeOverlay #mmUpgradeNotice{color:#fff}#mmUpgradeOverlay #mmUpgradeList{background:#00B7E0;padding:10px 14px 18px}
+#mmUpgradeOverlay .mm-upgrade-panel{width:100%;max-width:none;max-height:none;min-height:100%;margin:0;border:0;border-radius:0;background:#00B7E0;color:#fff;box-shadow:none}#mmUpgradeOverlay .mm-upgrade-head{background:#00B7E0;color:#fff;padding:22px 18px 14px}#mmUpgradeOverlay #mmUpgradeSummary{color:#e8faff}#mmUpgradeOverlay #mmUpgradeNotice{color:#fff}#mmUpgradeOverlay .mm-upgrade-panel{height:100%;min-height:0}#mmUpgradeOverlay #mmUpgradeSummary{padding:0 14px 6px;font-size:11px;line-height:1.5}#mmUpgradeOverlay #mmUpgradeNotice{min-height:0;padding:0 12px 4px;font-size:11px}#mmUpgradeOverlay #mmUpgradeList{flex:1;min-height:0;overflow:hidden;background:#00B7E0;padding:5px 9px 8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:6px}#mmUpgradeOverlay .mm-upgrade-item{min-width:0;min-height:0;padding:7px;border:1px solid rgba(255,255,255,.55);border-radius:12px;background:#eafaff;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:4px;color:#31515d}#mmUpgradeOverlay .mm-upgrade-symbol{display:none}#mmUpgradeOverlay .mm-upgrade-info{flex:1;display:flex;flex-direction:column;justify-content:center;gap:5px}#mmUpgradeOverlay .mm-upgrade-info strong{margin:0;text-align:center;font-size:clamp(10px,2.8vw,13px);line-height:1.35;color:#31515d}#mmUpgradeOverlay .mm-upgrade-info span{display:none}#mmUpgradeOverlay .mm-upgrade-levelbar{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;width:100%;height:6px}#mmUpgradeOverlay .mm-upgrade-levelbar span{display:block;border-radius:5px;background:#aab9c0}#mmUpgradeOverlay .mm-upgrade-levelbar span.filled{background:#0799ed}#mmUpgradeOverlay .mm-upgrade-buy{width:100%;min-width:0;padding:6px 3px;border-radius:8px;background:#9aadb5;color:#fff;font-size:clamp(9px,2.5vw,11px);line-height:1.3}#mmUpgradeOverlay .mm-upgrade-buy.affordable{background:#0799ed}#mmUpgradeOverlay .mm-upgrade-buy:disabled{opacity:1;background:#9aadb5}#mmUpgradeOverlay .mm-upgrade-buy.maxed{background:#55717b}
 .mm-coming-panel{width:100%;min-height:210px;margin:auto 0;padding:28px 20px;border:0;border-radius:0;background:transparent;color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
 .mm-coming-panel h2{margin:0;font-size:22px}
 .mm-coming-panel p{margin:0;color:#d8e8ef;font-size:14px;line-height:1.9}
@@ -88,8 +88,9 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 <script>
 (()=>{const splash=document.getElementById('mmSplash');if(!splash)return;const shapes=[...splash.querySelectorAll('path')];let index=0;const interval=window.setInterval(()=>{const previous=shapes[index];previous.classList.remove('active');window.setTimeout(()=>{index=(index+1)%shapes.length;shapes[index].classList.add('active')},320)},1000);window.setTimeout(()=>{window.clearInterval(interval);splash.classList.add('mmSplashHidden');window.dispatchEvent(new Event('mm-splash-hidden'));window.setTimeout(()=>{splash.remove()},350)},7000)})();
 </script>
+<div class="stage-track"><span id="stageFill"></span></div>
 <main class="game mm-page page-active" id="mmClickerPage">
-<div class="stage-track"><span id="stageFill"></span></div><section class="balance"><div class="count" id="count"></div></section>
+<section class="balance"><div class="count" id="count"></div></section>
 <div class="coin-wrap"><button class="coin loading" id="coin" aria-label="دریافت سکه" disabled><canvas id="coinCanvas"></canvas></button></div>
 
 </main>
@@ -278,19 +279,18 @@ function renderUpgradeShop(){
  upgradeList.replaceChildren();
  for(const item of upgradeState.upgrades||[]){
   const card=document.createElement('article');card.className='mm-upgrade-item';
-  const symbol=document.createElement('div');symbol.className='mm-upgrade-symbol';symbol.textContent='✦';
   const info=document.createElement('div');info.className='mm-upgrade-info';
   const name=document.createElement('strong');name.textContent=item.name;
-  const desc=document.createElement('span');desc.textContent=item.description;
-  const level=document.createElement('span');level.textContent='سطح: '+fmtFa(Number(item.level||0))+' از ۱۰';
-  const price=document.createElement('span');price.textContent=Number(item.level)>=10?'تمام سطوح تکمیل شده':'قیمت سطح بعد: '+fmtFa(Number(item.price))+' سکه';
-  info.append(name,desc,level,price);
+  const levelBar=document.createElement('div');levelBar.className='mm-upgrade-levelbar';levelBar.setAttribute('aria-label','سطح '+Number(item.level||0)+' از ۱۰');
+  for(let i=0;i<10;i++){const segment=document.createElement('span');if(i<Number(item.level||0))segment.classList.add('filled');levelBar.append(segment);}
+  info.append(name,levelBar);
   const button=document.createElement('button');button.type='button';button.className='mm-upgrade-buy';
-  const maxed=Number(item.level)>=10,pendingClicks=inFlightRequestIds.length+pendingRequestIds.length,serverAffordable=Number(upgradeState.balance)>=Number(item.price),estimatedAffordable=Number(upgradeState.balance)+pendingClicks*clickReward>=Number(item.price);
-  button.textContent=maxed?'تکمیل شد':(serverAffordable?'ارتقای سطح '+fmtFa(Number(item.level||0)+1):(estimatedAffordable&&pendingClicks?'در حال ثبت سکه‌ها...':'سکه کافی نیست'));
+  const maxed=Number(item.level)>=10,pendingClicks=inFlightRequestIds.length+pendingRequestIds.length,serverAffordable=Number(upgradeState.balance)>=Number(item.price);
+  button.textContent=maxed?'تکمیل شد':fmtFa(Number(item.price))+' سکه';
   button.disabled=maxed||!serverAffordable||pendingClicks>0||batchInFlight||buyingUpgrade;
+  if(maxed)button.classList.add('maxed');else if(serverAffordable)button.classList.add('affordable');
   if(!maxed&&serverAffordable&&!pendingClicks&&!batchInFlight)button.addEventListener('click',()=>buyUpgrade(item.key,button));
-  card.append(symbol,info,button);upgradeList.append(card);
+  card.append(info,button);upgradeList.append(card);
  }
 }
 async function refreshUpgradeState(){
