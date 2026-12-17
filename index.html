@@ -70,6 +70,25 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 #mmSplash svg{width:84px;height:84px;overflow:visible;transform:translateY(-24px)}
 #mmSplash path{fill:#fff;opacity:0;transform-origin:50% 50%;transform:scale(.86) rotate(-8deg);transition:opacity .28s ease-in-out,transform .34s cubic-bezier(.2,.75,.25,1)}
 #mmSplash path.active{opacity:1;transform:scale(1) rotate(0deg)}
+
+/* MM upgrade shop refinement */
+#mmUpgradeOverlay .mm-upgrade-head{display:none!important}
+#mmUpgradeOverlay #mmUpgradeSummary{display:none!important}
+#mmUpgradeOverlay #mmUpgradeNotice{min-height:0;margin:0;padding:0;font-size:10px;line-height:1.2}
+#mmUpgradeOverlay #mmUpgradeList{padding-top:58px;padding-bottom:8px;grid-template-rows:repeat(5,minmax(84px,104px))}
+#mmUpgradeOverlay .mm-upgrade-item{justify-content:space-between;gap:4px;padding:7px 6px 0}
+#mmUpgradeOverlay .mm-upgrade-info{flex:1 1 auto;min-height:0;gap:3px;justify-content:flex-start}
+#mmUpgradeOverlay .mm-upgrade-info strong{font-size:clamp(11px,3vw,14px);font-weight:900;line-height:1.2}
+#mmUpgradeOverlay .mm-upgrade-info .mm-upgrade-description{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;color:#52717e;font-size:clamp(8px,2.25vw,10px);font-weight:600;line-height:1.25;text-align:center;min-height:2.5em}
+#mmUpgradeOverlay .mm-upgrade-levelbar{margin-top:auto;height:7px;flex:0 0 7px}
+#mmUpgradeOverlay .mm-upgrade-buy{flex:0 0 auto;margin-top:3px;margin-bottom:0;height:32px;padding:5px 3px;font-size:clamp(10px,2.7vw,12px);font-weight:900;letter-spacing:.2px}
+#mmUpgradeOverlay .mm-upgrade-buy.affordable{background:#16a34a!important}
+#mmUpgradeOverlay .mm-upgrade-buy.unaffordable{background:#dc2626!important}
+#mmUpgradeOverlay .mm-upgrade-buy:disabled.unaffordable{background:#dc2626!important;opacity:1}
+#mmUpgradeOverlay .mm-upgrade-buy.maxed,#mmUpgradeOverlay .mm-upgrade-buy:disabled:not(.unaffordable):not(.affordable){background:#84979e!important}
+.mm-nav-item{font-weight:800}
+.mm-nav-item span{font-size:clamp(11px,3.1vw,16px);font-weight:800;letter-spacing:.1px}
+@media(max-width:380px){.mm-nav-item span{font-size:clamp(11px,3vw,13px)}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -281,14 +300,15 @@ function renderUpgradeShop(){
   const card=document.createElement('article');card.className='mm-upgrade-item';
   const info=document.createElement('div');info.className='mm-upgrade-info';
   const name=document.createElement('strong');name.textContent=item.name;
+  const description=document.createElement('span');description.className='mm-upgrade-description';description.textContent=item.description||'';
   const levelBar=document.createElement('div');levelBar.className='mm-upgrade-levelbar';levelBar.setAttribute('aria-label','سطح '+Number(item.level||0)+' از ۱۰');
   for(let i=0;i<10;i++){const segment=document.createElement('span');if(i<Number(item.level||0))segment.classList.add('filled');levelBar.append(segment);}
-  info.append(name,levelBar);
+  info.append(name,description,levelBar);
   const button=document.createElement('button');button.type='button';button.className='mm-upgrade-buy';
   const maxed=Number(item.level)>=10,pendingClicks=inFlightRequestIds.length+pendingRequestIds.length,serverAffordable=Number(upgradeState.balance)>=Number(item.price);
-  button.textContent=maxed?'تکمیل شد':fmtFa(Number(item.price))+' سکه';
+  button.textContent=maxed?'تکمیل شد':fmt(Number(item.price));
   button.disabled=maxed||!serverAffordable||pendingClicks>0||batchInFlight||buyingUpgrade;
-  if(maxed)button.classList.add('maxed');else if(serverAffordable)button.classList.add('affordable');
+  if(maxed)button.classList.add('maxed');else if(serverAffordable)button.classList.add('affordable');else button.classList.add('unaffordable');
   if(!maxed&&serverAffordable&&!pendingClicks&&!batchInFlight)button.addEventListener('click',()=>buyUpgrade(item.key,button));
   card.append(info,button);upgradeList.append(card);
  }
