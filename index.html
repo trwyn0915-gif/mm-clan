@@ -56,7 +56,11 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
-<body><div id="mmSplash" aria-hidden="true">
+<body><audio id="mmBackgroundMusic" autoplay loop preload="auto" playsinline><source src="https://d2ol7oe51mr4n9.cloudfront.net/user_3K50FCJs1msSTbBAWUvYyhaT9CO/4791f89d-7c5d-4413-aa3e-14dfe744b3df.mp3" type="audio/mpeg"></audio>
+<script>
+(()=>{const audio=document.getElementById('mmBackgroundMusic');if(!audio)return;audio.volume=0.32;audio.loop=true;const attempt=()=>{if(audio.paused)audio.play().catch(()=>{});};attempt();window.addEventListener('pageshow',attempt);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')attempt();});})();
+</script>
+<div id="mmSplash" aria-hidden="true">
  <svg viewBox="0 0 100 100">
   <path class="active" d="M50 7 C73 7 93 25 93 50 C93 75 73 93 50 93 C27 93 7 75 7 50 C7 25 27 7 50 7Z"/>
   <path d="M29 8 Q8 8 8 29 L8 71 Q8 92 29 92 L71 92 Q92 92 92 71 L92 29 Q92 8 71 8Z"/>
