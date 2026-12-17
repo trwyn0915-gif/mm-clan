@@ -45,8 +45,6 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 .mm-nav-item{min-width:0;height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:0;border-radius:22px;background:transparent;color:#d8dadd;font:500 clamp(10px,2.8vw,15px) Tahoma,Arial,sans-serif;white-space:nowrap;cursor:pointer}
 .mm-nav-item svg{width:30px;height:30px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .mm-nav-item.active{background:#159B15;color:#fff}
-#mmSoundToggle{position:fixed;top:44px;right:18px;z-index:9401;width:36px;height:30px;padding:0;border:1px solid rgba(255,255,255,.55);border-radius:11px;background:#343a40;color:#fff;font:16px Tahoma,Arial,sans-serif;cursor:pointer}
-#mmSoundToggle[aria-pressed="false"]{opacity:.65}
 
 .mm-nav-item:disabled{opacity:.6}
 .mm-page{display:none}
@@ -126,7 +124,6 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 (()=>{const splash=document.getElementById('mmSplash');if(!splash)return;const shapes=[...splash.querySelectorAll('path')];let index=0;const interval=window.setInterval(()=>{const previous=shapes[index];previous.classList.remove('active');window.setTimeout(()=>{index=(index+1)%shapes.length;shapes[index].classList.add('active')},320)},1000);window.setTimeout(()=>{window.clearInterval(interval);splash.classList.add('mmSplashHidden');window.dispatchEvent(new Event('mm-splash-hidden'));window.setTimeout(()=>{splash.remove()},350)},7000)})();
 </script>
 <div class="stage-track"><span id="stageFill"></span></div>
-<button id="mmSoundToggle" type="button" aria-label="خاموش کردن صدا" aria-pressed="true">🔊</button>
 <main class="game mm-page page-active" id="mmClickerPage">
 <section class="balance"><div class="count" id="count"></div></section>
 <div class="coin-wrap"><button class="coin loading" id="coin" aria-label="دریافت سکه" disabled><canvas id="coinCanvas"></canvas></button></div>
@@ -161,7 +158,7 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const canvas=document.getElementById('coinCanvas'),coin=document.getElementById('coin'),backgroundMusic=document.getElementById('mmBackgroundMusic');
-if(backgroundMusic){backgroundMusic.volume=0.32;backgroundMusic.loop=true;}
+if(backgroundMusic){backgroundMusic.volume=0.45;backgroundMusic.loop=true;}
 const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(360,360,false);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;
 const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-2.05,2.05,2.05,-2.05,.1,100);camera.position.set(0,0,8);camera.lookAt(0,0,0);
@@ -373,22 +370,15 @@ async function buyUpgrade(key,button){
  }
 }
 
-const soundToggle=document.getElementById('mmSoundToggle');
-let uiAudioContext=null,uiSoundsMuted=false;
-try{uiSoundsMuted=localStorage.getItem('mm_ui_sounds_muted_v1')==='1'}catch(e){}
-function syncSoundToggle(){if(!soundToggle)return;soundToggle.textContent=uiSoundsMuted?'🔇':'🔊';soundToggle.setAttribute('aria-pressed',String(!uiSoundsMuted));soundToggle.setAttribute('aria-label',uiSoundsMuted?'روشن کردن صدا':'خاموش کردن صدا');}
-syncSoundToggle();
-soundToggle?.addEventListener('click',()=>{uiSoundsMuted=!uiSoundsMuted;try{localStorage.setItem('mm_ui_sounds_muted_v1',uiSoundsMuted?'1':'0')}catch(e){}syncSoundToggle();if(!uiSoundsMuted)playUiClickSound()});
+let uiAudioContext=null;
 function getUiAudioContext(){const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return null;if(!uiAudioContext)uiAudioContext=new Audio();if(uiAudioContext.state==='suspended')uiAudioContext.resume().catch(()=>{});return uiAudioContext}
 function playUiClickSound(){
- if(uiSoundsMuted)return;
- try{const c=getUiAudioContext();if(!c)return;const t=c.currentTime,master=c.createGain();master.gain.setValueAtTime(.0001,t);master.gain.exponentialRampToValueAtTime(.055,t+.008);master.gain.exponentialRampToValueAtTime(.0001,t+.105);master.connect(c.destination);
- const osc=c.createOscillator();osc.type='triangle';osc.frequency.setValueAtTime(1120,t);osc.frequency.exponentialRampToValueAtTime(760,t+.075);const tone=c.createGain();tone.gain.setValueAtTime(.7,t);tone.connect(master);osc.connect(tone);osc.start(t);osc.stop(t+.12);window.setTimeout(()=>{master.disconnect();tone.disconnect()},220);
+ try{const c=getUiAudioContext();if(!c)return;const t=c.currentTime,master=c.createGain();master.gain.setValueAtTime(.0001,t);master.gain.exponentialRampToValueAtTime(.16,t+.008);master.gain.exponentialRampToValueAtTime(.0001,t+.14);master.connect(c.destination);
+ const osc=c.createOscillator();osc.type='triangle';osc.frequency.setValueAtTime(1120,t);osc.frequency.exponentialRampToValueAtTime(760,t+.075);const tone=c.createGain();tone.gain.setValueAtTime(.85,t);tone.connect(master);osc.connect(tone);osc.start(t);osc.stop(t+.15);window.setTimeout(()=>{master.disconnect();tone.disconnect()},250);
  }catch(e){console.warn('UI click sound unavailable',e)}
 }
 function playStageSound(){
- if(uiSoundsMuted)return;
- try{const c=getUiAudioContext();if(!c)return;const t=c.currentTime,master=c.createGain();master.gain.setValueAtTime(.0001,t);master.gain.linearRampToValueAtTime(.12,t+.035);master.gain.exponentialRampToValueAtTime(.0001,t+1.05);master.connect(c.destination);
+ try{const c=getUiAudioContext();if(!c)return;const t=c.currentTime,master=c.createGain();master.gain.setValueAtTime(.0001,t);master.gain.linearRampToValueAtTime(.24,t+.035);master.gain.exponentialRampToValueAtTime(.0001,t+1.05);master.connect(c.destination);
  [659.25,830.61,987.77,1318.51].forEach((frequency,i)=>{const start=t+i*.13,osc=c.createOscillator(),env=c.createGain();osc.type='sine';osc.frequency.setValueAtTime(frequency,start);env.gain.setValueAtTime(.0001,start);env.gain.linearRampToValueAtTime(i===3?.48:.3,start+.025);env.gain.exponentialRampToValueAtTime(.0001,start+.48);osc.connect(env);env.connect(master);osc.start(start);osc.stop(start+.5)});
  const sparkle=c.createOscillator(),sparkleGain=c.createGain();sparkle.type='sine';sparkle.frequency.setValueAtTime(2637,t+.48);sparkleGain.gain.setValueAtTime(.0001,t+.48);sparkleGain.gain.linearRampToValueAtTime(.22,t+.5);sparkleGain.gain.exponentialRampToValueAtTime(.0001,t+.95);sparkle.connect(sparkleGain);sparkleGain.connect(master);sparkle.start(t+.48);sparkle.stop(t+1);
  window.setTimeout(()=>master.disconnect(),1300);
@@ -423,7 +413,7 @@ function sound(){
   if(index===lastCrystalSound)index=(index+1+Math.floor(Math.random()*(crystalSounds.length-1)))%crystalSounds.length;
   lastCrystalSound=index;
   const preset=crystalSounds[index],now=c.currentTime,duration=.24;
-  const master=c.createGain();master.gain.setValueAtTime(preset.level*.105,now);master.connect(c.destination);
+  const master=c.createGain();master.gain.setValueAtTime(preset.level*.22,now);master.connect(c.destination);
   const partials=[[preset.freq,1],[preset.freq*2.71,.30],[preset.freq*4.13,.14],[preset.freq*6.2,.025]];
   if(preset.second)partials.push([preset.second,.22]);
   for(const [frequency,volume] of partials){
