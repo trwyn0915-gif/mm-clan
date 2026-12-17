@@ -79,8 +79,10 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 #mmUpgradeOverlay .mm-upgrade-item{justify-content:space-between;gap:4px;padding:7px 6px 0}
 #mmUpgradeOverlay .mm-upgrade-item{transform:translateY(2px)}
 #mmUpgradeOverlay .mm-upgrade-info{flex:1 1 auto;min-height:0;gap:3px;justify-content:flex-start}
-#mmUpgradeOverlay .mm-upgrade-info strong{font-size:clamp(11px,3vw,14px);font-weight:900;line-height:1.2}
-#mmUpgradeOverlay .mm-upgrade-info .mm-upgrade-description{display:block;overflow:visible;white-space:nowrap;color:#52717e;font-size:calc(clamp(8px,2.25vw,10px) + 3px);font-weight:600;line-height:1.25;text-align:center;min-height:1.25em;transform:translateY(5px)}
+#mmUpgradeOverlay .mm-upgrade-info strong{font-size:calc(clamp(11px,3vw,14px) + 4px);font-weight:900;line-height:1.2}
+#mmUpgradeOverlay .mm-upgrade-info .mm-upgrade-description{display:block;overflow:visible;white-space:nowrap;color:#52717e;font-size:calc(clamp(8px,2.25vw,10px) + 3px);font-weight:600;line-height:1.25;text-align:center;min-height:1.25em;transform:translateY(4px)}
+#mmUpgradeOverlay .mm-upgrade-item.mm-upgrade-core .mm-upgrade-description{font-size:calc(clamp(8px,2.25vw,10px) + 2px)}
+#mmUpgradeOverlay .mm-upgrade-item.mm-upgrade-eternal .mm-upgrade-description{font-size:calc(clamp(8px,2.25vw,10px) + 1px)}
 #mmUpgradeOverlay .mm-upgrade-levelbar{margin-top:auto;height:7px;flex:0 0 7px}
 #mmUpgradeOverlay .mm-upgrade-buy{flex:0 0 auto;margin-top:3px;margin-bottom:0;height:32px;padding:5px 3px;font-size:clamp(10px,2.7vw,12px);font-weight:900;letter-spacing:.2px}
 #mmUpgradeOverlay .mm-upgrade-buy.affordable{background:#16a34a!important}
@@ -305,6 +307,8 @@ function renderUpgradeShop(){
   const card=document.createElement('article');card.className='mm-upgrade-item';
   const info=document.createElement('div');info.className='mm-upgrade-info';
   const name=document.createElement('strong');name.textContent=item.name;
+  if(item.name==='هسته MM')card.classList.add('mm-upgrade-core');
+  if(item.name==='پروتکل ابدی')card.classList.add('mm-upgrade-eternal');
   const description=document.createElement('span');description.className='mm-upgrade-description';description.textContent=item.description||'';
   const levelBar=document.createElement('div');levelBar.className='mm-upgrade-levelbar';levelBar.setAttribute('aria-label','سطح '+Number(item.level||0)+' از ۱۰');
   for(let i=0;i<10;i++){const segment=document.createElement('span');if(i<Number(item.level||0))segment.classList.add('filled');levelBar.append(segment);}
