@@ -221,13 +221,14 @@ function renderUpgradeShop(){
   const info=document.createElement('div');info.className='mm-upgrade-info';
   const name=document.createElement('strong');name.textContent=item.name;
   const desc=document.createElement('span');desc.textContent=item.description;
-  const price=document.createElement('span');price.textContent='قیمت ثابت: '+fmtFa(Number(item.price))+' سکه';
-  info.append(name,desc,price);
+  const level=document.createElement('span');level.textContent='سطح: '+fmtFa(Number(item.level||0))+' از ۱۰';
+  const price=document.createElement('span');price.textContent=Number(item.level)>=10?'تمام سطوح تکمیل شده':'قیمت سطح بعد: '+fmtFa(Number(item.price))+' سکه';
+  info.append(name,desc,level,price);
   const button=document.createElement('button');button.type='button';button.className='mm-upgrade-buy';
-  const owned=Boolean(item.purchased),affordable=Number(upgradeState.balance)>=Number(item.price);
-  button.textContent=owned?'خریداری شد':(affordable?'خرید':'سکه کافی نیست');
-  button.disabled=owned||!affordable||buyingUpgrade;
-  if(!owned&&affordable)button.addEventListener('click',()=>buyUpgrade(item.key,button));
+  const maxed=Number(item.level)>=10,affordable=Number(upgradeState.balance)>=Number(item.price);
+  button.textContent=maxed?'تکمیل شد':(affordable?'ارتقای سطح '+fmtFa(Number(item.level||0)+1):'سکه کافی نیست');
+  button.disabled=maxed||!affordable||buyingUpgrade;
+  if(!maxed&&affordable)button.addEventListener('click',()=>buyUpgrade(item.key,button));
   card.append(symbol,info,button);upgradeList.append(card);
  }
 }
