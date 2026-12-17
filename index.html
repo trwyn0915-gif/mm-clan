@@ -49,10 +49,10 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 .mm-page{display:none}
 .mm-page.page-active{display:flex}
 #mmClickerPage{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
-#mmUpgradeOverlay,#mmGiftPage,#mmDepositPage,#mmLeaderboardPage{position:fixed;inset:0;z-index:20;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:22px 12px calc(112px + env(safe-area-inset-bottom));background:#00B7E0;direction:rtl}
+#mmUpgradeOverlay,#mmGiftPage,#mmDepositPage,#mmLeaderboardPage{position:fixed;inset:0;z-index:20;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:0 0 calc(112px + env(safe-area-inset-bottom));background:#00B7E0;direction:rtl}
 #mmUpgradeOverlay.page-active,#mmGiftPage.page-active,#mmDepositPage.page-active,#mmLeaderboardPage.page-active{display:flex}
-#mmUpgradeOverlay .mm-upgrade-panel{width:min(100%,620px);max-height:100%;margin:auto 0}
-.mm-coming-panel{width:min(100%,620px);min-height:210px;margin:auto 0;padding:28px 20px;border:1px solid rgba(255,255,255,.45);border-radius:24px;background:rgba(0,0,0,.88);color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+#mmUpgradeOverlay .mm-upgrade-panel{width:100%;max-width:none;max-height:none;min-height:100%;margin:0;border:0;border-radius:0;background:#00B7E0;color:#fff;box-shadow:none}#mmUpgradeOverlay .mm-upgrade-head{background:#00B7E0;color:#fff;padding:22px 18px 14px}#mmUpgradeOverlay #mmUpgradeSummary{color:#e8faff}#mmUpgradeOverlay #mmUpgradeNotice{color:#fff}#mmUpgradeOverlay #mmUpgradeList{background:#00B7E0;padding:10px 14px 18px}
+.mm-coming-panel{width:100%;min-height:210px;margin:auto 0;padding:28px 20px;border:0;border-radius:0;background:transparent;color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
 .mm-coming-panel h2{margin:0;font-size:22px}
 .mm-coming-panel p{margin:0;color:#d8e8ef;font-size:14px;line-height:1.9}
 @media(max-width:380px){.mm-bottom-nav{left:7px;right:7px;padding:5px;min-height:80px}.mm-nav-item{height:66px;border-radius:18px}.mm-nav-item svg{width:26px;height:26px}.mm-nav-item span{font-size:10px}}
@@ -105,8 +105,8 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 <section id="mmDepositPage" class="mm-page" aria-labelledby="mmDepositTitle"><div class="mm-coming-panel"><h2 id="mmDepositTitle">واریز سکه</h2><p>بخش واریز سکه در مرحله بعد تکمیل می‌شود.</p></div></section>
 <section id="mmLeaderboardPage" class="mm-page" aria-labelledby="mmLeaderboardTitle"><div class="mm-coming-panel"><h2 id="mmLeaderboardTitle">لیدربرد</h2><p>بخش لیدربرد در مرحله بعد تکمیل می‌شود.</p></div></section>
 <nav class="mm-bottom-nav" aria-label="منوی اصلی کلیکر">
- <button class="mm-nav-item" type="button" data-page="upgrade"><svg viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M5 20h14"/></svg><span>ارتقا</span></button>
  <button class="mm-nav-item" type="button" data-page="gift"><svg viewBox="0 0 24 24"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 7v14M12 7H7.5a2.5 2.5 0 1 1 2.5-2.5V7Zm0 0h4.5A2.5 2.5 0 1 0 14 4.5V7Z"/></svg><span>کد هدیه</span></button>
+ <button class="mm-nav-item" type="button" data-page="upgrade"><svg viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M5 20h14"/></svg><span>ارتقا</span></button>
  <button class="mm-nav-item active" type="button" data-page="clicker"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10m-5-5h10"/></svg><span>کلیکر</span></button>
  <button class="mm-nav-item" type="button" data-page="deposit"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 18v3h16v-3"/></svg><span>واریز سکه</span></button>
  <button class="mm-nav-item" type="button" data-page="leaderboard"><svg viewBox="0 0 24 24"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7M2 20h20"/></svg><span>لیدربرد</span></button>
