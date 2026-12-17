@@ -20,7 +20,7 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 @keyframes tapFloat{0%{opacity:0;transform:translate(-50%,0) scale(.8)}15%{opacity:1}55%{opacity:1}100%{opacity:0;transform:translate(-50%,-125px) scale(1.15)}}
 @media(prefers-reduced-motion:reduce){#coinCanvas,.stage-track span{transition:none}.tap-pop.show{animation:none;opacity:1}}
 
-#mmUpgradeButton{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:90;border:1px solid rgba(255,255,255,.55);border-radius:16px;padding:12px 17px;background:#123c58;color:#fff;font:700 15px Tahoma,Arial,sans-serif;box-shadow:0 7px 22px rgba(0,0,0,.24);display:flex;align-items:center;gap:8px}
+#mmUpgradeButton{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:90;width:54px;height:54px;padding:0;border:1px solid rgba(255,211,77,.72);border-radius:17px;background:linear-gradient(145deg,#174967,#092b43);box-shadow:0 7px 22px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.16);display:grid;place-items:center}#mmUpgradeButton .mm-upgrade-glyph{width:34px;height:34px;display:block;filter:drop-shadow(0 0 5px rgba(255,196,35,.5))}
 #mmUpgradeButton:disabled{opacity:.55}
 #mmUpgradeOverlay{position:fixed;inset:0;z-index:9000;display:none;align-items:flex-end;justify-content:center;padding:12px;background:rgba(4,22,35,.58);direction:rtl}
 #mmUpgradeOverlay.show{display:flex}
@@ -75,7 +75,7 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 <div class="coin-wrap"><button class="coin loading" id="coin" aria-label="دریافت سکه" disabled><canvas id="coinCanvas"></canvas></button></div>
 
 </main>
-<button id="mmUpgradeButton" type="button" disabled><span aria-hidden="true">⬆</span> ارتقا</button>
+<button id="mmUpgradeButton" type="button" aria-label="ارتقا" title="ارتقا" disabled><svg class="mm-upgrade-glyph" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><defs><linearGradient id="mmUpgradeGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6a6"/><stop offset=".42" stop-color="#ffd84d"/><stop offset="1" stop-color="#f39a16"/></linearGradient></defs><path d="M24 4 8 20h9v12h14V20h9L24 4Z" fill="url(#mmUpgradeGold)" stroke="#fff0a0" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 38h24M16 43h16" fill="none" stroke="#ffc52e" stroke-width="3.5" stroke-linecap="round"/></svg></button>
 <div id="mmUpgradeOverlay" role="dialog" aria-modal="true" aria-labelledby="mmUpgradeTitle">
  <section class="mm-upgrade-panel">
   <header class="mm-upgrade-head"><h2 id="mmUpgradeTitle">فروشگاه ارتقا</h2><button id="mmUpgradeClose" type="button" aria-label="بستن">×</button></header>
