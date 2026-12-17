@@ -373,6 +373,8 @@ async function flushClickBatch(){
    render();
  }finally{
   batchInFlight=false;
+  renderUpgradeShop();
+  if(pendingRequestIds.length)window.setTimeout(flushClickBatch,Math.max(0,nextClickBatchAt-Date.now()));
  }
 }
 window.setInterval(flushClickBatch,100);
