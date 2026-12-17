@@ -17,7 +17,7 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 .tap-pop.show{animation:tapFloat 1.5s linear}
 .stage-track{position:fixed;top:9px;left:16px;right:16px;width:auto;max-width:680px;height:28px;margin:0 auto;padding:0;border:2px solid #626b72;border-radius:20px;overflow:hidden;background:#343a40;box-shadow:0 5px 18px rgba(0,0,0,.16);box-sizing:border-box;z-index:9400}
 .stage-track span{display:block;width:0;height:100%;border-radius:20px;background:#159B15;transition:width .25s ease}
-#stageLevel{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;color:#fff;font:700 15px Arial,sans-serif;line-height:1;border:0;outline:0;text-shadow:none;pointer-events:none}
+#stageLevel{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;color:#fff;font:700 16px Arial,sans-serif;line-height:1;border:0;outline:0;text-shadow:none;pointer-events:none}
 @keyframes tapFloat{0%{opacity:0;transform:translate(-50%,0) scale(.8)}15%{opacity:1}55%{opacity:1}100%{opacity:0;transform:translate(-50%,-125px) scale(1.15)}}
 @media(prefers-reduced-motion:reduce){#coinCanvas,.stage-track span{transition:none}.tap-pop.show{animation:none;opacity:1}}
 
@@ -385,7 +385,7 @@ function playStageSound(){
  try{
   const c=getUiAudioContext();if(!c)return;
   const play=()=>{
-   const t=c.currentTime,master=c.createGain();master.gain.setValueAtTime(.0001,t);master.gain.linearRampToValueAtTime(.50,t+.035);master.gain.exponentialRampToValueAtTime(.0001,t+1.05);master.connect(c.destination);
+   const t=c.currentTime,master=c.createGain();master.gain.setValueAtTime(.0001,t);master.gain.linearRampToValueAtTime(1.50,t+.035);master.gain.exponentialRampToValueAtTime(.0001,t+1.05);master.connect(c.destination);
    [659.25,830.61,987.77,1318.51].forEach((frequency,i)=>{const start=t+i*.13,osc=c.createOscillator(),env=c.createGain();osc.type='sine';osc.frequency.setValueAtTime(frequency,start);env.gain.setValueAtTime(.0001,start);env.gain.linearRampToValueAtTime(i===3?.48:.3,start+.025);env.gain.exponentialRampToValueAtTime(.0001,start+.48);osc.connect(env);env.connect(master);osc.start(start);osc.stop(start+.5)});
    const sparkle=c.createOscillator(),sparkleGain=c.createGain();sparkle.type='sine';sparkle.frequency.setValueAtTime(2637,t+.48);sparkleGain.gain.setValueAtTime(.0001,t+.48);sparkleGain.gain.linearRampToValueAtTime(.22,t+.5);sparkleGain.gain.exponentialRampToValueAtTime(.0001,t+.95);sparkle.connect(sparkleGain);sparkleGain.connect(master);sparkle.start(t+.48);sparkle.stop(t+1);
    window.setTimeout(()=>master.disconnect(),1300);
