@@ -226,6 +226,18 @@ function render(){countEl.textContent=fmt(coins);let index=0;for(let i=1;i<20;i+
  document.documentElement.dataset.mmStage=String(index);if(index!==currentStage){currentStage=index;coin.style.setProperty('--glow',stages[index].glow);coin.setAttribute('aria-label','دریافت سکه؛ '+stages[index].label);window.dispatchEvent(new CustomEvent('mm-stage-change',{detail:index}))}
  stageFill.style.width=(index===19?100:Math.max(0,Math.min(100,((coins-thresholds[index])/(thresholds[index+1]-thresholds[index]))*100)))+'%';
 }
+function showRobotCoinGain(amount){
+ const gain=Math.floor(Number(amount)||0);
+ if(gain<=0)return;
+ const pop=document.createElement('span');
+ pop.className='tap-pop';
+ pop.textContent='+'+fmt(gain);
+ pop.style.left='50%';
+ pop.style.top='38%';
+ coin.appendChild(pop);
+ requestAnimationFrame(()=>pop.classList.add('show'));
+ window.setTimeout(()=>pop.remove(),1600);
+}
 function renderUpgradeShop(){
  if(!upgradeState)return;
  upgradeSummary.textContent='موجودی: '+fmtFa(Number(upgradeState.balance||0))+' سکه · قدرت هر کلیک: '+fmtFa(Number(upgradeState.click_reward||1))+' · تولید ربات: '+fmtFa(Number(upgradeState.robot_rate_per_minute||0))+' سکه در دقیقه · سقف آفلاین: '+fmtFa(Number(upgradeState.offline_cap_hours||8))+' ساعت';
@@ -252,7 +264,10 @@ async function refreshUpgradeState(){
  if(error)throw error;
  const nextBalance=Number(data?.balance);
  if(!Number.isSafeInteger(nextBalance)||nextBalance<0)throw new Error('Invalid upgrade wallet response.');
+ const previousBalance=serverBalance;
+ const shouldAnimateRobotGain=onlineReady&&!buyingUpgrade;
  upgradeState=data;clickReward=Number(data.click_reward)||1;serverBalance=nextBalance;
+ if(shouldAnimateRobotGain&&nextBalance>previousBalance)showRobotCoinGain(nextBalance-previousBalance);
  coins=serverBalance+(inFlightRequestIds.length+pendingRequestIds.length)*clickReward;
   render();renderUpgradeShop();
 }
