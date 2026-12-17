@@ -334,12 +334,13 @@ async function refreshUpgradeState(){
  if(error)throw error;
  const nextBalance=Number(data?.balance);
  if(!Number.isSafeInteger(nextBalance)||nextBalance<0)throw new Error('Invalid upgrade wallet response.');
- const previousBalance=serverBalance;
+ const previousBalance=serverBalance,previousUpgradeBalance=Number(upgradeState?.balance??-1);
  const shouldAnimateRobotGain=onlineReady&&!buyingUpgrade;
  upgradeState=data;clickReward=Number(data.click_reward)||1;serverBalance=nextBalance;
  if(shouldAnimateRobotGain&&nextBalance>previousBalance)showRobotCoinGain(nextBalance-previousBalance);
  coins=serverBalance+(inFlightRequestIds.length+pendingRequestIds.length)*clickReward;
-  render();renderUpgradeShop();
+ render();
+ if(previousUpgradeBalance!==nextBalance)renderUpgradeShop();
 }
 async function buyUpgrade(key,button){
  if(!onlineReady||buyingUpgrade)return;
@@ -443,6 +444,14 @@ async function flushClickBatch(){
  }
 }
 window.setInterval(flushClickBatch,100);
+let upgradePageRefreshInFlight=false;
+window.setInterval(async()=>{
+ if(!onlineReady||!upgradeOverlay.classList.contains('page-active')||upgradePageRefreshInFlight||buyingUpgrade||batchInFlight||pendingRequestIds.length||inFlightRequestIds.length)return;
+ upgradePageRefreshInFlight=true;
+ try{await refreshUpgradeState();}
+ catch(error){console.warn('Upgrade page balance sync deferred',error);}
+ finally{upgradePageRefreshInFlight=false;}
+},1000);
 window.setInterval(()=>{
  if(onlineReady&&Number(upgradeState?.robot_rate_per_minute||0)>0&&!batchInFlight&&!pendingRequestIds.length&&!inFlightRequestIds.length){
   refreshUpgradeState().catch(error=>console.warn('Robot production sync deferred',error));
