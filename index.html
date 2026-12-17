@@ -40,6 +40,7 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 .mm-upgrade-buy:disabled{background:#9aadb5;color:#fff}
 @media(min-width:520px){#mmUpgradeList{grid-template-columns:1fr 1fr}.mm-upgrade-item{align-items:flex-start}.mm-upgrade-buy{min-width:78px}}
 @media(prefers-reduced-motion:reduce){#mmUpgradeButton,.mm-upgrade-panel{transition:none}}
+.mm-bottom-nav{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .24s ease,visibility .24s ease}.mm-bottom-nav.is-visible{opacity:1;visibility:visible;pointer-events:auto}
 .mm-bottom-nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9500;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;gap:2px;min-height:86px;padding:7px;border:2px solid #303438;border-radius:30px;background:#050505;box-shadow:0 5px 22px rgba(0,0,0,.22);direction:rtl}
 .mm-nav-item{min-width:0;height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:0;border-radius:22px;background:transparent;color:#d8dadd;font:500 clamp(10px,2.8vw,15px) Tahoma,Arial,sans-serif;white-space:nowrap;cursor:pointer}
 .mm-nav-item svg{width:30px;height:30px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -334,6 +335,7 @@ function activatePage(page){
  if(page==='upgrade'){upgradeNotice.textContent='';renderUpgradeShop();}
 }
 document.querySelectorAll('.mm-nav-item').forEach(button=>button.addEventListener('click',()=>activatePage(button.dataset.page)));
+window.addEventListener('mm-splash-hidden',()=>document.querySelector('.mm-bottom-nav')?.classList.add('is-visible'),{once:true});
 let crystalAudioContext=null,lastCrystalSound=-1;
 const crystalSounds=[
  {freq:1480,second:0,level:.78,decay:.15},
