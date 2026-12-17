@@ -31,8 +31,9 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 #mmSplash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#00B7E0;opacity:1;visibility:visible;transition:opacity .28s ease,visibility .28s ease}
 #mmSplash.mmSplashHidden{opacity:0;visibility:hidden;pointer-events:none}
 #mmSplash svg{width:84px;height:84px;overflow:visible;transform:translateY(-20px)}
-#mmSplash path{fill:#fff;opacity:0;transform-origin:50% 50%;transform:scale(.82);transition:opacity .22s ease,transform .32s cubic-bezier(.2,.8,.2,1)}
-#mmSplash path.active{opacity:1;transform:scale(1)}
+#mmSplash path{fill:#fff;opacity:0;transform-origin:50% 50%;transform:scale(.78) rotate(-12deg);transition:opacity .48s cubic-bezier(.22,.7,.25,1),transform .58s cubic-bezier(.22,.7,.25,1)}
+#mmSplash path.active{opacity:1;transform:scale(1) rotate(0deg)}
+#mmSplash path.leaving{opacity:0;transform:scale(1.08) rotate(12deg)}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -48,7 +49,7 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
  </svg>
 </div>
 <script>
-(()=>{const splash=document.getElementById('mmSplash');if(!splash)return;const shapes=[...splash.querySelectorAll('path')];let index=0;const interval=window.setInterval(()=>{shapes[index].classList.remove('active');index=(index+1)%shapes.length;shapes[index].classList.add('active')},1000);window.setTimeout(()=>{window.clearInterval(interval);splash.classList.add('mmSplashHidden');window.setTimeout(()=>splash.remove(),350)},7000)})();
+(()=>{const splash=document.getElementById('mmSplash');if(!splash)return;const shapes=[...splash.querySelectorAll('path')];let index=0;const interval=window.setInterval(()=>{const previous=shapes[index];index=(index+1)%shapes.length;const next=shapes[index];previous.classList.remove('active');previous.classList.add('leaving');next.classList.remove('leaving');next.classList.add('active');window.setTimeout(()=>previous.classList.remove('leaving'),620)},1000);window.setTimeout(()=>{window.clearInterval(interval);splash.classList.add('mmSplashHidden');window.setTimeout(()=>splash.remove(),350)},7000)})();
 </script>
 <main class="game">
 <div class="stage-track"><span id="stageFill"></span></div><section class="balance"><div class="count" id="count"></div></section>
