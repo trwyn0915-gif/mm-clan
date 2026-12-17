@@ -20,8 +20,8 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 @keyframes tapFloat{0%{opacity:0;transform:translate(-50%,0) scale(.8)}15%{opacity:1}55%{opacity:1}100%{opacity:0;transform:translate(-50%,-125px) scale(1.15)}}
 @media(prefers-reduced-motion:reduce){#coinCanvas,.stage-track span{transition:none}.tap-pop.show{animation:none;opacity:1}}
 
-#mmUpgradeButton{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:90;width:54px;height:54px;padding:0;border:0;border-radius:17px;background:#fff;box-shadow:none;display:grid;place-items:center}#mmUpgradeButton .mm-upgrade-glyph{width:34px;height:34px;display:block;filter:none}
-#mmUpgradeButton:disabled{opacity:.55}
+#mmUpgradeButton{display:none;position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:90;width:54px;height:54px;padding:0;border:0;border-radius:17px;background:#fff;box-shadow:none;display:grid;place-items:center}#mmUpgradeButton .mm-upgrade-glyph{width:34px;height:34px;display:block;filter:none}
+#mmUpgradeButton.is-ready{display:grid}#mmUpgradeButton:disabled{opacity:.55}
 #mmUpgradeOverlay{position:fixed;inset:0;z-index:9000;display:none;align-items:flex-end;justify-content:center;padding:12px;background:rgba(4,22,35,.58);direction:rtl}
 #mmUpgradeOverlay.show{display:flex}
 .mm-upgrade-panel{width:min(100%,620px);max-height:min(86dvh,760px);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(255,255,255,.35);border-radius:24px;background:#f4fbff;color:#17364a;box-shadow:0 18px 60px rgba(0,0,0,.32)}
@@ -154,8 +154,11 @@ loader.load('./mm-icons.glb',gltf=>{
  buildNamedModel(savedStage);
  modelReady=true;
  coin.classList.remove('loading');
- if(models.has(names[savedStage]))showModel(savedStage);
- else console.error('Initial 3D model not found:',names[savedStage]);
+ if(models.has(names[savedStage])){
+  showModel(savedStage);
+  document.documentElement.dataset.mmModelReady='1';
+  window.dispatchEvent(new Event('mm-model-ready'));
+ }else console.error('Initial 3D model not found:',names[savedStage]);
  preloadRemainingModels();
 },undefined,error=>{console.error('GLB load failed',error)});
 function resize(){const w=canvas.clientWidth||340,h=canvas.clientHeight||340;renderer.setSize(w,h,false);camera.left=-2.05;camera.right=2.05;camera.top=2.05;camera.bottom=-2.05;camera.updateProjectionMatrix()}
@@ -218,6 +221,9 @@ function restorePendingClicks(userId){
  persistPendingClicks();
 }
 let upgradeState=null,clickReward=1,buyingUpgrade=false;
+let modelVisualReady=document.documentElement.dataset.mmModelReady==='1';
+function syncUpgradeButtonVisibility(){upgradeButton.classList.toggle('is-ready',onlineReady&&modelVisualReady);}
+window.addEventListener('mm-model-ready',()=>{modelVisualReady=true;syncUpgradeButtonVisibility();});
 const fmt=n=>new Intl.NumberFormat('en-US').format(n),fmtFa=n=>new Intl.NumberFormat('fa-IR').format(n);
 const stages=[{label:'سکه',glow:'#ffd34d'},{label:'دسته سکه',glow:'#ffcf55'},{label:'جواهر',glow:'#b8c5d6'},{label:'جواهر کمیاب',glow:'#45a9ff'},{label:'جواهر حماسی',glow:'#a76bff'},{label:'جواهر افسانه‌ای',glow:'#e6a3ff'},{label:'زمرد',glow:'#4be08b'},{label:'شمش طلا',glow:'#ffc247'},{label:'دسته اسکناس',glow:'#ffe08a'},{label:'کیسه سکه',glow:'#dca83e'},{label:'چیپ اعتباری',glow:'#78c8ff'},{label:'یاقوت',glow:'#ff5b73'},{label:'مروارید',glow:'#fff1ce'},{label:'توکن',glow:'#a78bfa'},{label:'جام قهرمانی',glow:'#ffd34d'},{label:'تاج طلا',glow:'#ffb72e'},{label:'صندوق',glow:'#aeb8c7'},{label:'صندوق کمیاب',glow:'#4aa8ff'},{label:'صندوق حماسی',glow:'#a76bff'},{label:'صندوق افسانه‌ای',glow:'#ffca3a'}];
 const thresholds=[0,500,1000,2000,4000];while(thresholds.length<20)thresholds.push(thresholds[thresholds.length-1]*2);
@@ -416,7 +422,7 @@ async function initializeOnlineGame(){
   if(!session?.user?.is_anonymous)throw new Error('Anonymous guest session required.');
   restorePendingClicks(session.user.id);
   await refreshUpgradeState();
-  onlineReady=true;countEl.style.visibility='visible';coin.disabled=false;upgradeButton.disabled=false;render();renderUpgradeShop();
+  onlineReady=true;countEl.style.visibility='visible';coin.disabled=false;upgradeButton.disabled=false;syncUpgradeButtonVisibility();render();renderUpgradeShop();
   if(pendingRequestIds.length)flushClickBatch().catch(error=>console.warn('Restored click queue will retry automatically',error));
  }catch(error){
   console.error('MM online initialization failed',error);
