@@ -86,7 +86,7 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
  </svg>
 </div>
 <script>
-(()=>{const splash=document.getElementById('mmSplash');if(!splash)return;const shapes=[...splash.querySelectorAll('path')];let index=0;const interval=window.setInterval(()=>{const previous=shapes[index];previous.classList.remove('active');window.setTimeout(()=>{index=(index+1)%shapes.length;shapes[index].classList.add('active')},320)},1000);window.setTimeout(()=>{window.clearInterval(interval);splash.classList.add('mmSplashHidden');window.setTimeout(()=>{splash.remove();window.dispatchEvent(new Event('mm-splash-hidden'))},350)},7000)})();
+(()=>{const splash=document.getElementById('mmSplash');if(!splash)return;const shapes=[...splash.querySelectorAll('path')];let index=0;const interval=window.setInterval(()=>{const previous=shapes[index];previous.classList.remove('active');window.setTimeout(()=>{index=(index+1)%shapes.length;shapes[index].classList.add('active')},320)},1000);window.setTimeout(()=>{window.clearInterval(interval);splash.classList.add('mmSplashHidden');window.dispatchEvent(new Event('mm-splash-hidden'));window.setTimeout(()=>{splash.remove()},350)},7000)})();
 </script>
 <main class="game mm-page page-active" id="mmClickerPage">
 <div class="stage-track"><span id="stageFill"></span></div><section class="balance"><div class="count" id="count"></div></section>
