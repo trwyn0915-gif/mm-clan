@@ -315,7 +315,8 @@ async function flushClickBatch(){
   serverBalance=nextBalance;
   inFlightRequestIds=[];
   coins=serverBalance+pendingRequestIds.length*clickReward;
-  render();
+  if(upgradeState)upgradeState.balance=serverBalance;
+  render();renderUpgradeShop();
   if(Number(data?.rejected_count)>0)console.warn('Server rejected clicks over the allowed rate:',data.rejected_count);
  }catch(error){
   console.error('Server batch sync failed; retaining click IDs for safe retry',error);
