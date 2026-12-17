@@ -413,7 +413,7 @@ function sound(){
   if(index===lastCrystalSound)index=(index+1+Math.floor(Math.random()*(crystalSounds.length-1)))%crystalSounds.length;
   lastCrystalSound=index;
   const preset=crystalSounds[index],now=c.currentTime,duration=.24;
-  const master=c.createGain();master.gain.setValueAtTime(preset.level*.22,now);master.connect(c.destination);
+  const master=c.createGain();master.gain.setValueAtTime(preset.level*.30,now);master.connect(c.destination);
   const partials=[[preset.freq,1],[preset.freq*2.71,.30],[preset.freq*4.13,.14],[preset.freq*6.2,.025]];
   if(preset.second)partials.push([preset.second,.22]);
   for(const [frequency,volume] of partials){
