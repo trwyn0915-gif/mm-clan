@@ -172,7 +172,7 @@ window.addEventListener('mm-stage-change',e=>showModel(e.detail));
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm';
 const supabaseClient=createClient('https://nnvcwtwmmhmaivkmunkv.supabase.co','sb_publishable_D-OsVMVlwlmNIo4aNkyyAA_XEGhJ9mP',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
-const countEl=document.getElementById('count'),coin=document.getElementById('coin'),stageFill=document.getElementById('stageFill');
+const countEl=document.getElementById('count'),coin=document.getElementById('coin'),stageFill=document.getElementById('stageFill'),backgroundMusic=document.getElementById('mmBackgroundMusic');
 const captchaGate=document.getElementById('mmCaptchaGate'),captchaMessage=document.getElementById('mmCaptchaMessage');
 const upgradeButton=document.getElementById('mmUpgradeButton'),upgradeOverlay=document.getElementById('mmUpgradeOverlay'),upgradeClose=document.getElementById('mmUpgradeClose'),upgradeList=document.getElementById('mmUpgradeList'),upgradeSummary=document.getElementById('mmUpgradeSummary'),upgradeNotice=document.getElementById('mmUpgradeNotice');
 const TURNSTILE_SITE_KEY='0x4AAAAAAGzDsQZrUu_nF7n5';
