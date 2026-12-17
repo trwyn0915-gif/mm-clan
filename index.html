@@ -42,7 +42,7 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 @media(min-width:520px){#mmUpgradeList{grid-template-columns:1fr 1fr}.mm-upgrade-item{align-items:flex-start}.mm-upgrade-buy{min-width:78px}}
 @media(prefers-reduced-motion:reduce){#mmUpgradeButton,.mm-upgrade-panel{transition:none}}
 .mm-bottom-nav{opacity:1;visibility:visible;pointer-events:auto}
-.mm-bottom-nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9500;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;gap:2px;min-height:86px;padding:7px;border:2px solid #626b72;border-radius:30px;background:#343a40;box-shadow:0 5px 22px rgba(0,0,0,.18);direction:rtl}
+.mm-bottom-nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9500;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;gap:2px;min-height:86px;padding:7px;border:2px solid #626b72;border-radius:30px;background:#343a40;box-shadow:0 5px 22px rgba(0,0,0,.18);direction:rtl}
 .mm-nav-item{min-width:0;height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:0;border-radius:22px;background:transparent;color:#d8dadd;font:500 clamp(10px,2.8vw,15px) Tahoma,Arial,sans-serif;white-space:nowrap;cursor:pointer}
 .mm-nav-item svg{width:30px;height:30px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .mm-nav-item.active{background:#159B15;color:#fff}
@@ -51,8 +51,8 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 .mm-page{display:none}
 .mm-page.page-active{display:flex}
 #mmClickerPage{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
-#mmUpgradeOverlay,#mmGiftPage,#mmDepositPage,#mmLeaderboardPage{position:fixed;inset:0;z-index:20;display:none;align-items:flex-start;justify-content:center;overflow:hidden;padding:0 0 calc(112px + env(safe-area-inset-bottom));background:#00B7E0;direction:rtl}
-#mmUpgradeOverlay.page-active,#mmGiftPage.page-active,#mmDepositPage.page-active,#mmLeaderboardPage.page-active{display:flex}
+#mmUpgradeOverlay,#mmGiftPage,#mmDepositPage,#mmLeaderboardPage,#mmSettingsPage{position:fixed;inset:0;z-index:20;display:none;align-items:flex-start;justify-content:center;overflow:hidden;padding:0 0 calc(112px + env(safe-area-inset-bottom));background:#00B7E0;direction:rtl}
+#mmUpgradeOverlay.page-active,#mmGiftPage.page-active,#mmDepositPage.page-active,#mmLeaderboardPage.page-active,#mmSettingsPage.page-active{display:flex}
 #mmUpgradeOverlay .mm-upgrade-panel{width:100%;max-width:none;max-height:none;min-height:100%;margin:0;border:0;border-radius:0;background:#00B7E0;color:#fff;box-shadow:none}#mmUpgradeOverlay .mm-upgrade-head{background:#00B7E0;color:#fff;padding:22px 18px 14px}#mmUpgradeOverlay #mmUpgradeSummary{color:#e8faff}#mmUpgradeOverlay #mmUpgradeNotice{color:#fff}#mmUpgradeOverlay .mm-upgrade-panel{height:100%;min-height:0}#mmUpgradeOverlay #mmUpgradeSummary{display:none}#mmUpgradeOverlay #mmUpgradeNotice{min-height:0;padding:0;font-size:10px}#mmUpgradeOverlay #mmUpgradeList{flex:1;min-height:0;overflow:visible;align-content:start;background:#00B7E0;padding:5px 9px 8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5, minmax(84px,104px));gap:6px}#mmUpgradeOverlay .mm-upgrade-item{min-width:0;min-height:0;padding:5px;border:1px solid rgba(255,255,255,.55);border-radius:12px;background:#eafaff;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:5px;color:#31515d}#mmUpgradeOverlay .mm-upgrade-symbol{display:none}#mmUpgradeOverlay .mm-upgrade-info{flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;gap:4px}#mmUpgradeOverlay .mm-upgrade-info strong{margin:0;text-align:center;font-size:clamp(10px,2.8vw,13px);line-height:1.25;color:#31515d}#mmUpgradeOverlay .mm-upgrade-info span{display:none}#mmUpgradeOverlay .mm-upgrade-levelbar{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;width:100%;height:6px}#mmUpgradeOverlay .mm-upgrade-levelbar span{display:block;border-radius:5px;background:#aab9c0}#mmUpgradeOverlay .mm-upgrade-levelbar span.filled{background:#0799ed}#mmUpgradeOverlay .mm-upgrade-buy{width:100%;min-width:0;padding:6px 3px;border-radius:8px;background:#9aadb5;color:#fff;font-size:clamp(9px,2.5vw,11px);line-height:1.3}#mmUpgradeOverlay .mm-upgrade-buy.affordable{background:#0799ed}#mmUpgradeOverlay .mm-upgrade-buy:disabled{opacity:1;background:#9aadb5}#mmUpgradeOverlay .mm-upgrade-buy.maxed{background:#55717b}
 .mm-coming-panel{width:100%;min-height:210px;margin:auto 0;padding:28px 20px;border:0;border-radius:0;background:transparent;color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
 .mm-coming-panel h2{margin:0;font-size:22px}
@@ -141,12 +141,14 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 <section id="mmGiftPage" class="mm-page" aria-labelledby="mmGiftTitle"><div class="mm-coming-panel"><h2 id="mmGiftTitle">فروشگاه</h2><p>بخش کد هدیه در مرحله بعد تکمیل می‌شود.</p></div></section>
 <section id="mmDepositPage" class="mm-page" aria-labelledby="mmDepositTitle"><div class="mm-coming-panel"><h2 id="mmDepositTitle">واریز سکه</h2><p>بخش واریز سکه در مرحله بعد تکمیل می‌شود.</p></div></section>
 <section id="mmLeaderboardPage" class="mm-page" aria-labelledby="mmLeaderboardTitle"><div class="mm-coming-panel"><h2 id="mmLeaderboardTitle">لیدربرد</h2><p>بخش لیدربرد در مرحله بعد تکمیل می‌شود.</p></div></section>
+<section id="mmSettingsPage" class="mm-page" aria-label="تنظیمات"></section>
 <nav class="mm-bottom-nav" aria-label="منوی اصلی کلیکر">
  <button class="mm-nav-item" type="button" data-page="gift"><svg viewBox="0 0 24 24"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 7v14M12 7H7.5a2.5 2.5 0 1 1 2.5-2.5V7Zm0 0h4.5A2.5 2.5 0 1 0 14 4.5V7Z"/></svg><span>فروشگاه</span></button>
  <button class="mm-nav-item" type="button" data-page="upgrade"><svg viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M5 20h14"/></svg><span>ارتقا</span></button>
  <button class="mm-nav-item active" type="button" data-page="clicker"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10m-5-5h10"/></svg><span>کلیکر</span></button>
  <button class="mm-nav-item" type="button" data-page="deposit"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 18v3h16v-3"/></svg><span>واریز سکه</span></button>
  <button class="mm-nav-item" type="button" data-page="leaderboard"><svg viewBox="0 0 24 24"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7M2 20h20"/></svg><span>لیدربرد</span></button>
+<button class="mm-nav-item" type="button" data-page="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.7 2.94-.08-.02a1.7 1.7 0 0 0-1.72.5l-.06.06h-3.4l-.02-.08a1.7 1.7 0 0 0-1.28-1.2l-.08-.02-1.7-2.94.06-.06A1.7 1.7 0 0 0 9.4 14.2l-.08-.04v-3.4l.08-.02a1.7 1.7 0 0 0 1.2-1.28l.02-.08 2.94-1.7.06.06a1.7 1.7 0 0 0 1.88.34l.06-.06h3.4l.02.08a1.7 1.7 0 0 0 1.28 1.2l.08.02 1.7 2.94-.06.06A1.7 1.7 0 0 0 21.6 14l.08.04v3.4l-.08.02A1.7 1.7 0 0 0 20.4 18.7"/></svg><span>تنظیمات</span></button>
 </nav>
 <div id="mmCaptchaGate" role="dialog" aria-modal="true" aria-label="تأیید امنیتی">
  <div class="mm-captcha-card">
@@ -395,7 +397,7 @@ function playStageSound(){
  }catch(e){console.warn('Stage sound unavailable',e)}
 }
 
-const pageElements={clicker:document.getElementById('mmClickerPage'),upgrade:upgradeOverlay,gift:document.getElementById('mmGiftPage'),deposit:document.getElementById('mmDepositPage'),leaderboard:document.getElementById('mmLeaderboardPage')};
+const pageElements={clicker:document.getElementById('mmClickerPage'),upgrade:upgradeOverlay,gift:document.getElementById('mmGiftPage'),deposit:document.getElementById('mmDepositPage'),leaderboard:document.getElementById('mmLeaderboardPage'),settings:document.getElementById('mmSettingsPage')};
 function activatePage(page){
  for(const [key,element] of Object.entries(pageElements))element.classList.toggle('page-active',key===page);
  document.querySelectorAll('.mm-nav-item').forEach(button=>button.classList.toggle('active',button.dataset.page===page));
