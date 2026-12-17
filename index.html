@@ -371,17 +371,26 @@ async function buyUpgrade(key,button){
 }
 
 let uiAudioContext=null;
-function getUiAudioContext(){const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return null;if(!uiAudioContext)uiAudioContext=new Audio();if(uiAudioContext.state==='suspended')uiAudioContext.resume().catch(()=>{});return uiAudioContext}
+function getUiAudioContext(){const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return null;if(!uiAudioContext)uiAudioContext=new Audio();return uiAudioContext}
+function unlockUiAudio(){try{const c=getUiAudioContext();if(c&&c.state==='suspended')c.resume().catch(error=>console.warn('Audio unlock failed:',error));}catch(error){console.warn('Audio unlock unavailable:',error)}}
+document.addEventListener('pointerdown',unlockUiAudio,{capture:true,once:true});
+document.addEventListener('keydown',unlockUiAudio,{capture:true,once:true});
 function playUiClickSound(){
  try{const c=getUiAudioContext();if(!c)return;const t=c.currentTime,master=c.createGain();master.gain.setValueAtTime(.0001,t);master.gain.exponentialRampToValueAtTime(.26,t+.008);master.gain.exponentialRampToValueAtTime(.0001,t+.14);master.connect(c.destination);
  const osc=c.createOscillator();osc.type='triangle';osc.frequency.setValueAtTime(1120,t);osc.frequency.exponentialRampToValueAtTime(760,t+.075);const tone=c.createGain();tone.gain.setValueAtTime(.85,t);tone.connect(master);osc.connect(tone);osc.start(t);osc.stop(t+.15);window.setTimeout(()=>{master.disconnect();tone.disconnect()},250);
  }catch(e){console.warn('UI click sound unavailable',e)}
 }
 function playStageSound(){
- try{const c=getUiAudioContext();if(!c)return;const t=c.currentTime,master=c.createGain();master.gain.setValueAtTime(.0001,t);master.gain.linearRampToValueAtTime(.50,t+.035);master.gain.exponentialRampToValueAtTime(.0001,t+1.05);master.connect(c.destination);
- [659.25,830.61,987.77,1318.51].forEach((frequency,i)=>{const start=t+i*.13,osc=c.createOscillator(),env=c.createGain();osc.type='sine';osc.frequency.setValueAtTime(frequency,start);env.gain.setValueAtTime(.0001,start);env.gain.linearRampToValueAtTime(i===3?.48:.3,start+.025);env.gain.exponentialRampToValueAtTime(.0001,start+.48);osc.connect(env);env.connect(master);osc.start(start);osc.stop(start+.5)});
- const sparkle=c.createOscillator(),sparkleGain=c.createGain();sparkle.type='sine';sparkle.frequency.setValueAtTime(2637,t+.48);sparkleGain.gain.setValueAtTime(.0001,t+.48);sparkleGain.gain.linearRampToValueAtTime(.22,t+.5);sparkleGain.gain.exponentialRampToValueAtTime(.0001,t+.95);sparkle.connect(sparkleGain);sparkleGain.connect(master);sparkle.start(t+.48);sparkle.stop(t+1);
- window.setTimeout(()=>master.disconnect(),1300);
+ try{
+  const c=getUiAudioContext();if(!c)return;
+  const play=()=>{
+   const t=c.currentTime,master=c.createGain();master.gain.setValueAtTime(.0001,t);master.gain.linearRampToValueAtTime(.50,t+.035);master.gain.exponentialRampToValueAtTime(.0001,t+1.05);master.connect(c.destination);
+   [659.25,830.61,987.77,1318.51].forEach((frequency,i)=>{const start=t+i*.13,osc=c.createOscillator(),env=c.createGain();osc.type='sine';osc.frequency.setValueAtTime(frequency,start);env.gain.setValueAtTime(.0001,start);env.gain.linearRampToValueAtTime(i===3?.48:.3,start+.025);env.gain.exponentialRampToValueAtTime(.0001,start+.48);osc.connect(env);env.connect(master);osc.start(start);osc.stop(start+.5)});
+   const sparkle=c.createOscillator(),sparkleGain=c.createGain();sparkle.type='sine';sparkle.frequency.setValueAtTime(2637,t+.48);sparkleGain.gain.setValueAtTime(.0001,t+.48);sparkleGain.gain.linearRampToValueAtTime(.22,t+.5);sparkleGain.gain.exponentialRampToValueAtTime(.0001,t+.95);sparkle.connect(sparkleGain);sparkleGain.connect(master);sparkle.start(t+.48);sparkle.stop(t+1);
+   window.setTimeout(()=>master.disconnect(),1300);
+  };
+  if(c.state==='suspended'){c.resume().then(()=>{if(c.state==='running')play()}).catch(error=>console.warn('Stage audio resume failed:',error));return;}
+  if(c.state==='running')play();
  }catch(e){console.warn('Stage sound unavailable',e)}
 }
 
