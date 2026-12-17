@@ -201,7 +201,7 @@ async function getTurnstileToken(){
  });
 }
 countEl.style.visibility='hidden';
-let coins=0,onlineReady=false,serverBalance=0,pendingRequestIds=[],inFlightRequestIds=[],batchInFlight=false;
+let coins=0,onlineReady=false,serverBalance=0,pendingRequestIds=[],inFlightRequestIds=[],batchInFlight=false,nextClickBatchAt=0;
 let upgradeState=null,clickReward=1,buyingUpgrade=false;
 const fmt=n=>new Intl.NumberFormat('en-US').format(n),fmtFa=n=>new Intl.NumberFormat('fa-IR').format(n);
 const stages=[{label:'سکه',glow:'#ffd34d'},{label:'دسته سکه',glow:'#ffcf55'},{label:'جواهر',glow:'#b8c5d6'},{label:'جواهر کمیاب',glow:'#45a9ff'},{label:'جواهر حماسی',glow:'#a76bff'},{label:'جواهر افسانه‌ای',glow:'#e6a3ff'},{label:'زمرد',glow:'#4be08b'},{label:'شمش طلا',glow:'#ffc247'},{label:'دسته اسکناس',glow:'#ffe08a'},{label:'کیسه سکه',glow:'#dca83e'},{label:'چیپ اعتباری',glow:'#78c8ff'},{label:'یاقوت',glow:'#ff5b73'},{label:'مروارید',glow:'#fff1ce'},{label:'توکن',glow:'#a78bfa'},{label:'جام قهرمانی',glow:'#ffd34d'},{label:'تاج طلا',glow:'#ffb72e'},{label:'صندوق',glow:'#aeb8c7'},{label:'صندوق کمیاب',glow:'#4aa8ff'},{label:'صندوق حماسی',glow:'#a76bff'},{label:'صندوق افسانه‌ای',glow:'#ffca3a'}];
@@ -238,8 +238,8 @@ async function refreshUpgradeState(){
  const nextBalance=Number(data?.balance);
  if(!Number.isSafeInteger(nextBalance)||nextBalance<0)throw new Error('Invalid upgrade wallet response.');
  upgradeState=data;clickReward=Number(data.click_reward)||1;serverBalance=nextBalance;
- coins=serverBalance;
- render();renderUpgradeShop();
+ coins=serverBalance+(inFlightRequestIds.length+pendingRequestIds.length)*clickReward;
+  render();renderUpgradeShop();
 }
 async function buyUpgrade(key,button){
  if(!onlineReady||buyingUpgrade)return;
@@ -306,7 +306,8 @@ function sound(){
 async function flushClickBatch(){
  if(!onlineReady||batchInFlight||pendingRequestIds.length===0)return;
  batchInFlight=true;
- const batch=pendingRequestIds.splice(0,20);
+ if(Date.now()<nextClickBatchAt)return;
+  const batch=pendingRequestIds.splice(0,25);
  inFlightRequestIds=batch;
  try{
   const {data,error}=await supabaseClient.rpc('mm_register_coin_click_batch',{p_request_ids:batch});
@@ -314,22 +315,26 @@ async function flushClickBatch(){
   const nextBalance=Number(data?.balance);
   if(!Number.isSafeInteger(nextBalance)||nextBalance<0)throw new Error('Invalid batch response from server.');
   serverBalance=nextBalance;
-  inFlightRequestIds=[];
-  coins=serverBalance;
-  if(upgradeState)upgradeState.balance=serverBalance;
-  render();renderUpgradeShop();
-  if(Number(data?.rejected_count)>0)console.warn('Server rejected clicks over the allowed rate:',data.rejected_count);
+   const rejectedCount=Math.max(0,Math.min(batch.length,Number(data?.rejected_count)||0));
+   if(rejectedCount)pendingRequestIds=batch.slice(batch.length-rejectedCount).concat(pendingRequestIds);
+   inFlightRequestIds=[];
+   nextClickBatchAt=Date.now()+1100;
+   coins=serverBalance+pendingRequestIds.length*clickReward;
+   if(upgradeState)upgradeState.balance=serverBalance;
+   render();renderUpgradeShop();
+   if(rejectedCount)console.warn('Server rate-limited clicks; queued for retry:',rejectedCount);
  }catch(error){
   console.error('Server batch sync failed; retaining click IDs for safe retry',error);
   pendingRequestIds=batch.concat(pendingRequestIds);
-  inFlightRequestIds=[];
-  coins=serverBalance;
-  render();
+   inFlightRequestIds=[];
+   nextClickBatchAt=Date.now()+1500;
+   coins=serverBalance+pendingRequestIds.length*clickReward;
+   render();
  }finally{
   batchInFlight=false;
  }
 }
-window.setInterval(flushClickBatch,1000);
+window.setInterval(flushClickBatch,100);
 window.setInterval(()=>{
  if(onlineReady&&Number(upgradeState?.robot_rate_per_minute||0)>0&&!batchInFlight&&!pendingRequestIds.length&&!inFlightRequestIds.length){
   refreshUpgradeState().catch(error=>console.warn('Robot production sync deferred',error));
@@ -350,7 +355,7 @@ coin.addEventListener('pointerdown',e=>{
  const pop=document.createElement('span');pop.className='tap-pop';pop.textContent='+'+fmt(clickReward);pop.style.left=(x-rect.left)+'px';pop.style.top=(y-rect.top-5)+'px';coin.appendChild(pop);
  requestAnimationFrame(()=>pop.classList.add('show'));window.setTimeout(()=>pop.remove(),1600);sound();
  pendingRequestIds.push(crypto.randomUUID());
- coins=serverBalance;render();
+  coins=serverBalance+(inFlightRequestIds.length+pendingRequestIds.length)*clickReward;render();
 });
 for(const eventName of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(eventName,e=>activeCoinPointers.delete(e.pointerId));
 const GUEST_ACCOUNT_MARKER='mm_guest_account_created_v1';
