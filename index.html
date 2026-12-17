@@ -159,7 +159,7 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const canvas=document.getElementById('coinCanvas'),coin=document.getElementById('coin'),backgroundMusic=document.getElementById('mmBackgroundMusic');
-if(backgroundMusic){backgroundMusic.volume=0.25;backgroundMusic.loop=true;}
+if(backgroundMusic){backgroundMusic.volume=0.23;backgroundMusic.loop=true;}
 const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(360,360,false);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;
 const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-2.05,2.05,2.05,-2.05,.1,100);camera.position.set(0,0,8);camera.lookAt(0,0,0);
@@ -423,7 +423,7 @@ function sound(){
   if(index===lastCrystalSound)index=(index+1+Math.floor(Math.random()*(crystalSounds.length-1)))%crystalSounds.length;
   lastCrystalSound=index;
   const preset=crystalSounds[index],now=c.currentTime,duration=.24;
-  const master=c.createGain();master.gain.setValueAtTime(preset.level*.24,now);master.connect(c.destination);
+  const master=c.createGain();master.gain.setValueAtTime(preset.level*.22,now);master.connect(c.destination);
   const partials=[[preset.freq,1],[preset.freq*2.71,.30],[preset.freq*4.13,.14],[preset.freq*6.2,.025]];
   if(preset.second)partials.push([preset.second,.22]);
   for(const [frequency,volume] of partials){
