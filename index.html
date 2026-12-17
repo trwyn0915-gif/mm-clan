@@ -329,6 +329,16 @@ async function flushClickBatch(){
  }
 }
 window.setInterval(flushClickBatch,1000);
+window.setInterval(()=>{
+ if(onlineReady&&Number(upgradeState?.robot_rate_per_minute||0)>0&&!batchInFlight&&!pendingRequestIds.length&&!inFlightRequestIds.length){
+  refreshUpgradeState().catch(error=>console.warn('Robot production sync deferred',error));
+ }
+},60000);
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='visible'&&onlineReady&&Number(upgradeState?.robot_rate_per_minute||0)>0&&!batchInFlight&&!pendingRequestIds.length&&!inFlightRequestIds.length){
+  refreshUpgradeState().catch(error=>console.warn('Robot return sync deferred',error));
+ }
+});
 const activeCoinPointers=new Set();
 coin.addEventListener('pointerdown',e=>{
  if(!onlineReady||(e.pointerType==='mouse'&&e.button!==0))return;
