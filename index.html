@@ -234,7 +234,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const supabaseClient=createClient('https://nnvcwtwmmhmaivkmunkv.supabase.co','sb_publishable_D-OsVMVlwlmNIo4aNkyyAA_XEGhJ9mP',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 const countEl=document.getElementById('count'),coin=document.getElementById('coin'),stageFill=document.getElementById('stageFill'),backgroundMusic=document.getElementById('mmBackgroundMusic');
 const captchaGate=document.getElementById('mmCaptchaGate'),captchaMessage=document.getElementById('mmCaptchaMessage');
-const upgradeButton=document.querySelector('.mm-nav-item[data-page="upgrade"]'),upgradeOverlay=document.getElementById('mmUpgradeOverlay'),upgradeList=document.getElementById('mmUpgradeList'),upgradeSummary=document.getElementById('mmUpgradeSummary'),upgradeNotice=document.getElementById('mmUpgradeNotice');
+const upgradeButton=document.querySelector('.mm-nav-item[data-page="upgrade"]'),upgradeOverlay=document.getElementById('mmUpgradeOverlay'),upgradeList=document.getElementById('mmUpgradeList'),upgradeSummary=document.getElementById('mmUpgradeSummary');
 const TURNSTILE_SITE_KEY='0x4AAAAAAGzDsQZrUu_nF7n5';
 let turnstileApiPromise=null,turnstileWidgetId=null;
 function loadTurnstile(){
@@ -309,6 +309,7 @@ function showRobotCoinGain(amount){
 }
 function renderUpgradeShop(){
  if(!upgradeState)return;
+ const preservedScrollTop=upgradeList.scrollTop;
  upgradeSummary.textContent='موجودی: '+fmtFa(Number(upgradeState.balance||0))+' سکه · قدرت هر کلیک: '+fmtFa(Number(upgradeState.click_reward||1))+' · تولید ربات: '+fmtFa(Number(upgradeState.robot_rate_per_minute||0))+' سکه در دقیقه · سقف آفلاین: '+fmtFa(Number(upgradeState.offline_cap_hours||8))+' ساعت';
  upgradeList.replaceChildren();
  for(const item of upgradeState.upgrades||[]){
@@ -326,9 +327,10 @@ function renderUpgradeShop(){
   button.textContent=maxed?'تکمیل شد':fmt(Number(item.price));
   button.disabled=maxed||!serverAffordable||pendingClicks>0||batchInFlight||buyingUpgrade;
   if(maxed)button.classList.add('maxed');else if(serverAffordable)button.classList.add('affordable');else button.classList.add('unaffordable');
-  if(!maxed&&serverAffordable&&!pendingClicks&&!batchInFlight)button.addEventListener('click',()=>buyUpgrade(item.key,button));
+  if(!maxed&&serverAffordable&&!pendingClicks&&!batchInFlight)button.addEventListener('click',()=>{button.blur();buyUpgrade(item.key,button)});
   card.append(info,button);upgradeList.append(card);
  }
+ upgradeList.scrollTop=preservedScrollTop;
 }
 async function refreshUpgradeState(){
  const {data,error}=await supabaseClient.rpc('mm_get_upgrade_state');
@@ -346,21 +348,20 @@ async function refreshUpgradeState(){
 async function buyUpgrade(key,button){
  if(!onlineReady||buyingUpgrade)return;
  if(batchInFlight||pendingRequestIds.length||inFlightRequestIds.length){
-  upgradeNotice.textContent='در حال ثبت کلیک‌ها هستیم؛ چند لحظه دیگر دوباره خرید کن.';
   return;
  }
- buyingUpgrade=true;upgradeNotice.textContent='در حال ثبت امن خرید...';button.disabled=true;
+ buyingUpgrade=true;button.disabled=true;
  try{
   const {data,error}=await supabaseClient.rpc('mm_buy_upgrade',{p_upgrade_key:key});
   if(error)throw error;
   const nextBalance=Number(data?.balance);
   if(!Number.isSafeInteger(nextBalance)||nextBalance<0)throw new Error('پاسخ نامعتبر از سرور دریافت شد.');
   upgradeState=data;serverBalance=nextBalance;coins=serverBalance;clickReward=Number(data.click_reward)||1;
-  render();renderUpgradeShop();upgradeNotice.textContent='ارتقا با موفقیت خریداری شد.';
+  render();renderUpgradeShop();
  }catch(error){
   console.error('MM upgrade purchase failed',error);
   const message=String(error?.message||'');
-  upgradeNotice.textContent=message.includes('insufficient_coins')?'سکه کافی برای این ارتقا نداری.':message.includes('upgrade_already_owned')?'این ارتقا قبلاً خریداری شده است.':'خرید ثبت نشد؛ موجودی بازی تغییری نکرده است.';
+  console.warn('Upgrade purchase rejected:',message);
   try{await refreshUpgradeState()}catch(refreshError){console.error('Could not refresh upgrade state',refreshError)}
  }finally{
   buyingUpgrade=false;renderUpgradeShop();
@@ -370,7 +371,7 @@ const pageElements={clicker:document.getElementById('mmClickerPage'),upgrade:upg
 function activatePage(page){
  for(const [key,element] of Object.entries(pageElements))element.classList.toggle('page-active',key===page);
  document.querySelectorAll('.mm-nav-item').forEach(button=>button.classList.toggle('active',button.dataset.page===page));
- if(page==='upgrade'){upgradeNotice.textContent='';renderUpgradeShop();}
+ if(page==='upgrade'){renderUpgradeShop();}
 }
 document.querySelectorAll('.mm-nav-item').forEach(button=>button.addEventListener('click',()=>activatePage(button.dataset.page)));
 
