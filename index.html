@@ -44,7 +44,10 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 .mm-bottom-nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9500;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;gap:2px;min-height:86px;padding:7px;border:2px solid #626b72;border-radius:30px;background:#343a40;box-shadow:0 5px 22px rgba(0,0,0,.18);direction:rtl}
 .mm-nav-item{min-width:0;height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:0;border-radius:22px;background:transparent;color:#d8dadd;font:500 clamp(10px,2.8vw,15px) Tahoma,Arial,sans-serif;white-space:nowrap;cursor:pointer}
 .mm-nav-item svg{width:30px;height:30px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.mm-nav-item.active{background:#0799ed;color:#fff}
+.mm-nav-item.active{background:#159B15;color:#fff}
+#mmSoundToggle{position:fixed;top:44px;right:18px;z-index:9401;width:36px;height:30px;padding:0;border:1px solid rgba(255,255,255,.55);border-radius:11px;background:#343a40;color:#fff;font:16px Tahoma,Arial,sans-serif;cursor:pointer}
+#mmSoundToggle[aria-pressed="false"]{opacity:.65}
+
 .mm-nav-item:disabled{opacity:.6}
 .mm-page{display:none}
 .mm-page.page-active{display:flex}
@@ -123,6 +126,7 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 (()=>{const splash=document.getElementById('mmSplash');if(!splash)return;const shapes=[...splash.querySelectorAll('path')];let index=0;const interval=window.setInterval(()=>{const previous=shapes[index];previous.classList.remove('active');window.setTimeout(()=>{index=(index+1)%shapes.length;shapes[index].classList.add('active')},320)},1000);window.setTimeout(()=>{window.clearInterval(interval);splash.classList.add('mmSplashHidden');window.dispatchEvent(new Event('mm-splash-hidden'));window.setTimeout(()=>{splash.remove()},350)},7000)})();
 </script>
 <div class="stage-track"><span id="stageFill"></span></div>
+<button id="mmSoundToggle" type="button" aria-label="خاموش کردن صدا" aria-pressed="true">🔊</button>
 <main class="game mm-page page-active" id="mmClickerPage">
 <section class="balance"><div class="count" id="count"></div></section>
 <div class="coin-wrap"><button class="coin loading" id="coin" aria-label="دریافت سکه" disabled><canvas id="coinCanvas"></canvas></button></div>
@@ -136,11 +140,11 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
   <div id="mmUpgradeList"></div>
  </section>
 </section>
-<section id="mmGiftPage" class="mm-page" aria-labelledby="mmGiftTitle"><div class="mm-coming-panel"><h2 id="mmGiftTitle">کد هدیه</h2><p>بخش کد هدیه در مرحله بعد تکمیل می‌شود.</p></div></section>
+<section id="mmGiftPage" class="mm-page" aria-labelledby="mmGiftTitle"><div class="mm-coming-panel"><h2 id="mmGiftTitle">فروشگاه</h2><p>بخش کد هدیه در مرحله بعد تکمیل می‌شود.</p></div></section>
 <section id="mmDepositPage" class="mm-page" aria-labelledby="mmDepositTitle"><div class="mm-coming-panel"><h2 id="mmDepositTitle">واریز سکه</h2><p>بخش واریز سکه در مرحله بعد تکمیل می‌شود.</p></div></section>
 <section id="mmLeaderboardPage" class="mm-page" aria-labelledby="mmLeaderboardTitle"><div class="mm-coming-panel"><h2 id="mmLeaderboardTitle">لیدربرد</h2><p>بخش لیدربرد در مرحله بعد تکمیل می‌شود.</p></div></section>
 <nav class="mm-bottom-nav" aria-label="منوی اصلی کلیکر">
- <button class="mm-nav-item" type="button" data-page="gift"><svg viewBox="0 0 24 24"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 7v14M12 7H7.5a2.5 2.5 0 1 1 2.5-2.5V7Zm0 0h4.5A2.5 2.5 0 1 0 14 4.5V7Z"/></svg><span>کد هدیه</span></button>
+ <button class="mm-nav-item" type="button" data-page="gift"><svg viewBox="0 0 24 24"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 7v14M12 7H7.5a2.5 2.5 0 1 1 2.5-2.5V7Zm0 0h4.5A2.5 2.5 0 1 0 14 4.5V7Z"/></svg><span>فروشگاه</span></button>
  <button class="mm-nav-item" type="button" data-page="upgrade"><svg viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M5 20h14"/></svg><span>ارتقا</span></button>
  <button class="mm-nav-item active" type="button" data-page="clicker"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10m-5-5h10"/></svg><span>کلیکر</span></button>
  <button class="mm-nav-item" type="button" data-page="deposit"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 18v3h16v-3"/></svg><span>واریز سکه</span></button>
@@ -292,7 +296,7 @@ const stages=[{label:'سکه',glow:'#ffd34d'},{label:'دسته سکه',glow:'#ff
 const thresholds=[0,500,1000,2000,4000];while(thresholds.length<20)thresholds.push(thresholds[thresholds.length-1]*2);
 let currentStage=-1;
 function render(){countEl.textContent=fmt(coins);let index=0;for(let i=1;i<20;i++){if(coins>=thresholds[i])index=i;else break}
- document.documentElement.dataset.mmStage=String(index);if(index!==currentStage){currentStage=index;coin.style.setProperty('--glow',stages[index].glow);coin.setAttribute('aria-label','دریافت سکه؛ '+stages[index].label);window.dispatchEvent(new CustomEvent('mm-stage-change',{detail:index}))}
+ document.documentElement.dataset.mmStage=String(index);if(index!==currentStage){const previousStage=currentStage;currentStage=index;if(previousStage>=0&&index>previousStage)playStageSound();coin.style.setProperty('--glow',stages[index].glow);coin.setAttribute('aria-label','دریافت سکه؛ '+stages[index].label);window.dispatchEvent(new CustomEvent('mm-stage-change',{detail:index}))}
  stageFill.style.width=(index===19?100:Math.max(0,Math.min(100,((coins-thresholds[index])/(thresholds[index+1]-thresholds[index]))*100)))+'%';
 }
 function showRobotCoinGain(amount){
@@ -347,6 +351,7 @@ async function refreshUpgradeState(){
 }
 async function buyUpgrade(key,button){
  if(!onlineReady||buyingUpgrade)return;
+ playUiClickSound();
  if(batchInFlight||pendingRequestIds.length||inFlightRequestIds.length){
   return;
  }
@@ -367,13 +372,36 @@ async function buyUpgrade(key,button){
   buyingUpgrade=false;renderUpgradeShop();
  }
 }
+
+const soundToggle=document.getElementById('mmSoundToggle');
+let uiAudioContext=null,uiSoundsMuted=false;
+try{uiSoundsMuted=localStorage.getItem('mm_ui_sounds_muted_v1')==='1'}catch(e){}
+function syncSoundToggle(){if(!soundToggle)return;soundToggle.textContent=uiSoundsMuted?'🔇':'🔊';soundToggle.setAttribute('aria-pressed',String(!uiSoundsMuted));soundToggle.setAttribute('aria-label',uiSoundsMuted?'روشن کردن صدا':'خاموش کردن صدا');}
+syncSoundToggle();
+soundToggle?.addEventListener('click',()=>{uiSoundsMuted=!uiSoundsMuted;try{localStorage.setItem('mm_ui_sounds_muted_v1',uiSoundsMuted?'1':'0')}catch(e){}syncSoundToggle();if(!uiSoundsMuted)playUiClickSound()});
+function getUiAudioContext(){const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return null;if(!uiAudioContext)uiAudioContext=new Audio();if(uiAudioContext.state==='suspended')uiAudioContext.resume().catch(()=>{});return uiAudioContext}
+function playUiClickSound(){
+ if(uiSoundsMuted)return;
+ try{const c=getUiAudioContext();if(!c)return;const t=c.currentTime,master=c.createGain();master.gain.setValueAtTime(.0001,t);master.gain.exponentialRampToValueAtTime(.055,t+.008);master.gain.exponentialRampToValueAtTime(.0001,t+.105);master.connect(c.destination);
+ const osc=c.createOscillator();osc.type='triangle';osc.frequency.setValueAtTime(1120,t);osc.frequency.exponentialRampToValueAtTime(760,t+.075);const tone=c.createGain();tone.gain.setValueAtTime(.7,t);tone.connect(master);osc.connect(tone);osc.start(t);osc.stop(t+.12);window.setTimeout(()=>{master.disconnect();tone.disconnect()},220);
+ }catch(e){console.warn('UI click sound unavailable',e)}
+}
+function playStageSound(){
+ if(uiSoundsMuted)return;
+ try{const c=getUiAudioContext();if(!c)return;const t=c.currentTime,master=c.createGain();master.gain.setValueAtTime(.0001,t);master.gain.linearRampToValueAtTime(.12,t+.035);master.gain.exponentialRampToValueAtTime(.0001,t+1.05);master.connect(c.destination);
+ [659.25,830.61,987.77,1318.51].forEach((frequency,i)=>{const start=t+i*.13,osc=c.createOscillator(),env=c.createGain();osc.type='sine';osc.frequency.setValueAtTime(frequency,start);env.gain.setValueAtTime(.0001,start);env.gain.linearRampToValueAtTime(i===3?.48:.3,start+.025);env.gain.exponentialRampToValueAtTime(.0001,start+.48);osc.connect(env);env.connect(master);osc.start(start);osc.stop(start+.5)});
+ const sparkle=c.createOscillator(),sparkleGain=c.createGain();sparkle.type='sine';sparkle.frequency.setValueAtTime(2637,t+.48);sparkleGain.gain.setValueAtTime(.0001,t+.48);sparkleGain.gain.linearRampToValueAtTime(.22,t+.5);sparkleGain.gain.exponentialRampToValueAtTime(.0001,t+.95);sparkle.connect(sparkleGain);sparkleGain.connect(master);sparkle.start(t+.48);sparkle.stop(t+1);
+ window.setTimeout(()=>master.disconnect(),1300);
+ }catch(e){console.warn('Stage sound unavailable',e)}
+}
+
 const pageElements={clicker:document.getElementById('mmClickerPage'),upgrade:upgradeOverlay,gift:document.getElementById('mmGiftPage'),deposit:document.getElementById('mmDepositPage'),leaderboard:document.getElementById('mmLeaderboardPage')};
 function activatePage(page){
  for(const [key,element] of Object.entries(pageElements))element.classList.toggle('page-active',key===page);
  document.querySelectorAll('.mm-nav-item').forEach(button=>button.classList.toggle('active',button.dataset.page===page));
  if(page==='upgrade'){renderUpgradeShop();}
 }
-document.querySelectorAll('.mm-nav-item').forEach(button=>button.addEventListener('click',()=>activatePage(button.dataset.page)));
+document.querySelectorAll('.mm-nav-item').forEach(button=>button.addEventListener('click',()=>{playUiClickSound();activatePage(button.dataset.page)}));
 
 let crystalAudioContext=null,lastCrystalSound=-1;
 const crystalSounds=[
