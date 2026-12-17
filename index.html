@@ -20,6 +20,26 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 @keyframes tapFloat{0%{opacity:0;transform:translate(-50%,0) scale(.8)}15%{opacity:1}55%{opacity:1}100%{opacity:0;transform:translate(-50%,-125px) scale(1.15)}}
 @media(prefers-reduced-motion:reduce){#coinCanvas,.stage-track span{transition:none}.tap-pop.show{animation:none;opacity:1}}
 
+#mmUpgradeButton{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:90;border:1px solid rgba(255,255,255,.55);border-radius:16px;padding:12px 17px;background:#123c58;color:#fff;font:700 15px Tahoma,Arial,sans-serif;box-shadow:0 7px 22px rgba(0,0,0,.24);display:flex;align-items:center;gap:8px}
+#mmUpgradeButton:disabled{opacity:.55}
+#mmUpgradeOverlay{position:fixed;inset:0;z-index:9000;display:none;align-items:flex-end;justify-content:center;padding:12px;background:rgba(4,22,35,.58);direction:rtl}
+#mmUpgradeOverlay.show{display:flex}
+.mm-upgrade-panel{width:min(100%,620px);max-height:min(86dvh,760px);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(255,255,255,.35);border-radius:24px;background:#f4fbff;color:#17364a;box-shadow:0 18px 60px rgba(0,0,0,.32)}
+.mm-upgrade-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 18px 12px;background:#e3f6fc}
+.mm-upgrade-head h2{margin:0;font-size:20px}
+#mmUpgradeClose{border:0;border-radius:12px;width:38px;height:38px;background:#d1edf7;color:#17364a;font-size:24px}
+#mmUpgradeSummary{padding:0 18px 12px;color:#3f6478;font-size:13px;line-height:1.8}
+#mmUpgradeNotice{min-height:20px;padding:0 18px 8px;color:#a34b18;font-size:13px}
+#mmUpgradeList{overflow:auto;overscroll-behavior:contain;padding:4px 14px 18px;display:grid;grid-template-columns:1fr;gap:9px}
+.mm-upgrade-item{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #d5e8ef;border-radius:16px;background:#fff}
+.mm-upgrade-symbol{flex:0 0 42px;width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#e1f6fc;color:#087da2;font-size:20px;font-weight:900}
+.mm-upgrade-info{flex:1;min-width:0}
+.mm-upgrade-info strong{display:block;margin-bottom:4px;font-size:14px}
+.mm-upgrade-info span{display:block;color:#5d7481;font-size:12px;line-height:1.65}
+.mm-upgrade-buy{flex:0 0 auto;min-width:92px;border:0;border-radius:12px;padding:9px 10px;background:#087fa5;color:#fff;font:700 12px Tahoma,Arial,sans-serif}
+.mm-upgrade-buy:disabled{background:#9aadb5;color:#fff}
+@media(min-width:520px){#mmUpgradeList{grid-template-columns:1fr 1fr}.mm-upgrade-item{align-items:flex-start}.mm-upgrade-buy{min-width:78px}}
+@media(prefers-reduced-motion:reduce){#mmUpgradeButton,.mm-upgrade-panel{transition:none}}
 #mmAuthStatus{max-width:340px;margin:14px auto 0;color:#fff;font-size:14px;line-height:1.9;text-align:center;display:none}
 #mmCaptchaGate{position:fixed;top:0;right:0;bottom:0;left:0;width:100vw;height:100%;min-height:100%;z-index:10000;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.42);direction:rtl;overflow:auto;overscroll-behavior:contain}
 #mmCaptchaGate.show{display:flex} @supports(height:100dvh){#mmCaptchaGate{height:100dvh;min-height:100dvh}}
@@ -55,6 +75,15 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 <div class="coin-wrap"><button class="coin loading" id="coin" aria-label="دریافت سکه" disabled><canvas id="coinCanvas"></canvas></button></div>
 
 </main>
+<button id="mmUpgradeButton" type="button" disabled><span aria-hidden="true">⬆</span> ارتقا</button>
+<div id="mmUpgradeOverlay" role="dialog" aria-modal="true" aria-labelledby="mmUpgradeTitle">
+ <section class="mm-upgrade-panel">
+  <header class="mm-upgrade-head"><h2 id="mmUpgradeTitle">فروشگاه ارتقا</h2><button id="mmUpgradeClose" type="button" aria-label="بستن">×</button></header>
+  <div id="mmUpgradeSummary"></div>
+  <div id="mmUpgradeNotice" aria-live="polite"></div>
+  <div id="mmUpgradeList"></div>
+ </section>
+</div>
 <div id="mmCaptchaGate" role="dialog" aria-modal="true" aria-label="تأیید امنیتی">
  <div class="mm-captcha-card">
   <p>برای ساخت حساب مهمان، تأیید امنیتی را انجام بده.</p>
@@ -139,6 +168,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const supabaseClient=createClient('https://nnvcwtwmmhmaivkmunkv.supabase.co','sb_publishable_D-OsVMVlwlmNIo4aNkyyAA_XEGhJ9mP',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 const countEl=document.getElementById('count'),coin=document.getElementById('coin'),stageFill=document.getElementById('stageFill');
 const captchaGate=document.getElementById('mmCaptchaGate'),captchaMessage=document.getElementById('mmCaptchaMessage');
+const upgradeButton=document.getElementById('mmUpgradeButton'),upgradeOverlay=document.getElementById('mmUpgradeOverlay'),upgradeClose=document.getElementById('mmUpgradeClose'),upgradeList=document.getElementById('mmUpgradeList'),upgradeSummary=document.getElementById('mmUpgradeSummary'),upgradeNotice=document.getElementById('mmUpgradeNotice');
 const TURNSTILE_SITE_KEY='0x4AAAAAAGzDsQZrUu_nF7n5';
 let turnstileApiPromise=null,turnstileWidgetId=null;
 function loadTurnstile(){
@@ -172,6 +202,7 @@ async function getTurnstileToken(){
 }
 countEl.style.visibility='hidden';
 let coins=0,onlineReady=false,serverBalance=0,pendingRequestIds=[],inFlightRequestIds=[],batchInFlight=false;
+let upgradeState=null,clickReward=1,buyingUpgrade=false;
 const fmt=n=>new Intl.NumberFormat('en-US').format(n),fmtFa=n=>new Intl.NumberFormat('fa-IR').format(n);
 const stages=[{label:'سکه',glow:'#ffd34d'},{label:'دسته سکه',glow:'#ffcf55'},{label:'جواهر',glow:'#b8c5d6'},{label:'جواهر کمیاب',glow:'#45a9ff'},{label:'جواهر حماسی',glow:'#a76bff'},{label:'جواهر افسانه‌ای',glow:'#e6a3ff'},{label:'زمرد',glow:'#4be08b'},{label:'شمش طلا',glow:'#ffc247'},{label:'دسته اسکناس',glow:'#ffe08a'},{label:'کیسه سکه',glow:'#dca83e'},{label:'چیپ اعتباری',glow:'#78c8ff'},{label:'یاقوت',glow:'#ff5b73'},{label:'مروارید',glow:'#fff1ce'},{label:'توکن',glow:'#a78bfa'},{label:'جام قهرمانی',glow:'#ffd34d'},{label:'تاج طلا',glow:'#ffb72e'},{label:'صندوق',glow:'#aeb8c7'},{label:'صندوق کمیاب',glow:'#4aa8ff'},{label:'صندوق حماسی',glow:'#a76bff'},{label:'صندوق افسانه‌ای',glow:'#ffca3a'}];
 const thresholds=[0,500,1000,2000,4000];while(thresholds.length<20)thresholds.push(thresholds[thresholds.length-1]*2);
@@ -180,6 +211,62 @@ function render(){countEl.textContent=fmt(coins);let index=0;for(let i=1;i<20;i+
  document.documentElement.dataset.mmStage=String(index);if(index!==currentStage){currentStage=index;coin.style.setProperty('--glow',stages[index].glow);coin.setAttribute('aria-label','دریافت سکه؛ '+stages[index].label);window.dispatchEvent(new CustomEvent('mm-stage-change',{detail:index}))}
  stageFill.style.width=(index===19?100:Math.max(0,Math.min(100,((coins-thresholds[index])/(thresholds[index+1]-thresholds[index]))*100)))+'%';
 }
+function renderUpgradeShop(){
+ if(!upgradeState)return;
+ upgradeSummary.textContent='موجودی: '+fmtFa(Number(upgradeState.balance||0))+' سکه · قدرت هر کلیک: '+fmtFa(Number(upgradeState.click_reward||1))+' · تولید ربات: '+fmtFa(Number(upgradeState.robot_rate_per_minute||0))+' سکه در دقیقه · سقف آفلاین: '+fmtFa(Number(upgradeState.offline_cap_hours||8))+' ساعت';
+ upgradeList.replaceChildren();
+ for(const item of upgradeState.upgrades||[]){
+  const card=document.createElement('article');card.className='mm-upgrade-item';
+  const symbol=document.createElement('div');symbol.className='mm-upgrade-symbol';symbol.textContent='✦';
+  const info=document.createElement('div');info.className='mm-upgrade-info';
+  const name=document.createElement('strong');name.textContent=item.name;
+  const desc=document.createElement('span');desc.textContent=item.description;
+  const price=document.createElement('span');price.textContent='قیمت ثابت: '+fmtFa(Number(item.price))+' سکه';
+  info.append(name,desc,price);
+  const button=document.createElement('button');button.type='button';button.className='mm-upgrade-buy';
+  const owned=Boolean(item.purchased),affordable=Number(upgradeState.balance)>=Number(item.price);
+  button.textContent=owned?'خریداری شد':(affordable?'خرید':'سکه کافی نیست');
+  button.disabled=owned||!affordable||buyingUpgrade;
+  if(!owned&&affordable)button.addEventListener('click',()=>buyUpgrade(item.key,button));
+  card.append(symbol,info,button);upgradeList.append(card);
+ }
+}
+async function refreshUpgradeState(){
+ const {data,error}=await supabaseClient.rpc('mm_get_upgrade_state');
+ if(error)throw error;
+ const nextBalance=Number(data?.balance);
+ if(!Number.isSafeInteger(nextBalance)||nextBalance<0)throw new Error('Invalid upgrade wallet response.');
+ upgradeState=data;clickReward=Number(data.click_reward)||1;serverBalance=nextBalance;
+ coins=serverBalance+(inFlightRequestIds.length+pendingRequestIds.length)*clickReward;
+ render();renderUpgradeShop();
+}
+async function buyUpgrade(key,button){
+ if(!onlineReady||buyingUpgrade)return;
+ if(batchInFlight||pendingRequestIds.length||inFlightRequestIds.length){
+  upgradeNotice.textContent='در حال ثبت کلیک‌ها هستیم؛ چند لحظه دیگر دوباره خرید کن.';
+  return;
+ }
+ buyingUpgrade=true;upgradeNotice.textContent='در حال ثبت امن خرید...';button.disabled=true;
+ try{
+  const {data,error}=await supabaseClient.rpc('mm_buy_upgrade',{p_upgrade_key:key});
+  if(error)throw error;
+  const nextBalance=Number(data?.balance);
+  if(!Number.isSafeInteger(nextBalance)||nextBalance<0)throw new Error('پاسخ نامعتبر از سرور دریافت شد.');
+  upgradeState=data;serverBalance=nextBalance;coins=serverBalance;clickReward=Number(data.click_reward)||1;
+  render();renderUpgradeShop();upgradeNotice.textContent='ارتقا با موفقیت خریداری شد.';
+ }catch(error){
+  console.error('MM upgrade purchase failed',error);
+  const message=String(error?.message||'');
+  upgradeNotice.textContent=message.includes('insufficient_coins')?'سکه کافی برای این ارتقا نداری.':message.includes('upgrade_already_owned')?'این ارتقا قبلاً خریداری شده است.':'خرید ثبت نشد؛ موجودی بازی تغییری نکرده است.';
+  try{await refreshUpgradeState()}catch(refreshError){console.error('Could not refresh upgrade state',refreshError)}
+ }finally{
+  buyingUpgrade=false;renderUpgradeShop();
+ }
+}
+upgradeButton.addEventListener('click',()=>{if(!onlineReady)return;upgradeNotice.textContent='';renderUpgradeShop();upgradeOverlay.classList.add('show')});
+upgradeClose.addEventListener('click',()=>upgradeOverlay.classList.remove('show'));
+upgradeOverlay.addEventListener('click',e=>{if(e.target===upgradeOverlay)upgradeOverlay.classList.remove('show')});
+window.addEventListener('keydown',e=>{if(e.key==='Escape')upgradeOverlay.classList.remove('show')});
 let crystalAudioContext=null,lastCrystalSound=-1;
 const crystalSounds=[
  {freq:1480,second:0,level:.78,decay:.15},
@@ -227,14 +314,14 @@ async function flushClickBatch(){
   if(!Number.isSafeInteger(nextBalance)||nextBalance<0)throw new Error('Invalid batch response from server.');
   serverBalance=nextBalance;
   inFlightRequestIds=[];
-  coins=serverBalance+pendingRequestIds.length;
+  coins=serverBalance+pendingRequestIds.length*clickReward;
   render();
   if(Number(data?.rejected_count)>0)console.warn('Server rejected clicks over the allowed rate:',data.rejected_count);
  }catch(error){
   console.error('Server batch sync failed; retaining click IDs for safe retry',error);
   pendingRequestIds=batch.concat(pendingRequestIds);
   inFlightRequestIds=[];
-  coins=serverBalance+pendingRequestIds.length;
+  coins=serverBalance+pendingRequestIds.length*clickReward;
   render();
  }finally{
   batchInFlight=false;
@@ -247,12 +334,11 @@ coin.addEventListener('pointerdown',e=>{
  e.preventDefault();
  if(activeCoinPointers.has(e.pointerId)||activeCoinPointers.size>=4)return;
  activeCoinPointers.add(e.pointerId);
- coins++;render();
  const rect=coin.getBoundingClientRect(),x=Number.isFinite(e.clientX)?e.clientX:rect.left+rect.width/2,y=Number.isFinite(e.clientY)?e.clientY:rect.top+rect.height/2;
- const pop=document.createElement('span');pop.className='tap-pop';pop.textContent='+1';pop.style.left=(x-rect.left)+'px';pop.style.top=(y-rect.top-5)+'px';coin.appendChild(pop);
+ const pop=document.createElement('span');pop.className='tap-pop';pop.textContent='+'+fmt(clickReward);pop.style.left=(x-rect.left)+'px';pop.style.top=(y-rect.top-5)+'px';coin.appendChild(pop);
  requestAnimationFrame(()=>pop.classList.add('show'));window.setTimeout(()=>pop.remove(),1600);sound();
  pendingRequestIds.push(crypto.randomUUID());
- coins=serverBalance+inFlightRequestIds.length+pendingRequestIds.length;render();
+ coins=serverBalance+(inFlightRequestIds.length+pendingRequestIds.length)*clickReward;render();
 });
 for(const eventName of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(eventName,e=>activeCoinPointers.delete(e.pointerId));
 const GUEST_ACCOUNT_MARKER='mm_guest_account_created_v1';
@@ -278,12 +364,8 @@ async function initializeOnlineGame(){
    if(session)localStorage.setItem(GUEST_ACCOUNT_MARKER,'1');
   }
   if(!session?.user?.is_anonymous)throw new Error('Anonymous guest session required.');
-  const {data:balance,error}=await supabaseClient.rpc('mm_get_my_wallet');
-  if(error)throw error;
-  serverBalance=Number(balance||0);
-  if(!Number.isSafeInteger(serverBalance)||serverBalance<0)throw new Error('Invalid server wallet balance.');
-  coins=serverBalance;
-  onlineReady=true;countEl.style.visibility='visible';coin.disabled=false;render();
+  await refreshUpgradeState();
+  onlineReady=true;countEl.style.visibility='visible';coin.disabled=false;upgradeButton.disabled=false;render();renderUpgradeShop();
  }catch(error){
   console.error('MM online initialization failed',error);
   const message=String(error?.message||'').includes('نشست حساب قبلی')
