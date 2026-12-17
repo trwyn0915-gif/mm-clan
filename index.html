@@ -238,7 +238,7 @@ async function refreshUpgradeState(){
  const nextBalance=Number(data?.balance);
  if(!Number.isSafeInteger(nextBalance)||nextBalance<0)throw new Error('Invalid upgrade wallet response.');
  upgradeState=data;clickReward=Number(data.click_reward)||1;serverBalance=nextBalance;
- coins=serverBalance+(inFlightRequestIds.length+pendingRequestIds.length)*clickReward;
+ coins=serverBalance;
  render();renderUpgradeShop();
 }
 async function buyUpgrade(key,button){
@@ -315,7 +315,7 @@ async function flushClickBatch(){
   if(!Number.isSafeInteger(nextBalance)||nextBalance<0)throw new Error('Invalid batch response from server.');
   serverBalance=nextBalance;
   inFlightRequestIds=[];
-  coins=serverBalance+pendingRequestIds.length*clickReward;
+  coins=serverBalance;
   if(upgradeState)upgradeState.balance=serverBalance;
   render();renderUpgradeShop();
   if(Number(data?.rejected_count)>0)console.warn('Server rejected clicks over the allowed rate:',data.rejected_count);
@@ -323,7 +323,7 @@ async function flushClickBatch(){
   console.error('Server batch sync failed; retaining click IDs for safe retry',error);
   pendingRequestIds=batch.concat(pendingRequestIds);
   inFlightRequestIds=[];
-  coins=serverBalance+pendingRequestIds.length*clickReward;
+  coins=serverBalance;
   render();
  }finally{
   batchInFlight=false;
@@ -350,7 +350,7 @@ coin.addEventListener('pointerdown',e=>{
  const pop=document.createElement('span');pop.className='tap-pop';pop.textContent='+'+fmt(clickReward);pop.style.left=(x-rect.left)+'px';pop.style.top=(y-rect.top-5)+'px';coin.appendChild(pop);
  requestAnimationFrame(()=>pop.classList.add('show'));window.setTimeout(()=>pop.remove(),1600);sound();
  pendingRequestIds.push(crypto.randomUUID());
- coins=serverBalance+(inFlightRequestIds.length+pendingRequestIds.length)*clickReward;render();
+ coins=serverBalance;render();
 });
 for(const eventName of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(eventName,e=>activeCoinPointers.delete(e.pointerId));
 const GUEST_ACCOUNT_MARKER='mm_guest_account_created_v1';
