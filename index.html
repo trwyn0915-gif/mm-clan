@@ -373,7 +373,7 @@ async function buyUpgrade(key,button){
 let uiAudioContext=null;
 function getUiAudioContext(){const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return null;if(!uiAudioContext)uiAudioContext=new Audio();if(uiAudioContext.state==='suspended')uiAudioContext.resume().catch(()=>{});return uiAudioContext}
 function playUiClickSound(){
- try{const c=getUiAudioContext();if(!c)return;const t=c.currentTime,master=c.createGain();master.gain.setValueAtTime(.0001,t);master.gain.exponentialRampToValueAtTime(.35,t+.008);master.gain.exponentialRampToValueAtTime(.0001,t+.14);master.connect(c.destination);
+ try{const c=getUiAudioContext();if(!c)return;const t=c.currentTime,master=c.createGain();master.gain.setValueAtTime(.0001,t);master.gain.exponentialRampToValueAtTime(.40,t+.008);master.gain.exponentialRampToValueAtTime(.0001,t+.14);master.connect(c.destination);
  const osc=c.createOscillator();osc.type='triangle';osc.frequency.setValueAtTime(1120,t);osc.frequency.exponentialRampToValueAtTime(760,t+.075);const tone=c.createGain();tone.gain.setValueAtTime(.85,t);tone.connect(master);osc.connect(tone);osc.start(t);osc.stop(t+.15);window.setTimeout(()=>{master.disconnect();tone.disconnect()},250);
  }catch(e){console.warn('UI click sound unavailable',e)}
 }
