@@ -305,9 +305,9 @@ function sound(){
 }
 async function flushClickBatch(){
  if(!onlineReady||batchInFlight||pendingRequestIds.length===0)return;
- batchInFlight=true;
  if(Date.now()<nextClickBatchAt)return;
-  const batch=pendingRequestIds.splice(0,25);
+ batchInFlight=true;
+ const batch=pendingRequestIds.splice(0,25);
  inFlightRequestIds=batch;
  try{
   const {data,error}=await supabaseClient.rpc('mm_register_coin_click_batch',{p_request_ids:batch});
