@@ -52,7 +52,7 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 #mmSplash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#00B7E0;opacity:1;visibility:visible;transition:opacity .28s ease,visibility .28s ease}
 #mmSplash.mmSplashHidden{opacity:0;visibility:hidden;pointer-events:none}
 #mmSplash svg{width:84px;height:84px;overflow:visible;transform:translateY(-24px)}
-#mmSplash path{fill:#fff;opacity:0;transform-origin:50% 50%;transform:scale(.88) rotate(-5deg);transition:opacity .30s ease-in-out,transform .34s cubic-bezier(.2,.75,.25,1)}
+#mmSplash path{fill:#fff;opacity:0;transform-origin:50% 50%;transform:scale(.86) rotate(-8deg);transition:opacity .28s ease-in-out,transform .34s cubic-bezier(.2,.75,.25,1)}
 #mmSplash path.active{opacity:1;transform:scale(1) rotate(0deg)}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -60,11 +60,17 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 <body><audio id="mmBackgroundMusic" loop preload="auto" playsinline><source src="https://d2ol7oe51mr4n9.cloudfront.net/user_3K50FCJs1msSTbBAWUvYyhaT9CO/4791f89d-7c5d-4413-aa3e-14dfe744b3df.mp3" type="audio/mpeg"></audio>
 <div id="mmSplash" aria-hidden="true">
  <svg viewBox="0 0 100 100" role="presentation">
-  <path class="active" d="M50 5 C55 5 58 7 62 11 L89 38 C96 45 96 55 89 62 L62 89 C55 96 45 96 38 89 L11 62 C4 55 4 45 11 38 L38 11 C42 7 45 5 50 5Z"/>
+  <path class="active" d="M50 7 C73 7 93 25 93 50 C93 75 73 93 50 93 C27 93 7 75 7 50 C7 25 27 7 50 7Z"/>
+  <path d="M29 8 Q8 8 8 29 L8 71 Q8 92 29 92 L71 92 Q92 92 92 71 L92 29 Q92 8 71 8Z"/>
+  <path d="M30 8 Q21 8 16 18 L8 42 Q5 50 8 58 L16 82 Q21 92 30 92 L70 92 Q79 92 84 82 L92 58 Q95 50 92 42 L84 18 Q79 8 70 8Z"/>
+  <path d="M43 10 Q50 2 57 10 L91 75 Q100 92 81 92 L19 92 Q0 92 9 75Z"/>
+  <path d="M50 7 C76 7 93 24 93 50 C93 76 76 93 50 93 C24 93 7 76 7 50 C7 24 24 7 50 7Z" transform="rotate(45 50 50)"/>
+  <path d="M50 5 Q59 5 62 22 Q64 35 77 36 Q96 38 95 50 Q94 62 77 64 Q64 66 62 78 Q59 95 50 95 Q41 95 38 78 Q36 66 23 64 Q5 62 5 50 Q5 38 23 36 Q36 35 38 22 Q41 5 50 5Z"/>
+  <path d="M50 5 C55 5 58 7 62 11 L89 38 C96 45 96 55 89 62 L62 89 C55 96 45 96 38 89 L11 62 C4 55 4 45 11 38 L38 11 C42 7 45 5 50 5Z"/>
  </svg>
 </div>
 <script>
-(()=>{const splash=document.getElementById('mmSplash');if(!splash)return;window.setTimeout(()=>{splash.classList.add('mmSplashHidden');window.setTimeout(()=>{splash.remove();window.dispatchEvent(new Event('mm-splash-hidden'))},350)},1800)})();
+(()=>{const splash=document.getElementById('mmSplash');if(!splash)return;const shapes=[...splash.querySelectorAll('path')];let index=0;const interval=window.setInterval(()=>{shapes[index].classList.remove('active');window.setTimeout(()=>{index=(index+1)%shapes.length;shapes[index].classList.add('active')},280)},1000);window.setTimeout(()=>{window.clearInterval(interval);splash.classList.add('mmSplashHidden');window.setTimeout(()=>{splash.remove();window.dispatchEvent(new Event('mm-splash-hidden'))},350)},7000)})();
 </script>
 <main class="game">
 <div class="stage-track"><span id="stageFill"></span></div><section class="balance"><div class="count" id="count"></div></section>
