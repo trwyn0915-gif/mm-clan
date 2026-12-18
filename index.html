@@ -272,7 +272,7 @@ async function getTurnstileToken(){
  });
 }
 countEl.style.visibility='hidden';
-let coins=0,onlineReady=false,serverBalance=0,pendingRequestIds=[],inFlightRequestIds=[],batchInFlight=false,nextClickBatchAt=0;
+let coins=0,onlineReady=false,serverBalance=0,pendingRequestIds=[],inFlightRequestIds=[],batchInFlight=false,nextClickBatchAt=0,walletMutationVersion=0;
 let pendingClicksStorageKey=null;
 function persistPendingClicks(){
  if(!pendingClicksStorageKey)return;
@@ -359,34 +359,41 @@ async function buyUpgrade(key,button){
  const item=upgradeState?.upgrades?.find(entry=>entry.key===key);
  const price=Number(item?.price);
  if(!item||!Number.isSafeInteger(price)||price<0||getProjectedUpgradeBalance()<price||Number(item.level)>=10)return;
+ const requestIds=[...new Set([...inFlightRequestIds,...pendingRequestIds])];
+ if(requestIds.length>1000){console.warn('Upgrade purchase deferred because the pending click queue exceeds the atomic transaction limit.');return;}
  playUiClickSound();
  buyingUpgrade=true;
+ const mutationVersion=++walletMutationVersion;
  optimisticUpgradeSpend=price;
  item.level=Number(item.level||0)+1;
  button.disabled=true;
  render();
  renderUpgradeShop();
  try{
-  // The interface updates immediately. Register queued clicks in the background before charging.
-  const queueDeadline=Date.now()+20000;
-  while(batchInFlight||pendingRequestIds.length||inFlightRequestIds.length){
-   if(Date.now()>queueDeadline)throw new Error('Click queue did not settle before upgrade purchase.');
-   if(!batchInFlight&&pendingRequestIds.length&&Date.now()>=nextClickBatchAt)await flushClickBatch();
-   await new Promise(resolve=>window.setTimeout(resolve,80));
-  }
-  const {data,error}=await supabaseClient.rpc('mm_buy_upgrade',{p_upgrade_key:key});
+  // Pending clicks and the purchase are validated and committed atomically by the database.
+  const {data,error}=await supabaseClient.rpc('mm_buy_upgrade_with_clicks',{p_upgrade_key:key,p_request_ids:requestIds});
   if(error)throw error;
-  const nextBalance=Number(data?.balance);
-  if(!Number.isSafeInteger(nextBalance)||nextBalance<0)throw new Error('Invalid upgrade wallet response.');
-  upgradeState=data;
-  clickReward=Number(data.click_reward)||clickReward;
+  const nextState=data?.upgrade_state;
+  const nextBalance=Number(nextState?.balance);
+  if(!nextState||!Number.isSafeInteger(nextBalance)||nextBalance<0)throw new Error('Invalid atomic upgrade response.');
+  const capturedIds=new Set(requestIds);
+  pendingRequestIds=pendingRequestIds.filter(id=>!capturedIds.has(id));
+  inFlightRequestIds=inFlightRequestIds.filter(id=>!capturedIds.has(id));
+  const rejectedIds=Array.isArray(data?.rejected_request_ids)?data.rejected_request_ids:[];
+  for(const id of rejectedIds)if(typeof id==='string'&&!pendingRequestIds.includes(id)&&!inFlightRequestIds.includes(id))pendingRequestIds.push(id);
+  persistPendingClicks();
+  upgradeState=nextState;
+  clickReward=Number(nextState.click_reward)||clickReward;
   serverBalance=nextBalance;
   optimisticUpgradeSpend=0;
   coins=serverBalance+(inFlightRequestIds.length+pendingRequestIds.length)*clickReward;
   render();
   renderUpgradeShop();
  }catch(error){
-  console.error('MM upgrade purchase failed',error);
+  console.error('MM atomic upgrade purchase failed',error);
+  const capturedIds=new Set(requestIds);
+  for(const id of capturedIds)if(!pendingRequestIds.includes(id)&&!inFlightRequestIds.includes(id))pendingRequestIds.push(id);
+  persistPendingClicks();
   optimisticUpgradeSpend=0;
   try{await refreshUpgradeState()}catch(refreshError){console.error('Could not refresh upgrade state',refreshError)}
  }finally{
@@ -394,6 +401,7 @@ async function buyUpgrade(key,button){
   buyingUpgrade=false;
   render();
   renderUpgradeShop();
+  if(pendingRequestIds.length)window.setTimeout(flushClickBatch,0);
  }
 }
 
@@ -472,14 +480,16 @@ function sound(){
  }catch(e){console.warn('Crystal click sound unavailable',e)}
 }
 async function flushClickBatch(){
- if(!onlineReady||batchInFlight||pendingRequestIds.length===0)return;
+ if(!onlineReady||buyingUpgrade||batchInFlight||pendingRequestIds.length===0)return;
  if(Date.now()<nextClickBatchAt)return;
  batchInFlight=true;
  const batch=pendingRequestIds.splice(0,25);
  inFlightRequestIds=batch;
+ const mutationVersion=walletMutationVersion;
  try{
   const {data,error}=await supabaseClient.rpc('mm_register_coin_click_batch',{p_request_ids:batch});
   if(error)throw error;
+  if(mutationVersion!==walletMutationVersion)return;
   const nextBalance=Number(data?.balance);
   if(!Number.isSafeInteger(nextBalance)||nextBalance<0)throw new Error('Invalid batch response from server.');
   serverBalance=nextBalance;
@@ -494,6 +504,7 @@ async function flushClickBatch(){
    render();renderUpgradeShop();
    if(rejectedCount)console.warn('Server rate-limited clicks; queued for retry:',rejectedCount);
  }catch(error){
+  if(mutationVersion!==walletMutationVersion)return;
   console.error('Server batch sync failed; retaining click IDs for safe retry',error);
   pendingRequestIds=batch.concat(pendingRequestIds);
    inFlightRequestIds=[];
@@ -504,7 +515,7 @@ async function flushClickBatch(){
  }finally{
   batchInFlight=false;
   renderUpgradeShop();
-  if(pendingRequestIds.length)window.setTimeout(flushClickBatch,Math.max(0,nextClickBatchAt-Date.now()));
+  if(!buyingUpgrade&&pendingRequestIds.length)window.setTimeout(flushClickBatch,Math.max(0,nextClickBatchAt-Date.now()));
  }
 }
 window.setInterval(flushClickBatch,100);
