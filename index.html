@@ -465,13 +465,28 @@ window.addEventListener('mm-stage-change',e=>showModel(e.detail));
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm';
-const supabaseClient=createClient('https://nnvcwtwmmhmaivkmunkv.supabase.co','sb_publishable_D-OsVMVlwlmNIo4aNkyyAA_XEGhJ9mP',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+// Treat Auth refresh rate limits as transient network failures. auth-js 2.120.1
+// otherwise classifies HTTP 429 as a permanent AuthApiError and may remove an
+// already-expired session. Mapping only refresh-token 429 responses to 503 lets
+// auth-js use its built-in retry/backoff path without invalidating the session.
+const mmAuthFetch=async(input,init)=>{
+ const response=await fetch(input,init);
+ const requestUrl=typeof input==='string'?input:(input?.url||String(input));
+ if(response.status===429&&requestUrl.includes('/auth/v1/token')&&requestUrl.includes('grant_type=refresh_token')){
+  return new Response(null,{status:503,statusText:'Service Unavailable'});
+ }
+ return response;
+};
+const supabaseClient=createClient('https://nnvcwtwmmhmaivkmunkv.supabase.co','sb_publishable_D-OsVMVlwlmNIo4aNkyyAA_XEGhJ9mP',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false},global:{fetch:mmAuthFetch}});
 async function authenticatedRpc(name,args){
- // Supabase JS owns refresh-token rotation and serializes it internally.
- // Never call refreshSession manually from parallel RPC requests.
+ // getSession() performs the SDK-managed refresh. Never send an absent or
+ // expired access token to an authenticated RPC.
  const {data:{session},error}=await supabaseClient.auth.getSession();
  if(error)throw error;
- if(!session?.access_token)throw new Error('Authenticated game session unavailable; existing account was not replaced.');
+ const expiresAtMs=Number(session?.expires_at||0)*1000;
+ if(!session?.access_token||!session?.user?.id||!Number.isFinite(expiresAtMs)||expiresAtMs<=Date.now()+5000){
+  throw new Error('Authenticated game session unavailable; existing account was not replaced.');
+ }
  return supabaseClient.rpc(name,args);
 }
 const countEl=document.getElementById('count'),coin=document.getElementById('coin'),stageFill=document.getElementById('stageFill'),backgroundMusic=document.getElementById('mmBackgroundMusic'),authStatusEl=document.getElementById('mmAuthStatus');
@@ -1043,26 +1058,26 @@ async function runOnlineGameInitialization(){
   hadGuestAccount=localStorage.getItem(GUEST_ACCOUNT_MARKER)==='1'||hadStoredAuth;
   const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
   if(sessionError)throw sessionError;
-  let session=sessionData?.session||null;
-  // Only recover explicitly when the stored access token is already expired
-  // (or about to expire). Never rotate a healthy token just because Retry was tapped.
-  if(session&&Number(session.expires_at||0)*1000<=Date.now()+60000){
-   const recovery=await supabaseClient.auth.refreshSession();
-   if(recovery.error)throw recovery.error;
-   session=recovery.data?.session||null;
-  }
-  if(!session&&hadGuestAccount){
+  const session=sessionData?.session||null;
+  const sessionExpiryMs=Number(session?.expires_at||0)*1000;
+  const usableSession=Boolean(session?.access_token&&session?.user?.id&&Number.isFinite(sessionExpiryMs)&&sessionExpiryMs>Date.now()+5000);
+  if(!usableSession&&hadGuestAccount){
    throw new Error('نشست حساب قبلی فعلاً بازیابی نشد. حساب جدیدی ساخته نشده و اطلاعات مرورگر حفظ شده است. اتصال را بررسی کن و روی تلاش مجدد بزن.');
   }
-  if(session){
+  if(usableSession){
    localStorage.setItem(GUEST_ACCOUNT_MARKER,'1');
   }else{
    // Never silently create a replacement wallet for a browser that already had a guest account.
    const captchaToken=await getTurnstileToken();
    const {data,error}=await supabaseClient.auth.signInAnonymously({options:{captchaToken}});
    if(error)throw error;
-   session=data.session;
-   if(session)localStorage.setItem(GUEST_ACCOUNT_MARKER,'1');
+   const newSession=data.session;
+   const newExpiryMs=Number(newSession?.expires_at||0)*1000;
+   if(!newSession?.access_token||!newSession?.user?.id||!Number.isFinite(newExpiryMs)||newExpiryMs<=Date.now()+5000){
+    throw new Error('Anonymous guest session required.');
+   }
+   session=newSession;
+   localStorage.setItem(GUEST_ACCOUNT_MARKER,'1');
   }
   if(!session?.user?.is_anonymous)throw new Error('Anonymous guest session required.');
   restorePendingClicks(session.user.id);
@@ -1087,23 +1102,30 @@ async function runOnlineGameInitialization(){
      retryButton.textContent='تلاش مجدد برای بازیابی حساب';
      retryButton.style.cssText='position:fixed;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9800;display:block;min-width:220px;padding:14px 18px;border:2px solid rgba(255,255,255,.8);border-radius:14px;background:#159B15;color:#fff;font:700 15px Tahoma;cursor:pointer;pointer-events:auto;touch-action:manipulation;box-shadow:0 4px 16px rgba(0,0,0,.28)';
      document.body.appendChild(retryButton);
-     const startAuthRetry=()=>{
+     const startAuthRetry=async()=>{
       if(retryButton.disabled||retryButton.dataset.retrying==='1')return;
       retryButton.disabled=true;
       retryButton.dataset.retrying='1';
       retryButton.textContent='در حال بازیابی…';
-      initializeOnlineGame().catch(error=>console.error('MM retry failed',error)).finally(()=>{
+      try{
+       await initializeOnlineGame();
+      }catch(retryError){
+       console.error('MM retry failed',retryError);
+      }
+      if(onlineReady){
+       retryButton.hidden=true;
        retryButton.dataset.retrying='0';
-       if(!onlineReady){
-        retryButton.textContent='کمی صبر کن…';
-        window.setTimeout(()=>{
-         if(!onlineReady){
-          retryButton.disabled=false;
-          retryButton.textContent='تلاش مجدد برای بازیابی حساب';
-         }
-        },3000);
+       return;
+      }
+      // Keep the lock through the cooldown; initialization must have finished first.
+      retryButton.textContent='کمی صبر کن…';
+      window.setTimeout(()=>{
+       if(!onlineReady&&retryButton.isConnected&&retryButton.dataset.retrying==='1'){
+        retryButton.dataset.retrying='0';
+        retryButton.disabled=false;
+        retryButton.textContent='تلاش مجدد برای بازیابی حساب';
        }
-      });
+      },3000);
      };
      // Use the native click event for both mouse and touch. A pointerup
      // handler that prevents the default action can interfere with mobile
@@ -1111,7 +1133,12 @@ async function runOnlineGameInitialization(){
      retryButton.addEventListener('click',startAuthRetry,{passive:true});
     }
     retryButton.hidden=false;
-    retryButton.disabled=false;
+    // The initialization catch also runs during a Retry. Do not unlock the
+    // button here; startAuthRetry owns its busy state and cooldown.
+    if(retryButton.dataset.retrying!=='1'){
+     retryButton.disabled=false;
+     retryButton.textContent='تلاش مجدد برای بازیابی حساب';
+    }
     retryButton.style.pointerEvents='auto';
     retryButton.style.touchAction='manipulation';
    }
