@@ -1033,12 +1033,13 @@ const GUEST_ACCOUNT_MARKER='mm_guest_account_created_v1';
 const AUTH_STORAGE_KEY='sb-nnvcwtwmmhmaivkmunkv-auth-token';
 async function initializeOnlineGame(){
  render();coin.disabled=true;
+ let hadGuestAccount=false;
  try{
   // Let supabase-js own refresh-token rotation. A second manual refresh here can
   // race its auto-refresh and revoke the newly rotated token for this same session.
   const storedAuthRaw=localStorage.getItem(AUTH_STORAGE_KEY);
   const hadStoredAuth=storedAuthRaw!==null;
-  const hadGuestAccount=localStorage.getItem(GUEST_ACCOUNT_MARKER)==='1'||hadStoredAuth;
+  hadGuestAccount=localStorage.getItem(GUEST_ACCOUNT_MARKER)==='1'||hadStoredAuth;
   const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
   if(sessionError)throw sessionError;
   let session=sessionData?.session||null;
