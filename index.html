@@ -485,10 +485,40 @@ const supabaseClient=createClient('https://nnvcwtwmmhmaivkmunkv.supabase.co','sb
 // Let supabase-js own refresh-token rotation and coordinate it across tabs.
 // Do not manually rotate refresh tokens from RPC calls: overlapping browser
 // contexts can otherwise race token rotation and invalidate the stored session.
+let mmExpiredSessionRecoveryPromise=null;
+let mmLastExpiredSessionRecoveryFailureAt=0;
 async function getManagedAuthSession(){
- const {data:{session},error}=await supabaseClient.auth.getSession();
+ const {data:{session:storedSession},error}=await supabaseClient.auth.getSession();
  if(error)throw error;
- return session;
+ if(!storedSession?.refresh_token)return storedSession;
+ const expiresAtMs=Number(storedSession.expires_at||0)*1000;
+ if(!Number.isFinite(expiresAtMs)||expiresAtMs>Date.now()+30000)return storedSession;
+ if(mmExpiredSessionRecoveryPromise)return mmExpiredSessionRecoveryPromise;
+ if(mmLastExpiredSessionRecoveryFailureAt&&Date.now()-mmLastExpiredSessionRecoveryFailureAt<30000){
+  if(Number.isFinite(expiresAtMs)&&expiresAtMs>Date.now()+5000)return storedSession;
+  throw new Error('Stored game session is awaiting a safe refresh retry.');
+ }
+ mmExpiredSessionRecoveryPromise=(async()=>{
+  try{
+   // Supabase Auth's internal lock serializes this with its background auto-refresh
+   // and coordinates refresh-token rotation across browser tabs.
+   const {data,error:refreshError}=await supabaseClient.auth.refreshSession();
+   if(refreshError)throw refreshError;
+   if(!data?.session?.access_token||!data?.session?.user?.id)throw new Error('Supabase did not return a refreshed game session.');
+   mmLastExpiredSessionRecoveryFailureAt=0;
+   return data.session;
+  }catch(refreshError){
+   mmLastExpiredSessionRecoveryFailureAt=Date.now();
+   const {data:latestData}=await supabaseClient.auth.getSession();
+   const latest=latestData?.session;
+   const latestExpiry=Number(latest?.expires_at||0)*1000;
+   if(latest?.access_token&&latest?.user?.id&&Number.isFinite(latestExpiry)&&latestExpiry>Date.now()+5000)return latest;
+   throw refreshError;
+  }finally{
+   mmExpiredSessionRecoveryPromise=null;
+  }
+ })();
+ return mmExpiredSessionRecoveryPromise;
 }
 async function authenticatedRpc(name,args){
  // Resolve one SDK-managed session, then send that exact access token with the
@@ -1086,8 +1116,8 @@ async function runOnlineGameInitialization(){
  render();coin.disabled=true;
  let hadGuestAccount=false;
  try{
-  // Let supabase-js own refresh-token rotation. A second manual refresh here can
-  // race its auto-refresh and revoke the newly rotated token for this same session.
+  // Let supabase-js own refresh-token rotation. getManagedAuthSession
+  // performs one SDK-serialized recovery attempt when a stored session is expired.
   const storedAuthRaw=localStorage.getItem(AUTH_STORAGE_KEY);
   const hadStoredAuth=storedAuthRaw!==null;
   hadGuestAccount=localStorage.getItem(GUEST_ACCOUNT_MARKER)==='1'||hadStoredAuth;
