@@ -530,12 +530,12 @@ window.setInterval(async()=>{
  finally{upgradePageRefreshInFlight=false;}
 },1000);
 window.setInterval(()=>{
- if(onlineReady&&Number(upgradeState?.robot_rate_per_minute||0)>0&&!batchInFlight&&!pendingRequestIds.length&&!inFlightRequestIds.length){
+ if(onlineReady&&!buyingUpgrade&&Number(upgradeState?.robot_rate_per_minute||0)>0&&!batchInFlight&&!pendingRequestIds.length&&!inFlightRequestIds.length){
   refreshUpgradeState().catch(error=>console.warn('Robot production sync deferred',error));
  }
 },60000);
 document.addEventListener('visibilitychange',()=>{
- if(document.visibilityState==='visible'&&onlineReady&&Number(upgradeState?.robot_rate_per_minute||0)>0&&!batchInFlight&&!pendingRequestIds.length&&!inFlightRequestIds.length){
+ if(document.visibilityState==='visible'&&onlineReady&&!buyingUpgrade&&Number(upgradeState?.robot_rate_per_minute||0)>0&&!batchInFlight&&!pendingRequestIds.length&&!inFlightRequestIds.length){
   refreshUpgradeState().catch(error=>console.warn('Robot return sync deferred',error));
  }
 });
