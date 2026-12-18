@@ -342,12 +342,13 @@ body:has(#mmSettingsPage.page-active) .stage-track{display:none!important}
   </section>
   <section class="mm-settings-card" id="mmAccountSecurityCard">
    <h3>امن‌سازی و ورود حساب</h3>
-   <p style="margin:0 0 10px;font-size:12px;line-height:1.8;color:inherit">با ثبت ایمیل و رمز، همین حساب و تمام سکه‌ها و پیشرفت آن حفظ می‌شود. برای حساب فعلی از «ثبت و امن‌سازی» استفاده کن؛ برای ورود به حساب قبلی از «ورود».</p>
+   <p style="margin:0 0 10px;font-size:12px;line-height:1.8;color:inherit">برای اتصال گوگل به همین حساب و حفظ سکه‌ها و پیشرفت، دکمه گوگل را بزن. روش ایمیل و رمز هم به‌عنوان راه جایگزین باقی مانده است.</p>
    <input id="mmAccountEmail" type="email" inputmode="email" autocomplete="email" placeholder="ایمیل" style="width:100%;height:44px;margin:5px 0;padding:0 12px;border:1px solid #c5e1eb;border-radius:10px;background:#fff;color:#164257;font:14px Tahoma;user-select:text">
    <input id="mmAccountPassword" type="password" autocomplete="new-password" placeholder="رمز عبور (حداقل ۸ نویسه)" style="width:100%;height:44px;margin:5px 0;padding:0 12px;border:1px solid #c5e1eb;border-radius:10px;background:#fff;color:#164257;font:14px Tahoma;user-select:text">
+   <button id="mmGoogleAccount" type="button" class="mm-transfer-primary" style="width:100%;margin:8px 0;background:#fff;color:#164257;border:1px solid #c5e1eb">اتصال حساب با گوگل</button>
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
-    <button id="mmSecureAccount" type="button" class="mm-transfer-primary">ثبت و امن‌سازی</button>
-    <button id="mmLoginAccount" type="button" class="mm-transfer-primary">ورود به حساب</button>
+    <button id="mmSecureAccount" type="button" class="mm-transfer-primary">ثبت با ایمیل و رمز</button>
+    <button id="mmLoginAccount" type="button" class="mm-transfer-primary">ورود با ایمیل</button>
    </div>
    <p id="mmAccountSecurityStatus" class="mm-settings-status" role="status" aria-live="polite"></p>
   </section>
@@ -489,7 +490,7 @@ const mmAuthFetch=async(input,init)=>{
  }
  return response;
 };
-const supabaseClient=createClient('https://nnvcwtwmmhmaivkmunkv.supabase.co','sb_publishable_D-OsVMVlwlmNIo4aNkyyAA_XEGhJ9mP',{auth:{persistSession:true,autoRefreshToken:false,detectSessionInUrl:false},global:{fetch:mmAuthFetch}});
+const supabaseClient=createClient('https://nnvcwtwmmhmaivkmunkv.supabase.co','sb_publishable_D-OsVMVlwlmNIo4aNkyyAA_XEGhJ9mP',{auth:{persistSession:true,autoRefreshToken:false,detectSessionInUrl:true},global:{fetch:mmAuthFetch}});
 // Keep refresh-token rotation under one explicit, single-flight controller.
 // The server logs showed a successful refresh about every second for this session.
 // Disable the SDK's background loop and refresh only when the stored access token
@@ -1102,6 +1103,28 @@ document.getElementById('mmSecureAccount')?.addEventListener('click',async()=>{
   console.error('MM account linking failed',error);
   setMmAccountSecurityStatus('ثبت حساب انجام نشد. ایمیل را بررسی کن و دوباره تلاش کن.',true);
  }finally{button.disabled=false}
+});
+document.getElementById('mmGoogleAccount')?.addEventListener('click',async()=>{
+ if(!onlineReady){setMmAccountSecurityStatus('ابتدا صبر کن تا حساب بازی بارگذاری شود.',true);return}
+ const button=document.getElementById('mmGoogleAccount');
+ button.disabled=true;
+ setMmAccountSecurityStatus('در حال انتقال به گوگل…');
+ try{
+  const {data:{user},error:sessionError}=await supabaseClient.auth.getUser();
+  if(sessionError)throw sessionError;
+  if(!user?.id||user.id!==onlineUserId)throw new Error('Current game account could not be verified.');
+  if(Array.isArray(user.identities)&&user.identities.some(identity=>identity.provider==='google')){
+   setMmAccountSecurityStatus('این حساب از قبل به گوگل متصل است.');
+   return;
+  }
+  const {data,error}=await supabaseClient.auth.linkIdentity({provider:'google',options:{redirectTo:location.origin+location.pathname}});
+  if(error)throw error;
+  if(!data?.url)throw new Error('Google authorization URL was not returned.');
+ }catch(error){
+  console.error('MM Google account linking failed',error);
+  setMmAccountSecurityStatus('اتصال گوگل انجام نشد. تنظیمات OAuth و آدرس بازگشت را بررسی کن و دوباره تلاش کن.',true);
+  button.disabled=false;
+ }
 });
 document.getElementById('mmLoginAccount')?.addEventListener('click',async()=>{
  const email=String(mmAccountEmailInput?.value||'').trim();
