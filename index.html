@@ -517,7 +517,7 @@ const transferAmountInput=document.getElementById('mmTransferAmount');
 const transferSendButton=document.getElementById('mmTransferSend');
 const transferStatus=document.getElementById('mmTransferStatus');
 const transferHistory=document.getElementById('mmTransferHistory');
-let ownPlayerId=null,depositLoaded=false,transferSending=false,selectedRecipientId='';
+let ownPlayerId=null,depositLoaded=false,transferSending=false,selectedRecipientId='',pendingTransferRequestId=null;
 function setTransferStatus(message,type=''){
  transferStatus.textContent=message;
  transferStatus.className='mm-transfer-status'+(type?' '+type:'');
@@ -590,13 +590,15 @@ transferSendButton.addEventListener('click',async()=>{
   const {data,error}=await supabaseClient.rpc('mm_transfer_coins',{
    p_recipient_player_id:selectedRecipientId,
    p_amount:amount,
-   p_request_id:crypto.randomUUID()
+   p_request_id:(pendingTransferRequestId||(pendingTransferRequestId=crypto.randomUUID()))
   });
   if(error)throw error;
   if(!data?.success)throw new Error('transfer_failed');
+  pendingTransferRequestId=null;
   transferAmountInput.value='';
   setTransferStatus('انتقال '+new Intl.NumberFormat('fa-IR').format(Number(data.amount)||amount)+' سکه با موفقیت انجام شد.','success');
-  await Promise.all([refreshTransferHistory(),refreshUpgradeState()]);
+  const refreshResults=await Promise.allSettled([refreshTransferHistory(),refreshUpgradeState()]);
+  for(const result of refreshResults)if(result.status==='rejected')console.warn('Transfer completed, but a display refresh was deferred',result.reason);
  }catch(error){
   console.error('Coin transfer failed',error);
   const reason=String(error?.message||error?.details||'');
