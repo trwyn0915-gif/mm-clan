@@ -179,18 +179,13 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 <section id="mmGiftPage" class="mm-page" aria-labelledby="mmGiftTitle"><div class="mm-coming-panel"><h2 id="mmGiftTitle">فروشگاه</h2><p>بخش کد هدیه در مرحله بعد تکمیل می‌شود.</p></div></section>
 <section id="mmDepositPage" class="mm-page" aria-labelledby="mmDepositTitle">
  <div class="mm-deposit-panel">
-  <header class="mm-deposit-header"><h2 id="mmDepositTitle">واریز سکه</h2></header>
   <div class="mm-own-id-box">
    <div><span class="mm-deposit-muted">شناسه شما</span><strong id="mmOwnPlayerId">در حال دریافت…</strong></div>
    <button id="mmCopyPlayerId" type="button" aria-label="کپی شناسه" title="کپی شناسه"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-3M5 8h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z"/></svg></button>
   </div>
-  <section id="mmTransferStepOne" class="mm-transfer-step">
+  <section class="mm-transfer-step">
    <label for="mmRecipientPlayerId">شناسه بازیکن گیرنده</label>
    <input id="mmRecipientPlayerId" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="15" placeholder="MM_XXXXXXXXXXXX">
-   <button id="mmTransferContinue" class="mm-transfer-primary" type="button">ادامه</button>
-  </section>
-  <section id="mmTransferStepTwo" class="mm-transfer-step" hidden>
-   <div class="mm-recipient-summary"><span class="mm-deposit-muted">گیرنده</span><strong id="mmSelectedRecipient"></strong></div>
    <label for="mmTransferAmount">مقدار سکه</label>
    <input id="mmTransferAmount" type="number" inputmode="numeric" min="1" step="1" placeholder="مقدار سکه را وارد کن">
    <button id="mmTransferSend" class="mm-transfer-primary" type="button">ارسال سکه</button>
@@ -509,10 +504,6 @@ const depositPage=document.getElementById('mmDepositPage');
 const ownPlayerIdEl=document.getElementById('mmOwnPlayerId');
 const copyPlayerIdButton=document.getElementById('mmCopyPlayerId');
 const recipientPlayerIdInput=document.getElementById('mmRecipientPlayerId');
-const transferStepOne=document.getElementById('mmTransferStepOne');
-const transferStepTwo=document.getElementById('mmTransferStepTwo');
-const transferContinueButton=document.getElementById('mmTransferContinue');
-const selectedRecipientEl=document.getElementById('mmSelectedRecipient');
 const transferAmountInput=document.getElementById('mmTransferAmount');
 const transferSendButton=document.getElementById('mmTransferSend');
 const transferStatus=document.getElementById('mmTransferStatus');
@@ -572,19 +563,14 @@ copyPlayerIdButton.addEventListener('click',async()=>{
   const temp=document.createElement('textarea');temp.value=ownPlayerId;temp.style.position='fixed';temp.style.opacity='0';document.body.append(temp);temp.select();document.execCommand('copy');temp.remove();
  }catch(error){console.warn('Player ID copy was unavailable',error);}
 });
-transferContinueButton.addEventListener('click',()=>{
- const target=recipientPlayerIdInput.value.trim().toUpperCase();
- if(!/^MM_[A-F0-9]{12}$/.test(target)){setTransferStatus('شناسه گیرنده را با قالب درست وارد کن.','error');return;}
- if(target===ownPlayerId){setTransferStatus('نمی‌توانی به شناسه خودت سکه ارسال کنی.','error');return;}
- selectedRecipientId=target;selectedRecipientEl.textContent=target;
- transferStepOne.hidden=true;transferStepTwo.hidden=false;setTransferStatus('');
- transferAmountInput.focus();
-});
 transferSendButton.addEventListener('click',async()=>{
  if(!onlineReady||transferSending)return;
+ const target=recipientPlayerIdInput.value.trim().toUpperCase();
  const amount=Number(transferAmountInput.value);
+ if(!/^MM_[A-F0-9]{12}$/.test(target)){setTransferStatus('شناسه گیرنده را با قالب درست وارد کن.','error');return;}
+ if(target===ownPlayerId){setTransferStatus('نمی‌توانی به شناسه خودت سکه ارسال کنی.','error');return;}
  if(!Number.isSafeInteger(amount)||amount<=0){setTransferStatus('مقدار سکه باید یک عدد صحیح بزرگ‌تر از صفر باشد.','error');return;}
- if(!selectedRecipientId){setTransferStatus('شناسه گیرنده مشخص نیست.','error');return;}
+ selectedRecipientId=target;
  transferSending=true;transferSendButton.disabled=true;transferSendButton.textContent='در حال ارسال…';setTransferStatus('');
  try{
   const {data,error}=await supabaseClient.rpc('mm_transfer_coins',{
