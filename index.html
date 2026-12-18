@@ -793,13 +793,13 @@ const mmMusicSlider=document.getElementById('mmMusicVolume'),mmEffectsSlider=doc
 const mmMusicOutput=document.getElementById('mmMusicVolumeValue'),mmEffectsOutput=document.getElementById('mmEffectsVolumeValue');
 const mmSettingsId=document.getElementById('mmSettingsPlayerId'),mmSettingsIdEditor=document.getElementById('mmSettingsIdEditor'),mmSettingsIdInput=document.getElementById('mmSettingsIdInput'),mmSettingsIdStatus=document.getElementById('mmSettingsIdStatus');
 let mmIdButtonMessage='';
-function updateMmIdFeeButton(message=''){
+function updateMmIdFeeButton(message='',forceError=false){
  const button=document.getElementById('mmSettingsSaveId');
  if(!button)return;
  mmIdButtonMessage=message;
  const insufficient=Number(coins||0)<1000000;
- button.classList.toggle('mm-id-fee-error',Boolean(message)||insufficient);
- button.textContent=message||(insufficient?(mmSettings.language==='en'?'Not enough coins':'سکه کافی نیست'):(mmSettings.language==='en'?'1,000,000 coins':'۱٬۰۰۰٬۰۰۰ سکه'));
+ button.classList.toggle('mm-id-fee-error',Boolean(message)||insufficient||forceError);
+ button.textContent=message||(mmSettings.language==='en'?'1,000,000 coins':'۱٬۰۰۰٬۰۰۰ سکه');
 }
 function updateSettingsPlayerId(value){if(mmSettingsId)mmSettingsId.textContent=value||'—';if(ownPlayerIdEl)ownPlayerIdEl.textContent=value||'—'}
 async function copySettingsPlayerId(){if(!ownPlayerId)return;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(ownPlayerId)}else{const t=document.createElement('textarea');t.value=ownPlayerId;t.style.position='fixed';t.style.opacity='0';document.body.append(t);t.select();document.execCommand('copy');t.remove()}}catch(e){console.warn('Player ID copy failed',e)}}
@@ -869,7 +869,7 @@ document.getElementById('mmSettingsSaveId')?.addEventListener('click',async()=>{
   const {data,error}=await supabaseClient.rpc('mm_change_my_player_id',{p_new_player_id:nextId});
   if(error)throw error;
   if(data?.code==='duplicate_player_id'){updateMmIdFeeButton(mmSettings.language==='en'?'ID already exists':'این شناسه قبلاً انتخاب شده');return}
-  if(data?.code==='insufficient_coins'){updateMmIdFeeButton(mmSettings.language==='en'?'Not enough coins':'سکه کافی نیست');return}
+  if(data?.code==='insufficient_coins'){updateMmIdFeeButton('',true);return}
   if(!data?.success||typeof data.player_id!=='string')throw new Error('player_id_update_failed');
   ownPlayerId=data.player_id;updateSettingsPlayerId(ownPlayerId);
   if(Number.isSafeInteger(Number(data.balance))){serverBalance=Number(data.balance);coins=serverBalance+(pendingRequestIds.length+inFlightRequestIds.length)*clickReward;render();renderUpgradeShop()}
