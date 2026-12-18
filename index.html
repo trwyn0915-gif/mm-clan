@@ -267,7 +267,7 @@ body:has(#mmSettingsPage.page-active) .stage-track{display:none!important}
 </script>
 <div class="stage-track"><span id="stageFill"></span><div id="stageLevel" aria-label="Stage level">1</div></div>
 <main class="game mm-page page-active" id="mmClickerPage">
-<section class="balance"><div class="count" id="count"></div></section>
+<section class="balance"><div class="count" id="count"></div><div id="mmAuthStatus" role="status" aria-live="polite"></div></section>
 <div class="coin-wrap"><button class="coin loading" id="coin" aria-label="دریافت سکه" disabled><canvas id="coinCanvas"></canvas></button></div>
 
 </main>
@@ -466,7 +466,7 @@ window.addEventListener('mm-stage-change',e=>showModel(e.detail));
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm';
 const supabaseClient=createClient('https://nnvcwtwmmhmaivkmunkv.supabase.co','sb_publishable_D-OsVMVlwlmNIo4aNkyyAA_XEGhJ9mP',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
-const countEl=document.getElementById('count'),coin=document.getElementById('coin'),stageFill=document.getElementById('stageFill'),backgroundMusic=document.getElementById('mmBackgroundMusic');
+const countEl=document.getElementById('count'),coin=document.getElementById('coin'),stageFill=document.getElementById('stageFill'),backgroundMusic=document.getElementById('mmBackgroundMusic'),authStatusEl=document.getElementById('mmAuthStatus');
 const captchaGate=document.getElementById('mmCaptchaGate'),captchaMessage=document.getElementById('mmCaptchaMessage');
 const upgradeButton=document.querySelector('.mm-nav-item[data-page="upgrade"]'),upgradeOverlay=document.getElementById('mmUpgradeOverlay'),upgradeList=document.getElementById('mmUpgradeList'),upgradeSummary=document.getElementById('mmUpgradeSummary');
 const TURNSTILE_SITE_KEY='0x4AAAAAAGzDsQZrUu_nF7n5';
@@ -569,18 +569,23 @@ function renderUpgradeShop(){
  }
  upgradeList.scrollTop=preservedScrollTop;
 }
+let upgradeStateRefreshPromise=null;
 async function refreshUpgradeState(){
- const {data,error}=await supabaseClient.rpc('mm_get_upgrade_state');
- if(error)throw error;
- const nextBalance=Number(data?.balance);
- if(!Number.isSafeInteger(nextBalance)||nextBalance<0)throw new Error('Invalid upgrade wallet response.');
- const previousBalance=serverBalance,previousUpgradeBalance=Number(upgradeState?.balance??-1);
- const shouldAnimateRobotGain=onlineReady&&!buyingUpgrade;
- upgradeState=data;clickReward=Number(data.click_reward)||1;serverBalance=nextBalance;
- if(shouldAnimateRobotGain&&nextBalance>previousBalance)showRobotCoinGain(nextBalance-previousBalance);
- coins=serverBalance+(inFlightRequestIds.length+pendingRequestIds.length)*clickReward;
- render();
- renderUpgradeShop();
+ if(upgradeStateRefreshPromise)return upgradeStateRefreshPromise;
+ upgradeStateRefreshPromise=(async()=>{
+  const {data,error}=await supabaseClient.rpc('mm_get_upgrade_state');
+  if(error)throw error;
+  const nextBalance=Number(data?.balance);
+  if(!Number.isSafeInteger(nextBalance)||nextBalance<0)throw new Error('Invalid upgrade wallet response.');
+  const previousBalance=serverBalance;
+  const shouldAnimateRobotGain=onlineReady&&!buyingUpgrade;
+  upgradeState=data;clickReward=Number(data.click_reward)||1;serverBalance=nextBalance;
+  if(shouldAnimateRobotGain&&nextBalance>previousBalance)showRobotCoinGain(nextBalance-previousBalance);
+  coins=serverBalance+(inFlightRequestIds.length+pendingRequestIds.length)*clickReward;
+  render();renderUpgradeShop();
+ })();
+ try{return await upgradeStateRefreshPromise;}
+ finally{upgradeStateRefreshPromise=null;}
 }
 async function buyUpgrade(key,button){
  if(!onlineReady||buyingUpgrade)return;
@@ -989,7 +994,7 @@ window.setInterval(async()=>{
  try{await refreshUpgradeState();}
  catch(error){console.warn('Upgrade page balance sync deferred',error);}
  finally{upgradePageRefreshInFlight=false;}
-},1000);
+},15000);
 window.setInterval(()=>{
  if(onlineReady&&!buyingUpgrade&&Number(upgradeState?.robot_rate_per_minute||0)>0&&!batchInFlight&&!pendingRequestIds.length&&!inFlightRequestIds.length){
   refreshUpgradeState().catch(error=>console.warn('Robot production sync deferred',error));
@@ -1041,7 +1046,7 @@ async function initializeOnlineGame(){
   if(!session?.user?.is_anonymous)throw new Error('Anonymous guest session required.');
   restorePendingClicks(session.user.id);
   await refreshUpgradeState();
-  onlineReady=true;document.documentElement.dataset.mmGameReady='1';window.dispatchEvent(new Event('mm-game-ready'));countEl.style.visibility='visible';coin.disabled=false;syncUpgradeButtonVisibility();render();renderUpgradeShop();
+  onlineReady=true;if(authStatusEl){authStatusEl.textContent='';authStatusEl.style.display='none'}document.documentElement.dataset.mmGameReady='1';window.dispatchEvent(new Event('mm-game-ready'));countEl.style.visibility='visible';coin.classList.remove('loading');coin.disabled=false;syncUpgradeButtonVisibility();render();renderUpgradeShop();
   if(pendingRequestIds.length)flushClickBatch().catch(error=>console.warn('Restored click queue will retry automatically',error));
  }catch(error){
   console.error('MM online initialization failed',error);
@@ -1049,6 +1054,7 @@ async function initializeOnlineGame(){
    ?error.message
    :'اتصال به حساب بازی ناموفق بود. حساب جدیدی ساخته نشد؛ چند لحظه بعد صفحه را تازه‌سازی کن.';
   console.warn('MM auth status:',message);
+  if(authStatusEl){authStatusEl.textContent=message;authStatusEl.style.display='block'}
   render();coin.disabled=true;
  }
 }
