@@ -209,8 +209,9 @@ html[lang="en"] #mmCopyPlayerId svg{transform:none}
 .mm-settings-id-editor input{width:100%;height:44px;padding:0 11px;border:1px solid #c5e1eb;border-radius:10px;background:#fff;color:#164257;font:700 14px Tahoma,Arial,sans-serif;direction:auto;user-select:text}
 .mm-settings-id-editor>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #mmSettingsSaveId{background:#078db8;color:#fff}
-.mm-settings-status{margin:0;min-height:0;font-size:12px;line-height:1.7;color:#b42318}
-.mm-settings-status:empty{display:none}
+#mmSettingsSaveId.mm-id-fee-error{background:#d92d20!important;color:#fff!important}
+#mmSettingsSaveId:disabled{opacity:.75}
+.mm-settings-status{display:none!important}
 .mm-community-button{width:100%;min-height:52px;padding:10px 16px;border:0;border-radius:13px;background:#078db8;color:#fff;font:800 14px Tahoma,Arial,sans-serif;display:flex;align-items:center;justify-content:center;gap:11px;box-shadow:0 3px 0 rgba(0,75,105,.18)}
 .mm-community-button svg{width:32px;height:32px;flex:0 0 32px;fill:none;stroke:none}
 .mm-community-button>span{transform:translateX(6px)}
@@ -326,7 +327,7 @@ body:has(#mmSettingsPage.page-active) .stage-track{display:none!important}
    </div>
    <div id="mmSettingsIdEditor" class="mm-settings-id-editor" hidden>
     <input id="mmSettingsIdInput" type="text" autocomplete="off" autocapitalize="off" placeholder="شناسه جدید">
-    <div><button id="mmSettingsSaveId" type="button" data-i18n="save">ذخیره</button><button id="mmSettingsCancelId" type="button" data-i18n="cancel">لغو</button></div>
+    <div><button id="mmSettingsSaveId" type="button">۱٬۰۰۰٬۰۰۰ سکه</button><button id="mmSettingsCancelId" type="button" data-i18n="cancel">لغو</button></div>
    </div>
    <p id="mmSettingsIdStatus" class="mm-settings-status" role="status" aria-live="polite"></p>
   </section>
@@ -516,7 +517,7 @@ const fmt=n=>new Intl.NumberFormat('en-US').format(n);
 const stages=[{label:'سکه',glow:'#ffd34d'},{label:'دسته سکه',glow:'#ffcf55'},{label:'جواهر',glow:'#b8c5d6'},{label:'جواهر کمیاب',glow:'#45a9ff'},{label:'جواهر حماسی',glow:'#a76bff'},{label:'جواهر افسانه‌ای',glow:'#e6a3ff'},{label:'زمرد',glow:'#4be08b'},{label:'شمش طلا',glow:'#ffc247'},{label:'دسته اسکناس',glow:'#ffe08a'},{label:'کیسه سکه',glow:'#dca83e'},{label:'چیپ اعتباری',glow:'#78c8ff'},{label:'یاقوت',glow:'#ff5b73'},{label:'مروارید',glow:'#fff1ce'},{label:'توکن',glow:'#a78bfa'},{label:'جام قهرمانی',glow:'#ffd34d'},{label:'تاج طلا',glow:'#ffb72e'},{label:'صندوق',glow:'#aeb8c7'},{label:'صندوق کمیاب',glow:'#4aa8ff'},{label:'صندوق حماسی',glow:'#a76bff'},{label:'صندوق افسانه‌ای',glow:'#ffca3a'}];
 const thresholds=[0,500,1000,2000,4000];while(thresholds.length<20)thresholds.push(thresholds[thresholds.length-1]*2);
 let currentStage=-1;
-function render(){countEl.textContent=fmt(Math.max(0,coins-optimisticUpgradeSpend));let index=0;for(let i=1;i<20;i++){if(coins>=thresholds[i])index=i;else break}
+function render(){countEl.textContent=fmt(Math.max(0,coins-optimisticUpgradeSpend));updateMmIdFeeButton();let index=0;for(let i=1;i<20;i++){if(coins>=thresholds[i])index=i;else break}
  document.documentElement.dataset.mmStage=String(index);const stageLevel=document.getElementById('stageLevel');if(stageLevel)stageLevel.textContent=String(index+1);if(index!==currentStage){const previousStage=currentStage;currentStage=index;if(previousStage>=0&&index>previousStage)playStageSound();coin.style.setProperty('--glow',stages[index].glow);coin.setAttribute('aria-label','دریافت سکه؛ '+stages[index].label);window.dispatchEvent(new CustomEvent('mm-stage-change',{detail:index}))}
  stageFill.style.width=(index===19?100:Math.max(0,Math.min(100,((coins-thresholds[index])/(thresholds[index+1]-thresholds[index]))*100)))+'%';
 }
@@ -791,8 +792,17 @@ function saveMmSettings(){try{localStorage.setItem('mm_clicker_settings_v1',JSON
 const mmMusicSlider=document.getElementById('mmMusicVolume'),mmEffectsSlider=document.getElementById('mmEffectsVolume');
 const mmMusicOutput=document.getElementById('mmMusicVolumeValue'),mmEffectsOutput=document.getElementById('mmEffectsVolumeValue');
 const mmSettingsId=document.getElementById('mmSettingsPlayerId'),mmSettingsIdEditor=document.getElementById('mmSettingsIdEditor'),mmSettingsIdInput=document.getElementById('mmSettingsIdInput'),mmSettingsIdStatus=document.getElementById('mmSettingsIdStatus');
+let mmIdButtonMessage='';
+function updateMmIdFeeButton(message=''){
+ const button=document.getElementById('mmSettingsSaveId');
+ if(!button)return;
+ mmIdButtonMessage=message;
+ const insufficient=Number(coins||0)<1000000;
+ button.classList.toggle('mm-id-fee-error',Boolean(message)||insufficient);
+ button.textContent=message||(insufficient?(mmSettings.language==='en'?'Not enough coins':'سکه کافی نیست'):(mmSettings.language==='en'?'1,000,000 coins':'۱٬۰۰۰٬۰۰۰ سکه'));
+}
 function updateSettingsPlayerId(value){if(mmSettingsId)mmSettingsId.textContent=value||'—';if(ownPlayerIdEl)ownPlayerIdEl.textContent=value||'—'}
-async function copySettingsPlayerId(){if(!ownPlayerId)return;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(ownPlayerId)}else{const t=document.createElement('textarea');t.value=ownPlayerId;t.style.position='fixed';t.style.opacity='0';document.body.append(t);t.select();document.execCommand('copy');t.remove()}if(mmSettingsIdStatus)mmSettingsIdStatus.textContent=mmSettings.language==='en'?'Player ID copied.':'شناسه کپی شد.'}catch(e){if(mmSettingsIdStatus)mmSettingsIdStatus.textContent=mmSettings.language==='en'?'Copy failed.':'کپی شناسه انجام نشد.'}}
+async function copySettingsPlayerId(){if(!ownPlayerId)return;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(ownPlayerId)}else{const t=document.createElement('textarea');t.value=ownPlayerId;t.style.position='fixed';t.style.opacity='0';document.body.append(t);t.select();document.execCommand('copy');t.remove()}}catch(e){console.warn('Player ID copy failed',e)}}
 function applyMmTheme(){document.documentElement.style.setProperty('--mm-theme-color',mmSettings.theme);const meta=document.getElementById('mmThemeMeta');if(meta)meta.content=mmSettings.theme;document.querySelectorAll('.mm-theme-swatch').forEach(b=>b.classList.toggle('active',b.dataset.theme===mmSettings.theme))}
 const mmUpgradeEnglish={
  azarakh_core:{name:'Lightning Core',description:'Increases the power of every click.'},
@@ -845,26 +855,29 @@ mmEffectsSlider?.addEventListener('input',()=>{mmSfxVolume=Number(mmEffectsSlide
 document.querySelectorAll('.mm-theme-swatch').forEach(b=>b.addEventListener('click',()=>{mmSettings.theme=b.dataset.theme;applyMmTheme();saveMmSettings()}));
 document.querySelectorAll('.mm-language-button').forEach(b=>b.addEventListener('click',()=>{mmSettings.language=b.dataset.language;applyMmLanguage();saveMmSettings();if(onlineReady&&depositLoaded)refreshTransferHistory().catch(e=>console.error('Transfer history language refresh failed',e))}));
 document.getElementById('mmSettingsCopyId')?.addEventListener('click',copySettingsPlayerId);
-document.getElementById('mmSettingsEditId')?.addEventListener('click',()=>{if(!ownPlayerId)return;mmSettingsIdInput.value=ownPlayerId;mmSettingsIdEditor.hidden=false;mmSettingsIdStatus.textContent='';mmSettingsIdInput.focus()});
-document.getElementById('mmSettingsCancelId')?.addEventListener('click',()=>{mmSettingsIdEditor.hidden=true;mmSettingsIdStatus.textContent=''});
+document.getElementById('mmSettingsEditId')?.addEventListener('click',()=>{if(!ownPlayerId)return;mmSettingsIdInput.value=ownPlayerId;mmSettingsIdEditor.hidden=false;updateMmIdFeeButton();mmSettingsIdInput.focus()});
+document.getElementById('mmSettingsCancelId')?.addEventListener('click',()=>{mmSettingsIdEditor.hidden=true;updateMmIdFeeButton()});
+mmSettingsIdInput?.addEventListener('input',()=>updateMmIdFeeButton());
 document.getElementById('mmSettingsSaveId')?.addEventListener('click',async()=>{
  if(!onlineReady||!ownPlayerId)return;
  const nextId=mmSettingsIdInput.value.trim();
- if(!nextId){mmSettingsIdStatus.textContent=mmSettings.language==='en'?'Enter a player ID.':'یک شناسه وارد کن.';return}
- const saveButton=document.getElementById('mmSettingsSaveId');saveButton.disabled=true;saveButton.textContent=mmSettings.language==='en'?'Saving…':'در حال ذخیره…';
+ if(!nextId){updateMmIdFeeButton(mmSettings.language==='en'?'Enter a player ID':'شناسه را وارد کن');return}
+ if(nextId.toLowerCase()===String(ownPlayerId).trim().toLowerCase()){mmSettingsIdEditor.hidden=true;updateMmIdFeeButton();return}
+ if(Number(coins||0)<1000000){updateMmIdFeeButton();return}
+ const saveButton=document.getElementById('mmSettingsSaveId');saveButton.disabled=true;updateMmIdFeeButton(mmSettings.language==='en'?'Processing…':'در حال بررسی…');
  try{
   const {data,error}=await supabaseClient.rpc('mm_change_my_player_id',{p_new_player_id:nextId});
   if(error)throw error;
-  if(data?.code==='duplicate_player_id'){mmSettingsIdStatus.textContent=mmSettings.language==='en'?'This ID has already been selected.':'این شناسه قبلاً انتخاب شده است';return}
-  if(data?.code==='insufficient_coins'){mmSettingsIdStatus.textContent=mmSettings.language==='en'?'You need 1,000,000 coins to change your player ID.':'برای تغییر شناسه باید ۱٬۰۰۰٬۰۰۰ سکه داشته باشی.';return}
+  if(data?.code==='duplicate_player_id'){updateMmIdFeeButton(mmSettings.language==='en'?'ID already exists':'این شناسه قبلاً انتخاب شده');return}
+  if(data?.code==='insufficient_coins'){updateMmIdFeeButton(mmSettings.language==='en'?'Not enough coins':'سکه کافی نیست');return}
   if(!data?.success||typeof data.player_id!=='string')throw new Error('player_id_update_failed');
   ownPlayerId=data.player_id;updateSettingsPlayerId(ownPlayerId);
   if(Number.isSafeInteger(Number(data.balance))){serverBalance=Number(data.balance);coins=serverBalance+(pendingRequestIds.length+inFlightRequestIds.length)*clickReward;render();renderUpgradeShop()}
   mmSettingsIdEditor.hidden=true;
-  mmSettingsIdStatus.textContent=data.charged===false?(mmSettings.language==='en'?'This is already your current ID. No coins were charged.':'این شناسه، شناسه فعلی توست؛ سکه‌ای کم نشد.'):(mmSettings.language==='en'?'Player ID updated. 1,000,000 coins charged.':'شناسه تغییر کرد؛ ۱٬۰۰۰٬۰۰۰ سکه کسر شد.');
   recipientPlayerIdInput.value='';
- }catch(e){console.error('Player ID update failed',e);mmSettingsIdStatus.textContent=mmSettings.language==='en'?'Could not update the player ID. Try again.':'تغییر شناسه انجام نشد؛ دوباره تلاش کن.'}
- finally{saveButton.disabled=false;saveButton.textContent=mmSettings.language==='en'?'Save':'ذخیره'}
+  updateMmIdFeeButton();
+ }catch(e){console.error('Player ID update failed',e);updateMmIdFeeButton(mmSettings.language==='en'?'Error — try again':'خطا؛ دوباره تلاش کن')}
+ finally{saveButton.disabled=false;if(mmSettingsIdEditor.hidden)updateMmIdFeeButton()}
 });
 document.getElementById('mmRubikaChannel')?.addEventListener('click',()=>{location.href='https://rubika.ir/AnimalRush_MM'});
 document.getElementById('mmRubikaChat')?.addEventListener('click',()=>{location.href='https://rubika.ir/joing/BAIGDGCBE0DCMUHYWNAICZMHETBGUDBB'});
