@@ -1071,7 +1071,7 @@ const mmAccountSecurityStatus=document.getElementById('mmAccountSecurityStatus')
 function setMmAccountSecurityStatus(message,isError=false){
  if(!mmAccountSecurityStatus)return;
  mmAccountSecurityStatus.textContent=message;
- mmAccountSecurityStatus.style.color=isError?'#ffe1e1':'#eaffef';
+ mmAccountSecurityStatus.style.color=isError?'#ff3030':'#eaffef';
 }
 async function startMmGoogleAccountFlow(button){
  if(button?.disabled)return;
