@@ -465,7 +465,26 @@ window.addEventListener('mm-stage-change',e=>showModel(e.detail));
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm';
-const supabaseClient=createClient('https://nnvcwtwmmhmaivkmunkv.supabase.co','sb_publishable_D-OsVMVlwlmNIo4aNkyyAA_XEGhJ9mP',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+const supabaseClient=createClient('https://nnvcwtwmmhmaivkmunkv.supabase.co','sb_publishable_D-OsVMVlwlmNIo4aNkyyAA_XEGhJ9mP',{auth:{persistSession:true,autoRefreshToken:false,detectSessionInUrl:false}});
+let mmAuthRefreshPromise=null;
+async function authenticatedRpc(name,args){
+ let {data:{session},error}=await supabaseClient.auth.getSession();
+ if(error)throw error;
+ if(!session) {
+  if(!mmAuthRefreshPromise)mmAuthRefreshPromise=supabaseClient.auth.refreshSession().finally(()=>{mmAuthRefreshPromise=null});
+  const refreshed=await mmAuthRefreshPromise;
+  if(refreshed.error)throw refreshed.error;
+  session=refreshed.data?.session;
+ }
+ if(!session?.access_token)throw new Error('Authenticated game session unavailable; existing account was not replaced.');
+ if(Number(session.expires_at||0)*1000<Date.now()+60000){
+  if(!mmAuthRefreshPromise)mmAuthRefreshPromise=supabaseClient.auth.refreshSession().finally(()=>{mmAuthRefreshPromise=null});
+  const refreshed=await mmAuthRefreshPromise;
+  if(refreshed.error)throw refreshed.error;
+  if(!refreshed.data?.session?.access_token)throw new Error('Game session refresh failed.');
+ }
+ return supabaseClient.rpc(name,args);
+}
 const countEl=document.getElementById('count'),coin=document.getElementById('coin'),stageFill=document.getElementById('stageFill'),backgroundMusic=document.getElementById('mmBackgroundMusic'),authStatusEl=document.getElementById('mmAuthStatus');
 const captchaGate=document.getElementById('mmCaptchaGate'),captchaMessage=document.getElementById('mmCaptchaMessage');
 const upgradeButton=document.querySelector('.mm-nav-item[data-page="upgrade"]'),upgradeOverlay=document.getElementById('mmUpgradeOverlay'),upgradeList=document.getElementById('mmUpgradeList'),upgradeSummary=document.getElementById('mmUpgradeSummary');
@@ -573,7 +592,7 @@ let upgradeStateRefreshPromise=null;
 async function refreshUpgradeState(){
  if(upgradeStateRefreshPromise)return upgradeStateRefreshPromise;
  upgradeStateRefreshPromise=(async()=>{
-  const {data,error}=await supabaseClient.rpc('mm_get_upgrade_state');
+  const {data,error}=await authenticatedRpc('mm_get_upgrade_state');
   if(error)throw error;
   const nextBalance=Number(data?.balance);
   if(!Number.isSafeInteger(nextBalance)||nextBalance<0)throw new Error('Invalid upgrade wallet response.');
@@ -605,7 +624,7 @@ async function buyUpgrade(key,button){
  renderUpgradeShop();
  try{
   // Pending clicks and the purchase are validated and committed atomically by the database.
-  const {data,error}=await supabaseClient.rpc('mm_buy_upgrade_with_clicks',{p_upgrade_key:key,p_request_ids:requestIds});
+  const {data,error}=await authenticatedRpc('mm_buy_upgrade_with_clicks',{p_upgrade_key:key,p_request_ids:requestIds});
   if(error)throw error;
   const nextState=data?.upgrade_state;
   const nextBalance=Number(nextState?.balance);
@@ -719,7 +738,7 @@ function renderTransferHistory(rows){
  }
 }
 async function refreshTransferHistory(){
- const {data,error}=await supabaseClient.rpc('mm_get_my_transfer_history');
+ const {data,error}=await authenticatedRpc('mm_get_my_transfer_history');
  if(error)throw error;
  renderTransferHistory(data);
 }
@@ -728,7 +747,7 @@ async function loadDepositPage(force=false){
  if(depositLoaded&&!force)return;
  ownPlayerIdEl.textContent='در حال دریافت…';
  try{
-  const {data,error}=await supabaseClient.rpc('mm_get_my_player_id');
+  const {data,error}=await authenticatedRpc('mm_get_my_player_id');
   if(error)throw error;
   if(typeof data!=='string'||!data.trim())throw new Error('شناسه بازیکن معتبر دریافت نشد.');
   ownPlayerId=data;ownPlayerIdEl.textContent=data;updateSettingsPlayerId(data);
@@ -764,7 +783,7 @@ transferSendButton.addEventListener('click',async()=>{
  selectedRecipientId=target;
  resetTransferButton();transferSending=true;transferSendButton.disabled=true;transferSendButton.textContent='در حال ارسال…';
  try{
-  const {data,error}=await supabaseClient.rpc('mm_transfer_coins',{
+  const {data,error}=await authenticatedRpc('mm_transfer_coins',{
    p_recipient_player_id:selectedRecipientId,
    p_amount:amount,
    p_request_id:(pendingTransferRequestId||(pendingTransferRequestId=crypto.randomUUID()))
@@ -886,7 +905,7 @@ document.getElementById('mmSettingsSaveId')?.addEventListener('click',async()=>{
  if(Number(coins||0)<1000000){updateMmIdFeeButton();return}
  const saveButton=document.getElementById('mmSettingsSaveId');saveButton.disabled=true;updateMmIdFeeButton(mmSettings.language==='en'?'Processing…':'در حال بررسی…');
  try{
-  const {data,error}=await supabaseClient.rpc('mm_change_my_player_id',{p_new_player_id:nextId});
+  const {data,error}=await authenticatedRpc('mm_change_my_player_id',{p_new_player_id:nextId});
   if(error)throw error;
   if(data?.code==='duplicate_player_id'){showMmIdButtonFailure();return}
   if(data?.code==='insufficient_coins'){updateMmIdFeeButton('',true);return}
@@ -954,7 +973,7 @@ async function flushClickBatch(){
  inFlightRequestIds=batch;
  const mutationVersion=walletMutationVersion;
  try{
-  const {data,error}=await supabaseClient.rpc('mm_register_coin_click_batch',{p_request_ids:batch});
+  const {data,error}=await authenticatedRpc('mm_register_coin_click_batch',{p_request_ids:batch});
   if(error)throw error;
   if(mutationVersion!==walletMutationVersion)return;
   const nextBalance=Number(data?.balance);
