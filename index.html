@@ -799,7 +799,7 @@ function updateMmIdFeeButton(message='',forceError=false){
  mmIdButtonMessage=message;
  const insufficient=Number(coins||0)<1000000;
  button.classList.toggle('mm-id-fee-error',Boolean(message)||insufficient||forceError);
- button.textContent=message||(mmSettings.language==='en'?'1,000,000 coins':'۱٬۰۰۰٬۰۰۰ سکه');
+ button.textContent=message||(mmSettings.language==='en'?'1,000,000 coins':'1.000.000 سکه');
 }
 function updateSettingsPlayerId(value){if(mmSettingsId)mmSettingsId.textContent=value||'—';if(ownPlayerIdEl)ownPlayerIdEl.textContent=value||'—'}
 async function copySettingsPlayerId(){if(!ownPlayerId)return;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(ownPlayerId)}else{const t=document.createElement('textarea');t.value=ownPlayerId;t.style.position='fixed';t.style.opacity='0';document.body.append(t);t.select();document.execCommand('copy');t.remove()}}catch(e){console.warn('Player ID copy failed',e)}}
