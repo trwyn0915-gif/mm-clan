@@ -610,7 +610,7 @@ transferSendButton.addEventListener('click',async()=>{
  if(!/^MM_[A-F0-9]{12}$/.test(target)){showTransferButtonMessage('شناسه گیرنده را درست وارد کن.','error');return;}
  if(target===ownPlayerId){showTransferButtonMessage('ارسال به شناسه خودت مجاز نیست.','error');return;}
  if(!Number.isSafeInteger(amount)||amount<=0){showTransferButtonMessage('مقدار سکه را درست وارد کن.','error');return;}
- if(amount<1000){showTransferButtonMessage('حداقل ۱۰۰۰ سکه','warning',2500);return;}
+ if(amount<1000){showTransferButtonMessage('حداقل 1000 سکه','warning',2500);return;}
  selectedRecipientId=target;
  resetTransferButton();transferSending=true;transferSendButton.disabled=true;transferSendButton.textContent='در حال ارسال…';
  try{
@@ -634,7 +634,7 @@ transferSendButton.addEventListener('click',async()=>{
   else if(reason.includes('insufficient_coins'))message='سکه کافی نیست؛ مبلغ انتقال به‌علاوه مالیات 10 درصد را در موجودی نداری.';
   else if(reason.includes('cannot_transfer_to_self'))message='نمی‌توانی به شناسه خودت سکه ارسال کنی.';
   else if(reason.includes('transfer_rate_limited'))message='تعداد انتقال‌ها در این دقیقه بیش از حد مجاز است. کمی بعد دوباره تلاش کن.';
-  else if(reason.includes('minimum_transfer_amount_1000')){showTransferButtonMessage('حداقل ۱۰۰۰ سکه','warning',2500);return;}
+  else if(reason.includes('minimum_transfer_amount_1000')){showTransferButtonMessage('حداقل 1000 سکه','warning',2500);return;}
   else if(reason.includes('invalid_amount'))message='مقدار واردشده معتبر نیست.';
   else if(reason.includes('invalid_player_id'))message='قالب شناسه گیرنده معتبر نیست.';
   showTransferButtonMessage(message,'error');
