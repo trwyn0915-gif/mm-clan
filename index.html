@@ -312,10 +312,14 @@ function showRobotCoinGain(amount){
  requestAnimationFrame(()=>pop.classList.add('show'));
  window.setTimeout(()=>pop.remove(),1600);
 }
+function getProjectedUpgradeBalance(){
+ return Math.max(0,Number(serverBalance||0)+(pendingRequestIds.length+inFlightRequestIds.length)*Number(clickReward||1)-optimisticUpgradeSpend);
+}
 function renderUpgradeShop(){
  if(!upgradeState)return;
  const preservedScrollTop=upgradeList.scrollTop;
- upgradeSummary.textContent='موجودی: '+fmtFa(Math.max(0,Number(upgradeState.balance||0)-optimisticUpgradeSpend))+' سکه · قدرت هر کلیک: '+fmtFa(Number(upgradeState.click_reward||1))+' · تولید ربات: '+fmtFa(Number(upgradeState.robot_rate_per_minute||0))+' سکه در دقیقه · سقف آفلاین: '+fmtFa(Number(upgradeState.offline_cap_hours||8))+' ساعت';
+ const availableBalance=getProjectedUpgradeBalance();
+ upgradeSummary.textContent='موجودی: '+fmtFa(availableBalance)+' سکه · قدرت هر کلیک: '+fmtFa(Number(upgradeState.click_reward||1))+' · تولید ربات: '+fmtFa(Number(upgradeState.robot_rate_per_minute||0))+' سکه در دقیقه · سقف آفلاین: '+fmtFa(Number(upgradeState.offline_cap_hours||8))+' ساعت';
  upgradeList.replaceChildren();
  for(const item of upgradeState.upgrades||[]){
   const card=document.createElement('article');card.className='mm-upgrade-item';
@@ -328,7 +332,7 @@ function renderUpgradeShop(){
   for(let i=0;i<10;i++){const segment=document.createElement('span');if(i<Number(item.level||0))segment.classList.add('filled');levelBar.append(segment);}
   info.append(name,description,levelBar);
   const button=document.createElement('button');button.type='button';button.className='mm-upgrade-buy';
-  const maxed=Number(item.level)>=10,serverAffordable=Number(upgradeState.balance)>=Number(item.price);
+  const maxed=Number(item.level)>=10,serverAffordable=availableBalance>=Number(item.price);
   button.textContent=maxed?'تکمیل شد':fmt(Number(item.price));
   button.disabled=maxed||!serverAffordable||buyingUpgrade;
   if(maxed)button.classList.add('maxed');else if(serverAffordable)button.classList.add('affordable');else button.classList.add('unaffordable');
@@ -354,7 +358,7 @@ async function buyUpgrade(key,button){
  if(!onlineReady||buyingUpgrade)return;
  const item=upgradeState?.upgrades?.find(entry=>entry.key===key);
  const price=Number(item?.price);
- if(!item||!Number.isSafeInteger(price)||price<0||Number(upgradeState.balance)<price||Number(item.level)>=10)return;
+ if(!item||!Number.isSafeInteger(price)||price<0||getProjectedUpgradeBalance()<price||Number(item.level)>=10)return;
  playUiClickSound();
  buyingUpgrade=true;
  optimisticUpgradeSpend=price;
@@ -363,7 +367,13 @@ async function buyUpgrade(key,button){
  render();
  renderUpgradeShop();
  try{
-  // Start the purchase RPC immediately; never wait for the click queue to drain.
+  // The interface updates immediately. Register queued clicks in the background before charging.
+  const queueDeadline=Date.now()+20000;
+  while(batchInFlight||pendingRequestIds.length||inFlightRequestIds.length){
+   if(Date.now()>queueDeadline)throw new Error('Click queue did not settle before upgrade purchase.');
+   if(!batchInFlight&&pendingRequestIds.length&&Date.now()>=nextClickBatchAt)await flushClickBatch();
+   await new Promise(resolve=>window.setTimeout(resolve,80));
+  }
   const {data,error}=await supabaseClient.rpc('mm_buy_upgrade',{p_upgrade_key:key});
   if(error)throw error;
   const nextBalance=Number(data?.balance);
