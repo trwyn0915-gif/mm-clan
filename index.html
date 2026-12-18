@@ -1105,15 +1105,15 @@ async function runOnlineGameInitialization(){
        }
       });
      };
-     retryButton.addEventListener('click',startAuthRetry);
-     retryButton.addEventListener('pointerup',event=>{
-      if(event.pointerType==='touch'){
-       event.preventDefault();
-       startAuthRetry();
-      }
-     });
+     // Use the native click event for both mouse and touch. A pointerup
+     // handler that prevents the default action can interfere with mobile
+     // browsers' synthesized click behavior.
+     retryButton.addEventListener('click',startAuthRetry,{passive:true});
     }
     retryButton.hidden=false;
+    retryButton.disabled=false;
+    retryButton.style.pointerEvents='auto';
+    retryButton.style.touchAction='manipulation';
    }
   }
   render();coin.disabled=true;
