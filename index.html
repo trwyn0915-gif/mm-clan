@@ -465,24 +465,13 @@ window.addEventListener('mm-stage-change',e=>showModel(e.detail));
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm';
-const supabaseClient=createClient('https://nnvcwtwmmhmaivkmunkv.supabase.co','sb_publishable_D-OsVMVlwlmNIo4aNkyyAA_XEGhJ9mP',{auth:{persistSession:true,autoRefreshToken:false,detectSessionInUrl:false}});
-let mmAuthRefreshPromise=null;
+const supabaseClient=createClient('https://nnvcwtwmmhmaivkmunkv.supabase.co','sb_publishable_D-OsVMVlwlmNIo4aNkyyAA_XEGhJ9mP',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 async function authenticatedRpc(name,args){
- let {data:{session},error}=await supabaseClient.auth.getSession();
+ // Supabase JS owns refresh-token rotation and serializes it internally.
+ // Never call refreshSession manually from parallel RPC requests.
+ const {data:{session},error}=await supabaseClient.auth.getSession();
  if(error)throw error;
- if(!session) {
-  if(!mmAuthRefreshPromise)mmAuthRefreshPromise=supabaseClient.auth.refreshSession().finally(()=>{mmAuthRefreshPromise=null});
-  const refreshed=await mmAuthRefreshPromise;
-  if(refreshed.error)throw refreshed.error;
-  session=refreshed.data?.session;
- }
  if(!session?.access_token)throw new Error('Authenticated game session unavailable; existing account was not replaced.');
- if(Number(session.expires_at||0)*1000<Date.now()+60000){
-  if(!mmAuthRefreshPromise)mmAuthRefreshPromise=supabaseClient.auth.refreshSession().finally(()=>{mmAuthRefreshPromise=null});
-  const refreshed=await mmAuthRefreshPromise;
-  if(refreshed.error)throw refreshed.error;
-  if(!refreshed.data?.session?.access_token)throw new Error('Game session refresh failed.');
- }
  return supabaseClient.rpc(name,args);
 }
 const countEl=document.getElementById('count'),coin=document.getElementById('coin'),stageFill=document.getElementById('stageFill'),backgroundMusic=document.getElementById('mmBackgroundMusic'),authStatusEl=document.getElementById('mmAuthStatus');
@@ -1054,13 +1043,9 @@ async function initializeOnlineGame(){
   if(sessionError)throw sessionError;
   let session=sessionData?.session||null;
   if(!session&&hadGuestAccount){
-   // The existing browser may still have a refresh token even when getSession()
-   // cannot return a usable access session. Try restoring that same account first.
-   if(!mmAuthRefreshPromise)mmAuthRefreshPromise=supabaseClient.auth.refreshSession().finally(()=>{mmAuthRefreshPromise=null});
-   const restored=await mmAuthRefreshPromise;
-   if(restored.error)throw restored.error;
-   session=restored.data?.session||null;
-   if(!session)throw new Error('نشست حساب قبلی در دسترس نیست. بازیابی نشست ناموفق بود؛ حساب جدیدی ساخته نشده و اطلاعات مرورگر حفظ شده است.');
+   // getSession() has already allowed supabase-js to recover/refresh the stored session.
+   // If it still cannot, stop rather than create a replacement wallet.
+   throw new Error('نشست حساب قبلی در دسترس نیست. حساب جدیدی ساخته نشده و اطلاعات مرورگر حفظ شده است.');
   }
   if(session){
    localStorage.setItem(GUEST_ACCOUNT_MARKER,'1');
