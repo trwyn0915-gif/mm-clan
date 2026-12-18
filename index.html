@@ -2,9 +2,9 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#00B7E0"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><title>کلیکر MM</title>
+<meta name="theme-color" content="var(--mm-theme-color, #00B7E0)"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><title>کلیکر MM</title>
 <style>
-*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;min-height:0;overflow:hidden;overscroll-behavior:none;background:#00B7E0;color:#fff;font-family:Tahoma,Arial,sans-serif}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;min-height:0;overflow:hidden;overscroll-behavior:none;background:var(--mm-theme-color, #00B7E0);color:#fff;font-family:Tahoma,Arial,sans-serif}
 body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-behavior:none;touch-action:pan-x pan-y}.game{position:absolute;inset:0;width:100%;height:100%;min-height:0;max-height:none;overflow:hidden;padding:24px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;padding-top:54px}
 .balance{text-align:center;margin:0;transform:translate(.9px,20px);z-index:2}.count{font-size:clamp(34px,10vw,48px);font-weight:800;font-variant-numeric:tabular-nums;color:#fff}
 .coin-wrap{position:relative;z-index:3;display:grid;place-items:center;width:100%;min-height:0;transform:translateY(-25px)}
@@ -52,9 +52,9 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 .mm-page{display:none}
 .mm-page.page-active{display:flex}
 #mmClickerPage{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
-#mmUpgradeOverlay,#mmGiftPage,#mmDepositPage,#mmLeaderboardPage,#mmSettingsPage{position:fixed;inset:0;z-index:20;display:none;align-items:flex-start;justify-content:center;overflow:hidden;padding:0 0 calc(112px + env(safe-area-inset-bottom));background:#00B7E0;direction:rtl}
+#mmUpgradeOverlay,#mmGiftPage,#mmDepositPage,#mmLeaderboardPage,#mmSettingsPage{position:fixed;inset:0;z-index:20;display:none;align-items:flex-start;justify-content:center;overflow:hidden;padding:0 0 calc(112px + env(safe-area-inset-bottom));background:var(--mm-theme-color, #00B7E0);direction:rtl}
 #mmUpgradeOverlay.page-active,#mmGiftPage.page-active,#mmDepositPage.page-active,#mmLeaderboardPage.page-active,#mmSettingsPage.page-active{display:flex}
-#mmUpgradeOverlay .mm-upgrade-panel{width:100%;max-width:none;max-height:none;min-height:100%;margin:0;border:0;border-radius:0;background:#00B7E0;color:#fff;box-shadow:none}#mmUpgradeOverlay .mm-upgrade-head{background:#00B7E0;color:#fff;padding:22px 18px 14px}#mmUpgradeOverlay #mmUpgradeSummary{color:#e8faff}#mmUpgradeOverlay #mmUpgradeNotice{color:#fff}#mmUpgradeOverlay .mm-upgrade-panel{height:100%;min-height:0}#mmUpgradeOverlay #mmUpgradeSummary{display:none}#mmUpgradeOverlay #mmUpgradeNotice{min-height:0;padding:0;font-size:10px}#mmUpgradeOverlay #mmUpgradeList{flex:1;min-height:0;overflow:visible;align-content:start;background:#00B7E0;padding:5px 9px 8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5, minmax(84px,104px));gap:6px}#mmUpgradeOverlay .mm-upgrade-item{min-width:0;min-height:0;padding:5px;border:1px solid rgba(255,255,255,.55);border-radius:12px;background:#eafaff;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:5px;color:#31515d}#mmUpgradeOverlay .mm-upgrade-symbol{display:none}#mmUpgradeOverlay .mm-upgrade-info{flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;gap:4px}#mmUpgradeOverlay .mm-upgrade-info strong{margin:0;text-align:center;font-size:clamp(10px,2.8vw,13px);line-height:1.25;color:#31515d}#mmUpgradeOverlay .mm-upgrade-info span{display:none}#mmUpgradeOverlay .mm-upgrade-levelbar{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;width:100%;height:6px}#mmUpgradeOverlay .mm-upgrade-levelbar span{display:block;border-radius:5px;background:#aab9c0}#mmUpgradeOverlay .mm-upgrade-levelbar span.filled{background:#0799ed}#mmUpgradeOverlay .mm-upgrade-buy{width:100%;min-width:0;padding:6px 3px;border-radius:8px;background:#9aadb5;color:#fff;font-size:clamp(9px,2.5vw,11px);line-height:1.3}#mmUpgradeOverlay .mm-upgrade-buy.affordable{background:#0799ed}#mmUpgradeOverlay .mm-upgrade-buy:disabled{opacity:1;background:#9aadb5}#mmUpgradeOverlay .mm-upgrade-buy.maxed{background:#55717b}
+#mmUpgradeOverlay .mm-upgrade-panel{width:100%;max-width:none;max-height:none;min-height:100%;margin:0;border:0;border-radius:0;background:var(--mm-theme-color, #00B7E0);color:#fff;box-shadow:none}#mmUpgradeOverlay .mm-upgrade-head{background:var(--mm-theme-color, #00B7E0);color:#fff;padding:22px 18px 14px}#mmUpgradeOverlay #mmUpgradeSummary{color:#e8faff}#mmUpgradeOverlay #mmUpgradeNotice{color:#fff}#mmUpgradeOverlay .mm-upgrade-panel{height:100%;min-height:0}#mmUpgradeOverlay #mmUpgradeSummary{display:none}#mmUpgradeOverlay #mmUpgradeNotice{min-height:0;padding:0;font-size:10px}#mmUpgradeOverlay #mmUpgradeList{flex:1;min-height:0;overflow:visible;align-content:start;background:var(--mm-theme-color, #00B7E0);padding:5px 9px 8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5, minmax(84px,104px));gap:6px}#mmUpgradeOverlay .mm-upgrade-item{min-width:0;min-height:0;padding:5px;border:1px solid rgba(255,255,255,.55);border-radius:12px;background:#eafaff;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:5px;color:#31515d}#mmUpgradeOverlay .mm-upgrade-symbol{display:none}#mmUpgradeOverlay .mm-upgrade-info{flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;gap:4px}#mmUpgradeOverlay .mm-upgrade-info strong{margin:0;text-align:center;font-size:clamp(10px,2.8vw,13px);line-height:1.25;color:#31515d}#mmUpgradeOverlay .mm-upgrade-info span{display:none}#mmUpgradeOverlay .mm-upgrade-levelbar{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;width:100%;height:6px}#mmUpgradeOverlay .mm-upgrade-levelbar span{display:block;border-radius:5px;background:#aab9c0}#mmUpgradeOverlay .mm-upgrade-levelbar span.filled{background:#0799ed}#mmUpgradeOverlay .mm-upgrade-buy{width:100%;min-width:0;padding:6px 3px;border-radius:8px;background:#9aadb5;color:#fff;font-size:clamp(9px,2.5vw,11px);line-height:1.3}#mmUpgradeOverlay .mm-upgrade-buy.affordable{background:#0799ed}#mmUpgradeOverlay .mm-upgrade-buy:disabled{opacity:1;background:#9aadb5}#mmUpgradeOverlay .mm-upgrade-buy.maxed{background:#55717b}
 .mm-coming-panel{width:100%;min-height:210px;margin:auto 0;padding:28px 20px;border:0;border-radius:0;background:transparent;color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
 .mm-coming-panel h2{margin:0;font-size:22px}
 .mm-coming-panel p{margin:0;color:#d8e8ef;font-size:14px;line-height:1.9}
@@ -68,7 +68,7 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 #mmCaptchaMessage{margin-top:12px;color:#b42318;font-size:13px;line-height:1.6}
 
 
-#mmSplash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#00B7E0;opacity:1;visibility:visible;transition:opacity .28s ease,visibility .28s ease}
+#mmSplash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:var(--mm-theme-color, #00B7E0);opacity:1;visibility:visible;transition:opacity .28s ease,visibility .28s ease}
 #mmSplash.mmSplashHidden{opacity:0;visibility:hidden;pointer-events:none}
 #mmSplash svg{width:84px;height:84px;overflow:visible;transform:translateY(-24px)}
 #mmSplash path{fill:#fff;opacity:0;transform-origin:50% 50%;transform:scale(.86) rotate(-8deg);transition:opacity .28s ease-in-out,transform .34s cubic-bezier(.2,.75,.25,1)}
@@ -173,7 +173,35 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 .mm-transfer-history{height:206px;min-height:206px;flex-basis:206px}
 .mm-transfer-history-head h3{transform:translateY(-8px)}
 .mm-history-empty{font-size:16px;width:100%;position:relative;top:22px}
-.mm-transfer-history:has(.mm-history-empty) #mmTransferHistory{display:flex;flex:1;align-items:center;justify-content:center}
+.mm-transfer-history:has(.mm
+#mmSettingsPage{overflow:hidden!important}
+.mm-settings-shell{width:100%;max-width:620px;max-height:100%;overflow-y:auto;overscroll-behavior:contain;padding:22px 15px 20px;display:flex;flex-direction:column;gap:12px;color:#164257}
+.mm-settings-title{margin:0 2px 3px;color:#fff;font-size:22px;font-weight:900}
+.mm-settings-card{width:100%;padding:14px;border:1px solid rgba(255,255,255,.55);border-radius:16px;background:#eafaff;color:#164257;display:flex;flex-direction:column;gap:10px}
+.mm-settings-card h3{margin:0 0 2px;font-size:16px}
+.mm-setting-range{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;font-weight:700}
+.mm-setting-range output{font-size:12px;color:#087da1;direction:ltr}
+.mm-range{width:100%;accent-color:#078db8;direction:ltr}
+.mm-settings-label{margin:0;font-size:13px;font-weight:800}
+.mm-theme-options{display:flex;flex-wrap:wrap;gap:10px}
+.mm-theme-swatch{width:35px;height:35px;border:3px solid #fff;border-radius:50%;background:var(--swatch);box-shadow:0 0 0 1px #b8d5df;cursor:pointer}
+.mm-theme-swatch.active{box-shadow:0 0 0 3px #087fa5}
+.mm-language-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mm-language-button,.mm-settings-id-editor button{min-height:39px;border:0;border-radius:10px;background:#d7eef6;color:#164257;font:800 13px Tahoma,Arial,sans-serif}
+.mm-language-button.active{background:#078db8;color:#fff}
+.mm-settings-id-row{min-height:48px;display:flex;align-items:center;gap:8px;padding:5px 7px 5px 5px;border:1px solid #c5e1eb;border-radius:11px;background:#fff;direction:ltr}
+.mm-settings-id-row strong{min-width:0;flex:1;overflow-wrap:anywhere;text-align:left;font-size:14px;color:#164257}
+.mm-settings-id-row button{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border:0;border-radius:9px;background:#e7f6fb;color:#087fa5}
+.mm-settings-id-row svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mm-settings-id-editor{display:flex;flex-direction:column;gap:8px}
+.mm-settings-id-editor[hidden]{display:none}
+.mm-settings-id-editor input{width:100%;height:44px;padding:0 11px;border:1px solid #c5e1eb;border-radius:10px;background:#fff;color:#164257;font:700 14px Tahoma,Arial,sans-serif;direction:auto;user-select:text}
+.mm-settings-id-editor>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#mmSettingsSaveId{background:#078db8;color:#fff}
+.mm-settings-status{margin:0;min-height:0;font-size:12px;line-height:1.7;color:#b42318}
+.mm-settings-status:empty{display:none}
+.mm-community-button{width:100%;min-height:45px;padding:10px;border:0;border-radius:11px;background:#078db8;color:#fff;font:800 14px Tahoma,Arial,sans-serif}
+-history-empty) #mmTransferHistory{display:flex;flex:1;align-items:center;justify-content:center}
 #mmDepositPage .mm-deposit-panel{transform:translateY(-6.5px)}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -216,7 +244,7 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
   </div>
   <section class="mm-transfer-step">
    <label for="mmRecipientPlayerId">شناسه بازیکن گیرنده</label>
-   <input id="mmRecipientPlayerId" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="15" placeholder="MM_XXXXXXXXXXXX">
+   <input id="mmRecipientPlayerId" type="text" inputmode="text" autocomplete="off" autocapitalize="off" placeholder="شناسه بازیکن">
    <label for="mmTransferAmount" class="mm-transfer-amount-label"><span>مقدار سکه</span><span>10 درصد مالیات</span></label>
    <input id="mmTransferAmount" type="number" inputmode="numeric" min="1" step="1" placeholder="مقدار سکه را وارد کن">
    <button id="mmTransferSend" class="mm-transfer-primary" type="button">ارسال سکه</button>
@@ -229,7 +257,54 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
  </div>
 </section>
 <section id="mmLeaderboardPage" class="mm-page" aria-labelledby="mmLeaderboardTitle"><div class="mm-coming-panel"><h2 id="mmLeaderboardTitle">جامع</h2><p>بخش جامع در مرحله بعد تکمیل می‌شود.</p></div></section>
-<section id="mmSettingsPage" class="mm-page" aria-label="تنظیمات"></section>
+<section id="mmSettingsPage" class="mm-page" aria-label="تنظیمات">
+ <div class="mm-settings-shell">
+  <h2 class="mm-settings-title" data-i18n="settingsTitle">تنظیمات</h2>
+  <section class="mm-settings-card">
+   <h3 data-i18n="soundTitle">صدا</h3>
+   <label class="mm-setting-range"><span data-i18n="musicVolume">موسیقی پس‌زمینه</span><output id="mmMusicVolumeValue">23%</output></label>
+   <input id="mmMusicVolume" class="mm-range" type="range" min="0" max="1" step="0.01" value="0.23">
+   <label class="mm-setting-range"><span data-i18n="effectsVolume">صدای افکت‌های بازی</span><output id="mmEffectsVolumeValue">100%</output></label>
+   <input id="mmEffectsVolume" class="mm-range" type="range" min="0" max="1" step="0.01" value="1">
+  </section>
+  <section class="mm-settings-card">
+   <h3 data-i18n="appearanceTitle">ظاهر بازی</h3>
+   <p class="mm-settings-label" data-i18n="themeColor">رنگ تم بازی</p>
+   <div class="mm-theme-options" id="mmThemeOptions">
+    <button type="button" class="mm-theme-swatch" data-theme="#00B7E0" aria-label="آبی" title="آبی" style="--swatch:#00B7E0"></button>
+    <button type="button" class="mm-theme-swatch" data-theme="#7C3AED" aria-label="بنفش" title="بنفش" style="--swatch:#7C3AED"></button>
+    <button type="button" class="mm-theme-swatch" data-theme="#159B65" aria-label="سبز" title="سبز" style="--swatch:#159B65"></button>
+    <button type="button" class="mm-theme-swatch" data-theme="#E87924" aria-label="نارنجی" title="نارنجی" style="--swatch:#E87924"></button>
+    <button type="button" class="mm-theme-swatch" data-theme="#DB2777" aria-label="صورتی" title="صورتی" style="--swatch:#DB2777"></button>
+    <button type="button" class="mm-theme-swatch" data-theme="#334155" aria-label="ذغالی" title="ذغالی" style="--swatch:#334155"></button>
+   </div>
+   <p class="mm-settings-label" data-i18n="language">زبان بازی</p>
+   <div class="mm-language-options">
+    <button type="button" class="mm-language-button" data-language="fa">فارسی</button>
+    <button type="button" class="mm-language-button" data-language="en">English</button>
+   </div>
+  </section>
+  <section class="mm-settings-card">
+   <h3 data-i18n="accountTitle">حساب بازیکن</h3>
+   <label class="mm-settings-label" data-i18n="playerId">شناسه بازی</label>
+   <div class="mm-settings-id-row">
+    <strong id="mmSettingsPlayerId">در حال دریافت…</strong>
+    <button id="mmSettingsCopyId" type="button" aria-label="کپی شناسه" title="کپی شناسه"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-3M5 8h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z"/></svg></button>
+    <button id="mmSettingsEditId" type="button" aria-label="ویرایش شناسه" title="ویرایش شناسه"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></button>
+   </div>
+   <div id="mmSettingsIdEditor" class="mm-settings-id-editor" hidden>
+    <input id="mmSettingsIdInput" type="text" autocomplete="off" autocapitalize="off" placeholder="شناسه جدید">
+    <div><button id="mmSettingsSaveId" type="button" data-i18n="save">ذخیره</button><button id="mmSettingsCancelId" type="button" data-i18n="cancel">لغو</button></div>
+   </div>
+   <p id="mmSettingsIdStatus" class="mm-settings-status" role="status" aria-live="polite"></p>
+  </section>
+  <section class="mm-settings-card">
+   <h3 data-i18n="communityTitle">ارتباط با کلیکر</h3>
+   <button id="mmRubikaChannel" class="mm-community-button" type="button" data-i18n="channelButton">چنل کلیکر در روبیکا</button>
+   <button id="mmRubikaChat" class="mm-community-button" type="button" data-i18n="chatButton">گپ کلیکر در روبیکا</button>
+  </section>
+ </div>
+</section>
 <nav class="mm-bottom-nav" aria-label="منوی اصلی کلیکر">
  <button class="mm-nav-item" type="button" data-page="gift"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M21 13.2422V20H22V22H2V20H3V13.2422C1.79401 12.435 1 11.0602 1 9.5C1 8.67286 1.22443 7.87621 1.63322 7.19746L4.3453 2.5C4.52393 2.1906 4.85406 2 5.21132 2H18.7887C19.1459 2 19.4761 2.1906 19.6547 2.5L22.3575 7.18172C22.7756 7.87621 23 8.67286 23 9.5C23 11.0602 22.206 12.435 21 13.2422ZM19 13.9725C18.8358 13.9907 18.669 14 18.5 14C17.2409 14 16.0789 13.478 15.25 12.6132C14.4211 13.478 13.2591 14 12 14C10.7409 14 9.5789 13.478 8.75 12.6132C7.9211 13.478 6.75911 14 5.5 14C5.331 14 5.16417 13.9907 5 13.9725V20H19V13.9725ZM5.78865 4L3.35598 8.21321C3.12409 8.59843 3 9.0389 3 9.5C3 10.8807 4.11929 12 5.5 12C6.53096 12 7.44467 11.3703 7.82179 10.4295C8.1574 9.59223 9.3426 9.59223 9.67821 10.4295C10.0553 11.3703 10.969 12 12 12C13.031 12 13.9447 11.3703 14.3218 10.4295C14.6574 9.59223 15.8426 9.59223 16.1782 10.4295C16.5553 11.3703 17.469 12 18.5 12C19.8807 12 21 10.8807 21 9.5C21 9.0389 20.8759 8.59843 20.6347 8.19746L18.2113 4H5.78865Z"/></svg><span>فروشگاه</span></button>
  <button class="mm-nav-item" type="button" data-page="upgrade"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M4.99958 12.9999C4.99958 7.91198 7.90222 3.5636 11.9996 1.81799C16.0969 3.5636 18.9996 7.91198 18.9996 12.9999C18.9996 13.8229 18.9236 14.6264 18.779 15.4027L20.7194 17.2353C20.8845 17.3913 20.9238 17.6389 20.815 17.8383L18.3196 22.4133C18.1873 22.6557 17.8836 22.7451 17.6412 22.6128C17.5993 22.59 17.5608 22.5612 17.5271 22.5274L15.2925 20.2928C15.1049 20.1053 14.8506 19.9999 14.5854 19.9999H9.41379C9.14857 19.9999 8.89422 20.1053 8.70668 20.2928L6.47209 22.5274C6.27683 22.7227 5.96025 22.7227 5.76498 22.5274C5.73122 22.4937 5.70246 22.4552 5.67959 22.4133L3.18412 17.8383C3.07537 17.6389 3.11464 17.3913 3.27975 17.2353L5.22014 15.4027C5.07551 14.6264 4.99958 13.8229 4.99958 12.9999ZM6.47542 19.6957L7.29247 18.8786C7.85508 18.316 8.61814 17.9999 9.41379 17.9999H14.5854C15.381 17.9999 16.1441 18.316 16.7067 18.8786L17.5237 19.6957L18.5056 17.8955L17.4058 16.8568C16.9117 16.3901 16.6884 15.7045 16.8128 15.0364C16.9366 14.3722 16.9996 13.6911 16.9996 12.9999C16.9996 9.13037 15.0045 5.69965 11.9996 4.04033C8.99462 5.69965 6.99958 9.13037 6.99958 12.9999C6.99958 13.6911 7.06255 14.3722 7.18631 15.0364C7.31078 15.7045 7.08746 16.3901 6.59338 16.8568L5.49353 17.8955L6.47542 19.6957ZM11.9996 12.9999C10.895 12.9999 9.99958 12.1045 9.99958 10.9999C9.99958 9.89537 10.895 8.99994 11.9996 8.99994C13.1041 8.99994 13.9996 9.89537 13.9996 10.9999C13.9996 12.1045 13.1041 12.9999 11.9996 12.9999Z"/></svg><span>ارتقا</span></button>
@@ -499,7 +574,7 @@ async function buyUpgrade(key,button){
  }
 }
 
-let uiAudioContext=null;
+let uiAudioContext=null,mmSfxVolume=1;
 function getUiAudioContext(){const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return null;if(!uiAudioContext)uiAudioContext=new Audio();return uiAudioContext}
 function unlockUiAudio(){try{const c=getUiAudioContext();if(c&&c.state==='suspended')c.resume().catch(error=>console.warn('Audio unlock failed:',error));}catch(error){console.warn('Audio unlock unavailable:',error)}}
 document.addEventListener('pointerdown',unlockUiAudio,{capture:true,once:true});
@@ -509,7 +584,7 @@ function playUiClickSound(){
   const c=getUiAudioContext();if(!c)return;
   const play=()=>{
    if(c.state!=='running')return;
-   const t=c.currentTime,master=c.createGain();master.gain.setValueAtTime(.0001,t);master.gain.exponentialRampToValueAtTime(.28,t+.008);master.gain.exponentialRampToValueAtTime(.0001,t+.14);master.connect(c.destination);
+   const t=c.currentTime,master=c.createGain();master.gain.setValueAtTime(.0001,t);master.gain.exponentialRampToValueAtTime(Math.max(.0001,.28*mmSfxVolume),t+.008);master.gain.exponentialRampToValueAtTime(.0001,t+.14);master.connect(c.destination);
    const osc=c.createOscillator();osc.type='triangle';osc.frequency.setValueAtTime(1120,t);osc.frequency.exponentialRampToValueAtTime(760,t+.075);const tone=c.createGain();tone.gain.setValueAtTime(.85,t);tone.connect(master);osc.connect(tone);osc.start(t);osc.stop(t+.15);window.setTimeout(()=>{master.disconnect();tone.disconnect()},250);
   };
   if(c.state==='suspended'){c.resume().then(()=>play()).catch(error=>console.warn('UI click audio resume failed:',error));return;}
@@ -520,7 +595,7 @@ function playStageSound(){
  try{
   const c=getUiAudioContext();if(!c)return;
   const play=()=>{
-   const t=c.currentTime,master=c.createGain();master.gain.setValueAtTime(.0001,t);master.gain.linearRampToValueAtTime(4,t+.035);master.gain.exponentialRampToValueAtTime(.0001,t+1.05);master.connect(c.destination);
+   const t=c.currentTime,master=c.createGain();master.gain.setValueAtTime(.0001,t);master.gain.linearRampToValueAtTime(4*mmSfxVolume,t+.035);master.gain.exponentialRampToValueAtTime(.0001,t+1.05);master.connect(c.destination);
    [659.25,830.61,987.77,1318.51].forEach((frequency,i)=>{const start=t+i*.13,osc=c.createOscillator(),env=c.createGain();osc.type='sine';osc.frequency.setValueAtTime(frequency,start);env.gain.setValueAtTime(.0001,start);env.gain.linearRampToValueAtTime(i===3?.48:.3,start+.025);env.gain.exponentialRampToValueAtTime(.0001,start+.48);osc.connect(env);env.connect(master);osc.start(start);osc.stop(start+.5)});
    const sparkle=c.createOscillator(),sparkleGain=c.createGain();sparkle.type='sine';sparkle.frequency.setValueAtTime(2637,t+.48);sparkleGain.gain.setValueAtTime(.0001,t+.48);sparkleGain.gain.linearRampToValueAtTime(.22,t+.5);sparkleGain.gain.exponentialRampToValueAtTime(.0001,t+.95);sparkle.connect(sparkleGain);sparkleGain.connect(master);sparkle.start(t+.48);sparkle.stop(t+1);
    window.setTimeout(()=>master.disconnect(),1300);
@@ -584,8 +659,8 @@ async function loadDepositPage(force=false){
  try{
   const {data,error}=await supabaseClient.rpc('mm_get_my_player_id');
   if(error)throw error;
-  if(typeof data!=='string'||!/^MM_[A-F0-9]{12}$/.test(data))throw new Error('شناسه بازیکن معتبر دریافت نشد.');
-  ownPlayerId=data;ownPlayerIdEl.textContent=data;
+  if(typeof data!=='string'||!data.trim())throw new Error('شناسه بازیکن معتبر دریافت نشد.');
+  ownPlayerId=data;ownPlayerIdEl.textContent=data;updateSettingsPlayerId(data);
   await refreshTransferHistory();
   depositLoaded=true;
  }catch(error){
@@ -609,11 +684,11 @@ ownPlayerIdBox.addEventListener('keydown',event=>{
 });
 transferSendButton.addEventListener('click',async()=>{
  if(!onlineReady||transferSending||transferButtonLocked)return;
- const target=recipientPlayerIdInput.value.trim().toUpperCase();
+ const target=recipientPlayerIdInput.value.trim();
  const amount=Number(transferAmountInput.value);
  if(!target){showTransferButtonMessage('شناسه گیرنده را وارد کن.','warning');return;}
- if(!/^MM_[A-F0-9]{12}$/.test(target)){showTransferButtonMessage('شناسه گیرنده را درست وارد کن.','error');return;}
- if(target===ownPlayerId){showTransferButtonMessage('ارسال به شناسه خودت مجاز نیست.','error');return;}
+ if(!target){showTransferButtonMessage('شناسه گیرنده را وارد کن.','warning');return;}
+ if(target.toLocaleLowerCase()===String(ownPlayerId||'').trim().toLocaleLowerCase()){showTransferButtonMessage('ارسال به شناسه خودت مجاز نیست.','error');return;}
  if(!Number.isSafeInteger(amount)||amount<=0){showTransferButtonMessage('مقدار سکه را درست وارد کن.','error');return;}
  if(amount<1000){showTransferButtonMessage('حداقل 1000 سکه','warning',2500);return;}
  selectedRecipientId=target;
@@ -641,7 +716,7 @@ transferSendButton.addEventListener('click',async()=>{
   else if(reason.includes('transfer_rate_limited'))message='تعداد انتقال‌ها در این دقیقه بیش از حد مجاز است. کمی بعد دوباره تلاش کن.';
   else if(reason.includes('minimum_transfer_amount_1000')){showTransferButtonMessage('حداقل 1000 سکه','warning',2500);return;}
   else if(reason.includes('invalid_amount'))message='مقدار واردشده معتبر نیست.';
-  else if(reason.includes('invalid_player_id'))message='قالب شناسه گیرنده معتبر نیست.';
+  else if(reason.includes('invalid_player_id'))message='شناسه گیرنده را وارد کن.';
   showTransferButtonMessage(message,'error');
  }finally{
   transferSending=false;if(!transferButtonLocked)transferSendButton.disabled=false;
@@ -650,12 +725,71 @@ transferSendButton.addEventListener('click',async()=>{
 recipientPlayerIdInput.addEventListener('input',()=>{if(!transferSending&&!transferButtonLocked&&(transferSendButton.classList.contains('is-error')||transferSendButton.classList.contains('is-warning')))resetTransferButton();});
 transferAmountInput.addEventListener('input',()=>{if(!transferSending&&!transferButtonLocked&&transferSendButton.classList.contains('is-error'))resetTransferButton();});
 
+
+const mmSettingsDefaults={music:.23,effects:1,theme:'#00B7E0',language:'fa'};
+let mmSettings={...mmSettingsDefaults};
+try{mmSettings={...mmSettingsDefaults,...JSON.parse(localStorage.getItem('mm_clicker_settings_v1')||'{}')}}catch(e){}
+mmSfxVolume=Math.max(0,Math.min(1,Number(mmSettings.effects)||0));
+function saveMmSettings(){try{localStorage.setItem('mm_clicker_settings_v1',JSON.stringify(mmSettings))}catch(e){console.warn('Could not save settings',e)}}
+const mmMusicSlider=document.getElementById('mmMusicVolume'),mmEffectsSlider=document.getElementById('mmEffectsVolume');
+const mmMusicOutput=document.getElementById('mmMusicVolumeValue'),mmEffectsOutput=document.getElementById('mmEffectsVolumeValue');
+const mmSettingsId=document.getElementById('mmSettingsPlayerId'),mmSettingsIdEditor=document.getElementById('mmSettingsIdEditor'),mmSettingsIdInput=document.getElementById('mmSettingsIdInput'),mmSettingsIdStatus=document.getElementById('mmSettingsIdStatus');
+function updateSettingsPlayerId(value){if(mmSettingsId)mmSettingsId.textContent=value||'—';if(ownPlayerIdEl)ownPlayerIdEl.textContent=value||'—'}
+async function copySettingsPlayerId(){if(!ownPlayerId)return;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(ownPlayerId)}else{const t=document.createElement('textarea');t.value=ownPlayerId;t.style.position='fixed';t.style.opacity='0';document.body.append(t);t.select();document.execCommand('copy');t.remove()}if(mmSettingsIdStatus)mmSettingsIdStatus.textContent=mmSettings.language==='en'?'Player ID copied.':'شناسه کپی شد.'}catch(e){if(mmSettingsIdStatus)mmSettingsIdStatus.textContent=mmSettings.language==='en'?'Copy failed.':'کپی شناسه انجام نشد.'}}
+function applyMmTheme(){document.documentElement.style.setProperty('--mm-theme-color',mmSettings.theme);const meta=document.getElementById('mmThemeMeta');if(meta)meta.content=mmSettings.theme;document.querySelectorAll('.mm-theme-swatch').forEach(b=>b.classList.toggle('active',b.dataset.theme===mmSettings.theme))}
+const mmTranslations={
+ fa:{settingsTitle:'تنظیمات',soundTitle:'صدا',musicVolume:'موسیقی پس‌زمینه',effectsVolume:'صدای افکت‌های بازی',appearanceTitle:'ظاهر بازی',themeColor:'رنگ تم بازی',language:'زبان بازی',accountTitle:'حساب بازیکن',playerId:'شناسه بازی',save:'ذخیره',cancel:'لغو',communityTitle:'ارتباط با کلیکر',channelButton:'چنل کلیکر در روبیکا',chatButton:'گپ کلیکر در روبیکا',navGift:'فروشگاه',navUpgrade:'ارتقا',navClicker:'کلیکر',navDeposit:'واریز سکه',navLeaderboard:'جامع',navSettings:'تنظیمات',recipient:'شناسه بازیکن گیرنده',amount:'مقدار سکه',send:'ارسال سکه',history:'تاریخچه تراکنش‌ها',giftTitle:'فروشگاه',giftText:'بخش کد هدیه در مرحله بعد تکمیل می‌شود.',leaderTitle:'جامع',leaderText:'بخش جامع در مرحله بعد تکمیل می‌شود.'},
+ en:{settingsTitle:'Settings',soundTitle:'Sound',musicVolume:'Background music',effectsVolume:'Game sound effects',appearanceTitle:'Appearance',themeColor:'Game theme color',language:'Language',accountTitle:'Player account',playerId:'Player ID',save:'Save',cancel:'Cancel',communityTitle:'MM Clicker community',channelButton:'MM Clicker channel on Rubika',chatButton:'MM Clicker chat on Rubika',navGift:'Shop',navUpgrade:'Upgrades',navClicker:'Clicker',navDeposit:'Coin transfer',navLeaderboard:'Leaderboard',navSettings:'Settings',recipient:'Recipient player ID',amount:'Coin amount',send:'Send coins',history:'Transaction history',giftTitle:'Shop',giftText:'Gift codes will be added in a future update.',leaderTitle:'Leaderboard',leaderText:'Leaderboard will be added in a future update.'}
+};
+function applyMmLanguage(){
+ const en=mmSettings.language==='en',t=mmTranslations[en?'en':'fa'];
+ document.documentElement.lang=en?'en':'fa';document.documentElement.dir=en?'ltr':'rtl';
+ document.querySelectorAll('#mmSettingsPage [data-i18n]').forEach(el=>{const key=el.dataset.i18n;if(t[key])el.textContent=t[key]});
+ const navKeys={gift:'navGift',upgrade:'navUpgrade',clicker:'navClicker',deposit:'navDeposit',leaderboard:'navLeaderboard',settings:'navSettings'};
+ document.querySelectorAll('.mm-nav-item').forEach(b=>{const span=b.querySelector('span'),key=navKeys[b.dataset.page];if(span&&key)span.textContent=t[key]});
+ const recipientLabel=document.querySelector('label[for="mmRecipientPlayerId"]');if(recipientLabel)recipientLabel.textContent=t.recipient;
+ const amountLabel=document.querySelector('.mm-transfer-amount-label span:first-child');if(amountLabel)amountLabel.textContent=t.amount;
+ if(transferSendButton&&!transferSending&&!transferButtonLocked)transferSendButton.textContent=t.send;
+ const historyTitle=document.querySelector('.mm-transfer-history-head h3');if(historyTitle)historyTitle.textContent=t.history;
+ const gift=document.getElementById('mmGiftPage');if(gift){const h=gift.querySelector('h2'),p=gift.querySelector('p');if(h)h.textContent=t.giftTitle;if(p)p.textContent=t.giftText}
+ const leaderboard=document.getElementById('mmLeaderboardPage');if(leaderboard){const h=leaderboard.querySelector('h2'),p=leaderboard.querySelector('p');if(h)h.textContent=t.leaderTitle;if(p)p.textContent=t.leaderText}
+ document.querySelectorAll('.mm-language-button').forEach(b=>b.classList.toggle('active',b.dataset.language===mmSettings.language));
+}
+function initMmSettings(){
+ if(mmMusicSlider){mmMusicSlider.value=String(Math.max(0,Math.min(1,Number(mmSettings.music)||0)));backgroundMusic.volume=Number(mmMusicSlider.value);mmMusicOutput.textContent=Math.round(backgroundMusic.volume*100)+'%'}
+ if(mmEffectsSlider){mmEffectsSlider.value=String(mmSfxVolume);mmEffectsOutput.textContent=Math.round(mmSfxVolume*100)+'%'}
+ applyMmTheme();applyMmLanguage();
+}
+mmMusicSlider?.addEventListener('input',()=>{mmSettings.music=Number(mmMusicSlider.value);backgroundMusic.volume=mmSettings.music;mmMusicOutput.textContent=Math.round(mmSettings.music*100)+'%';saveMmSettings()});
+mmEffectsSlider?.addEventListener('input',()=>{mmSfxVolume=Number(mmEffectsSlider.value);mmSettings.effects=mmSfxVolume;mmEffectsOutput.textContent=Math.round(mmSfxVolume*100)+'%';saveMmSettings()});
+document.querySelectorAll('.mm-theme-swatch').forEach(b=>b.addEventListener('click',()=>{mmSettings.theme=b.dataset.theme;applyMmTheme();saveMmSettings()}));
+document.querySelectorAll('.mm-language-button').forEach(b=>b.addEventListener('click',()=>{mmSettings.language=b.dataset.language;applyMmLanguage();saveMmSettings()}));
+document.getElementById('mmSettingsCopyId')?.addEventListener('click',copySettingsPlayerId);
+document.getElementById('mmSettingsEditId')?.addEventListener('click',()=>{if(!ownPlayerId)return;mmSettingsIdInput.value=ownPlayerId;mmSettingsIdEditor.hidden=false;mmSettingsIdStatus.textContent='';mmSettingsIdInput.focus()});
+document.getElementById('mmSettingsCancelId')?.addEventListener('click',()=>{mmSettingsIdEditor.hidden=true;mmSettingsIdStatus.textContent=''});
+document.getElementById('mmSettingsSaveId')?.addEventListener('click',async()=>{
+ if(!onlineReady||!ownPlayerId)return;
+ const nextId=mmSettingsIdInput.value.trim();
+ if(!nextId){mmSettingsIdStatus.textContent=mmSettings.language==='en'?'Enter a player ID.':'یک شناسه وارد کن.';return}
+ const saveButton=document.getElementById('mmSettingsSaveId');saveButton.disabled=true;saveButton.textContent=mmSettings.language==='en'?'Saving…':'در حال ذخیره…';
+ try{
+  const {data,error}=await supabaseClient.rpc('mm_change_my_player_id',{p_new_player_id:nextId});
+  if(error)throw error;
+  if(data?.code==='duplicate_player_id'||data?.success===false){mmSettingsIdStatus.textContent=mmSettings.language==='en'?'This ID has already been selected.':'این شناسه قبلاً انتخاب شده است';return}
+  if(!data?.success||typeof data.player_id!=='string')throw new Error('player_id_update_failed');
+  ownPlayerId=data.player_id;updateSettingsPlayerId(ownPlayerId);mmSettingsIdEditor.hidden=true;mmSettingsIdStatus.textContent=mmSettings.language==='en'?'Player ID updated.':'شناسه با موفقیت تغییر کرد.';recipientPlayerIdInput.value='';
+ }catch(e){console.error('Player ID update failed',e);mmSettingsIdStatus.textContent=mmSettings.language==='en'?'Could not update the player ID. Try again.':'تغییر شناسه انجام نشد؛ دوباره تلاش کن.'}
+ finally{saveButton.disabled=false;saveButton.textContent=mmSettings.language==='en'?'Save':'ذخیره'}
+});
+document.getElementById('mmRubikaChannel')?.addEventListener('click',()=>{location.href='https://rubika.ir/AnimalRush_MM'});
+document.getElementById('mmRubikaChat')?.addEventListener('click',()=>{location.href='https://rubika.ir/joing/BAIGDGCBE0DCMUHYWNAICZMHETBGUDBB'});
+initMmSettings();
 const pageElements={clicker:document.getElementById('mmClickerPage'),upgrade:upgradeOverlay,gift:document.getElementById('mmGiftPage'),deposit:document.getElementById('mmDepositPage'),leaderboard:document.getElementById('mmLeaderboardPage'),settings:document.getElementById('mmSettingsPage')};
 function activatePage(page){
  for(const [key,element] of Object.entries(pageElements))element.classList.toggle('page-active',key===page);
  document.querySelectorAll('.mm-nav-item').forEach(button=>button.classList.toggle('active',button.dataset.page===page));
  if(page==='upgrade'){renderUpgradeShop();}
- if(page==='deposit'){loadDepositPage();}
+ if(page==='deposit'||page==='settings'){loadDepositPage();}
 }
 document.querySelectorAll('.mm-nav-item').forEach(button=>button.addEventListener('click',()=>{playUiClickSound();activatePage(button.dataset.page)}));
 
@@ -679,7 +813,7 @@ function sound(){
   if(index===lastCrystalSound)index=(index+1+Math.floor(Math.random()*(crystalSounds.length-1)))%crystalSounds.length;
   lastCrystalSound=index;
   const preset=crystalSounds[index],now=c.currentTime,duration=.24;
-  const master=c.createGain();master.gain.setValueAtTime(preset.level*.21,now);master.connect(c.destination);
+  const master=c.createGain();master.gain.setValueAtTime(preset.level*.21*mmSfxVolume,now);master.connect(c.destination);
   const partials=[[preset.freq,1],[preset.freq*2.71,.30],[preset.freq*4.13,.14],[preset.freq*6.2,.025]];
   if(preset.second)partials.push([preset.second,.22]);
   for(const [frequency,volume] of partials){
