@@ -1087,13 +1087,32 @@ async function startMmGoogleAccountFlow(button){
    if(!data?.url)throw new Error('Google authorization URL was not returned.');
   }
  }catch(error){
-  console.error('MM Google account flow failed',error);
+  // Keep the full diagnostic in the browser console, but show a safe,
+  // actionable cause to the player. Never expose tokens or provider secrets.
+  console.error('MM Google account flow failed',{
+   name:error?.name||'AuthError',
+   status:error?.status||error?.statusCode||null,
+   code:error?.code||null,
+   message:error?.message||String(error)
+  });
   const message=String(error?.message||'');
+  const code=String(error?.code||'');
+  const status=Number(error?.status||error?.statusCode||0);
+  let userMessage='ورود با گوگل ناموفق بود. اتصال اینترنت را بررسی کن و دوباره تلاش کن.';
   if(/manual.*link|linking.*disabled|identity.*link/i.test(message)){
-   setMmAccountSecurityStatus('اتصال گوگل در تنظیمات احراز هویت سرور فعال نیست. قابلیت Manual Linking باید فعال شود.',true);
-  }else{
-   setMmAccountSecurityStatus('ورود با گوگل انجام نشد. اتصال اینترنت و تنظیمات Google OAuth را بررسی کن و دوباره بزن.',true);
+   userMessage='اتصال حساب گوگل در سرور فعال نیست؛ تنظیم Manual Identity Linking باید بررسی شود.';
+  }else if(/provider.*(not enabled|disabled)|unsupported provider/i.test(message)||code==='provider_disabled'){
+   userMessage='ورود گوگل در Supabase فعال نیست یا Client ID و Client Secret آن تنظیم نشده است.';
+  }else if(/redirect.*(uri|url)|callback.*(url|uri)|redirect_uri_mismatch/i.test(message)){
+   userMessage='آدرس بازگشت گوگل با تنظیمات OAuth مطابقت ندارد؛ آدرس callback سرور باید اصلاح شود.';
+  }else if(/invalid_client|unauthorized_client|client_secret|client_id/i.test(message)){
+   userMessage='تنظیمات OAuth گوگل معتبر نیست؛ Client ID و Client Secret باید در Supabase اصلاح شوند.';
+  }else if(status===429||/rate limit|too many requests/i.test(message)){
+   userMessage='درخواست‌های ورود بیش از حد شده‌اند؛ کمی صبر کن و دوباره تلاش کن.';
+  }else if(/network|fetch failed|failed to fetch|load failed|timeout/i.test(message)){
+   userMessage='ارتباط با سرویس ورود برقرار نشد؛ اینترنت یا دسترسی به سرویس گوگل را بررسی کن.';
   }
+  setMmAccountSecurityStatus(userMessage,true);
   if(button)button.disabled=false;
  }
 }
