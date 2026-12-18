@@ -477,45 +477,18 @@ const mmAuthFetch=async(input,init)=>{
  }
  return response;
 };
-const supabaseClient=createClient('https://nnvcwtwmmhmaivkmunkv.supabase.co','sb_publishable_D-OsVMVlwlmNIo4aNkyyAA_XEGhJ9mP',{auth:{persistSession:true,autoRefreshToken:false,detectSessionInUrl:false},global:{fetch:mmAuthFetch}});
+const supabaseClient=createClient('https://nnvcwtwmmhmaivkmunkv.supabase.co','sb_publishable_D-OsVMVlwlmNIo4aNkyyAA_XEGhJ9mP',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false},global:{fetch:mmAuthFetch}});
 // Keep refresh-token rotation under one explicit, single-flight controller.
 // The server logs showed a successful refresh about every second for this session.
 // Disable the SDK's background loop and refresh only when the stored access token
 // is actually close to expiry. A short failure cooldown prevents 429 retry storms.
-let mmManagedRefreshPromise=null;
-let mmLastRefreshFailureAt=0;
-let mmLastRefreshFailure=null;
+// Let supabase-js own refresh-token rotation and coordinate it across tabs.
+// Do not manually rotate refresh tokens from RPC calls: overlapping browser
+// contexts can otherwise race token rotation and invalidate the stored session.
 async function getManagedAuthSession(){
- const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();
- if(sessionError)throw sessionError;
- if(!session)return null;
- const expiresAtMs=Number(session.expires_at||0)*1000;
- if(Number.isFinite(expiresAtMs)&&expiresAtMs>Date.now()+90000)return session;
- if(mmManagedRefreshPromise)return mmManagedRefreshPromise;
- if(mmLastRefreshFailureAt&&Date.now()-mmLastRefreshFailureAt<30000){
-  if(Number.isFinite(expiresAtMs)&&expiresAtMs>Date.now()+5000)return session;
-  throw mmLastRefreshFailure||new Error('Session refresh is temporarily rate-limited.');
- }
- mmManagedRefreshPromise=(async()=>{
-  try{
-   const {data,error}=await supabaseClient.auth.refreshSession();
-   if(error)throw error;
-   if(!data?.session?.access_token||!data?.session?.user?.id)throw new Error('Supabase did not return a refreshed session.');
-   mmLastRefreshFailureAt=0;
-   mmLastRefreshFailure=null;
-   return data.session;
-  }catch(error){
-   mmLastRefreshFailureAt=Date.now();
-   mmLastRefreshFailure=error;
-   // Preserve the existing session while it remains valid; never sign in as a
-   // replacement user after a transient refresh failure.
-   if(Number.isFinite(expiresAtMs)&&expiresAtMs>Date.now()+5000)return session;
-   throw error;
-  }finally{
-   mmManagedRefreshPromise=null;
-  }
- })();
- return mmManagedRefreshPromise;
+ const {data:{session},error}=await supabaseClient.auth.getSession();
+ if(error)throw error;
+ return session;
 }
 async function authenticatedRpc(name,args){
  // Resolve one SDK-managed session, then send that exact access token with the
