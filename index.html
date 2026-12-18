@@ -1088,8 +1088,8 @@ async function initializeOnlineGame(){
      retryButton.id='mmAuthRetry';
      retryButton.type='button';
      retryButton.textContent='تلاش مجدد برای بازیابی حساب';
-     retryButton.style.cssText='display:block;margin:10px auto 0;padding:10px 16px;border:0;border-radius:12px;background:#159B15;color:#fff;font:700 14px Tahoma;cursor:pointer';
-     authStatusEl.insertAdjacentElement('afterend',retryButton);
+     retryButton.style.cssText='position:fixed;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9800;display:block;min-width:220px;padding:14px 18px;border:2px solid rgba(255,255,255,.8);border-radius:14px;background:#159B15;color:#fff;font:700 15px Tahoma;cursor:pointer;pointer-events:auto;touch-action:manipulation;box-shadow:0 4px 16px rgba(0,0,0,.28)';
+     document.body.appendChild(retryButton);
      retryButton.addEventListener('click',()=>{
       if(retryButton.disabled)return;
       retryButton.disabled=true;
