@@ -235,6 +235,8 @@ html[lang="en"] #mmCopyPlayerId svg{transform:none}
 #mmSettingsPage .mm-language-options{width:100%;min-width:0}
 #mmSettingsPage .mm-settings-id-row{width:100%;min-width:0;max-width:100%;gap:6px}
 #mmSettingsPage .mm-settings-id-row strong{min-width:0;overflow-wrap:anywhere;word-break:break-word;font-size:clamp(12px,3.8vw,15px)}
+/* Lower only the displayed player ID text in the two copy-ID rows. */
+#mmOwnPlayerId,#mmSettingsPlayerId{transform:translateY(1.5px)}
 #mmSettingsPage .mm-community-button{max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.5}
 body:has(#mmSettingsPage.page-active) .stage-track{display:none!important}
 @media(max-width:380px){
