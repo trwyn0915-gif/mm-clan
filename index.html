@@ -126,8 +126,10 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 .mm-transfer-step .mm-transfer-amount-label span:last-child{color:#087da1;font-size:12px}
 .mm-transfer-step input{width:100%;height:46px;padding:0 12px;border:1px solid #c5e1eb;border-radius:11px;background:#fff;color:#164257;font:700 14px Tahoma,Arial,sans-serif;outline:none;user-select:text}
 .mm-transfer-step input:focus{border-color:#078db8;box-shadow:none}
-.mm-transfer-primary{height:45px;border:0;border-radius:11px;background:#078db8;color:#fff;font:800 14px Tahoma,Arial,sans-serif}
-.mm-transfer-primary:disabled{opacity:.55}
+.mm-transfer-primary{min-height:45px;height:auto;padding:10px 12px;border:0;border-radius:11px;background:#078db8;color:#fff;font:800 14px Tahoma,Arial,sans-serif;line-height:1.6;white-space:normal;transition:background .15s ease}
+.mm-transfer-primary:disabled{opacity:.78;cursor:default}
+.mm-transfer-primary.is-success{background:#159447;color:#fff}
+.mm-transfer-primary.is-error{background:#c73535;color:#fff}
 .mm-recipient-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 0 7px;border-bottom:1px solid #d5e8ef}
 .mm-recipient-summary strong{font-size:13px;direction:ltr}
 .mm-transfer-status{min-height:0;margin:0;padding:0 3px;color:#fff;font-size:13px;line-height:1.8}
@@ -517,10 +519,17 @@ const transferAmountInput=document.getElementById('mmTransferAmount');
 const transferSendButton=document.getElementById('mmTransferSend');
 const transferStatus=document.getElementById('mmTransferStatus');
 const transferHistory=document.getElementById('mmTransferHistory');
-let ownPlayerId=null,depositLoaded=false,transferSending=false,selectedRecipientId='',pendingTransferRequestId=null;
-function setTransferStatus(message,type=''){
- transferStatus.textContent=message;
- transferStatus.className='mm-transfer-status'+(type?' '+type:'');
+let ownPlayerId=null,depositLoaded=false,transferSending=false,selectedRecipientId='',pendingTransferRequestId=null,transferButtonTimer=null,transferButtonLocked=false;
+function resetTransferButton(){
+ if(transferButtonTimer){clearTimeout(transferButtonTimer);transferButtonTimer=null;}
+ transferButtonLocked=false;transferSendButton.disabled=transferSending;
+ transferSendButton.classList.remove('is-success','is-error');transferSendButton.textContent='ارسال سکه';
+}
+function showTransferButtonMessage(message,type='error',lockMs=0){
+ if(transferButtonTimer){clearTimeout(transferButtonTimer);transferButtonTimer=null;}
+ transferSendButton.classList.remove('is-success','is-error');transferSendButton.classList.add(type==='success'?'is-success':'is-error');
+ transferSendButton.textContent=message;transferButtonLocked=lockMs>0;transferSendButton.disabled=transferSending||transferButtonLocked;
+ if(lockMs>0)transferButtonTimer=setTimeout(()=>{transferButtonTimer=null;transferButtonLocked=false;transferSendButton.classList.remove('is-success','is-error');transferSendButton.textContent='ارسال سکه';transferSendButton.disabled=transferSending;},lockMs);
 }
 function renderTransferHistory(rows){
  transferHistory.replaceChildren();
@@ -562,7 +571,7 @@ async function loadDepositPage(force=false){
  }catch(error){
   console.error('Could not load player transfer data',error);
   ownPlayerIdEl.textContent='خطا در دریافت شناسه';
-  setTransferStatus('دریافت اطلاعات واریز ناموفق بود. اتصال را بررسی و دوباره وارد این بخش شو.','error');
+  showTransferButtonMessage('دریافت اطلاعات ناموفق بود؛ دوباره تلاش کن.','error');
  }
 }
 copyPlayerIdButton.addEventListener('click',async()=>{
@@ -573,14 +582,14 @@ copyPlayerIdButton.addEventListener('click',async()=>{
  }catch(error){console.warn('Player ID copy was unavailable',error);}
 });
 transferSendButton.addEventListener('click',async()=>{
- if(!onlineReady||transferSending)return;
+ if(!onlineReady||transferSending||transferButtonLocked)return;
  const target=recipientPlayerIdInput.value.trim().toUpperCase();
  const amount=Number(transferAmountInput.value);
- if(!/^MM_[A-F0-9]{12}$/.test(target)){setTransferStatus('شناسه گیرنده را با قالب درست وارد کن.','error');return;}
- if(target===ownPlayerId){setTransferStatus('نمی‌توانی به شناسه خودت سکه ارسال کنی.','error');return;}
- if(!Number.isSafeInteger(amount)||amount<=0){setTransferStatus('مقدار سکه باید یک عدد صحیح بزرگ‌تر از صفر باشد.','error');return;}
+ if(!/^MM_[A-F0-9]{12}$/.test(target)){showTransferButtonMessage('شناسه گیرنده را درست وارد کن.','error');return;}
+ if(target===ownPlayerId){showTransferButtonMessage('ارسال به شناسه خودت مجاز نیست.','error');return;}
+ if(!Number.isSafeInteger(amount)||amount<=0){showTransferButtonMessage('مقدار سکه را درست وارد کن.','error');return;}
  selectedRecipientId=target;
- transferSending=true;transferSendButton.disabled=true;transferSendButton.textContent='در حال ارسال…';setTransferStatus('');
+ resetTransferButton();transferSending=true;transferSendButton.disabled=true;transferSendButton.textContent='در حال ارسال…';
  try{
   const {data,error}=await supabaseClient.rpc('mm_transfer_coins',{
    p_recipient_player_id:selectedRecipientId,
@@ -591,7 +600,7 @@ transferSendButton.addEventListener('click',async()=>{
   if(!data?.success)throw new Error('transfer_failed');
   pendingTransferRequestId=null;
   transferAmountInput.value='';
-  setTransferStatus('انتقال '+new Intl.NumberFormat('fa-IR').format(Number(data.amount)||amount)+' سکه انجام شد. مالیات ۱۰٪: '+new Intl.NumberFormat('fa-IR').format(Number(data.tax)||0)+' سکه؛ کسر از موجودی: '+new Intl.NumberFormat('fa-IR').format(Number(data.total_debited)||amount)+' سکه.','success');
+  showTransferButtonMessage('سکه واریز شد','success',4000);
   const refreshResults=await Promise.allSettled([refreshTransferHistory(),refreshUpgradeState()]);
   for(const result of refreshResults)if(result.status==='rejected')console.warn('Transfer completed, but a display refresh was deferred',result.reason);
  }catch(error){
@@ -604,11 +613,13 @@ transferSendButton.addEventListener('click',async()=>{
   else if(reason.includes('transfer_rate_limited'))message='تعداد انتقال‌ها در این دقیقه بیش از حد مجاز است. کمی بعد دوباره تلاش کن.';
   else if(reason.includes('invalid_amount'))message='مقدار واردشده معتبر نیست.';
   else if(reason.includes('invalid_player_id'))message='قالب شناسه گیرنده معتبر نیست.';
-  setTransferStatus(message,'error');
+  showTransferButtonMessage(message,'error');
  }finally{
-  transferSending=false;transferSendButton.disabled=false;transferSendButton.textContent='ارسال سکه';
+  transferSending=false;if(!transferButtonLocked)transferSendButton.disabled=false;
  }
 });
+recipientPlayerIdInput.addEventListener('input',()=>{if(!transferSending&&!transferButtonLocked&&transferSendButton.classList.contains('is-error'))resetTransferButton();});
+transferAmountInput.addEventListener('input',()=>{if(!transferSending&&!transferButtonLocked&&transferSendButton.classList.contains('is-error'))resetTransferButton();});
 
 const pageElements={clicker:document.getElementById('mmClickerPage'),upgrade:upgradeOverlay,gift:document.getElementById('mmGiftPage'),deposit:document.getElementById('mmDepositPage'),leaderboard:document.getElementById('mmLeaderboardPage'),settings:document.getElementById('mmSettingsPage')};
 function activatePage(page){
