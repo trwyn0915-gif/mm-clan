@@ -504,9 +504,51 @@ function getSessionExpiryMs(session){
 }
 let mmExpiredSessionRecoveryPromise=null;
 let mmLastExpiredSessionRecoveryFailureAt=0;
+let mmStoredSessionRehydrationPromise=null;
+async function rehydrateStoredBrowserSession(){
+ if(mmStoredSessionRehydrationPromise)return mmStoredSessionRehydrationPromise;
+ mmStoredSessionRehydrationPromise=(async()=>{
+  const raw=localStorage.getItem('sb-nnvcwtwmmhmaivkmunkv-auth-token');
+  if(!raw)return null;
+  let saved=null;
+  try{saved=JSON.parse(raw)}catch(parseError){
+   throw new Error('Stored game session data is unreadable; original browser data was preserved.');
+  }
+  if(!saved||typeof saved.access_token!=='string'||typeof saved.refresh_token!=='string'){
+   throw new Error('Stored game session has no recoverable token pair; original browser data was preserved.');
+  }
+  try{
+   // Rehydrate the exact tokens already stored in this browser. Supabase will
+   // refresh an expired access token using its paired refresh token if needed.
+   const {data,error}=await supabaseClient.auth.setSession({
+    access_token:saved.access_token,
+    refresh_token:saved.refresh_token
+   });
+   if(error)throw error;
+   if(!data?.session?.access_token||!data?.session?.user?.id)throw new Error('Supabase did not restore the stored browser session.');
+   return data.session;
+  }catch(recoveryError){
+   // setSession must never leave a failed recovery attempt having replaced the
+   // user's only locally stored copy of the previous session.
+   if(localStorage.getItem('sb-nnvcwtwmmhmaivkmunkv-auth-token')!==raw){
+    localStorage.setItem('sb-nnvcwtwmmhmaivkmunkv-auth-token',raw);
+   }
+   throw recoveryError;
+  }
+ })().finally(()=>{mmStoredSessionRehydrationPromise=null});
+ return mmStoredSessionRehydrationPromise;
+}
 async function getManagedAuthSession(){
  const {data:{session:storedSession},error}=await supabaseClient.auth.getSession();
- if(error)throw error;
+ if(error){
+  // A recoverable token pair may remain in localStorage even when the SDK
+  // cannot hydrate it through getSession().
+  try{return await rehydrateStoredBrowserSession()}catch(recoveryError){throw recoveryError||error}
+ }
+ if(!storedSession){
+  // Do not mistake a stale/malformed SDK session cache for a new player.
+  return await rehydrateStoredBrowserSession();
+ }
  if(!storedSession?.refresh_token)return storedSession;
  const expiresAtMs=getSessionExpiryMs(storedSession);
  // Missing expiry metadata must never trigger repeated refresh-token rotation.
