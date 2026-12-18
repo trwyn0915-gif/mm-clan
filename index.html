@@ -486,7 +486,7 @@ let mmManagedRefreshPromise=null;
 let mmLastRefreshFailureAt=0;
 let mmLastRefreshFailure=null;
 async function getManagedAuthSession(){
- const session=await getManagedAuthSession();
+ const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();
  if(sessionError)throw sessionError;
  if(!session)return null;
  const expiresAtMs=Number(session.expires_at||0)*1000;
@@ -520,8 +520,7 @@ async function getManagedAuthSession(){
 async function authenticatedRpc(name,args){
  // Resolve one SDK-managed session, then send that exact access token with the
  // RPC request. This avoids a second implicit token lookup racing session refresh.
- const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();
- if(sessionError)throw sessionError;
+ const session=await getManagedAuthSession();
  const expiresAtMs=Number(session?.expires_at||0)*1000;
  if(!session?.access_token||!session?.user?.id||!Number.isFinite(expiresAtMs)||expiresAtMs<=Date.now()+5000){
   throw new Error('Authenticated game session unavailable; existing account was not replaced.');
@@ -1119,9 +1118,7 @@ async function runOnlineGameInitialization(){
   const storedAuthRaw=localStorage.getItem(AUTH_STORAGE_KEY);
   const hadStoredAuth=storedAuthRaw!==null;
   hadGuestAccount=localStorage.getItem(GUEST_ACCOUNT_MARKER)==='1'||hadStoredAuth;
-  const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
-  if(sessionError)throw sessionError;
-  let session=sessionData?.session||null;
+  let session=await getManagedAuthSession();
   const sessionExpiryMs=Number(session?.expires_at||0)*1000;
   const usableSession=Boolean(session?.access_token&&session?.user?.id&&Number.isFinite(sessionExpiryMs)&&sessionExpiryMs>Date.now()+5000);
   if(!usableSession&&hadGuestAccount){
