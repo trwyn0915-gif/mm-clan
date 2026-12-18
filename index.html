@@ -743,7 +743,7 @@ const mmTranslations={
 };
 function applyMmLanguage(){
  const en=mmSettings.language==='en',t=mmTranslations[en?'en':'fa'];
- document.documentElement.lang=en?'en':'fa';document.documentElement.dir=en?'ltr':'rtl';
+ document.documentElement.lang=en?'en':'fa';document.documentElement.dir=en?'ltr':'rtl';document.querySelectorAll('#mmUpgradeOverlay,#mmGiftPage,#mmDepositPage,#mmLeaderboardPage,#mmSettingsPage').forEach(el=>el.style.direction=en?'ltr':'rtl');
  document.querySelectorAll('#mmSettingsPage [data-i18n]').forEach(el=>{const key=el.dataset.i18n;if(t[key])el.textContent=t[key]});
  const navKeys={gift:'navGift',upgrade:'navUpgrade',clicker:'navClicker',deposit:'navDeposit',leaderboard:'navLeaderboard',settings:'navSettings'};
  document.querySelectorAll('.mm-nav-item').forEach(b=>{const span=b.querySelector('span'),key=navKeys[b.dataset.page];if(span&&key)span.textContent=t[key]});
