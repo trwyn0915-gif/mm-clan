@@ -137,7 +137,7 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 .mm-transfer-status:empty{display:none}
 .mm-transfer-status.error{color:#fff1f1}
 .mm-transfer-status.success{color:#eaffef}
-.mm-transfer-history{padding:10px 11px;border:1px solid #d5e8ef;border-radius:14px;background:#eafaff;color:#164257}
+.mm-transfer-history{min-height:346px;padding:10px 11px;border:1px solid #d5e8ef;border-radius:14px;background:#eafaff;color:#164257}
 #mmTransferHistory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 #mmTransferHistory .mm-transfer-entry{min-width:0;padding:7px 6px;border:1px solid #d5e8ef;border-radius:9px;gap:4px}
 #mmTransferHistory .mm-transfer-route{gap:3px;font-size:8px;overflow-wrap:anywhere;word-break:break-word}
@@ -198,13 +198,13 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
   <section class="mm-transfer-step">
    <label for="mmRecipientPlayerId">شناسه بازیکن گیرنده</label>
    <input id="mmRecipientPlayerId" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="15" placeholder="MM_XXXXXXXXXXXX">
-   <label for="mmTransferAmount" class="mm-transfer-amount-label"><span>مقدار سکه</span><span>۱۰٪ مالیات</span></label>
+   <label for="mmTransferAmount" class="mm-transfer-amount-label"><span>مقدار سکه</span><span>10 درصد مالیات</span></label>
    <input id="mmTransferAmount" type="number" inputmode="numeric" min="1" step="1" placeholder="مقدار سکه را وارد کن">
    <button id="mmTransferSend" class="mm-transfer-primary" type="button">ارسال سکه</button>
   </section>
   <p id="mmTransferStatus" class="mm-transfer-status" role="status" aria-live="polite"></p>
   <section class="mm-transfer-history">
-   <div class="mm-transfer-history-head"><h3>تاریخچه تراکنش‌ها</h3><span>۴ مورد آخر</span></div>
+   <div class="mm-transfer-history-head"><h3>تاریخچه تراکنش‌ها</h3><span>4 مورد آخر</span></div>
    <div id="mmTransferHistory"><p class="mm-history-empty">هنوز تراکنشی ثبت نشده است.</p></div>
   </section>
  </div>
@@ -360,7 +360,7 @@ let upgradeState=null,clickReward=1,buyingUpgrade=false,optimisticUpgradeSpend=0
 let modelVisualReady=document.documentElement.dataset.mmModelReady==='1';
 function syncUpgradeButtonVisibility(){if(upgradeButton)upgradeButton.disabled=false;}
 window.addEventListener('mm-model-ready',()=>{modelVisualReady=true;syncUpgradeButtonVisibility();});
-const fmt=n=>new Intl.NumberFormat('en-US').format(n),fmtFa=n=>new Intl.NumberFormat('fa-IR').format(n);
+const fmt=n=>new Intl.NumberFormat('en-US').format(n);
 const stages=[{label:'سکه',glow:'#ffd34d'},{label:'دسته سکه',glow:'#ffcf55'},{label:'جواهر',glow:'#b8c5d6'},{label:'جواهر کمیاب',glow:'#45a9ff'},{label:'جواهر حماسی',glow:'#a76bff'},{label:'جواهر افسانه‌ای',glow:'#e6a3ff'},{label:'زمرد',glow:'#4be08b'},{label:'شمش طلا',glow:'#ffc247'},{label:'دسته اسکناس',glow:'#ffe08a'},{label:'کیسه سکه',glow:'#dca83e'},{label:'چیپ اعتباری',glow:'#78c8ff'},{label:'یاقوت',glow:'#ff5b73'},{label:'مروارید',glow:'#fff1ce'},{label:'توکن',glow:'#a78bfa'},{label:'جام قهرمانی',glow:'#ffd34d'},{label:'تاج طلا',glow:'#ffb72e'},{label:'صندوق',glow:'#aeb8c7'},{label:'صندوق کمیاب',glow:'#4aa8ff'},{label:'صندوق حماسی',glow:'#a76bff'},{label:'صندوق افسانه‌ای',glow:'#ffca3a'}];
 const thresholds=[0,500,1000,2000,4000];while(thresholds.length<20)thresholds.push(thresholds[thresholds.length-1]*2);
 let currentStage=-1;
@@ -387,7 +387,7 @@ function renderUpgradeShop(){
  if(!upgradeState)return;
  const preservedScrollTop=upgradeList.scrollTop;
  const availableBalance=getProjectedUpgradeBalance();
- upgradeSummary.textContent='موجودی: '+fmtFa(availableBalance)+' سکه · قدرت هر کلیک: '+fmtFa(Number(upgradeState.click_reward||1))+' · تولید ربات: '+fmtFa(Number(upgradeState.robot_rate_per_minute||0))+' سکه در دقیقه · سقف آفلاین: '+fmtFa(Number(upgradeState.offline_cap_hours||8))+' ساعت';
+ upgradeSummary.textContent='موجودی: '+fmt(availableBalance)+' سکه · قدرت هر کلیک: '+fmt(Number(upgradeState.click_reward||1))+' · تولید ربات: '+fmt(Number(upgradeState.robot_rate_per_minute||0))+' سکه در دقیقه · سقف آفلاین: '+fmt(Number(upgradeState.offline_cap_hours||8))+' ساعت';
  upgradeList.replaceChildren();
  for(const item of upgradeState.upgrades||[]){
   const card=document.createElement('article');card.className='mm-upgrade-item';
@@ -396,7 +396,7 @@ function renderUpgradeShop(){
   if(item.name==='هسته MM')card.classList.add('mm-upgrade-core');
   if(item.name==='پروتکل ابدی')card.classList.add('mm-upgrade-eternal');
   const description=document.createElement('span');description.className='mm-upgrade-description';description.textContent=item.description||'';
-  const levelBar=document.createElement('div');levelBar.className='mm-upgrade-levelbar';levelBar.setAttribute('aria-label','سطح '+Number(item.level||0)+' از ۱۰');
+  const levelBar=document.createElement('div');levelBar.className='mm-upgrade-levelbar';levelBar.setAttribute('aria-label','سطح '+Number(item.level||0)+' از 10');
   for(let i=0;i<10;i++){const segment=document.createElement('span');if(i<Number(item.level||0))segment.classList.add('filled');levelBar.append(segment);}
   info.append(name,description,levelBar);
   const button=document.createElement('button');button.type='button';button.className='mm-upgrade-buy';
@@ -537,7 +537,7 @@ function renderTransferHistory(rows){
  if(!Array.isArray(rows)||rows.length===0){
   const empty=document.createElement('p');empty.className='mm-history-empty';empty.textContent='هنوز تراکنشی ثبت نشده است.';transferHistory.append(empty);return;
  }
- const dateFormat=new Intl.DateTimeFormat('fa-IR',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+ const dateFormat=new Intl.DateTimeFormat('fa-IR-u-nu-latn',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
  for(const item of rows.slice(0,4)){
   const entry=document.createElement('article');entry.className='mm-transfer-entry';
   const date=document.createElement('time');date.className='mm-transfer-date';date.dateTime=item.created_at||'';date.textContent=item.created_at?dateFormat.format(new Date(item.created_at)):'';
@@ -548,7 +548,7 @@ function renderTransferHistory(rows){
   const recipient=document.createElement('span');recipient.textContent=String(item.recipient_player_id||'');
   route.append(sender,arrow,recipient);
   const meta=document.createElement('div');meta.style.display='flex';meta.style.alignItems='center';meta.style.justifyContent='space-between';meta.style.gap='8px';
-  const amount=document.createElement('strong');amount.className='mm-transfer-amount';amount.textContent=new Intl.NumberFormat('fa-IR').format(Number(item.amount)||0)+' سکه';
+  const amount=document.createElement('strong');amount.className='mm-transfer-amount';amount.textContent=new Intl.NumberFormat('en-US').format(Number(item.amount)||0)+' سکه';
   const direction=document.createElement('span');direction.className='mm-transfer-direction';direction.textContent=item.direction==='sent'?'ارسال‌شده':'دریافت‌شده';
   meta.append(amount,direction);entry.append(date,route,meta);transferHistory.append(entry);
  }
@@ -610,7 +610,7 @@ transferSendButton.addEventListener('click',async()=>{
   const reason=String(error?.message||error?.details||'');
   let message='ارسال سکه انجام نشد. دوباره تلاش کن.';
   if(reason.includes('recipient_not_found'))message='شناسه گیرنده در بازی پیدا نشد.';
-  else if(reason.includes('insufficient_coins'))message='سکه کافی نیست؛ مبلغ انتقال به‌علاوه مالیات ۱۰٪ را در موجودی نداری.';
+  else if(reason.includes('insufficient_coins'))message='سکه کافی نیست؛ مبلغ انتقال به‌علاوه مالیات 10 درصد را در موجودی نداری.';
   else if(reason.includes('cannot_transfer_to_self'))message='نمی‌توانی به شناسه خودت سکه ارسال کنی.';
   else if(reason.includes('transfer_rate_limited'))message='تعداد انتقال‌ها در این دقیقه بیش از حد مجاز است. کمی بعد دوباره تلاش کن.';
   else if(reason.includes('invalid_amount'))message='مقدار واردشده معتبر نیست.';
