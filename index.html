@@ -364,8 +364,9 @@ async function buyUpgrade(key,button){
  playUiClickSound();
  buyingUpgrade=true;
  const mutationVersion=++walletMutationVersion;
+ const previousLevel=Number(item.level||0);
  optimisticUpgradeSpend=price;
- item.level=Number(item.level||0)+1;
+ item.level=previousLevel+1;
  button.disabled=true;
  render();
  renderUpgradeShop();
@@ -391,6 +392,11 @@ async function buyUpgrade(key,button){
   renderUpgradeShop();
  }catch(error){
   console.error('MM atomic upgrade purchase failed',error);
+  // Never leave a failed optimistic purchase displayed as an active upgrade.
+  item.level=previousLevel;
+  optimisticUpgradeSpend=0;
+  render();
+  renderUpgradeShop();
   const capturedIds=new Set(requestIds);
   inFlightRequestIds=inFlightRequestIds.filter(id=>!capturedIds.has(id));
   for(const id of capturedIds)if(!pendingRequestIds.includes(id))pendingRequestIds.push(id);
