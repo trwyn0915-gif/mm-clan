@@ -477,7 +477,7 @@ const mmAuthFetch=async(input,init)=>{
  }
  return response;
 };
-const supabaseClient=createClient('https://nnvcwtwmmhmaivkmunkv.supabase.co','sb_publishable_D-OsVMVlwlmNIo4aNkyyAA_XEGhJ9mP',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false},global:{fetch:mmAuthFetch}});
+const supabaseClient=createClient('https://nnvcwtwmmhmaivkmunkv.supabase.co','sb_publishable_D-OsVMVlwlmNIo4aNkyyAA_XEGhJ9mP',{auth:{persistSession:true,autoRefreshToken:false,detectSessionInUrl:false},global:{fetch:mmAuthFetch}});
 // Keep refresh-token rotation under one explicit, single-flight controller.
 // The server logs showed a successful refresh about every second for this session.
 // Disable the SDK's background loop and refresh only when the stored access token
@@ -518,8 +518,7 @@ async function getManagedAuthSession(){
  }
  mmExpiredSessionRecoveryPromise=(async()=>{
   try{
-   // Supabase Auth's internal lock serializes this with its background auto-refresh
-   // and coordinates refresh-token rotation across browser tabs.
+   // Supabase Auth's internal lock serializes manual refreshes across browser tabs.
    const {data,error:refreshError}=await supabaseClient.auth.refreshSession();
    if(refreshError)throw refreshError;
    if(!data?.session?.access_token||!data?.session?.user?.id)throw new Error('Supabase did not return a refreshed game session.');
