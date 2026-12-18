@@ -118,6 +118,7 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 .mm-deposit-muted{font-size:11px;color:#64818e}
 #mmCopyPlayerId{flex:0 0 38px;width:38px;height:38px;display:grid;place-items:center;border:0;border-radius:11px;background:#d2f0f9;color:#087fa5}
 #mmCopyPlayerId svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mm-transfer-tax-note{margin:0;padding:10px 12px;border:1px solid #d5e8ef;border-radius:12px;background:#eafaff;color:#28566b;font-size:12px;font-weight:700;line-height:1.9}
 .mm-transfer-step{padding:16px;border:1px solid #d5e8ef;border-radius:17px;background:#eafaff;display:flex;flex-direction:column;gap:10px;color:#164257}
 .mm-transfer-step[hidden]{display:none}
 .mm-transfer-step label{font-size:13px;font-weight:800}
@@ -189,6 +190,7 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
    <div><span class="mm-deposit-muted">شناسه شما</span><strong id="mmOwnPlayerId">در حال دریافت…</strong></div>
    <button id="mmCopyPlayerId" type="button" aria-label="کپی شناسه" title="کپی شناسه"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-3M5 8h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z"/></svg></button>
   </div>
+  <p class="mm-transfer-tax-note">مالیات انتقال سکه ۱۰٪ است؛ مثلاً با انتقال ۱۰۰٬۰۰۰ سکه، ۱۰٬۰۰۰ سکه مالیات کسر می‌شود و گیرنده ۱۰۰٬۰۰۰ سکه دریافت می‌کند؛ در مجموع ۱۱۰٬۰۰۰ سکه از موجودی فرستنده کم می‌شود.</p>
   <section class="mm-transfer-step">
    <label for="mmRecipientPlayerId">شناسه بازیکن گیرنده</label>
    <input id="mmRecipientPlayerId" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="15" placeholder="MM_XXXXXXXXXXXX">
