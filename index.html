@@ -288,7 +288,7 @@ function restorePendingClicks(userId){
  inFlightRequestIds=[];
  persistPendingClicks();
 }
-let upgradeState=null,clickReward=1,buyingUpgrade=false;
+let upgradeState=null,clickReward=1,buyingUpgrade=false,optimisticUpgradeSpend=0;
 let modelVisualReady=document.documentElement.dataset.mmModelReady==='1';
 function syncUpgradeButtonVisibility(){if(upgradeButton)upgradeButton.disabled=false;}
 window.addEventListener('mm-model-ready',()=>{modelVisualReady=true;syncUpgradeButtonVisibility();});
@@ -296,7 +296,7 @@ const fmt=n=>new Intl.NumberFormat('en-US').format(n),fmtFa=n=>new Intl.NumberFo
 const stages=[{label:'سکه',glow:'#ffd34d'},{label:'دسته سکه',glow:'#ffcf55'},{label:'جواهر',glow:'#b8c5d6'},{label:'جواهر کمیاب',glow:'#45a9ff'},{label:'جواهر حماسی',glow:'#a76bff'},{label:'جواهر افسانه‌ای',glow:'#e6a3ff'},{label:'زمرد',glow:'#4be08b'},{label:'شمش طلا',glow:'#ffc247'},{label:'دسته اسکناس',glow:'#ffe08a'},{label:'کیسه سکه',glow:'#dca83e'},{label:'چیپ اعتباری',glow:'#78c8ff'},{label:'یاقوت',glow:'#ff5b73'},{label:'مروارید',glow:'#fff1ce'},{label:'توکن',glow:'#a78bfa'},{label:'جام قهرمانی',glow:'#ffd34d'},{label:'تاج طلا',glow:'#ffb72e'},{label:'صندوق',glow:'#aeb8c7'},{label:'صندوق کمیاب',glow:'#4aa8ff'},{label:'صندوق حماسی',glow:'#a76bff'},{label:'صندوق افسانه‌ای',glow:'#ffca3a'}];
 const thresholds=[0,500,1000,2000,4000];while(thresholds.length<20)thresholds.push(thresholds[thresholds.length-1]*2);
 let currentStage=-1;
-function render(){countEl.textContent=fmt(coins);let index=0;for(let i=1;i<20;i++){if(coins>=thresholds[i])index=i;else break}
+function render(){countEl.textContent=fmt(Math.max(0,coins-optimisticUpgradeSpend));let index=0;for(let i=1;i<20;i++){if(coins>=thresholds[i])index=i;else break}
  document.documentElement.dataset.mmStage=String(index);const stageLevel=document.getElementById('stageLevel');if(stageLevel)stageLevel.textContent=String(index+1);if(index!==currentStage){const previousStage=currentStage;currentStage=index;if(previousStage>=0&&index>previousStage)playStageSound();coin.style.setProperty('--glow',stages[index].glow);coin.setAttribute('aria-label','دریافت سکه؛ '+stages[index].label);window.dispatchEvent(new CustomEvent('mm-stage-change',{detail:index}))}
  stageFill.style.width=(index===19?100:Math.max(0,Math.min(100,((coins-thresholds[index])/(thresholds[index+1]-thresholds[index]))*100)))+'%';
 }
@@ -315,7 +315,7 @@ function showRobotCoinGain(amount){
 function renderUpgradeShop(){
  if(!upgradeState)return;
  const preservedScrollTop=upgradeList.scrollTop;
- upgradeSummary.textContent='موجودی: '+fmtFa(Number(upgradeState.balance||0))+' سکه · قدرت هر کلیک: '+fmtFa(Number(upgradeState.click_reward||1))+' · تولید ربات: '+fmtFa(Number(upgradeState.robot_rate_per_minute||0))+' سکه در دقیقه · سقف آفلاین: '+fmtFa(Number(upgradeState.offline_cap_hours||8))+' ساعت';
+ upgradeSummary.textContent='موجودی: '+fmtFa(Math.max(0,Number(upgradeState.balance||0)-optimisticUpgradeSpend))+' سکه · قدرت هر کلیک: '+fmtFa(Number(upgradeState.click_reward||1))+' · تولید ربات: '+fmtFa(Number(upgradeState.robot_rate_per_minute||0))+' سکه در دقیقه · سقف آفلاین: '+fmtFa(Number(upgradeState.offline_cap_hours||8))+' ساعت';
  upgradeList.replaceChildren();
  for(const item of upgradeState.upgrades||[]){
   const card=document.createElement('article');card.className='mm-upgrade-item';
@@ -348,32 +348,41 @@ async function refreshUpgradeState(){
  if(shouldAnimateRobotGain&&nextBalance>previousBalance)showRobotCoinGain(nextBalance-previousBalance);
  coins=serverBalance+(inFlightRequestIds.length+pendingRequestIds.length)*clickReward;
  render();
- if(previousUpgradeBalance!==nextBalance)renderUpgradeShop();
+ renderUpgradeShop();
 }
 async function buyUpgrade(key,button){
  if(!onlineReady||buyingUpgrade)return;
+ const item=upgradeState?.upgrades?.find(entry=>entry.key===key);
+ const price=Number(item?.price);
+ if(!item||!Number.isSafeInteger(price)||price<0||Number(upgradeState.balance)<price||Number(item.level)>=10)return;
  playUiClickSound();
- buyingUpgrade=true;button.disabled=true;
+ buyingUpgrade=true;
+ optimisticUpgradeSpend=price;
+ item.level=Number(item.level||0)+1;
+ button.disabled=true;
+ render();
+ renderUpgradeShop();
  try{
-  const queueDeadline=Date.now()+20000;
-  while(batchInFlight||pendingRequestIds.length||inFlightRequestIds.length){
-   if(Date.now()>queueDeadline)throw new Error('ثبت کلیک‌های قبلی طول کشید؛ دوباره تلاش کن.');
-   if(!batchInFlight&&pendingRequestIds.length&&Date.now()>=nextClickBatchAt)await flushClickBatch();
-   await new Promise(resolve=>window.setTimeout(resolve,80));
-  }
+  // Start the purchase RPC immediately; never wait for the click queue to drain.
   const {data,error}=await supabaseClient.rpc('mm_buy_upgrade',{p_upgrade_key:key});
   if(error)throw error;
   const nextBalance=Number(data?.balance);
-  if(!Number.isSafeInteger(nextBalance)||nextBalance<0)throw new Error('پاسخ نامعتبر از سرور دریافت شد.');
-  upgradeState=data;serverBalance=nextBalance;coins=serverBalance;clickReward=Number(data.click_reward)||1;
-  render();renderUpgradeShop();
+  if(!Number.isSafeInteger(nextBalance)||nextBalance<0)throw new Error('Invalid upgrade wallet response.');
+  upgradeState=data;
+  clickReward=Number(data.click_reward)||clickReward;
+  serverBalance=nextBalance;
+  optimisticUpgradeSpend=0;
+  coins=serverBalance+(inFlightRequestIds.length+pendingRequestIds.length)*clickReward;
+  render();
+  renderUpgradeShop();
  }catch(error){
   console.error('MM upgrade purchase failed',error);
-  const message=String(error?.message||'');
-  console.warn('Upgrade purchase rejected:',message);
+  optimisticUpgradeSpend=0;
   try{await refreshUpgradeState()}catch(refreshError){console.error('Could not refresh upgrade state',refreshError)}
  }finally{
+  optimisticUpgradeSpend=0;
   buyingUpgrade=false;
+  render();
   renderUpgradeShop();
  }
 }
