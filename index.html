@@ -794,6 +794,12 @@ const mmMusicSlider=document.getElementById('mmMusicVolume'),mmEffectsSlider=doc
 const mmMusicOutput=document.getElementById('mmMusicVolumeValue'),mmEffectsOutput=document.getElementById('mmEffectsVolumeValue');
 const mmSettingsId=document.getElementById('mmSettingsPlayerId'),mmSettingsIdEditor=document.getElementById('mmSettingsIdEditor'),mmSettingsIdInput=document.getElementById('mmSettingsIdInput'),mmSettingsIdStatus=document.getElementById('mmSettingsIdStatus');
 let mmIdButtonMessage='';
+let mmIdButtonResetTimer=null;
+function showMmIdButtonFailure(){
+ updateMmIdFeeButton(mmSettings.language==='en'?'Request failed':'خطا ناموفق بود');
+ if(mmIdButtonResetTimer)clearTimeout(mmIdButtonResetTimer);
+ mmIdButtonResetTimer=setTimeout(()=>{mmIdButtonResetTimer=null;updateMmIdFeeButton()},2500);
+}
 function updateMmIdFeeButton(message='',forceError=false){
  const button=document.getElementById('mmSettingsSaveId');
  if(!button)return;
@@ -864,14 +870,14 @@ mmSettingsIdInput?.addEventListener('input',()=>updateMmIdFeeButton());
 document.getElementById('mmSettingsSaveId')?.addEventListener('click',async()=>{
  if(!onlineReady||!ownPlayerId)return;
  const nextId=mmSettingsIdInput.value.trim();
- if(!nextId){updateMmIdFeeButton(mmSettings.language==='en'?'Enter a player ID':'شناسه را وارد کن');return}
+ if(!nextId){showMmIdButtonFailure();return}
  if(nextId.toLowerCase()===String(ownPlayerId).trim().toLowerCase()){mmSettingsIdEditor.hidden=true;updateMmIdFeeButton();return}
  if(Number(coins||0)<1000000){updateMmIdFeeButton();return}
  const saveButton=document.getElementById('mmSettingsSaveId');saveButton.disabled=true;updateMmIdFeeButton(mmSettings.language==='en'?'Processing…':'در حال بررسی…');
  try{
   const {data,error}=await supabaseClient.rpc('mm_change_my_player_id',{p_new_player_id:nextId});
   if(error)throw error;
-  if(data?.code==='duplicate_player_id'){updateMmIdFeeButton(mmSettings.language==='en'?'ID already exists':'این شناسه قبلاً انتخاب شده');return}
+  if(data?.code==='duplicate_player_id'){showMmIdButtonFailure();return}
   if(data?.code==='insufficient_coins'){updateMmIdFeeButton('',true);return}
   if(!data?.success||typeof data.player_id!=='string')throw new Error('player_id_update_failed');
   ownPlayerId=data.player_id;updateSettingsPlayerId(ownPlayerId);
@@ -879,7 +885,7 @@ document.getElementById('mmSettingsSaveId')?.addEventListener('click',async()=>{
   mmSettingsIdEditor.hidden=true;
   recipientPlayerIdInput.value='';
   updateMmIdFeeButton();
- }catch(e){console.error('Player ID update failed',e);updateMmIdFeeButton(mmSettings.language==='en'?'Error — try again':'خطا؛ دوباره تلاش کن')}
+ }catch(e){console.error('Player ID update failed',e);showMmIdButtonFailure()}
  finally{saveButton.disabled=false;if(mmSettingsIdEditor.hidden)updateMmIdFeeButton()}
 });
 document.getElementById('mmRubikaChannel')?.addEventListener('click',()=>{location.href='https://rubika.ir/AnimalRush_MM'});
