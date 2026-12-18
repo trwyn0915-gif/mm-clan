@@ -328,11 +328,11 @@ function renderUpgradeShop(){
   for(let i=0;i<10;i++){const segment=document.createElement('span');if(i<Number(item.level||0))segment.classList.add('filled');levelBar.append(segment);}
   info.append(name,description,levelBar);
   const button=document.createElement('button');button.type='button';button.className='mm-upgrade-buy';
-  const maxed=Number(item.level)>=10,pendingClicks=inFlightRequestIds.length+pendingRequestIds.length,serverAffordable=Number(upgradeState.balance)>=Number(item.price);
+  const maxed=Number(item.level)>=10,serverAffordable=Number(upgradeState.balance)>=Number(item.price);
   button.textContent=maxed?'تکمیل شد':fmt(Number(item.price));
-  button.disabled=maxed||!serverAffordable||pendingClicks>0||batchInFlight||buyingUpgrade;
+  button.disabled=maxed||!serverAffordable||buyingUpgrade;
   if(maxed)button.classList.add('maxed');else if(serverAffordable)button.classList.add('affordable');else button.classList.add('unaffordable');
-  if(!maxed&&serverAffordable&&!pendingClicks&&!batchInFlight)button.addEventListener('click',()=>{button.blur();buyUpgrade(item.key,button)});
+  if(!maxed&&serverAffordable)button.addEventListener('click',()=>{button.blur();buyUpgrade(item.key,button)});
   card.append(info,button);upgradeList.append(card);
  }
  upgradeList.scrollTop=preservedScrollTop;
@@ -353,11 +353,17 @@ async function refreshUpgradeState(){
 async function buyUpgrade(key,button){
  if(!onlineReady||buyingUpgrade)return;
  playUiClickSound();
- if(batchInFlight||pendingRequestIds.length||inFlightRequestIds.length){
-  return;
- }
  buyingUpgrade=true;button.disabled=true;
+ const originalButtonText=button.textContent;
  try{
+  button.textContent='در حال ثبت کلیک‌ها...';
+  const queueDeadline=Date.now()+20000;
+  while(batchInFlight||pendingRequestIds.length||inFlightRequestIds.length){
+   if(Date.now()>queueDeadline)throw new Error('ثبت کلیک‌های قبلی طول کشید؛ دوباره تلاش کن.');
+   if(!batchInFlight&&pendingRequestIds.length&&Date.now()>=nextClickBatchAt)await flushClickBatch();
+   await new Promise(resolve=>window.setTimeout(resolve,80));
+  }
+  button.textContent='در حال خرید...';
   const {data,error}=await supabaseClient.rpc('mm_buy_upgrade',{p_upgrade_key:key});
   if(error)throw error;
   const nextBalance=Number(data?.balance);
@@ -368,9 +374,12 @@ async function buyUpgrade(key,button){
   console.error('MM upgrade purchase failed',error);
   const message=String(error?.message||'');
   console.warn('Upgrade purchase rejected:',message);
+  if(message)upgradeNotice.textContent=message;
   try{await refreshUpgradeState()}catch(refreshError){console.error('Could not refresh upgrade state',refreshError)}
  }finally{
-  buyingUpgrade=false;renderUpgradeShop();
+  buyingUpgrade=false;
+  if(button?.isConnected)button.textContent=originalButtonText;
+  renderUpgradeShop();
  }
 }
 
