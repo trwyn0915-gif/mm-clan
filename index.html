@@ -1378,7 +1378,15 @@ async function runOnlineGameInitialization(){
 
 function initializeOnlineGame(){
  if(onlineInitializationPromise)return onlineInitializationPromise;
- onlineInitializationPromise=runOnlineGameInitialization().finally(()=>{
+ // Serialize guest-session creation across tabs on browsers with the Web Locks API.
+ // A second tab re-reads the shared Supabase session after the first tab finishes.
+ const initialize=()=>{
+  if(navigator.locks?.request){
+   return navigator.locks.request('mm-auth-initialization-v1',{mode:'exclusive'},()=>runOnlineGameInitialization());
+  }
+  return runOnlineGameInitialization();
+ };
+ onlineInitializationPromise=initialize().finally(()=>{
   onlineInitializationPromise=null;
  });
  return onlineInitializationPromise;
