@@ -158,6 +158,16 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 .mm-history-empty{margin:0;padding:12px 0;color:#6b8793;text-align:center;font-size:12px}
 @media(min-width:620px){.mm-deposit-panel{padding-top:60px}}
 
+
+/* Deposit page requested typography and ID alignment */
+.mm-own-id-box{position:relative;justify-content:center;text-align:center}
+.mm-own-id-box>div{align-items:center;width:100%}
+.mm-own-id-box strong{font-size:18px}
+#mmCopyPlayerId{position:absolute;left:14px;top:50%;transform:translateY(-50%)}
+.mm-transfer-step label{font-size:17px}
+.mm-transfer-step .mm-transfer-amount-label span:last-child{font-size:16px}
+.mm-transfer-primary{font-size:18px}
+.mm-history-empty{font-size:16px}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -194,7 +204,7 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 <section id="mmDepositPage" class="mm-page" aria-labelledby="mmDepositTitle">
  <div class="mm-deposit-panel">
   <div class="mm-own-id-box">
-   <div><span class="mm-deposit-muted">شناسه شما</span><strong id="mmOwnPlayerId">در حال دریافت…</strong></div>
+   <div><strong id="mmOwnPlayerId">در حال دریافت…</strong></div>
    <button id="mmCopyPlayerId" type="button" aria-label="کپی شناسه" title="کپی شناسه"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-3M5 8h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z"/></svg></button>
   </div>
   <section class="mm-transfer-step">
@@ -206,7 +216,7 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
   </section>
   <p id="mmTransferStatus" class="mm-transfer-status" role="status" aria-live="polite"></p>
   <section class="mm-transfer-history">
-   <div class="mm-transfer-history-head"><h3>تاریخچه تراکنش‌ها</h3><span>4 مورد آخر</span></div>
+   <div class="mm-transfer-history-head"><h3>تاریخچه تراکنش‌ها</h3></div>
    <div id="mmTransferHistory"><p class="mm-history-empty">هنوز تراکنشی ثبت نشده است.</p></div>
   </section>
  </div>
