@@ -481,21 +481,21 @@ function renderUpgradeShop(){
  if(!upgradeState)return;
  const preservedScrollTop=upgradeList.scrollTop;
  const availableBalance=getProjectedUpgradeBalance();
- upgradeSummary.textContent='موجودی: '+fmt(availableBalance)+' سکه · قدرت هر کلیک: '+fmt(Number(upgradeState.click_reward||1))+' · تولید ربات: '+fmt(Number(upgradeState.robot_rate_per_minute||0))+' سکه در دقیقه · سقف آفلاین: '+fmt(Number(upgradeState.offline_cap_hours||8))+' ساعت';
+ upgradeSummary.textContent=mmSettings?.language==='en'?'Balance: '+fmt(availableBalance)+' coins · Click power: '+fmt(Number(upgradeState.click_reward||1))+' · Robot production: '+fmt(Number(upgradeState.robot_rate_per_minute||0))+' coins/min · Offline cap: '+fmt(Number(upgradeState.offline_cap_hours||8))+'h':'موجودی: '+fmt(availableBalance)+' سکه · قدرت هر کلیک: '+fmt(Number(upgradeState.click_reward||1))+' · تولید ربات: '+fmt(Number(upgradeState.robot_rate_per_minute||0))+' سکه در دقیقه · سقف آفلاین: '+fmt(Number(upgradeState.offline_cap_hours||8))+' ساعت';
  upgradeList.replaceChildren();
  for(const item of upgradeState.upgrades||[]){
   const card=document.createElement('article');card.className='mm-upgrade-item';
   const info=document.createElement('div');info.className='mm-upgrade-info';
-  const name=document.createElement('strong');name.textContent=item.name;
+  const name=document.createElement('strong');name.textContent=mmSettings?.language==='en'?(mmUpgradeEnglish[item.key]?.name||item.name):item.name;
   if(item.name==='هسته MM')card.classList.add('mm-upgrade-core');
   if(item.name==='پروتکل ابدی')card.classList.add('mm-upgrade-eternal');
-  const description=document.createElement('span');description.className='mm-upgrade-description';description.textContent=item.description||'';
-  const levelBar=document.createElement('div');levelBar.className='mm-upgrade-levelbar';levelBar.setAttribute('aria-label','سطح '+Number(item.level||0)+' از 10');
+  const description=document.createElement('span');description.className='mm-upgrade-description';description.textContent=mmSettings?.language==='en'?(mmUpgradeEnglish[item.key]?.description||item.description||''):(item.description||'');
+  const levelBar=document.createElement('div');levelBar.className='mm-upgrade-levelbar';levelBar.setAttribute('aria-label',mmSettings?.language==='en'?'Level '+Number(item.level||0)+' of 10':'سطح '+Number(item.level||0)+' از 10');
   for(let i=0;i<10;i++){const segment=document.createElement('span');if(i<Number(item.level||0))segment.classList.add('filled');levelBar.append(segment);}
   info.append(name,description,levelBar);
   const button=document.createElement('button');button.type='button';button.className='mm-upgrade-buy';
   const maxed=Number(item.level)>=10,serverAffordable=availableBalance>=Number(item.price);
-  button.textContent=maxed?'تکمیل شد':fmt(Number(item.price));
+  button.textContent=maxed?(mmSettings?.language==='en'?'Maxed':'تکمیل شد'):fmt(Number(item.price));
   button.disabled=maxed||!serverAffordable||buyingUpgrade;
   if(maxed)button.classList.add('maxed');else if(serverAffordable)button.classList.add('affordable');else button.classList.add('unaffordable');
   if(!maxed&&serverAffordable)button.addEventListener('click',()=>{button.blur();buyUpgrade(item.key,button)});
@@ -629,9 +629,9 @@ function showTransferButtonMessage(message,type='error',lockMs=0){
 function renderTransferHistory(rows){
  transferHistory.replaceChildren();
  if(!Array.isArray(rows)||rows.length===0){
-  const empty=document.createElement('p');empty.className='mm-history-empty';empty.textContent='هنوز تراکنشی ثبت نشده است.';transferHistory.append(empty);return;
+  const empty=document.createElement('p');empty.className='mm-history-empty';empty.textContent=mmSettings?.language==='en'?'No transactions yet.':'هنوز تراکنشی ثبت نشده است.';transferHistory.append(empty);return;
  }
- const dateFormat=new Intl.DateTimeFormat('fa-IR-u-nu-latn',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+ const dateFormat=new Intl.DateTimeFormat(mmSettings?.language==='en'?'en-US':'fa-IR-u-nu-latn',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
  for(const item of rows.slice(0,4)){
   const entry=document.createElement('article');entry.className='mm-transfer-entry';
   const date=document.createElement('time');date.className='mm-transfer-date';date.dateTime=item.created_at||'';date.textContent=item.created_at?dateFormat.format(new Date(item.created_at)):'';
@@ -642,8 +642,8 @@ function renderTransferHistory(rows){
   const recipient=document.createElement('span');recipient.textContent=String(item.recipient_player_id||'');
   route.append(sender,arrow,recipient);
   const meta=document.createElement('div');meta.style.display='flex';meta.style.alignItems='center';meta.style.justifyContent='space-between';meta.style.gap='8px';
-  const amount=document.createElement('strong');amount.className='mm-transfer-amount';amount.textContent=new Intl.NumberFormat('en-US').format(Number(item.amount)||0)+' سکه';
-  const direction=document.createElement('span');direction.className='mm-transfer-direction';direction.textContent=item.direction==='sent'?'ارسال‌شده':'دریافت‌شده';
+  const amount=document.createElement('strong');amount.className='mm-transfer-amount';amount.textContent=new Intl.NumberFormat('en-US').format(Number(item.amount)||0)+(mmSettings?.language==='en'?' coins':' سکه');
+  const direction=document.createElement('span');direction.className='mm-transfer-direction';direction.textContent=mmSettings?.language==='en'?(item.direction==='sent'?'Sent':'Received'):(item.direction==='sent'?'ارسال‌شده':'دریافت‌شده');
   meta.append(amount,direction);entry.append(date,route,meta);transferHistory.append(entry);
  }
 }
@@ -686,7 +686,6 @@ transferSendButton.addEventListener('click',async()=>{
  if(!onlineReady||transferSending||transferButtonLocked)return;
  const target=recipientPlayerIdInput.value.trim();
  const amount=Number(transferAmountInput.value);
- if(!target){showTransferButtonMessage('شناسه گیرنده را وارد کن.','warning');return;}
  if(!target){showTransferButtonMessage('شناسه گیرنده را وارد کن.','warning');return;}
  if(target.toLocaleLowerCase()===String(ownPlayerId||'').trim().toLocaleLowerCase()){showTransferButtonMessage('ارسال به شناسه خودت مجاز نیست.','error');return;}
  if(!Number.isSafeInteger(amount)||amount<=0){showTransferButtonMessage('مقدار سکه را درست وارد کن.','error');return;}
@@ -737,6 +736,18 @@ const mmSettingsId=document.getElementById('mmSettingsPlayerId'),mmSettingsIdEdi
 function updateSettingsPlayerId(value){if(mmSettingsId)mmSettingsId.textContent=value||'—';if(ownPlayerIdEl)ownPlayerIdEl.textContent=value||'—'}
 async function copySettingsPlayerId(){if(!ownPlayerId)return;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(ownPlayerId)}else{const t=document.createElement('textarea');t.value=ownPlayerId;t.style.position='fixed';t.style.opacity='0';document.body.append(t);t.select();document.execCommand('copy');t.remove()}if(mmSettingsIdStatus)mmSettingsIdStatus.textContent=mmSettings.language==='en'?'Player ID copied.':'شناسه کپی شد.'}catch(e){if(mmSettingsIdStatus)mmSettingsIdStatus.textContent=mmSettings.language==='en'?'Copy failed.':'کپی شناسه انجام نشد.'}}
 function applyMmTheme(){document.documentElement.style.setProperty('--mm-theme-color',mmSettings.theme);const meta=document.getElementById('mmThemeMeta');if(meta)meta.content=mmSettings.theme;document.querySelectorAll('.mm-theme-swatch').forEach(b=>b.classList.toggle('active',b.dataset.theme===mmSettings.theme))}
+const mmUpgradeEnglish={
+ azarakh_core:{name:'Lightning Core',description:'Increases the power of every click.'},
+ nexa_bot:{name:'Nexa Bot',description:'Automatically produces coins every minute.'},
+ shadow_drive:{name:'Shadow Drive',description:'Increases the robot production rate.'},
+ ether_tank:{name:'Ether Tank',description:'Adds 4 hours of offline storage per level (up to 48 hours).'},
+ alpha_multiplier:{name:'Alpha Multiplier',description:'Boosts the coins earned per click.'},
+ nebula_luck:{name:'Nebula Pulse',description:'Increases the click reward.'},
+ zeta_energy:{name:'Zeta Energy',description:'Boosts automatic robot production.'},
+ eternal_protocol:{name:'Eternal Protocol',description:'Increases click power exponentially.'},
+ archon_orbit:{name:'Archon Orbit',description:'Increases the robot automatic production rate.'},
+ mm_core:{name:'MM Core',description:'Boosts click power and robot production.'}
+};
 const mmTranslations={
  fa:{settingsTitle:'تنظیمات',soundTitle:'صدا',musicVolume:'موسیقی پس‌زمینه',effectsVolume:'صدای افکت‌های بازی',appearanceTitle:'ظاهر بازی',themeColor:'رنگ تم بازی',language:'زبان بازی',accountTitle:'حساب بازیکن',playerId:'شناسه بازی',save:'ذخیره',cancel:'لغو',communityTitle:'ارتباط با کلیکر',channelButton:'چنل کلیکر در روبیکا',chatButton:'گپ کلیکر در روبیکا',navGift:'فروشگاه',navUpgrade:'ارتقا',navClicker:'کلیکر',navDeposit:'واریز سکه',navLeaderboard:'جامع',navSettings:'تنظیمات',recipient:'شناسه بازیکن گیرنده',amount:'مقدار سکه',send:'ارسال سکه',history:'تاریخچه تراکنش‌ها',giftTitle:'فروشگاه',giftText:'بخش کد هدیه در مرحله بعد تکمیل می‌شود.',leaderTitle:'جامع',leaderText:'بخش جامع در مرحله بعد تکمیل می‌شود.'},
  en:{settingsTitle:'Settings',soundTitle:'Sound',musicVolume:'Background music',effectsVolume:'Game sound effects',appearanceTitle:'Appearance',themeColor:'Game theme color',language:'Language',accountTitle:'Player account',playerId:'Player ID',save:'Save',cancel:'Cancel',communityTitle:'MM Clicker community',channelButton:'MM Clicker channel on Rubika',chatButton:'MM Clicker chat on Rubika',navGift:'Shop',navUpgrade:'Upgrades',navClicker:'Clicker',navDeposit:'Coin transfer',navLeaderboard:'Leaderboard',navSettings:'Settings',recipient:'Recipient player ID',amount:'Coin amount',send:'Send coins',history:'Transaction history',giftTitle:'Shop',giftText:'Gift codes will be added in a future update.',leaderTitle:'Leaderboard',leaderText:'Leaderboard will be added in a future update.'}
