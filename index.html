@@ -132,6 +132,12 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 .mm-transfer-status.error{color:#fff1f1}
 .mm-transfer-status.success{color:#eaffef}
 .mm-transfer-history{padding:10px 11px;border:1px solid rgba(255,255,255,.5);border-radius:14px;background:#eafaff;color:#164257}
+#mmTransferHistory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#mmTransferHistory .mm-transfer-entry{min-width:0;padding:7px 6px;border:1px solid #d5e8ef;border-radius:9px;gap:4px}
+#mmTransferHistory .mm-transfer-route{gap:3px;font-size:8px;overflow-wrap:anywhere;word-break:break-word}
+#mmTransferHistory .mm-transfer-route svg{width:15px;height:10px;flex-basis:15px}
+#mmTransferHistory .mm-transfer-amount{font-size:9px}
+#mmTransferHistory .mm-transfer-direction{font-size:8px}
 .mm-transfer-history-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
 .mm-transfer-history-head h3{margin:0;font-size:13px}
 .mm-transfer-history-head span{font-size:9px;color:#64818e}
@@ -192,7 +198,7 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
   </section>
   <p id="mmTransferStatus" class="mm-transfer-status" role="status" aria-live="polite"></p>
   <section class="mm-transfer-history">
-   <div class="mm-transfer-history-head"><h3>تاریخچه تراکنش‌ها</h3><span>۵ مورد آخر</span></div>
+   <div class="mm-transfer-history-head"><h3>تاریخچه تراکنش‌ها</h3><span>۴ مورد آخر</span></div>
    <div id="mmTransferHistory"><p class="mm-history-empty">هنوز تراکنشی ثبت نشده است.</p></div>
   </section>
  </div>
@@ -519,7 +525,7 @@ function renderTransferHistory(rows){
   const empty=document.createElement('p');empty.className='mm-history-empty';empty.textContent='هنوز تراکنشی ثبت نشده است.';transferHistory.append(empty);return;
  }
  const dateFormat=new Intl.DateTimeFormat('fa-IR',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
- for(const item of rows.slice(0,5)){
+ for(const item of rows.slice(0,4)){
   const entry=document.createElement('article');entry.className='mm-transfer-entry';
   const date=document.createElement('time');date.className='mm-transfer-date';date.dateTime=item.created_at||'';date.textContent=item.created_at?dateFormat.format(new Date(item.created_at)):'';
   const route=document.createElement('div');route.className='mm-transfer-route';
