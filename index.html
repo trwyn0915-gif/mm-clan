@@ -1031,7 +1031,8 @@ coin.addEventListener('pointerdown',e=>{
 for(const eventName of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(eventName,e=>activeCoinPointers.delete(e.pointerId));
 const GUEST_ACCOUNT_MARKER='mm_guest_account_created_v1';
 const AUTH_STORAGE_KEY='sb-nnvcwtwmmhmaivkmunkv-auth-token';
-async function initializeOnlineGame(options={}){
+let onlineInitializationPromise=null;
+async function runOnlineGameInitialization(){
  render();coin.disabled=true;
  let hadGuestAccount=false;
  try{
@@ -1042,14 +1043,9 @@ async function initializeOnlineGame(options={}){
   hadGuestAccount=localStorage.getItem(GUEST_ACCOUNT_MARKER)==='1'||hadStoredAuth;
   const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
   if(sessionError)throw sessionError;
-  let session=sessionData?.session||null;
-  if(hadGuestAccount&&(!session||options.forceRefresh===true)){
-   // Explicit retry forces a fresh token rotation even if getSession returned
-   // a stale session object. Do not proceed to game RPCs with that stale token.
-   const recovery=await supabaseClient.auth.refreshSession();
-   if(recovery.error)throw recovery.error;
-   session=recovery.data?.session||null;
-  }
+  const session=sessionData?.session||null;
+  // getSession() and supabase-js autoRefreshToken own session recovery.
+  // Never manually rotate a refresh token from the retry path.
   if(!session&&hadGuestAccount){
    throw new Error('نشست حساب قبلی فعلاً بازیابی نشد. حساب جدیدی ساخته نشده و اطلاعات مرورگر حفظ شده است. اتصال را بررسی کن و روی تلاش مجدد بزن.');
   }
@@ -1090,7 +1086,7 @@ async function initializeOnlineGame(options={}){
       if(retryButton.disabled)return;
       retryButton.disabled=true;
       retryButton.textContent='در حال بازیابی…';
-      initializeOnlineGame({forceRefresh:true}).finally(()=>{
+      initializeOnlineGame().finally(()=>{
        if(!onlineReady){retryButton.disabled=false;retryButton.textContent='تلاش مجدد برای بازیابی حساب'}
       });
      });
@@ -1101,6 +1097,15 @@ async function initializeOnlineGame(options={}){
   render();coin.disabled=true;
  }
 }
+
+function initializeOnlineGame(){
+ if(onlineInitializationPromise)return onlineInitializationPromise;
+ onlineInitializationPromise=runOnlineGameInitialization().finally(()=>{
+  onlineInitializationPromise=null;
+ });
+ return onlineInitializationPromise;
+}
+
 window.addEventListener('DOMContentLoaded',()=>{history.pushState({mmGameGuard:true},'',location.href);});
 window.addEventListener('popstate',()=>{history.pushState({mmGameGuard:true},'',location.href);});
 render();
