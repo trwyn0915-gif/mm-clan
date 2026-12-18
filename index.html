@@ -298,7 +298,7 @@ let localOverdriveCharge=0,localOverdriveAt=0;
 function currentOverdriveCharge(){if(!localOverdriveAt)return 0;return Math.max(0,localOverdriveCharge-Math.ceil(Math.max(0,Date.now()-localOverdriveAt)*(100/3000)));}
 function renderOverdrive(){const charge=Math.max(0,Math.min(100,currentOverdriveCharge()));overdriveFill.style.width=charge+"%";overdriveLabel.textContent=Math.floor(charge)+"%";overdriveTrack.classList.toggle("is-active",charge>=100);overdriveTrack.setAttribute("aria-valuenow",String(Math.round(charge)));}
 function predictOverdriveClick(){localOverdriveCharge=Math.min(100,currentOverdriveCharge()+10);localOverdriveAt=Date.now();renderOverdrive();return localOverdriveCharge>=100;}
-function syncOverdriveFromServer(data){const raw=Number(data?.overdrive_charge);if(!Number.isFinite(raw))return;localOverdriveCharge=Math.max(0,Math.min(100,raw));localOverdriveAt=Date.now();renderOverdrive();}
+function syncOverdriveFromServer(data){const raw=Number(data?.overdrive_charge);if(!Number.isFinite(raw))return;const current=currentOverdriveCharge();localOverdriveCharge=Math.max(current,Math.max(0,Math.min(100,raw)));localOverdriveAt=Date.now();renderOverdrive();}
 window.setInterval(renderOverdrive,50);
 let modelVisualReady=document.documentElement.dataset.mmModelReady==='1';
 function syncUpgradeButtonVisibility(){if(upgradeButton)upgradeButton.disabled=false;}
