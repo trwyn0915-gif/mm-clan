@@ -18,7 +18,7 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 .stage-track{position:fixed;top:9px;left:16px;right:16px;width:auto;max-width:680px;height:28px;margin:0 auto;padding:0;border:2px solid #626b72;border-radius:20px;overflow:hidden;background:#343a40;box-shadow:0 5px 18px rgba(0,0,0,.16);box-sizing:border-box;z-index:9400}
 .stage-track span{display:block;width:0;height:100%;border-radius:20px;background:#159B15;transition:width .25s ease}
 #overdriveTrack{position:fixed;top:42px;left:16px;right:16px;width:auto;max-width:680px;height:28px;margin:0 auto;padding:0;border:2px solid #626b72;border-radius:20px;overflow:hidden;background:#343a40;box-shadow:0 5px 18px rgba(0,0,0,.16);box-sizing:border-box;z-index:9400}
-#overdriveFill{position:absolute;right:0;top:0;bottom:0;display:block;width:0;height:auto;border-radius:20px;background:#a855f7;transition:none}
+#overdriveFill{position:absolute;right:0;top:0;bottom:0;display:block;width:100%;height:auto;border-radius:20px;background:#a855f7;transform:scaleX(0);transform-origin:right center;will-change:transform}
 
 #stageLevel{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;color:#fff;font:700 19px Arial,sans-serif;line-height:1;border:0;outline:0;text-shadow:none;pointer-events:none}
 @keyframes tapFloat{0%{opacity:0;transform:translate(-50%,0) scale(.8)}15%{opacity:1}55%{opacity:1}100%{opacity:0;transform:translate(-50%,-125px) scale(1.15)}}
@@ -293,12 +293,13 @@ function restorePendingClicks(userId){
 }
 let upgradeState=null,clickReward=1,buyingUpgrade=false;
 const overdriveTrack=document.getElementById("overdriveTrack"),overdriveFill=document.getElementById("overdriveFill");
-let localOverdriveCharge=0,localOverdriveAt=0;
-function currentOverdriveCharge(){if(!localOverdriveAt)return 0;return Math.max(0,localOverdriveCharge-Math.ceil(Math.max(0,Date.now()-localOverdriveAt)*(100/3000)));}
-function renderOverdrive(){const charge=Math.max(0,Math.min(100,currentOverdriveCharge()));overdriveFill.style.width=charge+"%";overdriveTrack.classList.toggle("is-active",charge>=90);overdriveTrack.setAttribute("aria-valuenow",String(Math.round(charge)));}
-function predictOverdriveClick(){localOverdriveCharge=Math.min(100,currentOverdriveCharge()+7);if(localOverdriveCharge>=90)localOverdriveCharge=100;localOverdriveAt=Date.now();renderOverdrive();return localOverdriveCharge>=90;}
-function syncOverdriveFromServer(data){const raw=Number(data?.overdrive_charge);if(!Number.isFinite(raw))return;const serverCharge=Math.max(0,Math.min(100,raw));if(serverCharge>localOverdriveCharge){localOverdriveCharge=serverCharge;localOverdriveAt=Date.now();}renderOverdrive();}
-window.setInterval(renderOverdrive,50);
+let localOverdriveCharge=0,localOverdriveAt=0,displayedOverdriveCharge=0,lastOverdriveFrame=0;
+function currentOverdriveCharge(){if(!localOverdriveAt)return 0;const elapsed=Math.max(0,Date.now()-localOverdriveAt);if(elapsed>=3000)return 0;if(elapsed<=500)return localOverdriveCharge;return Math.max(0,localOverdriveCharge-((elapsed-500)/2500)*100);}
+function renderOverdrive(){const charge=Math.max(0,Math.min(100,currentOverdriveCharge()));overdriveTrack.classList.toggle("is-active",charge>=100);overdriveTrack.setAttribute("aria-valuenow",String(Math.round(charge)));return charge;}
+function animateOverdriveFrame(timestamp){const target=renderOverdrive();const delta=lastOverdriveFrame?Math.min(50,timestamp-lastOverdriveFrame):16;lastOverdriveFrame=timestamp;const blend=1-Math.exp(-delta/75);displayedOverdriveCharge+=(target-displayedOverdriveCharge)*blend;if(Math.abs(target-displayedOverdriveCharge)<0.025)displayedOverdriveCharge=target;overdriveFill.style.transform="scaleX("+(displayedOverdriveCharge/100)+")";requestAnimationFrame(animateOverdriveFrame);}
+function predictOverdriveClick(){localOverdriveCharge=Math.min(100,currentOverdriveCharge()+3);localOverdriveAt=Date.now();return localOverdriveCharge>=100;}
+function syncOverdriveFromServer(data){const raw=Number(data?.overdrive_charge);if(!Number.isFinite(raw))return;localOverdriveCharge=Math.max(0,Math.min(100,raw));localOverdriveAt=Date.now();renderOverdrive();}
+requestAnimationFrame(animateOverdriveFrame);
 let modelVisualReady=document.documentElement.dataset.mmModelReady==='1';
 function syncUpgradeButtonVisibility(){if(upgradeButton)upgradeButton.disabled=false;}
 window.addEventListener('mm-model-ready',()=>{modelVisualReady=true;syncUpgradeButtonVisibility();});
