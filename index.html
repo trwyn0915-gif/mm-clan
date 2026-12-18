@@ -1058,7 +1058,7 @@ async function runOnlineGameInitialization(){
   hadGuestAccount=localStorage.getItem(GUEST_ACCOUNT_MARKER)==='1'||hadStoredAuth;
   const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
   if(sessionError)throw sessionError;
-  const session=sessionData?.session||null;
+  let session=sessionData?.session||null;
   const sessionExpiryMs=Number(session?.expires_at||0)*1000;
   const usableSession=Boolean(session?.access_token&&session?.user?.id&&Number.isFinite(sessionExpiryMs)&&sessionExpiryMs>Date.now()+5000);
   if(!usableSession&&hadGuestAccount){
