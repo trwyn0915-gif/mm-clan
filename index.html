@@ -1140,7 +1140,7 @@ async function runOnlineGameInitialization(){
   const hadStoredAuth=storedAuthRaw!==null;
   hadGuestAccount=localStorage.getItem(GUEST_ACCOUNT_MARKER)==='1'||hadStoredAuth;
   let session=await getManagedAuthSession();
-  const sessionExpiryMs=Number(session?.expires_at||0)*1000;
+  const sessionExpiryMs=getSessionExpiryMs(session);
   const usableSession=Boolean(session?.access_token&&session?.user?.id&&Number.isFinite(sessionExpiryMs)&&sessionExpiryMs>Date.now()+5000);
   if(!usableSession&&hadGuestAccount){
    throw new Error('نشست حساب قبلی فعلاً بازیابی نشد. حساب جدیدی ساخته نشده و اطلاعات مرورگر حفظ شده است. اتصال را بررسی کن و روی تلاش مجدد بزن.');
@@ -1153,7 +1153,7 @@ async function runOnlineGameInitialization(){
    const {data,error}=await supabaseClient.auth.signInAnonymously({options:{captchaToken}});
    if(error)throw error;
    const newSession=data.session;
-   const newExpiryMs=Number(newSession?.expires_at||0)*1000;
+   const newExpiryMs=getSessionExpiryMs(newSession);
    if(!newSession?.access_token||!newSession?.user?.id||!Number.isFinite(newExpiryMs)||newExpiryMs<=Date.now()+5000){
     throw new Error('Anonymous guest session required.');
    }
