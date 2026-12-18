@@ -17,6 +17,10 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 .tap-pop.show{animation:tapFloat 1.5s linear}
 .stage-track{position:fixed;top:9px;left:16px;right:16px;width:auto;max-width:680px;height:28px;margin:0 auto;padding:0;border:2px solid #626b72;border-radius:20px;overflow:hidden;background:#343a40;box-shadow:0 5px 18px rgba(0,0,0,.16);box-sizing:border-box;z-index:9400}
 .stage-track span{display:block;width:0;height:100%;border-radius:20px;background:#159B15;transition:width .25s ease}
+#overdriveTrack{position:fixed;top:42px;left:16px;right:16px;width:auto;max-width:680px;height:14px;margin:0 auto;border:1.5px solid rgba(255,255,255,.78);border-radius:12px;overflow:hidden;background:rgba(52,58,64,.88);box-shadow:0 3px 12px rgba(0,0,0,.13);z-index:9400}
+#overdriveFill{display:block;width:0;height:100%;border-radius:10px;background:linear-gradient(90deg,#7e22ce,#c084fc);transition:width .12s linear}
+#overdriveLabel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font:800 9px Arial,Tahoma,sans-serif;letter-spacing:.5px;text-shadow:0 1px 2px rgba(0,0,0,.45);pointer-events:none}
+#overdriveTrack.is-active{box-shadow:0 0 12px rgba(192,132,252,.75)}
 #stageLevel{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;color:#fff;font:700 19px Arial,sans-serif;line-height:1;border:0;outline:0;text-shadow:none;pointer-events:none}
 @keyframes tapFloat{0%{opacity:0;transform:translate(-50%,0) scale(.8)}15%{opacity:1}55%{opacity:1}100%{opacity:0;transform:translate(-50%,-125px) scale(1.15)}}
 @media(prefers-reduced-motion:reduce){#coinCanvas,.stage-track span{transition:none}.tap-pop.show{animation:none;opacity:1}}
@@ -125,6 +129,7 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 (()=>{const splash=document.getElementById('mmSplash');if(!splash)return;const shapes=[...splash.querySelectorAll('path')];let index=0;const interval=window.setInterval(()=>{const previous=shapes[index];previous.classList.remove('active');window.setTimeout(()=>{index=(index+1)%shapes.length;shapes[index].classList.add('active')},320)},1000);window.setTimeout(()=>{window.clearInterval(interval);splash.classList.add('mmSplashHidden');window.dispatchEvent(new Event('mm-splash-hidden'));window.setTimeout(()=>{splash.remove()},350)},7000)})();
 </script>
 <div class="stage-track"><span id="stageFill"></span><div id="stageLevel" aria-label="Stage level">1</div></div>
+<div id="overdriveTrack" role="progressbar" aria-label="شارژ اوردرایو" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="overdriveFill"></span><div id="overdriveLabel">OVERDRIVE 0%</div></div>
 <main class="game mm-page page-active" id="mmClickerPage">
 <section class="balance"><div class="count" id="count"></div></section>
 <div class="coin-wrap"><button class="coin loading" id="coin" aria-label="دریافت سکه" disabled><canvas id="coinCanvas"></canvas></button></div>
@@ -288,6 +293,13 @@ function restorePendingClicks(userId){
  persistPendingClicks();
 }
 let upgradeState=null,clickReward=1,buyingUpgrade=false;
+const overdriveTrack=document.getElementById("overdriveTrack"),overdriveFill=document.getElementById("overdriveFill"),overdriveLabel=document.getElementById("overdriveLabel");
+let localOverdriveCharge=0,localOverdriveAt=0;
+function currentOverdriveCharge(){if(!localOverdriveAt)return 0;return Math.max(0,localOverdriveCharge-Math.ceil(Math.max(0,Date.now()-localOverdriveAt)*(100/3000)));}
+function renderOverdrive(){const charge=Math.max(0,Math.min(100,currentOverdriveCharge()));overdriveFill.style.width=charge+"%";overdriveLabel.textContent=charge>=100?"OVERDRIVE ×2":"OVERDRIVE "+Math.floor(charge)+"%";overdriveTrack.classList.toggle("is-active",charge>=100);overdriveTrack.setAttribute("aria-valuenow",String(Math.round(charge)));}
+function predictOverdriveClick(){localOverdriveCharge=Math.min(100,currentOverdriveCharge()+10);localOverdriveAt=Date.now();renderOverdrive();return localOverdriveCharge>=100;}
+function syncOverdriveFromServer(data){const raw=Number(data?.overdrive_charge);if(!Number.isFinite(raw))return;const stamp=data?.overdrive_last_click_at?Date.parse(data.overdrive_last_click_at):NaN;const elapsed=Number.isFinite(stamp)?Math.max(0,Date.now()-stamp):3000;localOverdriveCharge=elapsed>=3000?0:Math.max(0,Math.min(100,raw-Math.ceil(elapsed*(100/3000))));localOverdriveAt=Date.now();renderOverdrive();}
+window.setInterval(renderOverdrive,50);
 let modelVisualReady=document.documentElement.dataset.mmModelReady==='1';
 function syncUpgradeButtonVisibility(){if(upgradeButton)upgradeButton.disabled=false;}
 window.addEventListener('mm-model-ready',()=>{modelVisualReady=true;syncUpgradeButtonVisibility();});
@@ -343,7 +355,7 @@ async function refreshUpgradeState(){
  if(!Number.isSafeInteger(nextBalance)||nextBalance<0)throw new Error('Invalid upgrade wallet response.');
  const previousBalance=serverBalance,previousUpgradeBalance=Number(upgradeState?.balance??-1);
  const shouldAnimateRobotGain=onlineReady&&!buyingUpgrade;
- upgradeState=data;clickReward=Number(data.click_reward)||1;serverBalance=nextBalance;
+ upgradeState=data;clickReward=Number(data.click_reward)||1;serverBalance=nextBalance;syncOverdriveFromServer(data);
  if(shouldAnimateRobotGain&&nextBalance>previousBalance)showRobotCoinGain(nextBalance-previousBalance);
  coins=serverBalance+(inFlightRequestIds.length+pendingRequestIds.length)*clickReward;
  render();
@@ -361,7 +373,7 @@ async function buyUpgrade(key,button){
   if(error)throw error;
   const nextBalance=Number(data?.balance);
   if(!Number.isSafeInteger(nextBalance)||nextBalance<0)throw new Error('پاسخ نامعتبر از سرور دریافت شد.');
-  upgradeState=data;serverBalance=nextBalance;coins=serverBalance;clickReward=Number(data.click_reward)||1;
+  upgradeState=data;serverBalance=nextBalance;coins=serverBalance;clickReward=Number(data.click_reward)||1;syncOverdriveFromServer(data);
   render();renderUpgradeShop();
  }catch(error){
   console.error('MM upgrade purchase failed',error);
@@ -459,11 +471,12 @@ async function flushClickBatch(){
   const nextBalance=Number(data?.balance);
   if(!Number.isSafeInteger(nextBalance)||nextBalance<0)throw new Error('Invalid batch response from server.');
   serverBalance=nextBalance;
+   clickReward=Number(data?.reward_per_click)||clickReward;syncOverdriveFromServer(data);
    const rejectedCount=Math.max(0,Math.min(batch.length,Number(data?.rejected_count)||0));
    if(rejectedCount)pendingRequestIds=batch.slice(batch.length-rejectedCount).concat(pendingRequestIds);
    inFlightRequestIds=[];
    persistPendingClicks();
-   nextClickBatchAt=Date.now()+1100;
+   nextClickBatchAt=Date.now()+250;
    coins=serverBalance+pendingRequestIds.length*clickReward;
    if(upgradeState)upgradeState.balance=serverBalance;
    render();renderUpgradeShop();
@@ -509,7 +522,8 @@ coin.addEventListener('pointerdown',e=>{
  if(activeCoinPointers.has(e.pointerId)||activeCoinPointers.size>=4)return;
  activeCoinPointers.add(e.pointerId);
  const rect=coin.getBoundingClientRect(),x=Number.isFinite(e.clientX)?e.clientX:rect.left+rect.width/2,y=Number.isFinite(e.clientY)?e.clientY:rect.top+rect.height/2;
- const pop=document.createElement('span');pop.className='tap-pop';pop.textContent='+'+fmt(clickReward);pop.style.left=(x-rect.left)+'px';pop.style.top=(y-rect.top-5)+'px';coin.appendChild(pop);
+ const predictedDouble=predictOverdriveClick(),predictedReward=clickReward*(predictedDouble?2:1);
+ const pop=document.createElement('span');pop.className='tap-pop';pop.textContent='+'+fmt(predictedReward);pop.style.left=(x-rect.left)+'px';pop.style.top=(y-rect.top-5)+'px';coin.appendChild(pop);
  requestAnimationFrame(()=>pop.classList.add('show'));window.setTimeout(()=>pop.remove(),1600);sound();
  pendingRequestIds.push(crypto.randomUUID());
   persistPendingClicks();
