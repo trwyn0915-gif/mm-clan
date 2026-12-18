@@ -1026,33 +1026,14 @@ const AUTH_STORAGE_KEY='sb-nnvcwtwmmhmaivkmunkv-auth-token';
 async function initializeOnlineGame(){
  render();coin.disabled=true;
  try{
-  // Remember an existing local session before getSession can refresh or clear a stale token.
+  // Let supabase-js own refresh-token rotation. A second manual refresh here can
+  // race its auto-refresh and revoke the newly rotated token for this same session.
   const storedAuthRaw=localStorage.getItem(AUTH_STORAGE_KEY);
   const hadStoredAuth=storedAuthRaw!==null;
   const hadGuestAccount=localStorage.getItem(GUEST_ACCOUNT_MARKER)==='1'||hadStoredAuth;
-  let storedRefreshToken=null;
-  try{
-   const storedAuth=storedAuthRaw?JSON.parse(storedAuthRaw):null;
-   storedRefreshToken=storedAuth?.refresh_token||storedAuth?.currentSession?.refresh_token||null;
-  }catch(parseError){console.warn('Stored auth session could not be parsed',parseError);}
   const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
-  let session=sessionData?.session||null;
-  if(!session&&hadGuestAccount){
-   // Try the exact refresh token already stored for this browser account.
-   // Never create a replacement anonymous user when an earlier account marker exists.
-   const latestRaw=localStorage.getItem(AUTH_STORAGE_KEY);
-   try{
-    const latestAuth=latestRaw?JSON.parse(latestRaw):null;
-    storedRefreshToken=latestAuth?.refresh_token||latestAuth?.currentSession?.refresh_token||storedRefreshToken;
-   }catch(parseError){}
-   if(storedRefreshToken){
-    const recovered=await supabaseClient.auth.refreshSession({refresh_token:storedRefreshToken});
-    if(!recovered.error)session=recovered.data?.session||null;
-    else console.warn('Existing guest session refresh failed',recovered.error);
-   }else if(sessionError)console.warn('No stored refresh token available for existing guest account',sessionError);
-  }else if(sessionError){
-   throw sessionError;
-  }
+  if(sessionError)throw sessionError;
+  const session=sessionData?.session||null;
   if(session){
    localStorage.setItem(GUEST_ACCOUNT_MARKER,'1');
   }else{
