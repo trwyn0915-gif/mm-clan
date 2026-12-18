@@ -160,13 +160,14 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 
 
 /* Deposit page requested typography and ID alignment */
-.mm-own-id-box{position:relative;justify-content:center;text-align:center}
-.mm-own-id-box>div{align-items:center;width:100%}
+.mm-own-id-box{position:relative;justify-content:flex-start;text-align:right;cursor:pointer}
+.mm-own-id-box>div{align-items:flex-start;width:100%;text-align:right}
 .mm-own-id-box strong{font-size:18px}
 #mmCopyPlayerId{position:absolute;left:14px;top:50%;transform:translateY(-50%)}
 .mm-transfer-step label{font-size:17px}
 .mm-transfer-step .mm-transfer-amount-label span:last-child{font-size:16px}
 .mm-transfer-primary{font-size:18px}
+.mm-transfer-history-head h3{font-size:17px}
 .mm-history-empty{font-size:16px}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -203,7 +204,7 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 <section id="mmGiftPage" class="mm-page" aria-labelledby="mmGiftTitle"><div class="mm-coming-panel"><h2 id="mmGiftTitle">فروشگاه</h2><p>بخش کد هدیه در مرحله بعد تکمیل می‌شود.</p></div></section>
 <section id="mmDepositPage" class="mm-page" aria-labelledby="mmDepositTitle">
  <div class="mm-deposit-panel">
-  <div class="mm-own-id-box">
+  <div class="mm-own-id-box" role="button" tabindex="0" aria-label="کپی شناسه بازیکن">
    <div><strong id="mmOwnPlayerId">در حال دریافت…</strong></div>
    <button id="mmCopyPlayerId" type="button" aria-label="کپی شناسه" title="کپی شناسه"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-3M5 8h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z"/></svg></button>
   </div>
@@ -587,12 +588,18 @@ async function loadDepositPage(force=false){
   showTransferButtonMessage('دریافت اطلاعات ناموفق بود؛ دوباره تلاش کن.','error');
  }
 }
-copyPlayerIdButton.addEventListener('click',async()=>{
+const ownPlayerIdBox=document.querySelector('.mm-own-id-box');
+async function copyOwnPlayerId(){
  if(!ownPlayerId)return;
  try{
   if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(ownPlayerId);return;}
   const temp=document.createElement('textarea');temp.value=ownPlayerId;temp.style.position='fixed';temp.style.opacity='0';document.body.append(temp);temp.select();document.execCommand('copy');temp.remove();
  }catch(error){console.warn('Player ID copy was unavailable',error);}
+}
+ownPlayerIdBox.addEventListener('click',copyOwnPlayerId);
+ownPlayerIdBox.addEventListener('keydown',event=>{
+ if(event.target===copyPlayerIdButton)return;
+ if(event.key==='Enter'||event.key===' '){event.preventDefault();copyOwnPlayerId();}
 });
 transferSendButton.addEventListener('click',async()=>{
  if(!onlineReady||transferSending||transferButtonLocked)return;
