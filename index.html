@@ -210,6 +210,7 @@ html[lang="en"] #mmCopyPlayerId svg{transform:none}
 .mm-settings-id-editor>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #mmSettingsSaveId{background:#16a34a;color:#fff}
 #mmSettingsSaveId.mm-id-fee-error{background:#d92d20!important;color:#fff!important}
+#mmSettingsSaveId.mm-id-fee-warning{background:#eab308!important;color:#1f2937!important}
 #mmSettingsSaveId:disabled{opacity:.75}
 .mm-settings-status{display:none!important}
 .mm-community-button{width:100%;min-height:52px;padding:10px 16px;border:0;border-radius:13px;background:#078db8;color:#fff;font:800 14px Tahoma,Arial,sans-serif;display:flex;align-items:center;justify-content:center;gap:11px;box-shadow:0 3px 0 rgba(0,75,105,.18)}
@@ -797,8 +798,10 @@ function updateMmIdFeeButton(message='',forceError=false){
  const button=document.getElementById('mmSettingsSaveId');
  if(!button)return;
  mmIdButtonMessage=message;
- const insufficient=Number(coins||0)<1000000;
- button.classList.toggle('mm-id-fee-error',Boolean(message)||insufficient||forceError);
+ const insufficient=Number(coins||0)<1000000||forceError;
+ const warning=Boolean(message)&&message!=='Processing…'&&message!=='در حال بررسی…';
+ button.classList.toggle('mm-id-fee-error',insufficient);
+ button.classList.toggle('mm-id-fee-warning',warning&&!insufficient);
  button.textContent=message||(mmSettings.language==='en'?'1,000,000 coins':'1,000,000 سکه');
 }
 function updateSettingsPlayerId(value){if(mmSettingsId)mmSettingsId.textContent=value||'—';if(ownPlayerIdEl)ownPlayerIdEl.textContent=value||'—'}
