@@ -130,6 +130,7 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 .mm-transfer-primary:disabled{opacity:.78;cursor:default}
 .mm-transfer-primary.is-success{background:#159447;color:#fff}
 .mm-transfer-primary.is-error{background:#c73535;color:#fff}
+.mm-transfer-primary.is-warning{background:#eab308;color:#263238}
 .mm-recipient-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 0 7px;border-bottom:1px solid #d5e8ef}
 .mm-recipient-summary strong{font-size:13px;direction:ltr}
 .mm-transfer-status{min-height:0;margin:0;padding:0 3px;color:#fff;font-size:13px;line-height:1.8}
@@ -523,11 +524,11 @@ let ownPlayerId=null,depositLoaded=false,transferSending=false,selectedRecipient
 function resetTransferButton(){
  if(transferButtonTimer){clearTimeout(transferButtonTimer);transferButtonTimer=null;}
  transferButtonLocked=false;transferSendButton.disabled=transferSending;
- transferSendButton.classList.remove('is-success','is-error');transferSendButton.textContent='ارسال سکه';
+ transferSendButton.classList.remove('is-success','is-error','is-warning');transferSendButton.textContent='ارسال سکه';
 }
 function showTransferButtonMessage(message,type='error',lockMs=0){
  if(transferButtonTimer){clearTimeout(transferButtonTimer);transferButtonTimer=null;}
- transferSendButton.classList.remove('is-success','is-error');transferSendButton.classList.add(type==='success'?'is-success':'is-error');
+ transferSendButton.classList.remove('is-success','is-error','is-warning');transferSendButton.classList.add(type==='success'?'is-success':type==='warning'?'is-warning':'is-error');
  transferSendButton.textContent=message;transferButtonLocked=lockMs>0;transferSendButton.disabled=transferSending||transferButtonLocked;
  if(lockMs>0)transferButtonTimer=setTimeout(()=>{transferButtonTimer=null;transferButtonLocked=false;transferSendButton.classList.remove('is-success','is-error');transferSendButton.textContent='ارسال سکه';transferSendButton.disabled=transferSending;},lockMs);
 }
@@ -585,6 +586,7 @@ transferSendButton.addEventListener('click',async()=>{
  if(!onlineReady||transferSending||transferButtonLocked)return;
  const target=recipientPlayerIdInput.value.trim().toUpperCase();
  const amount=Number(transferAmountInput.value);
+ if(!target){showTransferButtonMessage('شناسه گیرنده را وارد کن.','warning');return;}
  if(!/^MM_[A-F0-9]{12}$/.test(target)){showTransferButtonMessage('شناسه گیرنده را درست وارد کن.','error');return;}
  if(target===ownPlayerId){showTransferButtonMessage('ارسال به شناسه خودت مجاز نیست.','error');return;}
  if(!Number.isSafeInteger(amount)||amount<=0){showTransferButtonMessage('مقدار سکه را درست وارد کن.','error');return;}
@@ -618,7 +620,7 @@ transferSendButton.addEventListener('click',async()=>{
   transferSending=false;if(!transferButtonLocked)transferSendButton.disabled=false;
  }
 });
-recipientPlayerIdInput.addEventListener('input',()=>{if(!transferSending&&!transferButtonLocked&&transferSendButton.classList.contains('is-error'))resetTransferButton();});
+recipientPlayerIdInput.addEventListener('input',()=>{if(!transferSending&&!transferButtonLocked&&(transferSendButton.classList.contains('is-error')||transferSendButton.classList.contains('is-warning')))resetTransferButton();});
 transferAmountInput.addEventListener('input',()=>{if(!transferSending&&!transferButtonLocked&&transferSendButton.classList.contains('is-error'))resetTransferButton();});
 
 const pageElements={clicker:document.getElementById('mmClickerPage'),upgrade:upgradeOverlay,gift:document.getElementById('mmGiftPage'),deposit:document.getElementById('mmDepositPage'),leaderboard:document.getElementById('mmLeaderboardPage'),settings:document.getElementById('mmSettingsPage')};
