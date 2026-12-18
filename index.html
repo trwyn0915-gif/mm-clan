@@ -109,8 +109,8 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 #mmUpgradeOverlay .mm-upgrade-buy{transform:translateY(-5px);font-size:calc(clamp(10px,2.7vw,12px) + 4px)}
 
 /* Secure coin transfer page */
-#mmDepositPage{overflow-y:auto!important;overscroll-behavior:contain;align-items:stretch;padding:0 0 calc(112px + env(safe-area-inset-bottom))}
-.mm-deposit-panel{width:100%;max-width:620px;min-height:100%;margin:0 auto;padding:54px 16px 28px;display:flex;flex-direction:column;gap:16px;color:#164257}
+#mmDepositPage{overflow:hidden!important;overscroll-behavior:none;touch-action:pan-x;align-items:stretch;padding:0 0 calc(112px + env(safe-area-inset-bottom))}
+.mm-deposit-panel{width:100%;max-width:620px;height:100%;min-height:0;margin:0 auto;padding:54px 16px 20px;display:flex;flex-direction:column;gap:16px;overflow:hidden;color:#164257}
 .mm-deposit-header h2{margin:0;color:#fff;font-size:22px;font-weight:900}
 .mm-own-id-box{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #d5e8ef;border-radius:16px;background:#eafaff;color:#164257}
 .mm-own-id-box>div{display:flex;flex-direction:column;gap:5px;min-width:0}
@@ -137,7 +137,7 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 .mm-transfer-status:empty{display:none}
 .mm-transfer-status.error{color:#fff1f1}
 .mm-transfer-status.success{color:#eaffef}
-.mm-transfer-history{min-height:346px;padding:10px 11px;border:1px solid #d5e8ef;border-radius:14px;background:#eafaff;color:#164257}
+.mm-transfer-history{height:250px;min-height:250px;flex:0 0 250px;padding:10px 11px;border:1px solid #d5e8ef;border-radius:14px;background:#eafaff;color:#164257}
 #mmTransferHistory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 #mmTransferHistory .mm-transfer-entry{min-width:0;padding:7px 6px;border:1px solid #d5e8ef;border-radius:9px;gap:4px}
 #mmTransferHistory .mm-transfer-route{gap:3px;font-size:8px;overflow-wrap:anywhere;word-break:break-word}
