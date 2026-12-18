@@ -1043,9 +1043,18 @@ async function initializeOnlineGame(){
   if(sessionError)throw sessionError;
   let session=sessionData?.session||null;
   if(!session&&hadGuestAccount){
-   // getSession() has already allowed supabase-js to recover/refresh the stored session.
-   // If it still cannot, stop rather than create a replacement wallet.
-   throw new Error('نشست حساب قبلی در دسترس نیست. حساب جدیدی ساخته نشده و اطلاعات مرورگر حفظ شده است.');
+   // A single serialized recovery attempt is safe here: initialization is the
+   // only caller, and no RPCs or replacement sign-in may run before it finishes.
+   // This handles an expired access token when the persisted refresh token is still valid.
+   try{
+    const recovery=await supabaseClient.auth.refreshSession();
+    if(!recovery.error)session=recovery.data?.session||null;
+   }catch(recoveryError){
+    console.warn('One-time stored-session recovery failed',recoveryError);
+   }
+  }
+  if(!session&&hadGuestAccount){
+   throw new Error('نشست حساب قبلی فعلاً بازیابی نشد. حساب جدیدی ساخته نشده و اطلاعات مرورگر حفظ شده است. اتصال را بررسی کن و روی تلاش مجدد بزن.');
   }
   if(session){
    localStorage.setItem(GUEST_ACCOUNT_MARKER,'1');
@@ -1068,7 +1077,30 @@ async function initializeOnlineGame(){
    ?error.message
    :'اتصال به حساب بازی ناموفق بود. حساب جدیدی ساخته نشد؛ چند لحظه بعد صفحه را تازه‌سازی کن.';
   console.warn('MM auth status:',message);
-  if(authStatusEl){authStatusEl.textContent=message;authStatusEl.style.display='block'}
+  if(authStatusEl){
+   authStatusEl.textContent=message;
+   authStatusEl.style.display='block';
+   if(hadGuestAccount){
+    let retryButton=document.getElementById('mmAuthRetry');
+    if(!retryButton){
+     retryButton=document.createElement('button');
+     retryButton.id='mmAuthRetry';
+     retryButton.type='button';
+     retryButton.textContent='تلاش مجدد برای بازیابی حساب';
+     retryButton.style.cssText='display:block;margin:10px auto 0;padding:10px 16px;border:0;border-radius:12px;background:#159B15;color:#fff;font:700 14px Tahoma;cursor:pointer';
+     authStatusEl.insertAdjacentElement('afterend',retryButton);
+     retryButton.addEventListener('click',()=>{
+      if(retryButton.disabled)return;
+      retryButton.disabled=true;
+      retryButton.textContent='در حال بازیابی…';
+      initializeOnlineGame().finally(()=>{
+       if(!onlineReady){retryButton.disabled=false;retryButton.textContent='تلاش مجدد برای بازیابی حساب'}
+      });
+     });
+    }
+    retryButton.hidden=false;
+   }
+  }
   render();coin.disabled=true;
  }
 }
