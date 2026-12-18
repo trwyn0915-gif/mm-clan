@@ -1118,14 +1118,14 @@ async function runOnlineGameInitialization(){
        return;
       }
       // Keep the lock through the cooldown; initialization must have finished first.
-      retryButton.textContent='کمی صبر کن…';
+      retryButton.textContent='محدودیت موقت سرور؛ ۶۵ ثانیه صبر کن…';
       window.setTimeout(()=>{
        if(!onlineReady&&retryButton.isConnected&&retryButton.dataset.retrying==='1'){
         retryButton.dataset.retrying='0';
         retryButton.disabled=false;
         retryButton.textContent='تلاش مجدد برای بازیابی حساب';
        }
-      },3000);
+      },65000);
      };
      // Use the native click event for both mouse and touch. A pointerup
      // handler that prevents the default action can interfere with mobile
