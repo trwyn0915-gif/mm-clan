@@ -668,7 +668,7 @@ let mmAuthReloadScheduled=false;
 supabaseClient.auth.onAuthStateChange((event,session)=>{
  if(!onlineReady)return;
  const nextUserId=session?.user?.id||null;
- if(event==='SIGNED_OUT'||(nextUserId&&onlineUserId&&nextUserId!==onlineUserId)){
+ if((event==='SIGNED_OUT'&&!mmFreshStartInProgress)||(nextUserId&&onlineUserId&&nextUserId!==onlineUserId)){
   if(mmAuthReloadScheduled)return;
   mmAuthReloadScheduled=true;
   window.setTimeout(()=>window.location.reload(),0);
