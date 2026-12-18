@@ -558,8 +558,8 @@ function renderTransferHistory(rows){
   const date=document.createElement('time');date.className='mm-transfer-date';date.dateTime=item.created_at||'';date.textContent=item.created_at?dateFormat.format(new Date(item.created_at)):'';
   const route=document.createElement('div');route.className='mm-transfer-route';
   const sender=document.createElement('span');sender.textContent=String(item.sender_player_id||'');
-  const arrow=document.createElementNS('http://www.w3.org/2000/svg','svg');arrow.setAttribute('viewBox','0 0 26 16');arrow.setAttribute('aria-hidden','true');
-  const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','M23 3H10C6.7 3 4 5.7 4 9v4m0 0-4-4m4 4 4-4');arrow.append(path);
+  const arrow=document.createElementNS('http://www.w3.org/2000/svg','svg');arrow.setAttribute('viewBox','0 0 26 18');arrow.setAttribute('aria-hidden','true');
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','M2 1H14C20 1 24 5 24 10V15H2M2 15L8 9M2 15L8 18');arrow.append(path);
   const recipient=document.createElement('span');recipient.textContent=String(item.recipient_player_id||'');
   route.append(sender,arrow,recipient);
   const meta=document.createElement('div');meta.style.display='flex';meta.style.alignItems='center';meta.style.justifyContent='space-between';meta.style.gap='8px';
