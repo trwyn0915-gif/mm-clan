@@ -1031,7 +1031,7 @@ coin.addEventListener('pointerdown',e=>{
 for(const eventName of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(eventName,e=>activeCoinPointers.delete(e.pointerId));
 const GUEST_ACCOUNT_MARKER='mm_guest_account_created_v1';
 const AUTH_STORAGE_KEY='sb-nnvcwtwmmhmaivkmunkv-auth-token';
-async function initializeOnlineGame(){
+async function initializeOnlineGame(options={}){
  render();coin.disabled=true;
  let hadGuestAccount=false;
  try{
@@ -1043,16 +1043,12 @@ async function initializeOnlineGame(){
   const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
   if(sessionError)throw sessionError;
   let session=sessionData?.session||null;
-  if(!session&&hadGuestAccount){
-   // A single serialized recovery attempt is safe here: initialization is the
-   // only caller, and no RPCs or replacement sign-in may run before it finishes.
-   // This handles an expired access token when the persisted refresh token is still valid.
-   try{
-    const recovery=await supabaseClient.auth.refreshSession();
-    if(!recovery.error)session=recovery.data?.session||null;
-   }catch(recoveryError){
-    console.warn('One-time stored-session recovery failed',recoveryError);
-   }
+  if(hadGuestAccount&&(!session||options.forceRefresh===true)){
+   // Explicit retry forces a fresh token rotation even if getSession returned
+   // a stale session object. Do not proceed to game RPCs with that stale token.
+   const recovery=await supabaseClient.auth.refreshSession();
+   if(recovery.error)throw recovery.error;
+   session=recovery.data?.session||null;
   }
   if(!session&&hadGuestAccount){
    throw new Error('نشست حساب قبلی فعلاً بازیابی نشد. حساب جدیدی ساخته نشده و اطلاعات مرورگر حفظ شده است. اتصال را بررسی کن و روی تلاش مجدد بزن.');
@@ -1094,7 +1090,7 @@ async function initializeOnlineGame(){
       if(retryButton.disabled)return;
       retryButton.disabled=true;
       retryButton.textContent='در حال بازیابی…';
-      initializeOnlineGame().finally(()=>{
+      initializeOnlineGame({forceRefresh:true}).finally(()=>{
        if(!onlineReady){retryButton.disabled=false;retryButton.textContent='تلاش مجدد برای بازیابی حساب'}
       });
      });
