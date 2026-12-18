@@ -855,9 +855,14 @@ document.getElementById('mmSettingsSaveId')?.addEventListener('click',async()=>{
  try{
   const {data,error}=await supabaseClient.rpc('mm_change_my_player_id',{p_new_player_id:nextId});
   if(error)throw error;
-  if(data?.code==='duplicate_player_id'||data?.success===false){mmSettingsIdStatus.textContent=mmSettings.language==='en'?'This ID has already been selected.':'این شناسه قبلاً انتخاب شده است';return}
+  if(data?.code==='duplicate_player_id'){mmSettingsIdStatus.textContent=mmSettings.language==='en'?'This ID has already been selected.':'این شناسه قبلاً انتخاب شده است';return}
+  if(data?.code==='insufficient_coins'){mmSettingsIdStatus.textContent=mmSettings.language==='en'?'You need 1,000,000 coins to change your player ID.':'برای تغییر شناسه باید ۱٬۰۰۰٬۰۰۰ سکه داشته باشی.';return}
   if(!data?.success||typeof data.player_id!=='string')throw new Error('player_id_update_failed');
-  ownPlayerId=data.player_id;updateSettingsPlayerId(ownPlayerId);mmSettingsIdEditor.hidden=true;mmSettingsIdStatus.textContent=mmSettings.language==='en'?'Player ID updated.':'شناسه با موفقیت تغییر کرد.';recipientPlayerIdInput.value='';
+  ownPlayerId=data.player_id;updateSettingsPlayerId(ownPlayerId);
+  if(Number.isSafeInteger(Number(data.balance))){serverBalance=Number(data.balance);coins=serverBalance+(pendingRequestIds.length+inFlightRequestIds.length)*clickReward;render();renderUpgradeShop()}
+  mmSettingsIdEditor.hidden=true;
+  mmSettingsIdStatus.textContent=data.charged===false?(mmSettings.language==='en'?'This is already your current ID. No coins were charged.':'این شناسه، شناسه فعلی توست؛ سکه‌ای کم نشد.'):(mmSettings.language==='en'?'Player ID updated. 1,000,000 coins charged.':'شناسه تغییر کرد؛ ۱٬۰۰۰٬۰۰۰ سکه کسر شد.');
+  recipientPlayerIdInput.value='';
  }catch(e){console.error('Player ID update failed',e);mmSettingsIdStatus.textContent=mmSettings.language==='en'?'Could not update the player ID. Try again.':'تغییر شناسه انجام نشد؛ دوباره تلاش کن.'}
  finally{saveButton.disabled=false;saveButton.textContent=mmSettings.language==='en'?'Save':'ذخیره'}
 });
