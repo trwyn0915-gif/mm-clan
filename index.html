@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="var(--mm-theme-color, #00B7E0)"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><title>کلیکر MM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;min-height:0;overflow:hidden;overscroll-behavior:none;background:var(--mm-theme-color, #00B7E0);color:#fff;font-family:Tahoma,Arial,sans-serif}
 body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-behavior:none;touch-action:pan-x pan-y}.game{position:absolute;inset:0;width:100%;height:100%;min-height:0;max-height:none;overflow:hidden;padding:24px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;padding-top:54px}
@@ -240,6 +243,8 @@ body:has(#mmSettingsPage.page-active) .stage-track{display:none!important}
  #mmSettingsPage .mm-setting-range{gap:5px}
 }
 
+/* MM_GLOBAL_VAZIRMATN_FONT_V1: use the MM services panel font throughout the clicker UI. */
+*,*::before,*::after{font-family:"Vazirmatn",Tahoma,Arial,sans-serif!important}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
