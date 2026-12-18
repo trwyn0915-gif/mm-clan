@@ -110,7 +110,7 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 
 /* Secure coin transfer page */
 #mmDepositPage{overflow-y:auto!important;overscroll-behavior:contain;align-items:stretch;padding:0 0 calc(112px + env(safe-area-inset-bottom))}
-.mm-deposit-panel{width:100%;max-width:620px;min-height:100%;margin:0 auto;padding:24px 16px 28px;display:flex;flex-direction:column;gap:16px;color:#164257}
+.mm-deposit-panel{width:100%;max-width:620px;min-height:100%;margin:0 auto;padding:54px 16px 28px;display:flex;flex-direction:column;gap:16px;color:#164257}
 .mm-deposit-header h2{margin:0;color:#fff;font-size:22px;font-weight:900}
 .mm-own-id-box{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid rgba(255,255,255,.55);border-radius:16px;background:#eafaff;color:#164257}
 .mm-own-id-box>div{display:flex;flex-direction:column;gap:5px;min-width:0}
@@ -131,18 +131,18 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 .mm-transfer-status:empty{display:none}
 .mm-transfer-status.error{color:#fff1f1}
 .mm-transfer-status.success{color:#eaffef}
-.mm-transfer-history{padding:15px 13px;border:1px solid rgba(255,255,255,.5);border-radius:17px;background:#eafaff;color:#164257}
-.mm-transfer-history-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
-.mm-transfer-history-head h3{margin:0;font-size:15px}
-.mm-transfer-history-head span{font-size:10px;color:#64818e}
-.mm-transfer-entry{padding:11px 2px;border-top:1px solid #d5e8ef;display:flex;flex-direction:column;gap:8px}
-.mm-transfer-date{font-size:10px;color:#6b8793}
-.mm-transfer-route{display:flex;align-items:center;gap:7px;direction:ltr;justify-content:flex-start;flex-wrap:wrap;font-size:11px;font-weight:800;color:#28566b}
-.mm-transfer-route svg{width:25px;height:15px;flex:0 0 25px;stroke:#078db8;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.mm-transfer-amount{font-size:12px;font-weight:900;color:#087fa5}
-.mm-transfer-direction{margin-inline-start:auto;padding:3px 7px;border-radius:7px;background:#d6f1f8;color:#28748d;font-size:10px}
+.mm-transfer-history{padding:10px 11px;border:1px solid rgba(255,255,255,.5);border-radius:14px;background:#eafaff;color:#164257}
+.mm-transfer-history-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.mm-transfer-history-head h3{margin:0;font-size:13px}
+.mm-transfer-history-head span{font-size:9px;color:#64818e}
+.mm-transfer-entry{padding:6px 2px;border-top:1px solid #d5e8ef;display:flex;flex-direction:column;gap:4px}
+.mm-transfer-date{font-size:9px;color:#6b8793}
+.mm-transfer-route{display:flex;align-items:center;gap:5px;direction:ltr;justify-content:flex-start;flex-wrap:wrap;font-size:9px;font-weight:800;color:#28566b}
+.mm-transfer-route svg{width:19px;height:12px;flex:0 0 19px;stroke:#078db8;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.mm-transfer-amount{font-size:10px;font-weight:900;color:#087fa5}
+.mm-transfer-direction{margin-inline-start:auto;padding:2px 6px;border-radius:6px;background:#d6f1f8;color:#28748d;font-size:9px}
 .mm-history-empty{margin:0;padding:12px 0;color:#6b8793;text-align:center;font-size:12px}
-@media(min-width:620px){.mm-deposit-panel{padding-top:30px}}
+@media(min-width:620px){.mm-deposit-panel{padding-top:60px}}
 
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -192,7 +192,7 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
   </section>
   <p id="mmTransferStatus" class="mm-transfer-status" role="status" aria-live="polite"></p>
   <section class="mm-transfer-history">
-   <div class="mm-transfer-history-head"><h3>تاریخچه تراکنش‌ها</h3><span>۲۰ مورد آخر</span></div>
+   <div class="mm-transfer-history-head"><h3>تاریخچه تراکنش‌ها</h3><span>۵ مورد آخر</span></div>
    <div id="mmTransferHistory"><p class="mm-history-empty">هنوز تراکنشی ثبت نشده است.</p></div>
   </section>
  </div>
@@ -519,7 +519,7 @@ function renderTransferHistory(rows){
   const empty=document.createElement('p');empty.className='mm-history-empty';empty.textContent='هنوز تراکنشی ثبت نشده است.';transferHistory.append(empty);return;
  }
  const dateFormat=new Intl.DateTimeFormat('fa-IR',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
- for(const item of rows.slice(0,20)){
+ for(const item of rows.slice(0,5)){
   const entry=document.createElement('article');entry.className='mm-transfer-entry';
   const date=document.createElement('time');date.className='mm-transfer-date';date.dateTime=item.created_at||'';date.textContent=item.created_at?dateFormat.format(new Date(item.created_at)):'';
   const route=document.createElement('div');route.className='mm-transfer-route';
