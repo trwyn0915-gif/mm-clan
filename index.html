@@ -602,7 +602,7 @@ transferSendButton.addEventListener('click',async()=>{
   if(!data?.success)throw new Error('transfer_failed');
   pendingTransferRequestId=null;
   transferAmountInput.value='';
-  showTransferButtonMessage('سکه واریز شد','success',4000);
+  showTransferButtonMessage('سکه واریز شد','success',2500);
   const refreshResults=await Promise.allSettled([refreshTransferHistory(),refreshUpgradeState()]);
   for(const result of refreshResults)if(result.status==='rejected')console.warn('Transfer completed, but a display refresh was deferred',result.reason);
  }catch(error){
