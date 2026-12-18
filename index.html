@@ -392,7 +392,8 @@ async function buyUpgrade(key,button){
  }catch(error){
   console.error('MM atomic upgrade purchase failed',error);
   const capturedIds=new Set(requestIds);
-  for(const id of capturedIds)if(!pendingRequestIds.includes(id)&&!inFlightRequestIds.includes(id))pendingRequestIds.push(id);
+  inFlightRequestIds=inFlightRequestIds.filter(id=>!capturedIds.has(id));
+  for(const id of capturedIds)if(!pendingRequestIds.includes(id))pendingRequestIds.push(id);
   persistPendingClicks();
   optimisticUpgradeSpend=0;
   try{await refreshUpgradeState()}catch(refreshError){console.error('Could not refresh upgrade state',refreshError)}
