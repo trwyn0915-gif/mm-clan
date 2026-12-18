@@ -1313,10 +1313,24 @@ async function runOnlineGameInitialization(){
      retryButton.addEventListener('click',()=>startMmGoogleAccountFlow(retryButton),{passive:true});
     }
     retryButton.hidden=false;
-    const freshButton=document.getElementById('mmStartFresh');
-    if(freshButton)freshButton.hidden=true;
+    let freshButton=document.getElementById('mmStartFresh');
+    if(!freshButton){
+     freshButton=document.createElement('button');
+     freshButton.id='mmStartFresh';
+     freshButton.type='button';
+     freshButton.textContent='شروع با حساب مهمان جدید';
+     freshButton.style.cssText='position:fixed;left:50%;bottom:calc(42px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9800;display:block;min-width:240px;padding:13px 18px;border:2px solid rgba(255,255,255,.85);border-radius:14px;background:#303846;color:#fff;font:700 14px Tahoma;cursor:pointer;pointer-events:auto;touch-action:manipulation;box-shadow:0 4px 16px rgba(0,0,0,.28)';
+     document.body.appendChild(freshButton);
+     freshButton.addEventListener('click',()=>startFreshGuestAccount(),{passive:true});
+    }
+    freshButton.hidden=false;
+    freshButton.disabled=false;
+    freshButton.textContent='شروع با حساب مهمان جدید';
+    freshButton.style.pointerEvents='auto';
+    freshButton.style.touchAction='manipulation';
     retryButton.disabled=false;
     retryButton.textContent='ورود و بازیابی با حساب گوگل';
+    retryButton.style.bottom='calc(112px + env(safe-area-inset-bottom))';
     retryButton.style.pointerEvents='auto';
     retryButton.style.touchAction='manipulation';
    }
