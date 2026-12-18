@@ -23,6 +23,56 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Validate HTML and JavaScript
+        run: |
+          python3 - <<'PY'
+          import json
+          from collections import Counter
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class AuditParser(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.ids = []
+                  self.scripts = []
+                  self.current = None
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if "id" in attrs:
+                      self.ids.append(attrs["id"])
+                  if tag.lower() == "script":
+                      self.current = [attrs.get("type", "").lower(), []]
+              def handle_data(self, data):
+                  if self.current is not None:
+                      self.current[1].append(data)
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script" and self.current is not None:
+                      self.scripts.append((self.current[0], "".join(self.current[1])))
+                      self.current = None
+
+          source = Path("index.html").read_text(encoding="utf-8")
+          parser = AuditParser()
+          parser.feed(source)
+          duplicates = [key for key, count in Counter(parser.ids).items() if count > 1]
+          if duplicates:
+              raise SystemExit("Duplicate HTML IDs: " + ", ".join(duplicates))
+          js_count = 0
+          for index, (kind, body) in enumerate(parser.scripts):
+              if kind == "importmap":
+                  json.loads(body)
+              elif body.strip():
+                  suffix = ".mjs" if kind == "module" else ".js"
+                  Path(f"/tmp/mm-inline-{index}{suffix}").write_text(body, encoding="utf-8")
+                  js_count += 1
+          if js_count == 0:
+              raise SystemExit("No inline JavaScript found to validate")
+          print(f"HTML audit passed: {len(parser.ids)} IDs, {js_count} JavaScript blocks, no duplicate IDs.")
+          PY
+          for file in /tmp/mm-inline-*; do
+            [ -f "$file" ] || continue
+            node --check "$file"
+          done
       - name: Add original 3D GLB asset to repository
         env:
           GH_TOKEN: ${{ github.token }}
