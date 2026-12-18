@@ -1171,6 +1171,50 @@ for(const eventName of ['pointerup','pointercancel','lostpointercapture'])window
 const GUEST_ACCOUNT_MARKER='mm_guest_account_created_v1';
 const AUTH_STORAGE_KEY='sb-nnvcwtwmmhmaivkmunkv-auth-token';
 let onlineInitializationPromise=null;
+const PREVIOUS_AUTH_BACKUP_PREFIX='mm_previous_auth_session_backup_v1_';
+let mmFreshStartInProgress=false;
+async function startFreshGuestAccount(){
+ if(mmFreshStartInProgress||onlineReady||onlineInitializationPromise)return;
+ const confirmed=window.confirm('با شروع تازه، یک حساب مهمان جدید ساخته می‌شود. اطلاعات حساب قبلی از دیتابیس حذف نمی‌شود و صف کلیک‌های ذخیره‌شده آن هم نگه داشته می‌شود؛ اما این مرورگر وارد حساب جدید خواهد شد. ادامه می‌دهی؟');
+ if(!confirmed)return;
+ mmFreshStartInProgress=true;
+ const status=authStatusEl;
+ const previousRaw=localStorage.getItem(AUTH_STORAGE_KEY);
+ const previousMarker=localStorage.getItem(GUEST_ACCOUNT_MARKER);
+ let backupKey=null;
+ try{
+  if(previousRaw){
+   let previousSession=null;
+   try{previousSession=JSON.parse(previousRaw)}catch(parseError){}
+   const previousUserId=previousSession?.user?.id;
+   backupKey=PREVIOUS_AUTH_BACKUP_PREFIX+(typeof previousUserId==='string'?previousUserId:'unknown');
+   // Keep the original browser session separately; never overwrite an earlier backup.
+   if(!localStorage.getItem(backupKey))localStorage.setItem(backupKey,previousRaw);
+  }
+  const {error:signOutError}=await supabaseClient.auth.signOut({scope:'local'});
+  if(signOutError)throw signOutError;
+  localStorage.removeItem(GUEST_ACCOUNT_MARKER);
+  onlineReady=false;
+  await initializeOnlineGame();
+  if(!onlineReady)throw new Error('ساخت حساب تازه کامل نشد؛ نشست قبلی بازگردانده شد.');
+ }catch(freshStartError){
+  console.error('MM fresh guest start failed',freshStartError);
+  try{
+   await supabaseClient.auth.signOut({scope:'local'});
+   if(previousRaw!==null)localStorage.setItem(AUTH_STORAGE_KEY,previousRaw);
+   else localStorage.removeItem(AUTH_STORAGE_KEY);
+   if(previousMarker!==null)localStorage.setItem(GUEST_ACCOUNT_MARKER,previousMarker);
+   else localStorage.removeItem(GUEST_ACCOUNT_MARKER);
+  }catch(restoreError){console.error('Could not restore previous local auth state',restoreError)}
+  if(status){
+   status.textContent='شروع تازه انجام نشد؛ اطلاعات نشست قبلی حفظ شده است. صفحه را تازه‌سازی کن و دوباره تلاش کن.';
+   status.style.display='block';
+  }
+  window.setTimeout(()=>window.location.reload(),1200);
+ }finally{
+  mmFreshStartInProgress=false;
+ }
+}
 async function runOnlineGameInitialization(){
  render();coin.disabled=true;
  let hadGuestAccount=false;
@@ -1255,6 +1299,17 @@ async function runOnlineGameInitialization(){
      retryButton.addEventListener('click',startAuthRetry,{passive:true});
     }
     retryButton.hidden=false;
+    let freshButton=document.getElementById('mmStartFresh');
+    if(!freshButton){
+     freshButton=document.createElement('button');
+     freshButton.id='mmStartFresh';
+     freshButton.type='button';
+     freshButton.textContent='شروع تازه با حساب جدید';
+     freshButton.style.cssText='position:fixed;left:50%;bottom:calc(58px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9800;display:block;min-width:220px;padding:12px 18px;border:1px solid rgba(255,255,255,.75);border-radius:14px;background:#34495e;color:#fff;font:700 14px Tahoma;cursor:pointer;pointer-events:auto;touch-action:manipulation;box-shadow:0 4px 16px rgba(0,0,0,.22)';
+     freshButton.addEventListener('click',startFreshGuestAccount);
+     document.body.appendChild(freshButton);
+    }
+    freshButton.hidden=false;
     // The initialization catch also runs during a Retry. Do not unlock the
     // button here; startAuthRetry owns its busy state and cooldown.
     if(retryButton.dataset.retrying!=='1'){
