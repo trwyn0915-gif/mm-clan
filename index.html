@@ -107,6 +107,43 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 /* Fine positioning and price readability for all upgrade cards */
 #mmUpgradeOverlay .mm-upgrade-levelbar{transform:translateY(-5.5px)!important}
 #mmUpgradeOverlay .mm-upgrade-buy{transform:translateY(-5px);font-size:calc(clamp(10px,2.7vw,12px) + 4px)}
+
+/* Secure coin transfer page */
+#mmDepositPage{overflow-y:auto!important;overscroll-behavior:contain;align-items:stretch;padding:0 0 calc(112px + env(safe-area-inset-bottom))}
+.mm-deposit-panel{width:100%;max-width:620px;min-height:100%;margin:0 auto;padding:24px 16px 28px;display:flex;flex-direction:column;gap:16px;color:#164257}
+.mm-deposit-header h2{margin:0;color:#fff;font-size:22px;font-weight:900}
+.mm-own-id-box{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid rgba(255,255,255,.55);border-radius:16px;background:#eafaff;color:#164257}
+.mm-own-id-box>div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.mm-own-id-box strong{font-size:14px;letter-spacing:.35px;overflow-wrap:anywhere}
+.mm-deposit-muted{font-size:11px;color:#64818e}
+#mmCopyPlayerId{flex:0 0 38px;width:38px;height:38px;display:grid;place-items:center;border:0;border-radius:11px;background:#d2f0f9;color:#087fa5}
+#mmCopyPlayerId svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mm-transfer-step{padding:16px;border:1px solid rgba(255,255,255,.5);border-radius:17px;background:#eafaff;display:flex;flex-direction:column;gap:10px;color:#164257}
+.mm-transfer-step[hidden]{display:none}
+.mm-transfer-step label{font-size:13px;font-weight:800}
+.mm-transfer-step input{width:100%;height:46px;padding:0 12px;border:1px solid #c5e1eb;border-radius:11px;background:#fff;color:#164257;font:700 14px Tahoma,Arial,sans-serif;outline:none;user-select:text}
+.mm-transfer-step input:focus{border-color:#078db8;box-shadow:0 0 0 3px rgba(7,141,184,.12)}
+.mm-transfer-primary{height:45px;border:0;border-radius:11px;background:#078db8;color:#fff;font:800 14px Tahoma,Arial,sans-serif}
+.mm-transfer-primary:disabled{opacity:.55}
+.mm-recipient-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 0 7px;border-bottom:1px solid #d5e8ef}
+.mm-recipient-summary strong{font-size:13px;direction:ltr}
+.mm-transfer-status{min-height:0;margin:0;padding:0 3px;color:#fff;font-size:13px;line-height:1.8}
+.mm-transfer-status:empty{display:none}
+.mm-transfer-status.error{color:#fff1f1}
+.mm-transfer-status.success{color:#eaffef}
+.mm-transfer-history{padding:15px 13px;border:1px solid rgba(255,255,255,.5);border-radius:17px;background:#eafaff;color:#164257}
+.mm-transfer-history-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.mm-transfer-history-head h3{margin:0;font-size:15px}
+.mm-transfer-history-head span{font-size:10px;color:#64818e}
+.mm-transfer-entry{padding:11px 2px;border-top:1px solid #d5e8ef;display:flex;flex-direction:column;gap:8px}
+.mm-transfer-date{font-size:10px;color:#6b8793}
+.mm-transfer-route{display:flex;align-items:center;gap:7px;direction:ltr;justify-content:flex-start;flex-wrap:wrap;font-size:11px;font-weight:800;color:#28566b}
+.mm-transfer-route svg{width:25px;height:15px;flex:0 0 25px;stroke:#078db8;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.mm-transfer-amount{font-size:12px;font-weight:900;color:#087fa5}
+.mm-transfer-direction{margin-inline-start:auto;padding:3px 7px;border-radius:7px;background:#d6f1f8;color:#28748d;font-size:10px}
+.mm-history-empty{margin:0;padding:12px 0;color:#6b8793;text-align:center;font-size:12px}
+@media(min-width:620px){.mm-deposit-panel{padding-top:30px}}
+
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -140,7 +177,31 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
  </section>
 </section>
 <section id="mmGiftPage" class="mm-page" aria-labelledby="mmGiftTitle"><div class="mm-coming-panel"><h2 id="mmGiftTitle">فروشگاه</h2><p>بخش کد هدیه در مرحله بعد تکمیل می‌شود.</p></div></section>
-<section id="mmDepositPage" class="mm-page" aria-labelledby="mmDepositTitle"><div class="mm-coming-panel"><h2 id="mmDepositTitle">واریز سکه</h2><p>بخش واریز سکه در مرحله بعد تکمیل می‌شود.</p></div></section>
+<section id="mmDepositPage" class="mm-page" aria-labelledby="mmDepositTitle">
+ <div class="mm-deposit-panel">
+  <header class="mm-deposit-header"><h2 id="mmDepositTitle">واریز سکه</h2></header>
+  <div class="mm-own-id-box">
+   <div><span class="mm-deposit-muted">شناسه شما</span><strong id="mmOwnPlayerId">در حال دریافت…</strong></div>
+   <button id="mmCopyPlayerId" type="button" aria-label="کپی شناسه" title="کپی شناسه"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-3M5 8h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z"/></svg></button>
+  </div>
+  <section id="mmTransferStepOne" class="mm-transfer-step">
+   <label for="mmRecipientPlayerId">شناسه بازیکن گیرنده</label>
+   <input id="mmRecipientPlayerId" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="15" placeholder="MM_XXXXXXXXXXXX">
+   <button id="mmTransferContinue" class="mm-transfer-primary" type="button">ادامه</button>
+  </section>
+  <section id="mmTransferStepTwo" class="mm-transfer-step" hidden>
+   <div class="mm-recipient-summary"><span class="mm-deposit-muted">گیرنده</span><strong id="mmSelectedRecipient"></strong></div>
+   <label for="mmTransferAmount">مقدار سکه</label>
+   <input id="mmTransferAmount" type="number" inputmode="numeric" min="1" step="1" placeholder="مقدار سکه را وارد کن">
+   <button id="mmTransferSend" class="mm-transfer-primary" type="button">ارسال سکه</button>
+  </section>
+  <p id="mmTransferStatus" class="mm-transfer-status" role="status" aria-live="polite"></p>
+  <section class="mm-transfer-history">
+   <div class="mm-transfer-history-head"><h3>تاریخچه تراکنش‌ها</h3><span>۲۰ مورد آخر</span></div>
+   <div id="mmTransferHistory"><p class="mm-history-empty">هنوز تراکنشی ثبت نشده است.</p></div>
+  </section>
+ </div>
+</section>
 <section id="mmLeaderboardPage" class="mm-page" aria-labelledby="mmLeaderboardTitle"><div class="mm-coming-panel"><h2 id="mmLeaderboardTitle">جامع</h2><p>بخش جامع در مرحله بعد تکمیل می‌شود.</p></div></section>
 <section id="mmSettingsPage" class="mm-page" aria-label="تنظیمات"></section>
 <nav class="mm-bottom-nav" aria-label="منوی اصلی کلیکر">
@@ -443,11 +504,121 @@ function playStageSound(){
  }catch(e){console.warn('Stage sound unavailable',e)}
 }
 
+
+const depositPage=document.getElementById('mmDepositPage');
+const ownPlayerIdEl=document.getElementById('mmOwnPlayerId');
+const copyPlayerIdButton=document.getElementById('mmCopyPlayerId');
+const recipientPlayerIdInput=document.getElementById('mmRecipientPlayerId');
+const transferStepOne=document.getElementById('mmTransferStepOne');
+const transferStepTwo=document.getElementById('mmTransferStepTwo');
+const transferContinueButton=document.getElementById('mmTransferContinue');
+const selectedRecipientEl=document.getElementById('mmSelectedRecipient');
+const transferAmountInput=document.getElementById('mmTransferAmount');
+const transferSendButton=document.getElementById('mmTransferSend');
+const transferStatus=document.getElementById('mmTransferStatus');
+const transferHistory=document.getElementById('mmTransferHistory');
+let ownPlayerId=null,depositLoaded=false,transferSending=false,selectedRecipientId='';
+function setTransferStatus(message,type=''){
+ transferStatus.textContent=message;
+ transferStatus.className='mm-transfer-status'+(type?' '+type:'');
+}
+function renderTransferHistory(rows){
+ transferHistory.replaceChildren();
+ if(!Array.isArray(rows)||rows.length===0){
+  const empty=document.createElement('p');empty.className='mm-history-empty';empty.textContent='هنوز تراکنشی ثبت نشده است.';transferHistory.append(empty);return;
+ }
+ const dateFormat=new Intl.DateTimeFormat('fa-IR',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+ for(const item of rows.slice(0,20)){
+  const entry=document.createElement('article');entry.className='mm-transfer-entry';
+  const date=document.createElement('time');date.className='mm-transfer-date';date.dateTime=item.created_at||'';date.textContent=item.created_at?dateFormat.format(new Date(item.created_at)):'';
+  const route=document.createElement('div');route.className='mm-transfer-route';
+  const sender=document.createElement('span');sender.textContent=String(item.sender_player_id||'');
+  const arrow=document.createElementNS('http://www.w3.org/2000/svg','svg');arrow.setAttribute('viewBox','0 0 26 16');arrow.setAttribute('aria-hidden','true');
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','M2 8h20m-6-5 6 5-6 5');arrow.append(path);
+  const recipient=document.createElement('span');recipient.textContent=String(item.recipient_player_id||'');
+  route.append(sender,arrow,recipient);
+  const meta=document.createElement('div');meta.style.display='flex';meta.style.alignItems='center';meta.style.justifyContent='space-between';meta.style.gap='8px';
+  const amount=document.createElement('strong');amount.className='mm-transfer-amount';amount.textContent=new Intl.NumberFormat('fa-IR').format(Number(item.amount)||0)+' سکه';
+  const direction=document.createElement('span');direction.className='mm-transfer-direction';direction.textContent=item.direction==='sent'?'ارسال‌شده':'دریافت‌شده';
+  meta.append(amount,direction);entry.append(date,route,meta);transferHistory.append(entry);
+ }
+}
+async function refreshTransferHistory(){
+ const {data,error}=await supabaseClient.rpc('mm_get_my_transfer_history');
+ if(error)throw error;
+ renderTransferHistory(data);
+}
+async function loadDepositPage(force=false){
+ if(!onlineReady)return;
+ if(depositLoaded&&!force)return;
+ ownPlayerIdEl.textContent='در حال دریافت…';
+ try{
+  const {data,error}=await supabaseClient.rpc('mm_get_my_player_id');
+  if(error)throw error;
+  if(typeof data!=='string'||!/^MM_[A-F0-9]{12}$/.test(data))throw new Error('شناسه بازیکن معتبر دریافت نشد.');
+  ownPlayerId=data;ownPlayerIdEl.textContent=data;
+  await refreshTransferHistory();
+  depositLoaded=true;
+ }catch(error){
+  console.error('Could not load player transfer data',error);
+  ownPlayerIdEl.textContent='خطا در دریافت شناسه';
+  setTransferStatus('دریافت اطلاعات واریز ناموفق بود. اتصال را بررسی و دوباره وارد این بخش شو.','error');
+ }
+}
+copyPlayerIdButton.addEventListener('click',async()=>{
+ if(!ownPlayerId)return;
+ try{
+  if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(ownPlayerId);return;}
+  const temp=document.createElement('textarea');temp.value=ownPlayerId;temp.style.position='fixed';temp.style.opacity='0';document.body.append(temp);temp.select();document.execCommand('copy');temp.remove();
+ }catch(error){console.warn('Player ID copy was unavailable',error);}
+});
+transferContinueButton.addEventListener('click',()=>{
+ const target=recipientPlayerIdInput.value.trim().toUpperCase();
+ if(!/^MM_[A-F0-9]{12}$/.test(target)){setTransferStatus('شناسه گیرنده را با قالب درست وارد کن.','error');return;}
+ if(target===ownPlayerId){setTransferStatus('نمی‌توانی به شناسه خودت سکه ارسال کنی.','error');return;}
+ selectedRecipientId=target;selectedRecipientEl.textContent=target;
+ transferStepOne.hidden=true;transferStepTwo.hidden=false;setTransferStatus('');
+ transferAmountInput.focus();
+});
+transferSendButton.addEventListener('click',async()=>{
+ if(!onlineReady||transferSending)return;
+ const amount=Number(transferAmountInput.value);
+ if(!Number.isSafeInteger(amount)||amount<=0){setTransferStatus('مقدار سکه باید یک عدد صحیح بزرگ‌تر از صفر باشد.','error');return;}
+ if(!selectedRecipientId){setTransferStatus('شناسه گیرنده مشخص نیست.','error');return;}
+ transferSending=true;transferSendButton.disabled=true;transferSendButton.textContent='در حال ارسال…';setTransferStatus('');
+ try{
+  const {data,error}=await supabaseClient.rpc('mm_transfer_coins',{
+   p_recipient_player_id:selectedRecipientId,
+   p_amount:amount,
+   p_request_id:crypto.randomUUID()
+  });
+  if(error)throw error;
+  if(!data?.success)throw new Error('transfer_failed');
+  transferAmountInput.value='';
+  setTransferStatus('انتقال '+new Intl.NumberFormat('fa-IR').format(Number(data.amount)||amount)+' سکه با موفقیت انجام شد.','success');
+  await Promise.all([refreshTransferHistory(),refreshUpgradeState()]);
+ }catch(error){
+  console.error('Coin transfer failed',error);
+  const reason=String(error?.message||error?.details||'');
+  let message='ارسال سکه انجام نشد. دوباره تلاش کن.';
+  if(reason.includes('recipient_not_found'))message='شناسه گیرنده در بازی پیدا نشد.';
+  else if(reason.includes('insufficient_coins'))message='موجودی سکه تو برای این انتقال کافی نیست.';
+  else if(reason.includes('cannot_transfer_to_self'))message='نمی‌توانی به شناسه خودت سکه ارسال کنی.';
+  else if(reason.includes('transfer_rate_limited'))message='تعداد انتقال‌ها در این دقیقه بیش از حد مجاز است. کمی بعد دوباره تلاش کن.';
+  else if(reason.includes('invalid_amount'))message='مقدار واردشده معتبر نیست.';
+  else if(reason.includes('invalid_player_id'))message='قالب شناسه گیرنده معتبر نیست.';
+  setTransferStatus(message,'error');
+ }finally{
+  transferSending=false;transferSendButton.disabled=false;transferSendButton.textContent='ارسال سکه';
+ }
+});
+
 const pageElements={clicker:document.getElementById('mmClickerPage'),upgrade:upgradeOverlay,gift:document.getElementById('mmGiftPage'),deposit:document.getElementById('mmDepositPage'),leaderboard:document.getElementById('mmLeaderboardPage'),settings:document.getElementById('mmSettingsPage')};
 function activatePage(page){
  for(const [key,element] of Object.entries(pageElements))element.classList.toggle('page-active',key===page);
  document.querySelectorAll('.mm-nav-item').forEach(button=>button.classList.toggle('active',button.dataset.page===page));
  if(page==='upgrade'){renderUpgradeShop();}
+ if(page==='deposit'){loadDepositPage();}
 }
 document.querySelectorAll('.mm-nav-item').forEach(button=>button.addEventListener('click',()=>{playUiClickSound();activatePage(button.dataset.page)}));
 
