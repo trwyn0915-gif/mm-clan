@@ -545,67 +545,55 @@ async function rehydrateStoredBrowserSession(){
  return mmStoredSessionRehydrationPromise;
 }
 async function getManagedAuthSession(){
+ // Do not judge JWT expiry with the device clock: an incorrect phone date can
+ // make a valid session look expired (or an expired one look valid).
+ // The Auth server is the authority; authenticatedRpc refreshes only after 401.
  const {data:{session:storedSession},error}=await supabaseClient.auth.getSession();
  if(error){
-  // A recoverable token pair may remain in localStorage even when the SDK
-  // cannot hydrate it through getSession().
   try{return await rehydrateStoredBrowserSession()}catch(recoveryError){throw recoveryError||error}
  }
- if(!storedSession){
-  // Do not mistake a stale/malformed SDK session cache for a new player.
-  return await rehydrateStoredBrowserSession();
- }
- if(!storedSession?.refresh_token)return storedSession;
- const expiresAtMs=getSessionExpiryMs(storedSession);
- // Missing expiry metadata must never trigger repeated refresh-token rotation.
- if(expiresAtMs===null||expiresAtMs>Date.now()+30000)return storedSession;
- if(mmExpiredSessionRecoveryPromise)return mmExpiredSessionRecoveryPromise;
- if(mmLastExpiredSessionRecoveryFailureAt&&Date.now()-mmLastExpiredSessionRecoveryFailureAt<30000){
-  if(Number.isFinite(expiresAtMs)&&expiresAtMs>Date.now()+5000)return storedSession;
-  throw new Error('Stored game session is awaiting a safe refresh retry.');
- }
- mmExpiredSessionRecoveryPromise=(async()=>{
-  try{
-   // Supabase Auth's internal lock serializes manual refreshes across browser tabs.
-   const {data,error:refreshError}=await supabaseClient.auth.refreshSession();
-   if(refreshError)throw refreshError;
-   if(!data?.session?.access_token||!data?.session?.user?.id)throw new Error('Supabase did not return a refreshed game session.');
-   mmLastExpiredSessionRecoveryFailureAt=0;
-   return data.session;
-  }catch(refreshError){
-   mmLastExpiredSessionRecoveryFailureAt=Date.now();
-   const {data:latestData}=await supabaseClient.auth.getSession();
-   const latest=latestData?.session;
-   const latestExpiry=getSessionExpiryMs(latest);
-   if(latest?.access_token&&latest?.user?.id&&latestExpiry!==null&&latestExpiry>Date.now()+5000)return latest;
-   throw refreshError;
-  }finally{
-   mmExpiredSessionRecoveryPromise=null;
-  }
- })();
- return mmExpiredSessionRecoveryPromise;
+ if(storedSession)return storedSession;
+ // Preserve and attempt to restore the exact stored token pair if SDK hydration
+ // did not produce a session. Never create a replacement account here.
+ return await rehydrateStoredBrowserSession();
 }
 async function authenticatedRpc(name,args){
- // Resolve one SDK-managed session, then send that exact access token with the
- // RPC request. This avoids a second implicit token lookup racing session refresh.
- const session=await getManagedAuthSession();
- const expiresAtMs=getSessionExpiryMs(session);
- if(!session?.access_token||!session?.user?.id||expiresAtMs===null||expiresAtMs<=Date.now()+5000){
+ // Device clocks are untrusted. Send the stored token and let Supabase validate it.
+ let session=await getManagedAuthSession();
+ if(!session?.access_token||!session?.user?.id){
   throw new Error('Authenticated game session unavailable; existing account was not replaced.');
  }
  if(onlineUserId&&session.user.id!==onlineUserId){
   throw new Error('Game account changed in another tab; reload to protect account data.');
  }
- const response=await fetch('https://nnvcwtwmmhmaivkmunkv.supabase.co/rest/v1/rpc/'+encodeURIComponent(name),{
+ const sendRequest=token=>fetch('https://nnvcwtwmmhmaivkmunkv.supabase.co/rest/v1/rpc/'+encodeURIComponent(name),{
   method:'POST',
   headers:{
    apikey:'sb_publishable_D-OsVMVlwlmNIo4aNkyyAA_XEGhJ9mP',
-   Authorization:'Bearer '+session.access_token,
+   Authorization:'Bearer '+token,
    'Content-Type':'application/json',
    Accept:'application/json'
   },
   body:JSON.stringify(args||{})
  });
+ let response=await sendRequest(session.access_token);
+ // A 401 is the server's authoritative indication that this access token is
+ // no longer accepted. Refresh once, then retry the same RPC exactly once.
+ if(response.status===401&&session.refresh_token){
+  if(!mmExpiredSessionRecoveryPromise){
+   mmExpiredSessionRecoveryPromise=(async()=>{
+    const {data,error}=await supabaseClient.auth.refreshSession();
+    if(error)throw error;
+    if(!data?.session?.access_token||!data?.session?.user?.id)throw new Error('Supabase did not return a refreshed game session.');
+    return data.session;
+   })().finally(()=>{mmExpiredSessionRecoveryPromise=null});
+  }
+  session=await mmExpiredSessionRecoveryPromise;
+  if(onlineUserId&&session.user.id!==onlineUserId){
+   throw new Error('Game account changed during session recovery; reload to protect account data.');
+  }
+  response=await sendRequest(session.access_token);
+ }
  const responseText=await response.text();
  let payload=null;
  if(responseText){
@@ -1279,8 +1267,8 @@ async function runOnlineGameInitialization(){
   const hadStoredAuth=storedAuthRaw!==null;
   hadGuestAccount=localStorage.getItem(GUEST_ACCOUNT_MARKER)==='1'||hadStoredAuth;
   let session=await getManagedAuthSession();
-  const sessionExpiryMs=getSessionExpiryMs(session);
-  const usableSession=Boolean(session?.access_token&&session?.user?.id&&Number.isFinite(sessionExpiryMs)&&sessionExpiryMs>Date.now()+5000);
+   // Session presence is independent of the phone clock. Supabase validates expiry.
+   const usableSession=Boolean(session?.access_token&&session?.user?.id);
   if(!usableSession&&hadGuestAccount){
    throw new Error('نشست حساب قبلی فعلاً بازیابی نشد. حساب جدیدی ساخته نشده و اطلاعات مرورگر حفظ شده است. اتصال را بررسی کن و روی تلاش مجدد بزن.');
   }
@@ -1292,8 +1280,7 @@ async function runOnlineGameInitialization(){
    const {data,error}=await supabaseClient.auth.signInAnonymously({options:{captchaToken}});
    if(error)throw error;
    const newSession=data.session;
-   const newExpiryMs=getSessionExpiryMs(newSession);
-   if(!newSession?.access_token||!newSession?.user?.id||!Number.isFinite(newExpiryMs)||newExpiryMs<=Date.now()+5000){
+   if(!newSession?.access_token||!newSession?.user?.id){
     throw new Error('Anonymous guest session required.');
    }
    session=newSession;
