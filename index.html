@@ -144,7 +144,7 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 #mmTransferHistory .mm-transfer-entry{min-width:0;padding:7px 6px;border:1px solid #d5e8ef;border-radius:9px;gap:4px}
 #mmTransferHistory .mm-transfer-entry{transform:translateY(-10px)}
 #mmTransferHistory .mm-transfer-route{gap:3px;font-size:8px;overflow-wrap:anywhere;word-break:break-word}
-#mmTransferHistory .mm-transfer-route svg{width:15px;height:10px;flex-basis:15px}
+#mmTransferHistory .mm-transfer-route svg{width:18px;height:17px;flex-basis:18px}
 #mmTransferHistory .mm-transfer-amount{font-size:9px}
 #mmTransferHistory .mm-transfer-direction{font-size:8px}
 .mm-transfer-history-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
@@ -561,8 +561,8 @@ function renderTransferHistory(rows){
   const date=document.createElement('time');date.className='mm-transfer-date';date.dateTime=item.created_at||'';date.textContent=item.created_at?dateFormat.format(new Date(item.created_at)):'';
   const route=document.createElement('div');route.className='mm-transfer-route';
   const sender=document.createElement('span');sender.textContent=String(item.sender_player_id||'');
-  const arrow=document.createElementNS('http://www.w3.org/2000/svg','svg');arrow.setAttribute('viewBox','0 0 26 18');arrow.setAttribute('aria-hidden','true');
-  const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','M2 1H14C20 1 24 5 24 10V15H2M2 15L8 9M2 15L8 18');arrow.append(path);
+  const arrow=document.createElementNS('http://www.w3.org/2000/svg','svg');arrow.setAttribute('viewBox','0 0 32 30');arrow.setAttribute('aria-hidden','true');
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','M3 3H18C24 3 29 8 29 14V20H3M3 20L10 13M3 20L10 27');arrow.append(path);
   const recipient=document.createElement('span');recipient.textContent=String(item.recipient_player_id||'');
   route.append(sender,arrow,recipient);
   const meta=document.createElement('div');meta.style.display='flex';meta.style.alignItems='center';meta.style.justifyContent='space-between';meta.style.gap='8px';
