@@ -830,7 +830,15 @@ function applyMmLanguage(){
  const leaderboard=document.getElementById('mmLeaderboardPage');if(leaderboard){const h=leaderboard.querySelector('h2'),p=leaderboard.querySelector('p');if(h)h.textContent=t.leaderTitle;if(p)p.textContent=t.leaderText}
  document.querySelectorAll('.mm-language-button').forEach(b=>b.classList.toggle('active',b.dataset.language===mmSettings.language));
 }
+function enlargeMmSettingsText(){
+ document.querySelectorAll('#mmSettingsPage *').forEach(el=>{
+  if(!Array.from(el.childNodes).some(node=>node.nodeType===3&&node.textContent.trim()))return;
+  const size=parseFloat(getComputedStyle(el).fontSize);
+  if(Number.isFinite(size))el.style.fontSize=(size+4)+'px';
+ });
+}
 function initMmSettings(){
+ enlargeMmSettingsText();
  if(mmMusicSlider){mmMusicSlider.value=String(Math.max(0,Math.min(1,Number(mmSettings.music)||0)));backgroundMusic.volume=Number(mmMusicSlider.value);mmMusicOutput.textContent=Math.round(backgroundMusic.volume*100)+'%'}
  if(mmEffectsSlider){mmEffectsSlider.value=String(mmSfxVolume);mmEffectsOutput.textContent=Math.round(mmSfxVolume*100)+'%'}
  applyMmTheme();applyMmLanguage();
