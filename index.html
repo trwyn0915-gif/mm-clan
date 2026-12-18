@@ -1027,16 +1027,37 @@ async function initializeOnlineGame(){
  render();coin.disabled=true;
  try{
   // Remember an existing local session before getSession can refresh or clear a stale token.
-  const hadStoredAuth=localStorage.getItem(AUTH_STORAGE_KEY)!==null;
+  const storedAuthRaw=localStorage.getItem(AUTH_STORAGE_KEY);
+  const hadStoredAuth=storedAuthRaw!==null;
   const hadGuestAccount=localStorage.getItem(GUEST_ACCOUNT_MARKER)==='1'||hadStoredAuth;
+  let storedRefreshToken=null;
+  try{
+   const storedAuth=storedAuthRaw?JSON.parse(storedAuthRaw):null;
+   storedRefreshToken=storedAuth?.refresh_token||storedAuth?.currentSession?.refresh_token||null;
+  }catch(parseError){console.warn('Stored auth session could not be parsed',parseError);}
   const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
-  if(sessionError)throw sessionError;
-  let session=sessionData.session;
+  let session=sessionData?.session||null;
+  if(!session&&hadGuestAccount){
+   // Try the exact refresh token already stored for this browser account.
+   // Never create a replacement anonymous user when an earlier account marker exists.
+   const latestRaw=localStorage.getItem(AUTH_STORAGE_KEY);
+   try{
+    const latestAuth=latestRaw?JSON.parse(latestRaw):null;
+    storedRefreshToken=latestAuth?.refresh_token||latestAuth?.currentSession?.refresh_token||storedRefreshToken;
+   }catch(parseError){}
+   if(storedRefreshToken){
+    const recovered=await supabaseClient.auth.refreshSession({refresh_token:storedRefreshToken});
+    if(!recovered.error)session=recovered.data?.session||null;
+    else console.warn('Existing guest session refresh failed',recovered.error);
+   }else if(sessionError)console.warn('No stored refresh token available for existing guest account',sessionError);
+  }else if(sessionError){
+   throw sessionError;
+  }
   if(session){
    localStorage.setItem(GUEST_ACCOUNT_MARKER,'1');
   }else{
    // Never silently create a replacement wallet for a browser that already had a guest account.
-   if(hadGuestAccount)throw new Error('نشست حساب قبلی در دسترس نیست. برای جلوگیری از ساخت حساب جدید و نمایش موجودی صفر، ثبت‌نام خودکار متوقف شد. اطلاعات مرورگر را پاک نکن.');
+   if(hadGuestAccount)throw new Error('نشست حساب قبلی در دسترس نیست. بازیابی خودکار نشست ناموفق بود؛ حساب جدیدی ساخته نشده و اطلاعات مرورگر حفظ شده است.');
    const captchaToken=await getTurnstileToken();
    const {data,error}=await supabaseClient.auth.signInAnonymously({options:{captchaToken}});
    if(error)throw error;
