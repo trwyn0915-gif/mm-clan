@@ -496,7 +496,8 @@ async function flushClickBatch(){
   serverBalance=nextBalance;
    clickReward=Number(data?.reward_per_click)||clickReward;
    const rejectedCount=Math.max(0,Math.min(batch.length,Number(data?.rejected_count)||0));
-   if(rejectedCount)pendingRequestIds=batch.slice(batch.length-rejectedCount).concat(pendingRequestIds);
+   const rejectedIds=Array.isArray(data?.rejected_request_ids)?data.rejected_request_ids:[];
+   if(rejectedIds.length)pendingRequestIds=[...new Set([...rejectedIds,...pendingRequestIds])];
    inFlightRequestIds=[];
    persistPendingClicks();
    nextClickBatchAt=Date.now()+250;
