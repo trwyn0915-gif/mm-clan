@@ -110,9 +110,10 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 
 /* Secure coin transfer page */
 #mmDepositPage{overflow:hidden!important;overscroll-behavior:none;touch-action:pan-x;align-items:stretch;padding:0 0 calc(112px + env(safe-area-inset-bottom))}
-.mm-deposit-panel{width:100%;max-width:620px;height:100%;min-height:0;margin:0 auto;padding:54px 16px 20px;display:flex;flex-direction:column;gap:9px;overflow:visible;color:#164257}
+.mm-deposit-panel{width:100%;max-width:620px;height:100%;min-height:0;margin:0 auto;padding:54px 16px 20px;display:flex;flex-direction:column;gap:16px;overflow:visible;color:#164257}
 .mm-deposit-header h2{margin:0;color:#fff;font-size:22px;font-weight:900}
 .mm-own-id-box{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #d5e8ef;border-radius:16px;background:#eafaff;color:#164257}
+.mm-own-id-box{margin-bottom:-7px}
 .mm-own-id-box>div{display:flex;flex-direction:column;gap:5px;min-width:0}
 .mm-own-id-box strong{font-size:14px;letter-spacing:.35px;overflow-wrap:anywhere}
 .mm-deposit-muted{font-size:11px;color:#64818e}
@@ -120,6 +121,7 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 #mmCopyPlayerId svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .mm-transfer-tax-note{margin:0;padding:10px 12px;border:1px solid #d5e8ef;border-radius:12px;background:#eafaff;color:#28566b;font-size:12px;font-weight:700;line-height:1.9}
 .mm-transfer-step{padding:16px;border:1px solid #d5e8ef;border-radius:17px;background:#eafaff;display:flex;flex-direction:column;gap:10px;color:#164257}
+.mm-transfer-step{margin-bottom:-7px}
 .mm-transfer-step[hidden]{display:none}
 .mm-transfer-step label{font-size:13px;font-weight:800}
 .mm-transfer-step .mm-transfer-amount-label{display:flex;align-items:center;justify-content:space-between;gap:8px}
