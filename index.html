@@ -1052,12 +1052,20 @@ async function initializeOnlineGame(){
   const hadGuestAccount=localStorage.getItem(GUEST_ACCOUNT_MARKER)==='1'||hadStoredAuth;
   const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
   if(sessionError)throw sessionError;
-  const session=sessionData?.session||null;
+  let session=sessionData?.session||null;
+  if(!session&&hadGuestAccount){
+   // The existing browser may still have a refresh token even when getSession()
+   // cannot return a usable access session. Try restoring that same account first.
+   if(!mmAuthRefreshPromise)mmAuthRefreshPromise=supabaseClient.auth.refreshSession().finally(()=>{mmAuthRefreshPromise=null});
+   const restored=await mmAuthRefreshPromise;
+   if(restored.error)throw restored.error;
+   session=restored.data?.session||null;
+   if(!session)throw new Error('نشست حساب قبلی در دسترس نیست. بازیابی نشست ناموفق بود؛ حساب جدیدی ساخته نشده و اطلاعات مرورگر حفظ شده است.');
+  }
   if(session){
    localStorage.setItem(GUEST_ACCOUNT_MARKER,'1');
   }else{
    // Never silently create a replacement wallet for a browser that already had a guest account.
-   if(hadGuestAccount)throw new Error('نشست حساب قبلی در دسترس نیست. بازیابی خودکار نشست ناموفق بود؛ حساب جدیدی ساخته نشده و اطلاعات مرورگر حفظ شده است.');
    const captchaToken=await getTurnstileToken();
    const {data,error}=await supabaseClient.auth.signInAnonymously({options:{captchaToken}});
    if(error)throw error;
