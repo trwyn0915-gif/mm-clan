@@ -112,17 +112,17 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 #mmDepositPage{overflow-y:auto!important;overscroll-behavior:contain;align-items:stretch;padding:0 0 calc(112px + env(safe-area-inset-bottom))}
 .mm-deposit-panel{width:100%;max-width:620px;min-height:100%;margin:0 auto;padding:54px 16px 28px;display:flex;flex-direction:column;gap:16px;color:#164257}
 .mm-deposit-header h2{margin:0;color:#fff;font-size:22px;font-weight:900}
-.mm-own-id-box{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid rgba(255,255,255,.55);border-radius:16px;background:#eafaff;color:#164257}
+.mm-own-id-box{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #d5e8ef;border-radius:16px;background:#eafaff;color:#164257}
 .mm-own-id-box>div{display:flex;flex-direction:column;gap:5px;min-width:0}
 .mm-own-id-box strong{font-size:14px;letter-spacing:.35px;overflow-wrap:anywhere}
 .mm-deposit-muted{font-size:11px;color:#64818e}
 #mmCopyPlayerId{flex:0 0 38px;width:38px;height:38px;display:grid;place-items:center;border:0;border-radius:11px;background:#d2f0f9;color:#087fa5}
 #mmCopyPlayerId svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.mm-transfer-step{padding:16px;border:1px solid rgba(255,255,255,.5);border-radius:17px;background:#eafaff;display:flex;flex-direction:column;gap:10px;color:#164257}
+.mm-transfer-step{padding:16px;border:1px solid #d5e8ef;border-radius:17px;background:#eafaff;display:flex;flex-direction:column;gap:10px;color:#164257}
 .mm-transfer-step[hidden]{display:none}
 .mm-transfer-step label{font-size:13px;font-weight:800}
 .mm-transfer-step input{width:100%;height:46px;padding:0 12px;border:1px solid #c5e1eb;border-radius:11px;background:#fff;color:#164257;font:700 14px Tahoma,Arial,sans-serif;outline:none;user-select:text}
-.mm-transfer-step input:focus{border-color:#078db8;box-shadow:0 0 0 3px rgba(7,141,184,.12)}
+.mm-transfer-step input:focus{border-color:#078db8;box-shadow:none}
 .mm-transfer-primary{height:45px;border:0;border-radius:11px;background:#078db8;color:#fff;font:800 14px Tahoma,Arial,sans-serif}
 .mm-transfer-primary:disabled{opacity:.55}
 .mm-recipient-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 0 7px;border-bottom:1px solid #d5e8ef}
@@ -131,7 +131,7 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 .mm-transfer-status:empty{display:none}
 .mm-transfer-status.error{color:#fff1f1}
 .mm-transfer-status.success{color:#eaffef}
-.mm-transfer-history{padding:10px 11px;border:1px solid rgba(255,255,255,.5);border-radius:14px;background:#eafaff;color:#164257}
+.mm-transfer-history{padding:10px 11px;border:1px solid #d5e8ef;border-radius:14px;background:#eafaff;color:#164257}
 #mmTransferHistory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 #mmTransferHistory .mm-transfer-entry{min-width:0;padding:7px 6px;border:1px solid #d5e8ef;border-radius:9px;gap:4px}
 #mmTransferHistory .mm-transfer-route{gap:3px;font-size:8px;overflow-wrap:anywhere;word-break:break-word}
@@ -588,7 +588,7 @@ transferSendButton.addEventListener('click',async()=>{
   if(!data?.success)throw new Error('transfer_failed');
   pendingTransferRequestId=null;
   transferAmountInput.value='';
-  setTransferStatus('انتقال '+new Intl.NumberFormat('fa-IR').format(Number(data.amount)||amount)+' سکه با موفقیت انجام شد.','success');
+  setTransferStatus('انتقال '+new Intl.NumberFormat('fa-IR').format(Number(data.amount)||amount)+' سکه انجام شد. مالیات ۱۰٪: '+new Intl.NumberFormat('fa-IR').format(Number(data.tax)||0)+' سکه؛ کسر از موجودی: '+new Intl.NumberFormat('fa-IR').format(Number(data.total_debited)||amount)+' سکه.','success');
   const refreshResults=await Promise.allSettled([refreshTransferHistory(),refreshUpgradeState()]);
   for(const result of refreshResults)if(result.status==='rejected')console.warn('Transfer completed, but a display refresh was deferred',result.reason);
  }catch(error){
@@ -596,7 +596,7 @@ transferSendButton.addEventListener('click',async()=>{
   const reason=String(error?.message||error?.details||'');
   let message='ارسال سکه انجام نشد. دوباره تلاش کن.';
   if(reason.includes('recipient_not_found'))message='شناسه گیرنده در بازی پیدا نشد.';
-  else if(reason.includes('insufficient_coins'))message='موجودی سکه تو برای این انتقال کافی نیست.';
+  else if(reason.includes('insufficient_coins'))message='سکه کافی نیست؛ مبلغ انتقال به‌علاوه مالیات ۱۰٪ را در موجودی نداری.';
   else if(reason.includes('cannot_transfer_to_self'))message='نمی‌توانی به شناسه خودت سکه ارسال کنی.';
   else if(reason.includes('transfer_rate_limited'))message='تعداد انتقال‌ها در این دقیقه بیش از حد مجاز است. کمی بعد دوباره تلاش کن.';
   else if(reason.includes('invalid_amount'))message='مقدار واردشده معتبر نیست.';
