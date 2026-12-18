@@ -1043,9 +1043,14 @@ async function runOnlineGameInitialization(){
   hadGuestAccount=localStorage.getItem(GUEST_ACCOUNT_MARKER)==='1'||hadStoredAuth;
   const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
   if(sessionError)throw sessionError;
-  const session=sessionData?.session||null;
-  // getSession() and supabase-js autoRefreshToken own session recovery.
-  // Never manually rotate a refresh token from the retry path.
+  let session=sessionData?.session||null;
+  // Only recover explicitly when the stored access token is already expired
+  // (or about to expire). Never rotate a healthy token just because Retry was tapped.
+  if(session&&Number(session.expires_at||0)*1000<=Date.now()+60000){
+   const recovery=await supabaseClient.auth.refreshSession();
+   if(recovery.error)throw recovery.error;
+   session=recovery.data?.session||null;
+  }
   if(!session&&hadGuestAccount){
    throw new Error('نشست حساب قبلی فعلاً بازیابی نشد. حساب جدیدی ساخته نشده و اطلاعات مرورگر حفظ شده است. اتصال را بررسی کن و روی تلاش مجدد بزن.');
   }
@@ -1082,13 +1087,30 @@ async function runOnlineGameInitialization(){
      retryButton.textContent='تلاش مجدد برای بازیابی حساب';
      retryButton.style.cssText='position:fixed;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9800;display:block;min-width:220px;padding:14px 18px;border:2px solid rgba(255,255,255,.8);border-radius:14px;background:#159B15;color:#fff;font:700 15px Tahoma;cursor:pointer;pointer-events:auto;touch-action:manipulation;box-shadow:0 4px 16px rgba(0,0,0,.28)';
      document.body.appendChild(retryButton);
-     retryButton.addEventListener('click',()=>{
-      if(retryButton.disabled)return;
+     const startAuthRetry=()=>{
+      if(retryButton.disabled||retryButton.dataset.retrying==='1')return;
       retryButton.disabled=true;
+      retryButton.dataset.retrying='1';
       retryButton.textContent='در حال بازیابی…';
-      initializeOnlineGame().finally(()=>{
-       if(!onlineReady){retryButton.disabled=false;retryButton.textContent='تلاش مجدد برای بازیابی حساب'}
+      initializeOnlineGame().catch(error=>console.error('MM retry failed',error)).finally(()=>{
+       retryButton.dataset.retrying='0';
+       if(!onlineReady){
+        retryButton.textContent='کمی صبر کن…';
+        window.setTimeout(()=>{
+         if(!onlineReady){
+          retryButton.disabled=false;
+          retryButton.textContent='تلاش مجدد برای بازیابی حساب';
+         }
+        },3000);
+       }
       });
+     };
+     retryButton.addEventListener('click',startAuthRetry);
+     retryButton.addEventListener('pointerup',event=>{
+      if(event.pointerType==='touch'){
+       event.preventDefault();
+       startAuthRetry();
+      }
      });
     }
     retryButton.hidden=false;
