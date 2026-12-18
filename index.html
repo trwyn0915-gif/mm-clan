@@ -296,7 +296,7 @@ const overdriveTrack=document.getElementById("overdriveTrack"),overdriveFill=doc
 let localOverdriveCharge=0,localOverdriveAt=0;
 function currentOverdriveCharge(){if(!localOverdriveAt)return 0;return Math.max(0,localOverdriveCharge-Math.ceil(Math.max(0,Date.now()-localOverdriveAt)*(100/3000)));}
 function renderOverdrive(){const charge=Math.max(0,Math.min(100,currentOverdriveCharge()));overdriveFill.style.width=charge+"%";overdriveTrack.classList.toggle("is-active",charge>=90);overdriveTrack.setAttribute("aria-valuenow",String(Math.round(charge)));}
-function predictOverdriveClick(){localOverdriveCharge=Math.min(100,currentOverdriveCharge()+10);if(localOverdriveCharge>=90)localOverdriveCharge=100;localOverdriveAt=Date.now();renderOverdrive();return localOverdriveCharge>=90;}
+function predictOverdriveClick(){localOverdriveCharge=Math.min(100,currentOverdriveCharge()+7);if(localOverdriveCharge>=90)localOverdriveCharge=100;localOverdriveAt=Date.now();renderOverdrive();return localOverdriveCharge>=90;}
 function syncOverdriveFromServer(data){const raw=Number(data?.overdrive_charge);if(!Number.isFinite(raw))return;const current=currentOverdriveCharge();localOverdriveCharge=Math.max(current,Math.max(0,Math.min(100,raw)));localOverdriveAt=Date.now();renderOverdrive();}
 window.setInterval(renderOverdrive,50);
 let modelVisualReady=document.documentElement.dataset.mmModelReady==='1';
