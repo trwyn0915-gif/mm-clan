@@ -339,6 +339,17 @@ body:has(#mmSettingsPage.page-active) .stage-track{display:none!important}
    </div>
    <p id="mmSettingsIdStatus" class="mm-settings-status" role="status" aria-live="polite"></p>
   </section>
+  <section class="mm-settings-card" id="mmAccountSecurityCard">
+   <h3>امن‌سازی و ورود حساب</h3>
+   <p style="margin:0 0 10px;font-size:12px;line-height:1.8;color:inherit">با ثبت ایمیل و رمز، همین حساب و تمام سکه‌ها و پیشرفت آن حفظ می‌شود. برای حساب فعلی از «ثبت و امن‌سازی» استفاده کن؛ برای ورود به حساب قبلی از «ورود».</p>
+   <input id="mmAccountEmail" type="email" inputmode="email" autocomplete="email" placeholder="ایمیل" style="width:100%;height:44px;margin:5px 0;padding:0 12px;border:1px solid #c5e1eb;border-radius:10px;background:#fff;color:#164257;font:14px Tahoma;user-select:text">
+   <input id="mmAccountPassword" type="password" autocomplete="new-password" placeholder="رمز عبور (حداقل ۸ نویسه)" style="width:100%;height:44px;margin:5px 0;padding:0 12px;border:1px solid #c5e1eb;border-radius:10px;background:#fff;color:#164257;font:14px Tahoma;user-select:text">
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+    <button id="mmSecureAccount" type="button" class="mm-transfer-primary">ثبت و امن‌سازی</button>
+    <button id="mmLoginAccount" type="button" class="mm-transfer-primary">ورود به حساب</button>
+   </div>
+   <p id="mmAccountSecurityStatus" class="mm-settings-status" role="status" aria-live="polite"></p>
+  </section>
   <section class="mm-settings-card">
    <h3 data-i18n="communityTitle">ارتباط با کلیکر</h3>
    <button id="mmRubikaChannel" class="mm-community-button" type="button">
@@ -1048,6 +1059,55 @@ document.getElementById('mmSettingsSaveId')?.addEventListener('click',async()=>{
 });
 document.getElementById('mmRubikaChannel')?.addEventListener('click',()=>{location.href='https://rubika.ir/AnimalRush_MM'});
 document.getElementById('mmRubikaChat')?.addEventListener('click',()=>{location.href='https://rubika.ir/joing/BAIGDGCBE0DCMUHYWNAICZMHETBGUDBB'});
+const mmAccountEmailInput=document.getElementById('mmAccountEmail');
+const mmAccountPasswordInput=document.getElementById('mmAccountPassword');
+const mmAccountSecurityStatus=document.getElementById('mmAccountSecurityStatus');
+function setMmAccountSecurityStatus(message,isError=false){
+ if(!mmAccountSecurityStatus)return;
+ mmAccountSecurityStatus.textContent=message;
+ mmAccountSecurityStatus.style.color=isError?'#ffe1e1':'#eaffef';
+}
+document.getElementById('mmSecureAccount')?.addEventListener('click',async()=>{
+ const email=String(mmAccountEmailInput?.value||'').trim();
+ const password=String(mmAccountPasswordInput?.value||'');
+ if(!onlineReady){setMmAccountSecurityStatus('ابتدا باید حساب فعلی بازی متصل باشد.',true);return}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setMmAccountSecurityStatus('ایمیل معتبر وارد کن.',true);return}
+ if(password.length<8){setMmAccountSecurityStatus('رمز عبور باید حداقل ۸ نویسه باشد.',true);return}
+ const button=document.getElementById('mmSecureAccount');button.disabled=true;
+ setMmAccountSecurityStatus('در حال ثبت امن اطلاعات حساب…');
+ try{
+  const {data:{user},error}=await supabaseClient.auth.updateUser({email,password},{emailRedirectTo:location.origin+location.pathname});
+  if(error)throw error;
+  if(user?.email===email){
+   setMmAccountSecurityStatus('درخواست ثبت انجام شد. صندوق ایمیل را برای تأیید نشانی بررسی کن؛ حساب و پیشرفت فعلی تغییر شناسه نداده‌اند.');
+  }else{
+   setMmAccountSecurityStatus('درخواست ثبت ارسال شد. برای تکمیل، ایمیل تأیید را باز کن.');
+  }
+  mmAccountPasswordInput.value='';
+ }catch(error){
+  console.error('MM account linking failed',error);
+  setMmAccountSecurityStatus('ثبت حساب انجام نشد. ایمیل را بررسی کن و دوباره تلاش کن.',true);
+ }finally{button.disabled=false}
+});
+document.getElementById('mmLoginAccount')?.addEventListener('click',async()=>{
+ const email=String(mmAccountEmailInput?.value||'').trim();
+ const password=String(mmAccountPasswordInput?.value||'');
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!password){setMmAccountSecurityStatus('ایمیل و رمز عبور را کامل وارد کن.',true);return}
+ const button=document.getElementById('mmLoginAccount');button.disabled=true;
+ setMmAccountSecurityStatus('در حال ورود…');
+ try{
+  const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+  if(error)throw error;
+  if(!data?.session?.user?.id)throw new Error('No authenticated session returned');
+  localStorage.setItem(GUEST_ACCOUNT_MARKER,'1');
+  mmAccountPasswordInput.value='';
+  setMmAccountSecurityStatus('ورود انجام شد؛ بازی در حال بارگذاری حساب است.');
+  window.location.reload();
+ }catch(error){
+  console.error('MM account login failed',error);
+  setMmAccountSecurityStatus('ورود ناموفق بود. ایمیل و رمز را بررسی کن.',true);
+ }finally{button.disabled=false}
+});
 initMmSettings();
 const pageElements={clicker:document.getElementById('mmClickerPage'),upgrade:upgradeOverlay,gift:document.getElementById('mmGiftPage'),deposit:document.getElementById('mmDepositPage'),leaderboard:document.getElementById('mmLeaderboardPage'),settings:document.getElementById('mmSettingsPage')};
 function activatePage(page){
@@ -1171,7 +1231,6 @@ for(const eventName of ['pointerup','pointercancel','lostpointercapture'])window
 const GUEST_ACCOUNT_MARKER='mm_guest_account_created_v1';
 const AUTH_STORAGE_KEY='sb-nnvcwtwmmhmaivkmunkv-auth-token';
 let onlineInitializationPromise=null;
-const PREVIOUS_AUTH_BACKUP_PREFIX='mm_previous_auth_session_backup_v1_';
 let mmFreshStartInProgress=false;
 async function startFreshGuestAccount(){
  if(mmFreshStartInProgress||onlineReady||onlineInitializationPromise)return;
@@ -1181,16 +1240,9 @@ async function startFreshGuestAccount(){
  const status=authStatusEl;
  const previousRaw=localStorage.getItem(AUTH_STORAGE_KEY);
  const previousMarker=localStorage.getItem(GUEST_ACCOUNT_MARKER);
- let backupKey=null;
  try{
-  if(previousRaw){
-   let previousSession=null;
-   try{previousSession=JSON.parse(previousRaw)}catch(parseError){}
-   const previousUserId=previousSession?.user?.id;
-   backupKey=PREVIOUS_AUTH_BACKUP_PREFIX+(typeof previousUserId==='string'?previousUserId:'unknown');
-   // Keep the original browser session separately; never overwrite an earlier backup.
-   if(!localStorage.getItem(backupKey))localStorage.setItem(backupKey,previousRaw);
-  }
+  // Keep the previous session only in memory for rollback; never duplicate raw
+  // access/refresh tokens into another persistent localStorage entry.
   const {error:signOutError}=await supabaseClient.auth.signOut({scope:'local'});
   if(signOutError)throw signOutError;
   localStorage.removeItem(GUEST_ACCOUNT_MARKER);
@@ -1245,7 +1297,7 @@ async function runOnlineGameInitialization(){
    session=newSession;
    localStorage.setItem(GUEST_ACCOUNT_MARKER,'1');
   }
-  if(!session?.user?.is_anonymous)throw new Error('Anonymous guest session required.');
+  if(!session?.user?.id)throw new Error('Authenticated player session required.');
   restorePendingClicks(session.user.id);
   await refreshUpgradeState();
   onlineReady=true;if(authStatusEl){authStatusEl.textContent='';authStatusEl.style.display='none'}document.documentElement.dataset.mmGameReady='1';window.dispatchEvent(new Event('mm-game-ready'));countEl.style.visibility='visible';coin.classList.remove('loading');coin.disabled=false;syncUpgradeButtonVisibility();render();renderUpgradeShop();
