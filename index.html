@@ -695,6 +695,7 @@ async function getTurnstileToken(){
    language:'fa',
    callback:token=>finish(null,token),
    'expired-callback':()=>{captchaMessage.textContent='زمان تأیید تمام شد؛ لطفاً دوباره تأیید کن.';if(turnstileWidgetId!==null)window.turnstile.reset(turnstileWidgetId)},
+   'timeout-callback':()=>finish(new Error('زمان تأیید امنیتی تمام شد؛ دوباره تلاش کن.')),
    'error-callback':()=>finish(new Error('تأیید امنیتی با خطا روبه‌رو شد. اتصال را بررسی و دوباره تلاش کن.'))
   };
   try{
