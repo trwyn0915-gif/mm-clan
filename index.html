@@ -482,7 +482,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 // transient for supabase-js instead of allowing a 429 to look like bad credentials.
 const mmAuthFetch=async(input,init={})=>{
  const controller=new AbortController();
- const originalSignal=init.signal;
+ const originalSignal=init.signal||input?.signal||null;
  const abortFromOriginal=()=>controller.abort();
  if(originalSignal){
   if(originalSignal.aborted)abortFromOriginal();
@@ -642,7 +642,7 @@ async function authenticatedRpc(name,args){
   if(!mmExpiredSessionRecoveryPromise){
    mmExpiredSessionRecoveryPromise=(async()=>{
     try{
-     const {data,error}=await withMmTimeout(supabaseClient.auth.refreshSession(),12000,'تمدید نشست بازی بیش از حد طول کشید؛ دوباره تلاش کن.');
+     const {data,error}=await withMmTimeout(supabaseClient.auth.refreshSession(),20000,'تمدید نشست بازی بیش از حد طول کشید؛ دوباره تلاش کن.');
      if(error)throw error;
      if(!data?.session?.access_token||!data?.session?.user?.id)throw new Error('Supabase did not return a refreshed game session.');
      mmAuthRefreshFailureCount=0;
