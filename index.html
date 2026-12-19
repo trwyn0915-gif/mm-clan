@@ -279,7 +279,7 @@ body:has(#mmSettingsPage.page-active) .stage-track{display:none!important}
  },1000);
  const ensurePanel=()=>{
   let panel=splash.querySelector('.mm-splash-retry');
-  if(!panel){panel=document.createElement('div');panel.className='mm-splash-retry';panel.style.cssText='position:absolute;left:50%;bottom:calc(12% + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(76%,460px);display:flex;flex-direction:column;align-items:center;gap:18px;z-index:2';splash.appendChild(panel)}
+  if(!panel){panel=document.createElement('div');panel.className='mm-splash-retry';panel.style.cssText='position:absolute;left:50%;bottom:calc(12% + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(76%,460px);display:flex;flex-direction:column;align-items:center;gap:18px;z-index:2;bottom:calc(12% + env(safe-area-inset-bottom) + 7px)';splash.appendChild(panel)}
   return panel;
  };
  const showRetryButton=()=>{
@@ -292,7 +292,7 @@ body:has(#mmSettingsPage.page-active) .stage-track{display:none!important}
   button.style.cssText='display:block;width:min(122px,calc(100vw - 48px));height:45px;min-height:45px;padding:10px 14px;border:0;border-radius:16px;background:linear-gradient(180deg,#438cff 0%,#2872ed 58%,#1559d4 100%);box-shadow:none;color:#fff;font:900 18px/1.2 Tahoma,sans-serif;cursor:pointer;touch-action:manipulation;text-shadow:none';
   button.addEventListener('click',()=>{
    if(button.disabled)return;
-   button.disabled=true;button.textContent='در حال تلاش…';
+   button.disabled=true;
    button.style.filter='brightness(.88)';
    window.location.reload();
   });
