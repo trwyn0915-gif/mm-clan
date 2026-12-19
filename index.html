@@ -289,7 +289,7 @@ body:has(#mmSettingsPage.page-active) .stage-track{display:none!important}
   const heading=document.createElement('div');heading.textContent='خطا در برقراری ارتباط!';
   heading.style.cssText='width:100%;text-align:center;color:#fff;font:900 clamp(18px,calc(5.5vw - 5px),33px)/1.45 Tahoma,sans-serif;-webkit-text-stroke:0;text-shadow:none;padding:0 4px';
   const button=document.createElement('button');button.dataset.connectionRetry='1';button.type='button';button.textContent='تلاش مجدد';
-  button.style.cssText='display:block;width:min(122px,calc(100vw - 48px));height:45px;min-height:45px;padding:10px 14px;border:0;border-radius:16px;background:linear-gradient(180deg,#438cff 0%,#2872ed 58%,#1559d4 100%);box-shadow:none;color:#fff;font:900 14px/1.2 Tahoma,sans-serif;cursor:pointer;touch-action:manipulation;text-shadow:none';
+  button.style.cssText='display:block;width:min(122px,calc(100vw - 48px));height:45px;min-height:45px;padding:10px 14px;border:0;border-radius:16px;background:linear-gradient(180deg,#ffad42 0%,#ff8a1f 58%,#e96a0b 100%);box-shadow:none;color:#fff;font:900 14px/1.2 Tahoma,sans-serif;cursor:pointer;touch-action:manipulation;text-shadow:none';
   button.addEventListener('click',()=>{
    if(button.disabled)return;
    button.disabled=true;button.textContent='در حال تلاش…';
