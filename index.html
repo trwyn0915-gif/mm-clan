@@ -1645,7 +1645,7 @@ async function applyMmStoreLanguage(){
  mmStoreEls.redeemButton.textContent=en?'Redeem code':'ثبت کد';
  mmStoreEls.createButton.textContent=en?'Create code and pay':'ساخت کد و پرداخت';
 }
-function renderMmStore(){
+async function renderMmStore(){
  if(!onlineReady)return;
  applyMmStoreLanguage();
  try{
