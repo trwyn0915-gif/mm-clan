@@ -342,7 +342,9 @@ body:has(#mmSettingsPage.page-active) .stage-track{display:none!important}
   </section>
   <section class="mm-settings-card" id="mmAccountSecurityCard">
    <h3>ورود و بازیابی حساب</h3>
-   <button id="mmGoogleAccount" type="button" class="mm-transfer-primary mm-community-button" style="width:100%;margin:8px 0;background:#078db8;color:#fff;border:1px solid #078db8;font-size:12px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Email icon" style="fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round"><rect x="9" y="15" width="46" height="34" rx="5"/><path d="M11 19 32 36 53 19"/></svg><span>ورود با حساب گوگل</span></button>
+   <button id="mmGoogleAccount" type="button" class="mm-transfer-primary mm-community-button" style="width:100%;margin:8px 0;background:#078db8;color:#fff;border:1px solid #078db8;font-size:12px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Email icon" style="fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round"><rect x="9" y="15" width="46" height="34" rx="5"/><path d="M11 19 32 36 53 19"/></svg><span>اتصال گوگل به همین حساب</span></button>
+   <button id="mmGoogleRecovery" type="button" class="mm-transfer-primary mm-community-button" style="width:100%;margin:8px 0;background:#1769aa;color:#fff;border:1px solid #1769aa;font-size:12px"><span>بازیابی حساب قبلی با گوگل</span></button>
+   <p class="mm-settings-status">اگر قبلاً با گوگل حساب بازی ساخته‌ای، گزینه بازیابی را بزن. حساب مهمان فعلی با حساب قبلی ادغام نمی‌شود.</p>
    <p id="mmAccountSecurityStatus" class="mm-settings-status" role="status" aria-live="polite"></p>
   </section>
   <section class="mm-settings-card">
@@ -1159,6 +1161,32 @@ async function startMmGoogleAccountFlow(button){
  }
 }
 document.getElementById('mmGoogleAccount')?.addEventListener('click',event=>startMmGoogleAccountFlow(event.currentTarget));
+async function startMmGoogleRecoveryFlow(button){
+ if(button?.disabled)return;
+ const confirmed=window.confirm('این گزینه فقط برای بازیابی حسابی است که قبلاً به همین حساب گوگل متصل شده است. حساب مهمان فعلی با حساب قبلی ادغام نمی‌شود و پس از ورود، این مرورگر به حساب گوگل منتقل می‌شود. ادامه می‌دهی؟');
+ if(!confirmed)return;
+ const label=button?.querySelector('span')||button;
+ const original=label?.textContent||'بازیابی حساب قبلی با گوگل';
+ if(button){button.disabled=true;button.setAttribute('aria-busy','true');label.textContent='در حال ورود به گوگل…'}
+ setMmAccountSecurityStatus('در حال انتقال به گوگل برای بازیابی حساب قبلی…');
+ try{
+  const {data,error}=await supabaseClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:MM_PUBLIC_GAME_URL}});
+  if(error)throw error;
+  if(!data?.url)throw new Error('Google authorization URL was not returned.');
+ }catch(error){
+  console.error('MM Google account recovery failed',{name:error?.name||'AuthError',status:error?.status||error?.statusCode||null,code:error?.code||null,message:error?.message||String(error)});
+  const message=String(error?.message||'');
+  let userMessage='بازیابی با گوگل ناموفق بود. اتصال اینترنت را بررسی کن و دوباره تلاش کن.';
+  if(/provider.*(not enabled|disabled)|unsupported provider/i.test(message)||error?.code==='provider_disabled')userMessage='ورود گوگل در سرور فعال نیست یا تنظیمات OAuth کامل نیست.';
+  else if(/redirect.*(uri|url)|callback.*(url|uri)|redirect_uri_mismatch/i.test(message))userMessage='آدرس بازگشت گوگل با تنظیمات OAuth مطابقت ندارد.';
+  else if(/invalid_client|unauthorized_client|client_secret|client_id/i.test(message))userMessage='تنظیمات OAuth گوگل معتبر نیست و باید بررسی شود.';
+  else if(Number(error?.status||error?.statusCode||0)===429||/rate limit|too many requests/i.test(message))userMessage='درخواست‌های ورود بیش از حد شده‌اند؛ کمی صبر کن و دوباره تلاش کن.';
+  else if(/network|fetch failed|failed to fetch|load failed|timeout/i.test(message))userMessage='ارتباط با سرویس ورود برقرار نشد؛ اینترنت را بررسی کن.';
+  setMmAccountSecurityStatus(userMessage,true);
+  if(button){button.disabled=false;button.removeAttribute('aria-busy');label.textContent=original}
+ }
+}
+document.getElementById('mmGoogleRecovery')?.addEventListener('click',event=>startMmGoogleRecoveryFlow(event.currentTarget));
 initMmSettings();
 const pageElements={clicker:document.getElementById('mmClickerPage'),upgrade:upgradeOverlay,gift:document.getElementById('mmGiftPage'),deposit:document.getElementById('mmDepositPage'),leaderboard:document.getElementById('mmLeaderboardPage'),settings:document.getElementById('mmSettingsPage')};
 function activatePage(page){
