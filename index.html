@@ -567,7 +567,9 @@ function isMmUnrecoverableStoredSessionError(error){
  const message=String(error?.message||error||'').toLowerCase();
  // A 401 from the authenticated game RPC means the access token was rejected.
  // Network errors, 429s and 5xx responses must never trigger a replacement guest.
- return Number(error?.status||error?.statusCode||0)===401
+ const rejectedAuthToken=Number(error?.status||error?.statusCode||0)===401
+  &&(['pgrst301','invalid_token','invalid_grant','refresh_token_not_found'].includes(code)||/jwt|access.?token|refresh.?token|session.*(invalid|expired|not found)|invalid.*token/i.test(message));
+ return rejectedAuthToken
   ||['refresh_token_not_found','invalid_refresh_token','invalid_grant','session_not_found'].includes(code)
   ||/refresh.?token.*(not found|invalid|expired|revoked)|invalid.*refresh.?token|invalid_grant|jwt.*(expired|invalid)|invalid jwt|stored game session data is unreadable|no recoverable token pair/.test(message);
 }
@@ -1630,7 +1632,7 @@ async function runOnlineGameInitialization(){
    if(localStorage.getItem(MM_GOOGLE_LINK_PENDING_KEY))throw new Error('بازگشت اتصال گوگل کامل نشد؛ برای جلوگیری از ساخت حساب مهمان تازه، نشست فعلی تغییر داده نشد. اتصال را دوباره بررسی کن.');
    if(!hadGuestAccount||!isMmUnrecoverableStoredSessionError(sessionError))throw sessionError;
    console.warn('Stored game session is permanently invalid; opening a separate guest session so the player can recover the old account from Settings.',sessionError);
-   session=await createMmFallbackGuestSession(storedAuthRaw);
+   session=await createMmFallbackGuestSession(localStorage.getItem(AUTH_STORAGE_KEY));
   }
   // Session presence is independent of the phone clock. Supabase validates expiry.
   const pendingGoogleLinkRaw=localStorage.getItem(MM_GOOGLE_LINK_PENDING_KEY);
@@ -1648,7 +1650,7 @@ async function runOnlineGameInitialization(){
    if(!hadStoredAuth){
     // The marker remains but the browser session itself was cleared (for example,
     // browser storage was partially wiped). Preserve the old server-side account.
-    session=await createMmFallbackGuestSession(storedAuthRaw);
+    session=await createMmFallbackGuestSession(localStorage.getItem(AUTH_STORAGE_KEY));
    }else{
     throw new Error('نشست حساب قبلی فعلاً بازیابی نشد. اطلاعات حساب قبلی حذف نشده؛ اتصال را بررسی کن و دوباره تلاش کن.');
    }
@@ -1674,7 +1676,7 @@ async function runOnlineGameInitialization(){
   }catch(initialSyncError){
    if(!hadGuestAccount||!isMmUnrecoverableStoredSessionError(initialSyncError))throw initialSyncError;
    console.warn('The existing session was rejected during the first authenticated game request; opening a guest session for account recovery.',initialSyncError);
-   session=await createMmFallbackGuestSession(storedAuthRaw);
+   session=await createMmFallbackGuestSession(localStorage.getItem(AUTH_STORAGE_KEY));
    onlineUserId=session.user.id;
    restorePendingClicks(session.user.id);
    restorePendingTransfer(session.user.id);
