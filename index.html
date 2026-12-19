@@ -258,6 +258,11 @@ body:has(#mmSettingsPage.page-active) .stage-track{display:none!important}
 /* MM Store: isolated shop styles */
 #mmGiftPage{overflow:hidden!important;overscroll-behavior:none;align-items:stretch;padding:0}
 .mm-store-shell{width:100%;max-width:620px;height:100%;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) 14px calc(112px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;color:#164257}
+.mm-create-price{width:100%;min-height:48px;border:0!important;border-radius:14px!important;font:900 19px/1.2 Tahoma,sans-serif!important;direction:ltr!important;font-variant-numeric:tabular-nums;transition:background .15s ease,color .15s ease}
+.mm-create-price-zero{background:#f2bd35!important;color:#332300!important}
+.mm-create-price-enough{background:#20ad62!important;color:#fff!important}
+.mm-create-price-short{background:#dc414b!important;color:#fff!important}
+.mm-create-price:disabled{opacity:.75;cursor:wait}
 .mm-store-head{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#fff}.mm-store-head h2{margin:0;font-size:23px}.mm-store-head p{margin:0;font-size:13px;font-weight:800}
 .mm-store-card{padding:14px;border:1px solid #d5e8ef;border-radius:17px;background:#eafaff;color:#164257;display:flex;flex-direction:column;gap:9px}
 .mm-store-card h3{margin:0;font-size:17px}.mm-store-card p{margin:0;line-height:1.8;font-size:13px}
@@ -409,7 +414,7 @@ html[lang="en"] .mm-validity-trigger{text-align:left}
     <div><label for="mmGiftDaysTrigger">اعتبار (روز)</label><input id="mmGiftDays" type="hidden" value="7"><button id="mmGiftDaysTrigger" class="mm-validity-trigger" type="button" aria-haspopup="dialog" aria-expanded="false"><span id="mmGiftDaysValue">۷ روز</span></button></div>
    </div>
    <p id="mmGiftCostPreview" class="mm-store-muted">هزینه کل پس از وارد کردن اطلاعات نمایش داده می‌شود.</p>
-   <button id="mmCreateGiftButton" type="button">ساخت کد و پرداخت</button>
+   <button id="mmCreateGiftButton" type="button" class="mm-create-price mm-create-price-zero">0</button>
    <p class="mm-store-status" id="mmCreateStatus" role="status" aria-live="polite"></p>
   </section>
  </div>
@@ -1644,12 +1649,15 @@ document.getElementById('mmValidityCancel').addEventListener('click',mmValidityC
 mmValidityOverlay.addEventListener('click',event=>{if(event.target===mmValidityOverlay)mmValidityClose();});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&mmValidityOverlay.classList.contains('is-open'))mmValidityClose();});
 mmValiditySync();
+const totalFmt=n=>Number(n||0).toLocaleString('en-US');
 function mmStoreCost(){
- const reward=Number(mmStoreEls.giftReward.value),capacity=Number(mmStoreEls.giftCapacity.value),days=Number(mmStoreEls.giftDays.value);
- if(!Number.isSafeInteger(reward)||reward<=0||!Number.isSafeInteger(capacity)||capacity<1||capacity>10000||!Number.isInteger(days)||days<1||days>7){mmStoreEls.costPreview.textContent=mmStoreText('مقادیر جایزه، ظرفیت و اعتبار را بررسی کن.','Check reward, capacity and validity.');return null;}
+ const reward=Number(mmStoreEls.giftReward.value),capacity=Number(mmStoreEls.giftCapacity.value),days=Number(mmStoreEls.giftDays.value),button=mmStoreEls.createButton;
+ const setPrice=(amount,state)=>{button.textContent=totalFmt(amount);button.classList.remove('mm-create-price-zero','mm-create-price-enough','mm-create-price-short');button.classList.add(state);};
+ if(!mmStoreEls.giftReward.value.trim()||!Number.isSafeInteger(reward)||reward<=0||!Number.isSafeInteger(capacity)||capacity<1||capacity>10000||!Number.isInteger(days)||days<1||days>7){setPrice(0,'mm-create-price-zero');mmStoreEls.costPreview.textContent=mmStoreText('هزینه پس از وارد کردن مشخصات نمایش داده می‌شود.','Enter the details to calculate the cost.');return null;}
  const budget=reward*capacity,expiry=Math.ceil(budget*.001*days),total=budget+30000+expiry;
- if(!Number.isSafeInteger(budget)||!Number.isSafeInteger(total)){mmStoreEls.costPreview.textContent=mmStoreText('مبلغ واردشده بیش از حد مجاز است.','The amount is too large.');return null;}
- mmStoreEls.costPreview.textContent=mmStoreText('بودجه جایزه: '+mmStoreFmt(budget)+' | پایه: ۳۰٬۰۰۰ | اعتبار: '+mmStoreFmt(expiry)+' | کل: '+mmStoreFmt(total)+' سکه','Reward pool: '+mmStoreFmt(budget)+' | Base: 30,000 | Validity: '+mmStoreFmt(expiry)+' | Total: '+mmStoreFmt(total)+' coins');
+ if(!Number.isSafeInteger(budget)||!Number.isSafeInteger(total)){setPrice(0,'mm-create-price-zero');mmStoreEls.costPreview.textContent=mmStoreText('مبلغ واردشده بیش از حد مجاز است.','The amount is too large.');return null;}
+ setPrice(total,total<=serverBalance?'mm-create-price-enough':'mm-create-price-short');
+ mmStoreEls.costPreview.textContent=mmStoreText('بودجه جایزه: '+mmStoreFmt(budget)+' | پایه: ۳۰٬۰۰۰ | اعتبار: '+mmStoreFmt(expiry)+' | کل: '+mmStoreFmt(total)+' سکه','Reward pool: '+totalFmt(budget)+' | Base: 30,000 | Validity: '+totalFmt(expiry)+' | Total: '+totalFmt(total)+' coins');
  return {budget,total};
 }
 async function mmStoreRpc(name,args={}){
@@ -1716,6 +1724,7 @@ async function mmStoreRefreshBalance(){
  await refreshUpgradeState();
  render();
  renderUpgradeShop();
+ mmStoreCost();
 }
 for(const input of [mmStoreEls.giftReward,mmStoreEls.giftCapacity,mmStoreEls.giftDays])input.addEventListener('input',mmStoreCost);
 mmStoreCost();
@@ -1739,7 +1748,7 @@ mmStoreEls.createButton.addEventListener('click',async()=>{
  mmStoreBusy=true;mmStoreEls.createButton.disabled=true;mmStoreEls.createStatus.textContent=mmStoreText('در حال ساخت کد…','Creating code…');
  try{const result=await mmStoreRpc('mm_store_create_gift_code',{p_code:code||null,p_reward:reward,p_capacity:capacity,p_days:days});mmStoreEls.createStatus.textContent=mmStoreText('کد ساخته شد: ','Code created: ')+result.code+' | '+mmStoreText('هزینه: ','Cost: ')+mmStoreFmt(result.total_cost);mmStoreEls.giftCode.value='';await mmStoreRefreshBalance();}
  catch(error){mmStoreEls.createStatus.textContent=mmStoreError(error);}
- finally{mmStoreBusy=false;mmStoreEls.createButton.disabled=false;await renderMmStore();}
+ finally{mmStoreBusy=false;mmStoreEls.createButton.disabled=false;await renderMmStore();mmStoreCost();}
 });
 
 const pageElements={clicker:document.getElementById('mmClickerPage'),upgrade:upgradeOverlay,gift:document.getElementById('mmGiftPage'),deposit:document.getElementById('mmDepositPage'),leaderboard:document.getElementById('mmLeaderboardPage'),settings:document.getElementById('mmSettingsPage')};
