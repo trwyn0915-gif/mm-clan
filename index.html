@@ -289,7 +289,7 @@ body:has(#mmSettingsPage.page-active) .stage-track{display:none!important}
   const heading=document.createElement('div');heading.textContent='خطا در برقراری ارتباط!';
   heading.style.cssText='width:100%;text-align:center;color:#fff;font:900 clamp(23px,5.5vw,38px)/1.45 Tahoma,sans-serif;-webkit-text-stroke:0;text-shadow:none;padding:0 4px';
   const button=document.createElement('button');button.dataset.connectionRetry='1';button.type='button';button.textContent='تلاش مجدد';
-  button.style.cssText='display:block;width:min(202px,calc(100vw - 48px));height:80px;min-height:80px;padding:10px 14px;border:2px solid #174fc4;border-radius:16px;background:linear-gradient(180deg,#438cff 0%,#2872ed 58%,#1559d4 100%);box-shadow:0 6px 0 #1749aa,0 10px 18px rgba(0,0,0,.22),inset 0 2px 5px rgba(255,255,255,.3);color:#fff;font:900 25px/1.2 Tahoma,sans-serif;cursor:pointer;touch-action:manipulation;text-shadow:0 1px 2px rgba(0,0,0,.12)';
+  button.style.cssText='display:block;width:min(172px,calc(100vw - 48px));height:80px;min-height:80px;padding:10px 14px;border:0;border-radius:16px;background:linear-gradient(180deg,#438cff 0%,#2872ed 58%,#1559d4 100%);box-shadow:none;color:#fff;font:900 25px/1.2 Tahoma,sans-serif;cursor:pointer;touch-action:manipulation;text-shadow:none';
   button.addEventListener('click',()=>{
    if(button.disabled)return;
    button.disabled=true;button.textContent='در حال تلاش…';
