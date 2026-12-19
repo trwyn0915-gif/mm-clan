@@ -1065,8 +1065,31 @@ function setMmAccountSecurityStatus(message,isError=false){
 }
 async function startMmGoogleAccountFlow(button){
  if(button?.disabled)return;
- if(button)button.disabled=true;
- setMmAccountSecurityStatus('در حال آماده‌سازی ورود با گوگل…');
+ const buttonLabel=button?.querySelector('span')||button;
+ const originalLabel=buttonLabel?.textContent||'ورود با حساب گوگل';
+ const originalBackground=button?.style.background||'';
+ const originalBorderColor=button?.style.borderColor||'';
+ let connectingTimer=null;
+ const restoreButton=()=>{
+  if(!button)return;
+  if(connectingTimer!==null)clearTimeout(connectingTimer);
+  button.disabled=false;
+  buttonLabel.textContent=originalLabel;
+  button.style.background=originalBackground;
+  button.style.borderColor=originalBorderColor;
+  button.removeAttribute('aria-busy');
+ };
+ if(button){
+  button.disabled=true;
+  button.setAttribute('aria-busy','true');
+  buttonLabel.textContent='در حال اتصال به گوگل…';
+  button.style.background='#80868b';
+  button.style.borderColor='#80868b';
+  connectingTimer=setTimeout(()=>{
+   if(button.disabled)buttonLabel.textContent='هنوز در حال اتصال…';
+  },10000);
+ }
+ setMmAccountSecurityStatus('درخواست اتصال به گوگل ارسال شد؛ لطفاً تا پایان انتقال صبر کن.');
  try{
   const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();
   if(sessionError)throw sessionError;
