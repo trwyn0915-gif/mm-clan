@@ -1602,7 +1602,7 @@ const mmStoreText=(fa,en)=>mmSettings.language==='en'?en:fa;
 function mmStoreCost(){
  const reward=Number(mmStoreEls.giftReward.value),capacity=Number(mmStoreEls.giftCapacity.value),days=Number(mmStoreEls.giftDays.value);
  if(!Number.isSafeInteger(reward)||reward<=0||!Number.isSafeInteger(capacity)||capacity<1||capacity>10000||!Number.isInteger(days)||days<1||days>7){mmStoreEls.costPreview.textContent=mmStoreText('مقادیر جایزه، ظرفیت و اعتبار را بررسی کن.','Check reward, capacity and validity.');return null;}
- const budget=reward*capacity,expiry=budget*.001*days,total=budget+30000+expiry;
+ const budget=reward*capacity,expiry=Math.ceil(budget*.001*days),total=budget+30000+expiry;
  if(!Number.isSafeInteger(budget)||!Number.isSafeInteger(total)){mmStoreEls.costPreview.textContent=mmStoreText('مبلغ واردشده بیش از حد مجاز است.','The amount is too large.');return null;}
  mmStoreEls.costPreview.textContent=mmStoreText('بودجه جایزه: '+mmStoreFmt(budget)+' | پایه: ۳۰٬۰۰۰ | اعتبار: '+mmStoreFmt(expiry)+' | کل: '+mmStoreFmt(total)+' سکه','Reward pool: '+mmStoreFmt(budget)+' | Base: 30,000 | Validity: '+mmStoreFmt(expiry)+' | Total: '+mmStoreFmt(total)+' coins');
  return {budget,total};
