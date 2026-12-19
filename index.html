@@ -413,7 +413,6 @@ html[lang="en"] .mm-validity-trigger{text-align:left}
     <div><label for="mmGiftCapacity">ظرفیت</label><input id="mmGiftCapacity" type="number" min="1" max="10000" step="1" inputmode="numeric" value="10"></div>
     <div><label for="mmGiftDaysTrigger">اعتبار (روز)</label><input id="mmGiftDays" type="hidden" value="7"><button id="mmGiftDaysTrigger" class="mm-validity-trigger" type="button" aria-haspopup="dialog" aria-expanded="false"><span id="mmGiftDaysValue">۷ روز</span></button></div>
    </div>
-   <p id="mmGiftCostPreview" class="mm-store-muted">هزینه کل پس از وارد کردن اطلاعات نمایش داده می‌شود.</p>
    <button id="mmCreateGiftButton" type="button" class="mm-create-price mm-create-price-zero">0</button>
    <p class="mm-store-status" id="mmCreateStatus" role="status" aria-live="polite"></p>
   </section>
@@ -1633,7 +1632,7 @@ const mmStoreEls={
  redeemButton:document.getElementById('mmRedeemButton'),redeemStatus:document.getElementById('mmRedeemStatus'),
  giftCode:document.getElementById('mmGiftCode'),giftReward:document.getElementById('mmGiftReward'),
  giftCapacity:document.getElementById('mmGiftCapacity'),giftDays:document.getElementById('mmGiftDays'),giftDaysTrigger:document.getElementById('mmGiftDaysTrigger'),
- costPreview:document.getElementById('mmGiftCostPreview'),createButton:document.getElementById('mmCreateGiftButton'),
+createButton:document.getElementById('mmCreateGiftButton'),
  createStatus:document.getElementById('mmCreateStatus')
 };
 let mmStoreState=null,mmStoreBusy=false;
@@ -1653,11 +1652,11 @@ const totalFmt=n=>Number(n||0).toLocaleString('en-US');
 function mmStoreCost(){
  const reward=Number(mmStoreEls.giftReward.value),capacity=Number(mmStoreEls.giftCapacity.value),days=Number(mmStoreEls.giftDays.value),button=mmStoreEls.createButton;
  const setPrice=(amount,state)=>{button.textContent=typeof amount==='string'?amount:totalFmt(amount);button.classList.remove('mm-create-price-zero','mm-create-price-enough','mm-create-price-short');button.classList.add(state);};
- if(!mmStoreEls.giftReward.value.trim()||!Number.isSafeInteger(reward)||reward<=0||!Number.isSafeInteger(capacity)||capacity<1||capacity>10000||!Number.isInteger(days)||days<1||days>7){setPrice(mmStoreText('فرم را کامل کنید','Complete the form'),'mm-create-price-zero');mmStoreEls.costPreview.textContent=mmStoreText('هزینه پس از وارد کردن مشخصات نمایش داده می‌شود.','Enter the details to calculate the cost.');return null;}
+ if(!mmStoreEls.giftReward.value.trim()||!Number.isSafeInteger(reward)||reward<=0||!Number.isSafeInteger(capacity)||capacity<1||capacity>10000||!Number.isInteger(days)||days<1||days>7){setPrice(mmStoreText('فرم را کامل کنید','Complete the form'),'mm-create-price-zero');return null;}
  const budget=reward*capacity,expiry=Math.ceil(budget*.001*days),total=budget+30000+expiry;
- if(!Number.isSafeInteger(budget)||!Number.isSafeInteger(total)){setPrice(mmStoreText('مبلغ نامعتبر است','Invalid amount'),'mm-create-price-zero');mmStoreEls.costPreview.textContent=mmStoreText('مبلغ واردشده بیش از حد مجاز است.','The amount is too large.');return null;}
+ if(!Number.isSafeInteger(budget)||!Number.isSafeInteger(total)){setPrice(mmStoreText('مبلغ نامعتبر است','Invalid amount'),'mm-create-price-zero');return null;}
  setPrice(total,total<=serverBalance?'mm-create-price-enough':'mm-create-price-short');
- mmStoreEls.costPreview.textContent=mmStoreText('بودجه جایزه: '+mmStoreFmt(budget)+' | پایه: ۳۰٬۰۰۰ | اعتبار: '+mmStoreFmt(expiry)+' | کل: '+mmStoreFmt(total)+' سکه','Reward pool: '+totalFmt(budget)+' | Base: 30,000 | Validity: '+totalFmt(expiry)+' | Total: '+totalFmt(total)+' coins');
+ 
  return {budget,total};
 }
 async function mmStoreRpc(name,args={}){
