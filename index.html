@@ -282,12 +282,18 @@ body:has(#mmSettingsPage.page-active) .stage-track{display:none!important}
   if(!panel){panel=document.createElement('div');panel.className='mm-splash-retry';panel.style.cssText='position:absolute;left:50%;bottom:calc(12% + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(88%,340px);display:flex;flex-direction:column;gap:10px;z-index:2';splash.appendChild(panel)}
   return panel;
  };
- const addReloadButton=()=>{
+ const showRetryButton=()=>{
   const panel=ensurePanel();
-  if(panel.querySelector('[data-model-retry]'))return;
-  const button=document.createElement('button');button.dataset.modelRetry='1';button.type='button';button.textContent='تلاش دوباره بارگذاری بازی';
+  if(panel.querySelector('[data-connection-retry]'))return;
+  panel.replaceChildren();
+  const button=document.createElement('button');button.dataset.connectionRetry='1';button.type='button';button.textContent='تلاش مجدد';
   button.style.cssText='width:100%;min-height:48px;padding:12px 16px;border:1px solid rgba(255,255,255,.85);border-radius:14px;background:rgba(20,65,82,.88);color:#fff;font:700 15px Tahoma;cursor:pointer;touch-action:manipulation';
-  button.addEventListener('click',()=>window.location.reload());panel.appendChild(button);
+  button.addEventListener('click',()=>{
+   if(button.disabled)return;
+   button.disabled=true;button.textContent='در حال تلاش…';
+   window.location.reload();
+  });
+  panel.appendChild(button);
  };
  const closeSplash=()=>{
   if(!gameReady||!modelReady)return;
@@ -296,30 +302,18 @@ body:has(#mmSettingsPage.page-active) .stage-track{display:none!important}
   window.dispatchEvent(new Event('mm-splash-hidden'));
   window.setTimeout(()=>splash.remove(),350);
  };
- window.addEventListener('mm-game-ready',()=>{gameReady=true;closeSplash();if(!modelReady)addReloadButton()});
+ window.addEventListener('mm-game-ready',()=>{gameReady=true;closeSplash()});
  window.addEventListener('mm-model-ready',()=>{modelReady=true;closeSplash()});
- window.addEventListener('mm-model-retry-needed',addReloadButton);
- window.addEventListener('mm-auth-retry-needed',event=>{
-  const panel=ensurePanel();panel.replaceChildren();
-  const makeButton=(label,action)=>{
-   const button=document.createElement('button');button.type='button';button.textContent=label;
-   button.style.cssText='width:100%;min-height:48px;padding:12px 16px;border:1px solid rgba(255,255,255,.85);border-radius:14px;background:rgba(20,65,82,.88);color:#fff;font:700 15px Tahoma;cursor:pointer;touch-action:manipulation';
-   button.addEventListener('click',async()=>{
-    if(button.disabled)return;button.disabled=true;button.textContent='در حال تلاش…';
-    try{await action();if(!gameReady||!modelReady){button.disabled=false;button.textContent=label;if(gameReady&&!modelReady)addReloadButton()}}
-    catch(error){console.error('MM splash retry failed',error);button.disabled=false;button.textContent=label}
-   });
-   panel.appendChild(button);
-  };
-  makeButton('تلاش دوباره اتصال',()=>initializeOnlineGame());
-  if(event.detail?.hadGuestAccount)makeButton('بازیابی حساب قبلی با گوگل',()=>startMmGoogleRecoveryFlow(panel.lastElementChild));
-  if(gameReady&&!modelReady)addReloadButton();
- });
+ window.addEventListener('mm-model-retry-needed',showRetryButton);
+ window.addEventListener('mm-auth-retry-needed',showRetryButton);
+ window.addEventListener('offline',showRetryButton);
+ // If the browser already knows it has no network, show the sole retry action
+ // immediately instead of waiting for auth/network request timeouts.
+ if(navigator.onLine===false)showRetryButton();
  // A failed module import can prevent either subsystem from dispatching its
- // ready/error event. Keep the game hidden and expose a recovery action instead
- // of leaving an endless, buttonless loading screen.
+ // ready/error event. Keep the game hidden and expose only the same retry action.
  const startupWatchdog=window.setTimeout(()=>{
-  if(!gameReady||!modelReady)addReloadButton();
+  if(!gameReady||!modelReady)showRetryButton();
  },30000);
 })();
 </script>
