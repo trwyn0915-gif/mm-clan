@@ -273,10 +273,10 @@ html[lang="en"] .mm-store-shell{direction:ltr}
 
 /* Seven-day daily reward carousel, matching the supplied reference video */
 .mm-daily-card{gap:11px!important}
-.mm-daily-rewards{display:flex;flex-direction:row;gap:9px;overflow-x:auto;overflow-y:hidden;padding:7px 2px 12px;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;direction:rtl;scrollbar-width:none}
+.mm-daily-rewards{display:flex;flex-direction:row;gap:9px;overflow-x:auto;overflow-y:hidden;padding:7px 2px 12px;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;direction:ltr;scrollbar-width:none}
 .mm-daily-rewards::-webkit-scrollbar{display:none}
 .mm-daily-reward{position:relative;flex:0 0 76px;min-width:76px;height:91px;padding:7px 4px 6px;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:#111827;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:3px;scroll-snap-align:center;box-shadow:0 4px 10px rgba(0,0,0,.18);text-align:center}
-.mm-daily-reward .mm-daily-icon{height:39px;display:grid;place-items:center;font-size:30px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.mm-daily-reward .mm-daily-icon{width:42px;height:42px;display:grid;place-items:center;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}.mm-daily-reward .mm-daily-icon svg{display:block;width:100%;height:100%}
 .mm-daily-reward strong{font-size:11px;font-weight:900;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}
 .mm-daily-reward small{font-size:10px;font-weight:700;color:#d1d5db;line-height:1.1}
 .mm-daily-reward.is-current{border:2px solid #facc15;box-shadow:0 0 0 2px rgba(250,204,21,.14),0 5px 14px rgba(0,0,0,.22)}
@@ -284,7 +284,6 @@ html[lang="en"] .mm-store-shell{direction:ltr}
 .mm-daily-reward.is-claimed small{color:#bbf7d0}
 .mm-daily-reward.is-locked{opacity:.68}
 .mm-daily-reward.is-current:after{content:'';position:absolute;top:4px;left:5px;width:7px;height:7px;border-radius:50%;background:#facc15}
-html[lang="en"] .mm-daily-rewards{direction:ltr}
 @media(max-width:360px){.mm-daily-reward{flex-basis:70px;min-width:70px;height:87px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -1683,13 +1682,12 @@ async function renderMmStore(){
   mmStoreEls.dailyButton.textContent=state.daily_claimed?mmStoreText('دریافت شد','Claimed'):mmStoreText('دریافت جایزه روزانه','Claim daily reward');
   const dailyRewards=[5000,10000,20000,40000,100000,150000,200000];
   const activeDay=Number.isInteger(Number(state.daily_day))&&Number(state.daily_day)>=1&&Number(state.daily_day)<=7?Number(state.daily_day):Math.max(1,dailyRewards.indexOf(Number(state.daily_reward))+1);
-  const chestDays=new Set([2,4,7]);
+  const coinIcon='<svg viewBox="0 0 48 48" role="img" aria-label="Coin" focusable="false"><circle cx="24" cy="24" r="20" fill="#9b5b08"/><circle cx="24" cy="22" r="19" fill="#f6bd32" stroke="#ffe58a" stroke-width="2"/><circle cx="24" cy="22" r="14.5" fill="#e99a16" stroke="#fff0a8" stroke-width="1.5"/><path d="M17 15.5h14M17 28.5h14M20 15.5v13m8-13v13M20 22h8" fill="none" stroke="#fff0a8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 9.5l3 2M36 9.5l-3 2M12 34.5l3-2m21 2l-3-2" fill="none" stroke="#fff4c2" stroke-width="1.6" stroke-linecap="round"/></svg>';
   mmStoreEls.dailyRewards.innerHTML=dailyRewards.map((reward,index)=>{
    const day=index+1,claimed=Boolean(state.daily_claimed)&&day<=activeDay||!state.daily_claimed&&day<activeDay;
    const current=day===activeDay&&!state.daily_claimed;
    const status=claimed?mmStoreText('دریافت شد','Claimed'):current?mmStoreText('آماده','Ready'):mmStoreText('قفل','Locked');
-   const icon=chestDays.has(day)?'🎁':'🪙';
-   return '<div class="mm-daily-reward'+(claimed?' is-claimed':'')+(current?' is-current':'')+(!claimed&&!current?' is-locked':'')+'" role="listitem" aria-label="'+mmStoreText('روز ','Day ')+day+': '+mmStoreFmt(reward)+' '+mmStoreText('سکه، ','coins, ')+status+'"><span class="mm-daily-icon" aria-hidden="true">'+icon+'</span><strong>'+mmStoreFmt(reward)+'</strong><small>'+mmStoreText('روز ','Day ')+day+'</small></div>';
+   return '<div class="mm-daily-reward'+(claimed?' is-claimed':'')+(current?' is-current':'')+(!claimed&&!current?' is-locked':'')+'" role="listitem" aria-label="'+mmStoreText('روز ','Day ')+day+': '+mmStoreFmt(reward)+' '+mmStoreText('سکه، ','coins, ')+status+'"><span class="mm-daily-icon" aria-hidden="true">'+coinIcon+'</span><strong>'+mmStoreFmt(reward)+'</strong><small>'+mmStoreText('روز ','Day ')+day+'</small></div>';
   }).join('');
   const codes=await mmStoreRpc('mm_store_my_gift_codes');
   if(!Array.isArray(codes)||!codes.length){mmStoreEls.codes.innerHTML='<p class="mm-store-muted">'+mmStoreText('هنوز کدی نساخته‌ای.','You have not created any codes yet.')+'</p>';}
