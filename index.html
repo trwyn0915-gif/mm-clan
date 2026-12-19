@@ -517,7 +517,7 @@ loader.load('./mm-icons.glb',gltf=>{
   showModel(savedStage);
   document.documentElement.dataset.mmModelReady='1';
   window.dispatchEvent(new Event('mm-model-ready'));
- }else console.error('Initial 3D model not found:',names[savedStage]);
+ }else{console.error('Initial 3D model not found:',names[savedStage]);window.dispatchEvent(new CustomEvent('mm-model-retry-needed',{detail:{message:'مدل اولیه بازی پیدا نشد.'}}));}
  preloadRemainingModels();
 },undefined,error=>{console.error('GLB load failed',error);window.dispatchEvent(new CustomEvent('mm-model-retry-needed',{detail:{message:'بارگذاری بازی کامل نشد.'}}))});
 function resize(){const w=canvas.clientWidth||340,h=canvas.clientHeight||340;renderer.setSize(w,h,false);camera.left=-2.05;camera.right=2.05;camera.top=2.05;camera.bottom=-2.05;camera.updateProjectionMatrix()}
