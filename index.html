@@ -845,7 +845,7 @@ const transferAmountInput=document.getElementById('mmTransferAmount');
 const transferSendButton=document.getElementById('mmTransferSend');
 const transferStatus=document.getElementById('mmTransferStatus');
 const transferHistory=document.getElementById('mmTransferHistory');
-let ownPlayerId=null,depositLoaded=false,transferSending=false,selectedRecipientId='',pendingTransferRequestId=null,transferButtonTimer=null,transferButtonLocked=false;
+let ownPlayerId=null,depositLoaded=false,transferSending=false,selectedRecipientId='',pendingTransferRequestId=null,pendingTransferRecipientId='',pendingTransferAmount=null,pendingTransferStorageKey=null,pendingTransferInvalid=false,transferButtonTimer=null,transferButtonLocked=false;
 function resetTransferButton(){
  if(transferButtonTimer){clearTimeout(transferButtonTimer);transferButtonTimer=null;}
  transferButtonLocked=false;transferSendButton.disabled=transferSending;
@@ -856,6 +856,53 @@ function showTransferButtonMessage(message,type='error',lockMs=0){
  transferSendButton.classList.remove('is-success','is-error','is-warning');transferSendButton.classList.add(type==='success'?'is-success':type==='warning'?'is-warning':'is-error');
  transferSendButton.textContent=message;transferButtonLocked=lockMs>0;transferSendButton.disabled=transferSending||transferButtonLocked;
  if(lockMs>0)transferButtonTimer=setTimeout(()=>{transferButtonTimer=null;transferButtonLocked=false;transferSendButton.classList.remove('is-success','is-error','is-warning');transferSendButton.textContent='ارسال سکه';transferSendButton.disabled=transferSending;},lockMs);
+}
+function persistPendingTransfer(){
+ if(!pendingTransferStorageKey||!pendingTransferRequestId||!pendingTransferRecipientId||!Number.isSafeInteger(pendingTransferAmount))return false;
+ try{
+  localStorage.setItem(pendingTransferStorageKey,JSON.stringify({request_id:pendingTransferRequestId,recipient_player_id:pendingTransferRecipientId,amount:pendingTransferAmount}));
+  return true;
+ }catch(error){console.warn('Could not persist pending transfer intent',error);return false}
+}
+function setPendingTransferInputsLocked(locked){
+ recipientPlayerIdInput.readOnly=locked;
+ transferAmountInput.readOnly=locked;
+}
+function clearPendingTransfer(){
+ if(pendingTransferStorageKey){
+  try{localStorage.removeItem(pendingTransferStorageKey)}catch(error){console.warn('Could not clear completed transfer intent',error)}
+ }
+ pendingTransferRequestId=null;
+ pendingTransferRecipientId='';
+ pendingTransferAmount=null;
+ pendingTransferInvalid=false;
+ setPendingTransferInputsLocked(false);
+}
+function restorePendingTransfer(userId){
+ pendingTransferStorageKey='mm_pending_transfer_v1_'+userId;
+ let raw=null;
+ try{raw=localStorage.getItem(pendingTransferStorageKey)}catch(error){console.warn('Could not read pending transfer intent',error)}
+ if(!raw)return;
+ try{
+  const saved=JSON.parse(raw);
+  const validId=typeof saved?.request_id==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(saved.request_id);
+  const validRecipient=typeof saved?.recipient_player_id==='string'&&saved.recipient_player_id.trim().length>0&&saved.recipient_player_id.length<=80;
+  const validAmount=Number.isSafeInteger(saved?.amount)&&saved.amount>=1000;
+  if(!validId||!validRecipient||!validAmount)throw new Error('Pending transfer data failed validation.');
+  pendingTransferRequestId=saved.request_id;
+  pendingTransferRecipientId=saved.recipient_player_id.trim();
+  pendingTransferAmount=saved.amount;
+  recipientPlayerIdInput.value=pendingTransferRecipientId;
+  transferAmountInput.value=String(pendingTransferAmount);
+  setPendingTransferInputsLocked(true);
+  showTransferButtonMessage('یک انتقال قبلی تعیین‌تکلیف نشده؛ برای بررسی همان درخواست دوباره ارسال را بزن.','warning');
+ }catch(error){
+  console.error('Pending transfer intent could not be validated; new transfers are blocked to prevent duplicates.',error);
+  pendingTransferInvalid=true;
+  setPendingTransferInputsLocked(true);
+  showTransferButtonMessage('اطلاعات انتقال قبلی قابل‌خواندن نیست؛ برای جلوگیری از انتقال تکراری، ارسال جدید غیرفعال شد.','error');
+  transferSendButton.disabled=true;
+ }
 }
 function renderTransferHistory(rows){
  transferHistory.replaceChildren();
@@ -914,24 +961,35 @@ ownPlayerIdBox.addEventListener('keydown',event=>{
  if(event.key==='Enter'||event.key===' '){event.preventDefault();copyOwnPlayerId();}
 });
 transferSendButton.addEventListener('click',async()=>{
- if(!onlineReady||transferSending||transferButtonLocked)return;
- const target=recipientPlayerIdInput.value.trim();
- const amount=Number(transferAmountInput.value);
+ if(!onlineReady||transferSending||transferButtonLocked||pendingTransferInvalid)return;
+ const target=pendingTransferRequestId?pendingTransferRecipientId:recipientPlayerIdInput.value.trim();
+ const amount=pendingTransferRequestId?pendingTransferAmount:Number(transferAmountInput.value);
  if(!target){showTransferButtonMessage('شناسه گیرنده را وارد کن.','warning');return;}
  if(target.toLocaleLowerCase()===String(ownPlayerId||'').trim().toLocaleLowerCase()){showTransferButtonMessage('ارسال به شناسه خودت مجاز نیست.','error');return;}
  if(!Number.isSafeInteger(amount)||amount<=0){showTransferButtonMessage('مقدار سکه را درست وارد کن.','error');return;}
  if(amount<1000){showTransferButtonMessage('حداقل 1000 سکه','warning',2500);return;}
  selectedRecipientId=target;
+ if(!pendingTransferRequestId){
+  pendingTransferRequestId=crypto.randomUUID();
+  pendingTransferRecipientId=target;
+  pendingTransferAmount=amount;
+  if(!persistPendingTransfer()){
+   pendingTransferRequestId=null;pendingTransferRecipientId='';pendingTransferAmount=null;
+   showTransferButtonMessage('ذخیره امن درخواست ممکن نشد؛ انتقال انجام نشد. دوباره تلاش کن.','error');
+   return;
+  }
+  setPendingTransferInputsLocked(true);
+ }
  resetTransferButton();transferSending=true;transferSendButton.disabled=true;transferSendButton.textContent='در حال ارسال…';
  try{
   const {data,error}=await authenticatedRpc('mm_transfer_coins',{
-   p_recipient_player_id:selectedRecipientId,
-   p_amount:amount,
-   p_request_id:(pendingTransferRequestId||(pendingTransferRequestId=crypto.randomUUID()))
+   p_recipient_player_id:pendingTransferRecipientId,
+   p_amount:pendingTransferAmount,
+   p_request_id:pendingTransferRequestId
   });
   if(error)throw error;
   if(!data?.success)throw new Error('transfer_failed');
-  pendingTransferRequestId=null;
+  clearPendingTransfer();
   transferAmountInput.value='';
   showTransferButtonMessage('سکه واریز شد','success',2500);
   const refreshResults=await Promise.allSettled([refreshTransferHistory(),refreshUpgradeState()]);
@@ -939,7 +997,9 @@ transferSendButton.addEventListener('click',async()=>{
  }catch(error){
   console.error('Coin transfer failed',error);
   const reason=String(error?.message||error?.details||'');
-  let message='ارسال سکه انجام نشد. دوباره تلاش کن.';
+  let message='نتیجه انتقال مشخص نیست؛ برای جلوگیری از ارسال تکراری، همان درخواست را دوباره بررسی کن.';
+  const definitelyNotCommitted=/recipient_not_found|insufficient_coins|cannot_transfer_to_self|transfer_rate_limited|minimum_transfer_amount_1000|invalid_amount|invalid_player_id/.test(reason);
+  if(definitelyNotCommitted)clearPendingTransfer();
   if(reason.includes('recipient_not_found'))message='شناسه گیرنده در بازی پیدا نشد.';
   else if(reason.includes('insufficient_coins'))message='سکه کافی نیست؛ مبلغ انتقال به‌علاوه مالیات 10 درصد را در موجودی نداری.';
   else if(reason.includes('cannot_transfer_to_self'))message='نمی‌توانی به شناسه خودت سکه ارسال کنی.';
@@ -947,7 +1007,8 @@ transferSendButton.addEventListener('click',async()=>{
   else if(reason.includes('minimum_transfer_amount_1000')){showTransferButtonMessage('حداقل 1000 سکه','warning',2500);return;}
   else if(reason.includes('invalid_amount'))message='مقدار واردشده معتبر نیست.';
   else if(reason.includes('invalid_player_id'))message='شناسه گیرنده را وارد کن.';
-  showTransferButtonMessage(message,'error');
+  showTransferButtonMessage(message,definitelyNotCommitted?'error':'warning');
+  if(!definitelyNotCommitted)setPendingTransferInputsLocked(true);
  }finally{
   transferSending=false;if(!transferButtonLocked)transferSendButton.disabled=false;
  }
@@ -1392,6 +1453,7 @@ async function runOnlineGameInitialization(){
   if(!session?.user?.id)throw new Error('Authenticated player session required.');
   onlineUserId=session.user.id;
   restorePendingClicks(session.user.id);
+  restorePendingTransfer(session.user.id);
   await refreshUpgradeState();
   onlineReady=true;
   await syncMmGoogleAccountVisibility();
