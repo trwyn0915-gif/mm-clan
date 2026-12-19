@@ -881,7 +881,14 @@ function clearPendingTransfer(){
 function restorePendingTransfer(userId){
  pendingTransferStorageKey='mm_pending_transfer_v1_'+userId;
  let raw=null;
- try{raw=localStorage.getItem(pendingTransferStorageKey)}catch(error){console.warn('Could not read pending transfer intent',error)}
+ try{raw=localStorage.getItem(pendingTransferStorageKey)}catch(error){
+  console.warn('Could not read pending transfer intent; blocking new transfers to avoid duplicates.',error);
+  pendingTransferInvalid=true;
+  setPendingTransferInputsLocked(true);
+  showTransferButtonMessage('وضعیت انتقال قبلی قابل‌بررسی نیست؛ برای جلوگیری از ارسال تکراری، ارسال جدید غیرفعال شد.','error');
+  transferSendButton.disabled=true;
+  return;
+ }
  if(!raw)return;
  try{
   const saved=JSON.parse(raw);
