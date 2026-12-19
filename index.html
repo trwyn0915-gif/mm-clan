@@ -216,7 +216,7 @@ html[lang="en"] #mmCopyPlayerId svg{transform:none}
 #mmSettingsSaveId.mm-id-fee-warning{background:#eab308!important;color:#1f2937!important}
 #mmSettingsSaveId:disabled{opacity:.75}
 .mm-settings-status{display:none!important}
-#mmAccountSecurityStatus:not(:empty){display:block!important;min-height:18px;margin:2px 0 0;font-size:12px;line-height:1.8}
+#mmAccountSecurityStatus{display:block!important;box-sizing:border-box;width:100%;height:46px;min-height:46px;max-height:46px;overflow:auto;margin:2px 0 0;font-size:12px;line-height:1.8}
 .mm-community-button{width:100%;min-height:52px;padding:10px 16px;border:0;border-radius:13px;background:#078db8;color:#fff;font:800 14px Tahoma,Arial,sans-serif;display:flex;align-items:center;justify-content:center;gap:11px;box-shadow:0 3px 0 rgba(0,75,105,.18)}
 .mm-community-button svg{width:32px;height:32px;flex:0 0 32px;fill:none;stroke:none}
 .mm-community-button>span{transform:translateX(6px)}
@@ -1056,6 +1056,8 @@ document.getElementById('mmSettingsSaveId')?.addEventListener('click',async()=>{
 document.getElementById('mmRubikaChannel')?.addEventListener('click',()=>{location.href='https://rubika.ir/AnimalRush_MM'});
 document.getElementById('mmRubikaChat')?.addEventListener('click',()=>{location.href='https://rubika.ir/joing/BAIGDGCBE0DCMUHYWNAICZMHETBGUDBB'});
 const mmAccountSecurityStatus=document.getElementById('mmAccountSecurityStatus');
+// OAuth must always return to the deployed game, never a local development origin.
+const MM_PUBLIC_GAME_URL='https://mmworld.runs-at.dev/';
 function setMmAccountSecurityStatus(message,isError=false){
  if(!mmAccountSecurityStatus)return;
  mmAccountSecurityStatus.textContent=message;
@@ -1078,7 +1080,7 @@ async function startMmGoogleAccountFlow(button){
     if(button)button.disabled=false;
     return;
    }
-   const {data,error}=await supabaseClient.auth.linkIdentity({provider:'google',options:{redirectTo:location.origin+location.pathname}});
+   const {data,error}=await supabaseClient.auth.linkIdentity({provider:'google',options:{redirectTo:MM_PUBLIC_GAME_URL}});
    if(error)throw error;
    if(!data?.url)throw new Error('Google authorization URL was not returned.');
   }else{
