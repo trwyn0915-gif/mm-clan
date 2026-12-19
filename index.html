@@ -412,9 +412,6 @@ html[lang="en"] .mm-validity-trigger{text-align:left}
    <button id="mmCreateGiftButton" type="button">ساخت کد و پرداخت</button>
    <p class="mm-store-status" id="mmCreateStatus" role="status" aria-live="polite"></p>
   </section>
-  <section class="mm-store-card">
-   <h3 id="mmMyCodesTitle">کدهای ساخته‌شده من</h3><div id="mmMyGiftCodes"><p class="mm-store-muted">هنوز کدی نساخته‌ای.</p></div>
-  </section>
  </div>
 </section>
 <div id="mmValidityOverlay" class="mm-validity-overlay" aria-hidden="true"><div class="mm-validity-dialog" role="dialog" aria-modal="true" aria-labelledby="mmValidityTitle"><h3 id="mmValidityTitle">مدت اعتبار کد</h3><div id="mmValidityOptions" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"></div><button id="mmValidityCancel" class="mm-validity-option mm-validity-cancel" type="button">بستن</button></div></div>
@@ -1632,7 +1629,7 @@ const mmStoreEls={
  giftCode:document.getElementById('mmGiftCode'),giftReward:document.getElementById('mmGiftReward'),
  giftCapacity:document.getElementById('mmGiftCapacity'),giftDays:document.getElementById('mmGiftDays'),giftDaysTrigger:document.getElementById('mmGiftDaysTrigger'),
  costPreview:document.getElementById('mmGiftCostPreview'),createButton:document.getElementById('mmCreateGiftButton'),
- createStatus:document.getElementById('mmCreateStatus'),codes:document.getElementById('mmMyGiftCodes')
+ createStatus:document.getElementById('mmCreateStatus')
 };
 let mmStoreState=null,mmStoreBusy=false;
 const mmStoreFmt=n=>Number(n||0).toLocaleString(mmSettings.language==='en'?'en-US':'fa-IR');
@@ -1684,7 +1681,6 @@ async function applyMmStoreLanguage(){
  set('mmDailyTitle','جایزه روزانه','Daily reward');
  set('mmRedeemTitle','استفاده از کد هدیه','Redeem a gift code');
  set('mmCreateTitle','ساخت کد هدیه','Create a gift code');
- set('mmMyCodesTitle','کدهای ساخته‌شده من','My created codes');
  const labels=[['mmGiftCode','کد دلخواه (اختیاری)','Custom code (optional)'],['mmGiftReward','جایزه هر نفر','Reward per player'],['mmGiftCapacity','ظرفیت','Capacity'],['mmGiftDaysTrigger','اعتبار (روز)','Validity (days)']];
  for(const [id,fa,enText] of labels){const el=document.querySelector('label[for="'+id+'"]');if(el)el.textContent=en?enText:fa;}
  mmStoreEls.redeemCode.placeholder=en?'Enter gift code':'کد هدیه را وارد کن';
@@ -1714,13 +1710,7 @@ async function renderMmStore(){
    const status=claimed?mmStoreText('دریافت شد','Claimed'):current?mmStoreText('آماده','Ready'):mmStoreText('قفل','Locked');
    return '<div class="mm-daily-reward'+(claimed?' is-claimed':'')+(current?' is-current':'')+(!claimed&&!current?' is-locked':'')+'" role="listitem" aria-label="'+mmStoreText('روز ','Day ')+day+': '+mmStoreFmt(reward)+' '+mmStoreText('سکه، ','coins, ')+status+'"><span class="mm-daily-icon" aria-hidden="true">'+coinIcon+'</span><strong>'+mmStoreFmt(reward)+'</strong><small>'+mmStoreText('روز ','Day ')+day+'</small></div>';
   }).join('');
-  const codes=await mmStoreRpc('mm_store_my_gift_codes');
-  if(!Array.isArray(codes)||!codes.length){mmStoreEls.codes.innerHTML='<p class="mm-store-muted">'+mmStoreText('هنوز کدی نساخته‌ای.','You have not created any codes yet.')+'</p>';}
-  else mmStoreEls.codes.innerHTML=codes.map(x=>{
-   const status=x.status==='expired'?mmStoreText('منقضی','Expired'):x.status==='full'?mmStoreText('تکمیل ظرفیت','Full'):mmStoreText('فعال','Active');
-   return '<div class="mm-store-code"><strong>'+String(x.code).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]))+'</strong><span>'+mmStoreText('سازنده: ','Creator: ')+String(x.creator_player_id||'—').replace(/[&<>\"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[ch]))+' | '+mmStoreText('جایزه هر نفر: ','Reward each: ')+mmStoreFmt(x.reward_per_user)+' | '+mmStoreText('ظرفیت: ','Capacity: ')+x.capacity+' | '+mmStoreText('استفاده‌شده: ','Used: ')+x.used_count+' | '+mmStoreText('باقی‌مانده: ','Remaining: ')+x.remaining+'</span><span>'+mmStoreText('ساخت: ','Created: ')+new Date(x.created_at).toLocaleString()+' | '+mmStoreText('انقضا: ','Expires: ')+new Date(x.expires_at).toLocaleString()+' | '+status+'</span></div>';
-  }).join('');
- }catch(error){console.warn('MM store load failed',error);mmStoreEls.dailyInfo.textContent=mmStoreError(error);}
+  catch(error){console.warn('MM store load failed',error);mmStoreEls.dailyInfo.textContent=mmStoreError(error);}
 }
 async function mmStoreRefreshBalance(){
  await refreshUpgradeState();
