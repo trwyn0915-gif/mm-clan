@@ -1595,7 +1595,17 @@ async function runOnlineGameInitialization(){
   onlineUserId=session.user.id;
   restorePendingClicks(session.user.id);
   restorePendingTransfer(session.user.id);
-  await refreshUpgradeState();
+  try{
+   await refreshUpgradeState();
+  }catch(initialSyncError){
+   if(!hadGuestAccount||!isMmUnrecoverableStoredSessionError(initialSyncError))throw initialSyncError;
+   console.warn('The existing session was rejected during the first authenticated game request; opening a guest session for account recovery.',initialSyncError);
+   session=await createMmFallbackGuestSession(storedAuthRaw);
+   onlineUserId=session.user.id;
+   restorePendingClicks(session.user.id);
+   restorePendingTransfer(session.user.id);
+   await refreshUpgradeState();
+  }
   onlineReady=true;
   await syncMmGoogleAccountVisibility();
   if(authStatusEl){authStatusEl.textContent='';authStatusEl.style.display='none'}document.documentElement.dataset.mmGameReady='1';window.dispatchEvent(new Event('mm-game-ready'));countEl.style.visibility='visible';coin.classList.remove('loading');coin.disabled=false;syncUpgradeButtonVisibility();render();renderUpgradeShop();
