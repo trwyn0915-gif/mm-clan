@@ -695,8 +695,6 @@ window.addEventListener('storage',event=>{
   const saved=JSON.parse(event.newValue);
   if(!Array.isArray(saved))return;
   const valid=saved.filter(id=>typeof id==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id));
-  const shared=new Set(valid);
-  pendingRequestIds=pendingRequestIds.filter(id=>shared.has(id));
   const known=new Set([...pendingRequestIds,...inFlightRequestIds]);
   for(const id of valid)if(!known.has(id))pendingRequestIds.push(id);
   coins=serverBalance+(pendingRequestIds.length+inFlightRequestIds.length)*clickReward;
