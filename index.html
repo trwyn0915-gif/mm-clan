@@ -1310,8 +1310,6 @@ async function startMmGoogleAccountFlow(button){
  try{
   const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();
   if(sessionError)throw sessionError;
-  const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();
-  if(sessionError)throw sessionError;
   if(!onlineReady||!onlineUserId)throw new Error('Game guest session is not ready; Google was not opened and the current account was left unchanged.');
   if(!session?.user?.id||session.user.id!==onlineUserId)throw new Error('Current guest account could not be verified; Google linking was stopped to protect the game account.');
   const {data:{user},error:userError}=await supabaseClient.auth.getUser();
