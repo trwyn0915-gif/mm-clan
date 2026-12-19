@@ -660,10 +660,19 @@ function loadTurnstile(){
  if(turnstileApiPromise)return turnstileApiPromise;
  turnstileApiPromise=new Promise((resolve,reject)=>{
   const script=document.createElement('script');
+  let settled=false;
+  const finish=(error)=>{
+   if(settled)return;
+   settled=true;
+   clearTimeout(loadTimer);
+   if(error){turnstileApiPromise=null;reject(error)}
+   else resolve();
+  };
+  const loadTimer=window.setTimeout(()=>finish(new Error('بارگذاری تأیید امنیتی بیش از حد طول کشید؛ دوباره تلاش کن.')),15000);
   script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
   script.async=true;script.defer=true;
-  script.onload=()=>window.turnstile?resolve():reject(new Error('Cloudflare Turnstile did not initialize.'));
-  script.onerror=()=>{turnstileApiPromise=null;reject(new Error('Could not load Cloudflare Turnstile.'))};
+  script.onload=()=>window.turnstile?finish():finish(new Error('Cloudflare Turnstile did not initialize.'));
+  script.onerror=()=>finish(new Error('Could not load Cloudflare Turnstile.'));
   document.head.appendChild(script);
  });
  return turnstileApiPromise;
@@ -672,16 +681,26 @@ async function getTurnstileToken(){
  await loadTurnstile();
  captchaGate.classList.add('show');captchaMessage.textContent='';
  return new Promise((resolve,reject)=>{
+  let settled=false;
+  const finish=(error,token)=>{
+   if(settled)return;
+   settled=true;
+   captchaGate.classList.remove('show');
+   if(error){captchaMessage.textContent=error.message||'تأیید امنیتی ناموفق بود.';reject(error)}
+   else{captchaMessage.textContent='';resolve(token)}
+  };
   const options={
    sitekey:TURNSTILE_SITE_KEY,
    theme:'light',
    language:'fa',
-   callback:token=>{captchaGate.classList.remove('show');captchaMessage.textContent='';resolve(token)},
+   callback:token=>finish(null,token),
    'expired-callback':()=>{captchaMessage.textContent='زمان تأیید تمام شد؛ لطفاً دوباره تأیید کن.';if(turnstileWidgetId!==null)window.turnstile.reset(turnstileWidgetId)},
-   'error-callback':()=>{captchaMessage.textContent='بارگذاری تأیید امنیتی ناموفق بود. اتصال اینترنت را بررسی و صفحه را تازه‌سازی کن.';if(turnstileWidgetId!==null)window.turnstile.reset(turnstileWidgetId);return false}
+   'error-callback':()=>finish(new Error('تأیید امنیتی با خطا روبه‌رو شد. اتصال را بررسی و دوباره تلاش کن.'))
   };
-  if(turnstileWidgetId===null)turnstileWidgetId=window.turnstile.render('#mmCaptchaWidget',options);
-  else window.turnstile.reset(turnstileWidgetId);
+  try{
+   if(turnstileWidgetId===null)turnstileWidgetId=window.turnstile.render('#mmCaptchaWidget',options);
+   else window.turnstile.reset(turnstileWidgetId);
+  }catch(error){finish(error instanceof Error?error:new Error(String(error)))}
  });
 }
 countEl.style.visibility='hidden';
@@ -1611,7 +1630,9 @@ async function runOnlineGameInitialization(){
   }
   onlineReady=true;
   await syncMmGoogleAccountVisibility();
-  if(authStatusEl){authStatusEl.textContent='';authStatusEl.style.display='none'}document.documentElement.dataset.mmGameReady='1';window.dispatchEvent(new Event('mm-game-ready'));countEl.style.visibility='visible';coin.classList.remove('loading');coin.disabled=false;syncUpgradeButtonVisibility();render();renderUpgradeShop();
+  if(authStatusEl){authStatusEl.textContent='';authStatusEl.style.display='none'}
+  ['mmAuthRetry','mmStartFresh'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true});
+  document.documentElement.dataset.mmGameReady='1';window.dispatchEvent(new Event('mm-game-ready'));countEl.style.visibility='visible';coin.classList.remove('loading');coin.disabled=false;syncUpgradeButtonVisibility();render();renderUpgradeShop();
   if(pendingRequestIds.length)flushClickBatch().catch(error=>console.warn('Restored click queue will retry automatically',error));
  }catch(error){
   console.error('MM online initialization failed',error);
@@ -1631,7 +1652,14 @@ async function runOnlineGameInitialization(){
      retryButton.textContent='ورود و بازیابی با حساب گوگل';
      retryButton.style.cssText='position:fixed;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9800;display:block;min-width:240px;padding:14px 18px;border:2px solid rgba(255,255,255,.8);border-radius:14px;background:#159B15;color:#fff;font:700 15px Tahoma;cursor:pointer;pointer-events:auto;touch-action:manipulation;box-shadow:0 4px 16px rgba(0,0,0,.28)';
      document.body.appendChild(retryButton);
-     retryButton.addEventListener('click',()=>startMmGoogleRecoveryFlow(retryButton),{passive:true});
+     retryButton.addEventListener('click',()=>{
+      if(localStorage.getItem(GUEST_ACCOUNT_MARKER)==='1'||localStorage.getItem(AUTH_STORAGE_KEY)!==null){
+       startMmGoogleRecoveryFlow(retryButton);
+      }else{
+       retryButton.disabled=true;retryButton.textContent='در حال تلاش مجدد…';
+       initializeOnlineGame().finally(()=>{if(!onlineReady){retryButton.disabled=false;retryButton.textContent='تلاش دوباره برای ورود مهمان'}});
+      }
+     },{passive:true});
     }
     retryButton.hidden=false;
     let freshButton=document.getElementById('mmStartFresh');
@@ -1644,14 +1672,15 @@ async function runOnlineGameInitialization(){
      document.body.appendChild(freshButton);
      freshButton.addEventListener('click',()=>startFreshGuestAccount(),{passive:true});
     }
-    freshButton.hidden=false;
+    freshButton.hidden=!hadGuestAccount;
     freshButton.disabled=false;
     freshButton.textContent='شروع با حساب مهمان جدید';
     freshButton.style.pointerEvents='auto';
     freshButton.style.touchAction='manipulation';
+    retryButton.hidden=false;
     retryButton.disabled=false;
-    retryButton.textContent='ورود و بازیابی با حساب گوگل';
-    retryButton.style.bottom='calc(112px + env(safe-area-inset-bottom))';
+    retryButton.textContent=hadGuestAccount?'ورود و بازیابی با حساب گوگل':'تلاش دوباره برای ورود مهمان';
+    retryButton.style.bottom=hadGuestAccount?'calc(112px + env(safe-area-inset-bottom))':'calc(42px + env(safe-area-inset-bottom))';
     retryButton.style.pointerEvents='auto';
     retryButton.style.touchAction='manipulation';
    }
