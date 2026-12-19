@@ -1657,7 +1657,7 @@ async function runOnlineGameInitialization(){
   if(pendingRequestIds.length)flushClickBatch().catch(error=>console.warn('Restored click queue will retry automatically',error));
  }catch(error){
   console.error('MM online initialization failed',error);
-  const message=String(error?.message||'').includes('نشست حساب قبلی')
+  const message=['نشست حساب قبلی','بازگشت اتصال گوگل','بازگشت گوگل','نشست حساب مهمان'].some(part=>String(error?.message||'').includes(part))
    ?error.message
    :'اتصال به حساب بازی ناموفق بود. حساب جدیدی ساخته نشد؛ چند لحظه بعد صفحه را تازه‌سازی کن.';
   console.warn('MM auth status:',message);
