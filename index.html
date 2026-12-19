@@ -1696,7 +1696,8 @@ async function applyMmStoreLanguage(){
   const validityTitle=document.getElementById('mmValidityTitle'),validityCancel=document.getElementById('mmValidityCancel');if(validityTitle)validityTitle.textContent=en?'Code validity':'مدت اعتبار کد';if(validityCancel)validityCancel.textContent=en?'Close':'بستن';mmValiditySync();
  mmStoreEls.dailyButton.textContent=en?'Claim daily reward':'دریافت جایزه روزانه';
  mmStoreEls.redeemButton.textContent=en?'Redeem code':'ثبت کد';
- mmStoreEls.createButton.textContent=en?'Create code and pay':'ساخت کد و پرداخت';
+ // Keep the live price/form state as the only source of truth for this button.
+ mmStoreCost();
 }
 async function renderMmStore(){
  if(!onlineReady)return;
