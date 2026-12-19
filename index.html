@@ -282,22 +282,6 @@ html[lang="en"] .mm-store-shell{direction:ltr}
 html[lang="en"] .mm-validity-trigger{text-align:left}
 @media(min-width:500px){.mm-store-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.mm-store-grid>div:last-child{grid-column:auto}}
 
-/* Seven-day daily reward carousel, matching the supplied reference video */
-.mm-missions-card{gap:11px!important}
-.mm-missions-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.mm-missions-heading h3{font-size:19px!important}
-.mm-store-card .mm-missions-refresh{min-height:34px;padding:6px 10px;font-size:11px;background:#d7f0f8;color:#176078}
-.mm-missions-list{display:flex;flex-direction:column;gap:9px}
-.mm-mission-item{padding:11px;border:1px solid #d2e7ee;border-radius:13px;background:#fff;display:flex;flex-direction:column;gap:8px}
-.mm-mission-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
-.mm-mission-top strong{font-size:13px;line-height:1.6}
-.mm-mission-reward{flex:0 0 auto;color:#94620a;font-size:12px;font-weight:900;white-space:nowrap}
-.mm-mission-desc{margin:0!important;color:#66818d;font-size:11px!important}
-.mm-mission-progress{height:7px;border-radius:8px;background:#e4edf0;overflow:hidden}
-.mm-mission-progress span{display:block;height:100%;border-radius:8px;background:#0b9bb8}
-.mm-mission-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#57717d;font-size:11px;font-weight:800}
-.mm-mission-footer button{min-height:33px;padding:6px 12px;font-size:11px}
-.mm-mission-footer button:disabled{background:#a9bac0;opacity:1}
 .mm-daily-card{gap:12px!important;padding:16px!important}
 .mm-daily-card h3{font-size:19px!important;line-height:1.5}
 .mm-daily-status:empty{display:none}
@@ -410,11 +394,6 @@ html[lang="en"] .mm-validity-trigger{text-align:left}
    <p id="mmDailyInfo" class="mm-daily-status" role="status" aria-live="polite"></p>
    <div id="mmDailyRewards" class="mm-daily-rewards" role="list" aria-label="جوایز هفت روز"></div>
    <button id="mmDailyClaim" type="button" disabled>دریافت جایزه روزانه</button>
-  </section>
-  <section class="mm-store-card mm-missions-card">
-   <div class="mm-missions-heading"><h3 id="mmMissionsTitle">مأموریت‌های روزانه</h3><button id="mmMissionsRefresh" type="button" class="mm-missions-refresh">به‌روزرسانی</button></div>
-   <p id="mmMissionsInfo" class="mm-store-muted">با انجام مأموریت‌ها سکه جایزه بگیر.</p>
-   <div id="mmMissionsList" class="mm-missions-list" aria-live="polite"></div>
   </section>
   <section class="mm-store-card">
    <h3 id="mmRedeemTitle">استفاده از کد هدیه</h3>
@@ -1684,9 +1663,6 @@ async function mmStoreRpc(name,args={}){
 function mmStoreError(error){
  const code=String(error?.message||error?.details||error?.hint||'');
  const map={
- mission_not_completed:['این مأموریت هنوز کامل نشده است.','This mission is not complete yet.'],
- mission_already_claimed:['جایزه این مأموریت قبلاً دریافت شده است.','This mission reward has already been claimed.'],
- invalid_mission:['این مأموریت معتبر نیست.','Invalid mission.'],
  daily_reward_disabled:['جایزه روزانه هنوز توسط مدیر فعال نشده است.','Daily reward is not enabled yet.'],
  gift_code_not_found:['کد هدیه پیدا نشد.','Gift code not found.'],
  gift_code_expired:['اعتبار این کد تمام شده است.','This code has expired.'],
@@ -1706,9 +1682,6 @@ async function applyMmStoreLanguage(){
  const en=mmSettings.language==='en';
  const set=(id,fa,enText)=>{const el=document.getElementById(id);if(el)el.textContent=en?enText:fa;};
  set('mmDailyTitle','جایزه روزانه','Daily reward');
- set('mmMissionsTitle','مأموریت‌های روزانه','Daily missions');
- set('mmMissionsInfo','با انجام مأموریت‌ها سکه جایزه بگیر.','Complete missions to earn bonus coins.');
- const refreshButton=document.getElementById('mmMissionsRefresh');if(refreshButton)refreshButton.textContent=en?'Refresh':'به‌روزرسانی';
  set('mmRedeemTitle','استفاده از کد هدیه','Redeem a gift code');
  set('mmCreateTitle','ساخت کد هدیه','Create a gift code');
  set('mmMyCodesTitle','کدهای ساخته‌شده من','My created codes');
@@ -1722,43 +1695,6 @@ async function applyMmStoreLanguage(){
  mmStoreEls.redeemButton.textContent=en?'Redeem code':'ثبت کد';
  mmStoreEls.createButton.textContent=en?'Create code and pay':'ساخت کد و پرداخت';
 }
-async function renderMmMissions(){
- const list=document.getElementById('mmMissionsList');
- const info=document.getElementById('mmMissionsInfo');
- if(!list||!onlineReady)return;
- try{
-  const state=await mmStoreRpc('mm_missions_get_state');
-  const missions=Array.isArray(state?.missions)?state.missions:[];
-  list.innerHTML=missions.map(m=>{
-   const target=Math.max(1,Number(m.target)||1),progress=Math.max(0,Number(m.progress)||0),reward=Math.max(0,Number(m.reward)||0);
-   const pct=Math.min(100,Math.round(progress/target*100));
-   const title=String(m.title||'').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
-   const desc=String(m.description||'').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
-   const status=m.claimed?mmStoreText('دریافت شد','Claimed'):m.can_claim?mmStoreText('آماده دریافت','Ready to claim'):mmStoreText('در حال انجام','In progress');
-   const button=m.claimed?mmStoreText('دریافت شد','Claimed'):mmStoreText('دریافت جایزه','Claim reward');
-   return '<article class="mm-mission-item"><div class="mm-mission-top"><strong>'+title+'</strong><span class="mm-mission-reward">+'+mmStoreFmt(reward)+' '+mmStoreText('سکه','coins')+'</span></div><p class="mm-mission-desc">'+desc+'</p><div class="mm-mission-progress" role="progressbar" aria-valuemin="0" aria-valuemax="'+target+'" aria-valuenow="'+Math.min(progress,target)+'"><span style="width:'+pct+'%"></span></div><div class="mm-mission-footer"><span>'+mmStoreFmt(progress)+' / '+mmStoreFmt(target)+' · '+status+'</span><button type="button" data-mm-mission="'+String(m.key).replace(/[^a-z0-9_]/g,'')+'" '+(m.can_claim?'':'disabled')+'>'+button+'</button></div></article>';
-  }).join('');
-  if(info)info.textContent=mmStoreText('پیشرفت مأموریت‌ها هر روز ساعت ۰۰:۰۰ به وقت تهران تازه می‌شود.','Mission progress resets daily at 00:00 Tehran time.');
- }catch(error){
-  if(info)info.textContent=mmStoreError(error);
- }
-}
-document.getElementById('mmMissionsRefresh')?.addEventListener('click',()=>renderMmMissions());
-document.getElementById('mmMissionsList')?.addEventListener('click',async event=>{
- const button=event.target.closest('button[data-mm-mission]');
- if(!button||button.disabled||mmStoreBusy)return;
- const key=button.dataset.mmMission;
- mmStoreBusy=true;button.disabled=true;
- try{
-  const result=await mmStoreRpc('mm_missions_claim',{p_mission_key:key});
-  const balance=Number(result?.balance);
-  if(Number.isSafeInteger(balance)&&balance>=0){serverBalance=balance;coins=balance+(inFlightRequestIds.length+pendingRequestIds.length)*clickReward;render();}
-  await renderMmMissions();
- }catch(error){
-  button.disabled=false;
-  const info=document.getElementById('mmMissionsInfo');if(info)info.textContent=mmStoreError(error);
- }finally{mmStoreBusy=false;await renderMmMissions();}
-});
 async function renderMmStore(){
  if(!onlineReady)return;
  applyMmStoreLanguage();
@@ -1778,7 +1714,6 @@ async function renderMmStore(){
    const status=claimed?mmStoreText('دریافت شد','Claimed'):current?mmStoreText('آماده','Ready'):mmStoreText('قفل','Locked');
    return '<div class="mm-daily-reward'+(claimed?' is-claimed':'')+(current?' is-current':'')+(!claimed&&!current?' is-locked':'')+'" role="listitem" aria-label="'+mmStoreText('روز ','Day ')+day+': '+mmStoreFmt(reward)+' '+mmStoreText('سکه، ','coins, ')+status+'"><span class="mm-daily-icon" aria-hidden="true">'+coinIcon+'</span><strong>'+mmStoreFmt(reward)+'</strong><small>'+mmStoreText('روز ','Day ')+day+'</small></div>';
   }).join('');
-  await renderMmMissions();
   const codes=await mmStoreRpc('mm_store_my_gift_codes');
   if(!Array.isArray(codes)||!codes.length){mmStoreEls.codes.innerHTML='<p class="mm-store-muted">'+mmStoreText('هنوز کدی نساخته‌ای.','You have not created any codes yet.')+'</p>';}
   else mmStoreEls.codes.innerHTML=codes.map(x=>{
