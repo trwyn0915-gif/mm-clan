@@ -1362,7 +1362,7 @@ function applyMmLanguage(){
   const amountInput=document.getElementById('mmTransferAmount');if(amountInput)amountInput.placeholder=t.amountPlaceholder;
  if(transferSendButton&&!transferSending&&!transferButtonLocked)transferSendButton.textContent=t.send;
  const historyTitle=document.querySelector('.mm-transfer-history-head h3');if(historyTitle)historyTitle.textContent=t.history;
- const giftTitle=document.getElementById('mmGiftTitle');if(giftTitle)giftTitle.textContent=t.giftTitle;if(typeof renderMmStore==='function'&&onlineReady)renderMmStore();
+ const giftTitle=document.getElementById('mmGiftTitle');if(giftTitle)giftTitle.textContent=t.giftTitle;
  const leaderboard=document.getElementById('mmLeaderboardPage');if(leaderboard){const h=leaderboard.querySelector('h2'),p=leaderboard.querySelector('p');if(h)h.textContent=t.leaderTitle;if(p)p.textContent=t.leaderText}
  document.querySelectorAll('.mm-language-button').forEach(b=>b.classList.toggle('active',b.dataset.language===mmSettings.language));
 }
