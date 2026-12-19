@@ -253,6 +253,23 @@ body:has(#mmSettingsPage.page-active) .stage-track{display:none!important}
 
 /* MM_GLOBAL_VAZIRMATN_FONT_V1: use the MM services panel font throughout the clicker UI. */
 *,*::before,*::after{font-family:"Vazirmatn",Tahoma,Arial,sans-serif!important}
+
+/* MM Store: isolated shop styles */
+#mmGiftPage{overflow-y:auto!important;overscroll-behavior:contain;align-items:stretch;padding:0 0 calc(112px + env(safe-area-inset-bottom))}
+.mm-store-shell{width:100%;max-width:620px;height:100%;overflow-y:auto;overscroll-behavior:contain;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) 14px calc(124px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;color:#164257}
+.mm-store-head{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#fff}.mm-store-head h2{margin:0;font-size:23px}.mm-store-head p{margin:0;font-size:13px;font-weight:800}
+.mm-store-card{padding:14px;border:1px solid #d5e8ef;border-radius:17px;background:#eafaff;color:#164257;display:flex;flex-direction:column;gap:9px}
+.mm-store-card h3{margin:0;font-size:17px}.mm-store-card p{margin:0;line-height:1.8;font-size:13px}
+.mm-store-card label{font-size:13px;font-weight:800}
+.mm-store-card input,.mm-store-card select{width:100%;min-width:0;height:43px;padding:0 11px;border:1px solid #b9d8e3;border-radius:11px;background:#fff;color:#164257;font:14px Tahoma,Arial,sans-serif;user-select:text}
+.mm-store-card button{min-height:43px;padding:9px 13px;border:0;border-radius:11px;background:#078db8;color:#fff;font:800 13px Tahoma,Arial,sans-serif}
+.mm-store-card button:disabled{opacity:.55}
+.mm-store-row{display:flex;gap:8px}.mm-store-row input{flex:1}.mm-store-row button{flex:0 0 94px}
+.mm-store-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.mm-store-grid>div{display:flex;flex-direction:column;gap:6px}.mm-store-grid>div:last-child{grid-column:1/-1}
+.mm-store-muted{color:#64818e!important;font-size:12px!important}.mm-store-status{min-height:0;color:#a34b18;font-size:12px!important;overflow-wrap:anywhere}
+.mm-store-code{padding:10px;border:1px solid #cfe4eb;border-radius:12px;background:#fff;display:flex;flex-direction:column;gap:5px;margin-top:7px}.mm-store-code strong{font-size:15px;letter-spacing:.5px;overflow-wrap:anywhere}.mm-store-code span{font-size:11px;line-height:1.7;color:#557382}
+html[lang="en"] .mm-store-shell{direction:ltr}
+@media(min-width:500px){.mm-store-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.mm-store-grid>div:last-child{grid-column:auto}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -334,7 +351,35 @@ body:has(#mmSettingsPage.page-active) .stage-track{display:none!important}
   <div id="mmUpgradeList"></div>
  </section>
 </section>
-<section id="mmGiftPage" class="mm-page" aria-labelledby="mmGiftTitle"><div class="mm-coming-panel"><h2 id="mmGiftTitle">فروشگاه</h2><p>بخش کد هدیه در مرحله بعد تکمیل می‌شود.</p></div></section>
+<section id="mmGiftPage" class="mm-page mm-store-page" aria-labelledby="mmGiftTitle">
+ <div class="mm-store-shell">
+  <header class="mm-store-head"><h2 id="mmGiftTitle">فروشگاه</h2><p id="mmStoreBalance">موجودی: —</p></header>
+  <section class="mm-store-card">
+   <h3 id="mmDailyTitle">جایزه روزانه</h3><p id="mmDailyInfo">در حال دریافت وضعیت…</p>
+   <button id="mmDailyClaim" type="button" disabled>دریافت جایزه روزانه</button>
+  </section>
+  <section class="mm-store-card">
+   <h3 id="mmRedeemTitle">استفاده از کد هدیه</h3>
+   <div class="mm-store-row"><input id="mmRedeemCode" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="کد هدیه را وارد کن"><button id="mmRedeemButton" type="button">ثبت کد</button></div>
+   <p class="mm-store-status" id="mmRedeemStatus" role="status" aria-live="polite"></p>
+  </section>
+  <section class="mm-store-card">
+   <h3 id="mmCreateTitle">ساخت کد هدیه</h3>
+   <label for="mmGiftCode">کد دلخواه (اختیاری)</label><input id="mmGiftCode" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="مثلاً MM-HELLO">
+   <div class="mm-store-grid">
+    <div><label for="mmGiftReward">جایزه هر نفر</label><input id="mmGiftReward" type="number" min="1" step="1" inputmode="numeric" placeholder="مثلاً 10000"></div>
+    <div><label for="mmGiftCapacity">ظرفیت</label><input id="mmGiftCapacity" type="number" min="1" max="10000" step="1" inputmode="numeric" value="10"></div>
+    <div><label for="mmGiftDays">اعتبار (روز)</label><select id="mmGiftDays"><option value="1">۱ روز</option><option value="2">۲ روز</option><option value="3">۳ روز</option><option value="4">۴ روز</option><option value="5">۵ روز</option><option value="6">۶ روز</option><option value="7" selected>۷ روز</option></select></div>
+   </div>
+   <p id="mmGiftCostPreview" class="mm-store-muted">هزینه کل پس از وارد کردن اطلاعات نمایش داده می‌شود.</p>
+   <button id="mmCreateGiftButton" type="button">ساخت کد و پرداخت</button>
+   <p class="mm-store-status" id="mmCreateStatus" role="status" aria-live="polite"></p>
+  </section>
+  <section class="mm-store-card">
+   <h3 id="mmMyCodesTitle">کدهای ساخته‌شده من</h3><div id="mmMyGiftCodes"><p class="mm-store-muted">هنوز کدی نساخته‌ای.</p></div>
+  </section>
+ </div>
+</section>
 <section id="mmDepositPage" class="mm-page" aria-labelledby="mmDepositTitle">
  <div class="mm-deposit-panel">
   <div class="mm-own-id-box" role="button" tabindex="0" aria-label="کپی شناسه بازیکن">
@@ -1317,7 +1362,7 @@ function applyMmLanguage(){
   const amountInput=document.getElementById('mmTransferAmount');if(amountInput)amountInput.placeholder=t.amountPlaceholder;
  if(transferSendButton&&!transferSending&&!transferButtonLocked)transferSendButton.textContent=t.send;
  const historyTitle=document.querySelector('.mm-transfer-history-head h3');if(historyTitle)historyTitle.textContent=t.history;
- const gift=document.getElementById('mmGiftPage');if(gift){const h=gift.querySelector('h2'),p=gift.querySelector('p');if(h)h.textContent=t.giftTitle;if(p)p.textContent=t.giftText}
+ const giftTitle=document.getElementById('mmGiftTitle');if(giftTitle)giftTitle.textContent=t.giftTitle;if(typeof renderMmStore==='function'&&onlineReady)renderMmStore();
  const leaderboard=document.getElementById('mmLeaderboardPage');if(leaderboard){const h=leaderboard.querySelector('h2'),p=leaderboard.querySelector('p');if(h)h.textContent=t.leaderTitle;if(p)p.textContent=t.leaderText}
  document.querySelectorAll('.mm-language-button').forEach(b=>b.classList.toggle('active',b.dataset.language===mmSettings.language));
 }
@@ -1541,6 +1586,102 @@ async function startMmGoogleRecoveryFlow(button){
 }
 document.getElementById('mmGoogleRecovery')?.addEventListener('click',event=>startMmGoogleRecoveryFlow(event.currentTarget));
 initMmSettings();
+
+const mmStoreEls={
+ dailyInfo:document.getElementById('mmDailyInfo'),dailyButton:document.getElementById('mmDailyClaim'),
+ balance:document.getElementById('mmStoreBalance'),redeemCode:document.getElementById('mmRedeemCode'),
+ redeemButton:document.getElementById('mmRedeemButton'),redeemStatus:document.getElementById('mmRedeemStatus'),
+ giftCode:document.getElementById('mmGiftCode'),giftReward:document.getElementById('mmGiftReward'),
+ giftCapacity:document.getElementById('mmGiftCapacity'),giftDays:document.getElementById('mmGiftDays'),
+ costPreview:document.getElementById('mmGiftCostPreview'),createButton:document.getElementById('mmCreateGiftButton'),
+ createStatus:document.getElementById('mmCreateStatus'),codes:document.getElementById('mmMyGiftCodes')
+};
+let mmStoreState=null,mmStoreBusy=false;
+const mmStoreFmt=n=>Number(n||0).toLocaleString(mmSettings.language==='en'?'en-US':'fa-IR');
+const mmStoreText=(fa,en)=>mmSettings.language==='en'?en:fa;
+function mmStoreCost(){
+ const reward=Number(mmStoreEls.giftReward.value),capacity=Number(mmStoreEls.giftCapacity.value),days=Number(mmStoreEls.giftDays.value);
+ if(!Number.isSafeInteger(reward)||reward<=0||!Number.isSafeInteger(capacity)||capacity<1||capacity>10000||!Number.isInteger(days)||days<1||days>7){mmStoreEls.costPreview.textContent=mmStoreText('مقادیر جایزه، ظرفیت و اعتبار را بررسی کن.','Check reward, capacity and validity.');return null;}
+ const budget=reward*capacity,expiry=budget*.001*days,total=budget+30000+expiry;
+ if(!Number.isSafeInteger(budget)||!Number.isSafeInteger(total)){mmStoreEls.costPreview.textContent=mmStoreText('مبلغ واردشده بیش از حد مجاز است.','The amount is too large.');return null;}
+ mmStoreEls.costPreview.textContent=mmStoreText('بودجه جایزه: '+mmStoreFmt(budget)+' | پایه: ۳۰٬۰۰۰ | اعتبار: '+mmStoreFmt(expiry)+' | کل: '+mmStoreFmt(total)+' سکه','Reward pool: '+mmStoreFmt(budget)+' | Base: 30,000 | Validity: '+mmStoreFmt(expiry)+' | Total: '+mmStoreFmt(total)+' coins');
+ return {budget,total};
+}
+async function mmStoreRpc(name,args={}){
+ const response=await authenticatedRpc(name,args);
+ if(response.error)throw response.error;
+ return response.data;
+}
+function mmStoreError(error){
+ const code=String(error?.message||error?.details||error?.hint||'');
+ const map={
+ daily_reward_disabled:['جایزه روزانه هنوز توسط مدیر فعال نشده است.','Daily reward is not enabled yet.'],
+ gift_code_not_found:['کد هدیه پیدا نشد.','Gift code not found.'],
+ gift_code_expired:['اعتبار این کد تمام شده است.','This code has expired.'],
+ gift_code_full:['ظرفیت این کد تکمیل شده است.','This code is full.'],
+ cannot_redeem_own_code:['نمی‌توانی از کد خودت استفاده کنی.','You cannot redeem your own code.'],
+ insufficient_coins:['موجودی سکه کافی نیست.','Not enough coins.'],
+ invalid_gift_parameters:['اطلاعات ساخت کد معتبر نیست.','Invalid gift settings.'],
+ invalid_gift_code:['فرمت کد معتبر نیست؛ فقط حروف انگلیسی، عدد و خط تیره.','Invalid code format. Use letters, numbers and hyphens.']
+ };
+ for(const [key,value] of Object.entries(map))if(code.includes(key))return mmStoreText(value[0],value[1]);
+ if(code.includes('duplicate key')||code.includes('mm_gift_codes_code_key'))return mmStoreText('این کد قبلاً ساخته شده است؛ کد دیگری انتخاب کن.','That code already exists. Choose another.');
+ if(code.includes('23505'))return mmStoreText('این کد قبلاً استفاده شده یا تکراری است.','This code was already used or already exists.');
+ return mmStoreText('عملیات انجام نشد. اتصال را بررسی کن و دوباره تلاش کن.','The action failed. Check your connection and try again.');
+}
+async function renderMmStore(){
+ if(!onlineReady)return;
+ try{
+  const state=await mmStoreRpc('mm_store_get_state');
+  mmStoreState=state||{};
+  mmStoreEls.balance.textContent=mmStoreText('موجودی: ','Balance: ')+mmStoreFmt(state.balance)+' '+mmStoreText('سکه','coins');
+  if(Number(state.daily_reward)>0){
+   const next=state.next_daily_at?new Date(state.next_daily_at):null;
+   mmStoreEls.dailyInfo.textContent=state.daily_claimed
+    ?mmStoreText('جایزه امروز دریافت شده است. دریافت بعدی: ','Today’s reward has been claimed. Next claim: ')+(next?next.toLocaleString(mmSettings.language==='en'?'en-US':'fa-IR'):'—')
+    :mmStoreText('جایزه قابل دریافت: ','Available reward: ')+mmStoreFmt(state.daily_reward)+' '+mmStoreText('سکه','coins')+'. '+mmStoreText('شروع روز جدید ساعت ۰۰:۰۰ تهران.','New day starts at 00:00 Tehran time.');
+  }else{
+   mmStoreEls.dailyInfo.textContent=mmStoreText('جایزه روزانه هنوز فعال نشده است.','Daily reward has not been enabled yet.');
+  }
+  mmStoreEls.dailyButton.disabled=mmStoreBusy||Number(state.daily_reward)<=0||Boolean(state.daily_claimed);
+  mmStoreEls.dailyButton.textContent=state.daily_claimed?mmStoreText('دریافت شد','Claimed'):mmStoreText('دریافت جایزه روزانه','Claim daily reward');
+  const codes=await mmStoreRpc('mm_store_my_gift_codes');
+  if(!Array.isArray(codes)||!codes.length){mmStoreEls.codes.innerHTML='<p class="mm-store-muted">'+mmStoreText('هنوز کدی نساخته‌ای.','You have not created any codes yet.')+'</p>';}
+  else mmStoreEls.codes.innerHTML=codes.map(x=>{
+   const status=x.status==='expired'?mmStoreText('منقضی','Expired'):x.status==='full'?mmStoreText('تکمیل ظرفیت','Full'):mmStoreText('فعال','Active');
+   return '<div class="mm-store-code"><strong>'+String(x.code).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]))+'</strong><span>'+mmStoreText('جایزه هر نفر: ','Reward each: ')+mmStoreFmt(x.reward_per_user)+' | '+mmStoreText('ظرفیت: ','Capacity: ')+x.capacity+' | '+mmStoreText('استفاده‌شده: ','Used: ')+x.used_count+' | '+mmStoreText('باقی‌مانده: ','Remaining: ')+x.remaining+'</span><span>'+mmStoreText('ساخت: ','Created: ')+new Date(x.created_at).toLocaleString()+' | '+mmStoreText('انقضا: ','Expires: ')+new Date(x.expires_at).toLocaleString()+' | '+status+'</span></div>';
+  }).join('');
+ }catch(error){console.warn('MM store load failed',error);mmStoreEls.dailyInfo.textContent=mmStoreError(error);}
+}
+async function mmStoreRefreshBalance(){
+ await refreshUpgradeState();
+ render();
+ renderUpgradeShop();
+}
+for(const input of [mmStoreEls.giftReward,mmStoreEls.giftCapacity,mmStoreEls.giftDays])input.addEventListener('input',mmStoreCost);
+mmStoreEls.dailyButton.addEventListener('click',async()=>{
+ if(mmStoreBusy)return;mmStoreBusy=true;mmStoreEls.dailyButton.disabled=true;
+ try{const result=await mmStoreRpc('mm_store_claim_daily');mmStoreEls.dailyInfo.textContent=mmStoreText('جایزه '+mmStoreFmt(result.reward)+' سکه‌ای دریافت شد.','Claimed '+mmStoreFmt(result.reward)+' coins.');await mmStoreRefreshBalance();await renderMmStore();}
+ catch(error){mmStoreEls.dailyInfo.textContent=mmStoreError(error);await renderMmStore();}
+ finally{mmStoreBusy=false;}
+});
+mmStoreEls.redeemButton.addEventListener('click',async()=>{
+ if(mmStoreBusy)return;const code=mmStoreEls.redeemCode.value.trim().toUpperCase();if(!code){mmStoreEls.redeemStatus.textContent=mmStoreText('کد هدیه را وارد کن.','Enter a gift code.');return;}
+ mmStoreBusy=true;mmStoreEls.redeemButton.disabled=true;mmStoreEls.redeemStatus.textContent=mmStoreText('در حال بررسی کد…','Checking code…');
+ try{const result=await mmStoreRpc('mm_store_redeem_gift_code',{p_code:code});mmStoreEls.redeemStatus.textContent=mmStoreText('کد پذیرفته شد؛ '+mmStoreFmt(result.reward)+' سکه دریافت کردی.','Code accepted; you received '+mmStoreFmt(result.reward)+' coins.');mmStoreEls.redeemCode.value='';await mmStoreRefreshBalance();}
+ catch(error){mmStoreEls.redeemStatus.textContent=mmStoreError(error);}
+ finally{mmStoreBusy=false;mmStoreEls.redeemButton.disabled=false;await renderMmStore();}
+});
+mmStoreEls.createButton.addEventListener('click',async()=>{
+ if(mmStoreBusy)return;const cost=mmStoreCost();if(!cost)return;
+ const reward=Number(mmStoreEls.giftReward.value),capacity=Number(mmStoreEls.giftCapacity.value),days=Number(mmStoreEls.giftDays.value),code=mmStoreEls.giftCode.value.trim().toUpperCase();
+ if(!window.confirm(mmStoreText('ساخت کد با هزینه کل '+mmStoreFmt(cost.total)+' سکه انجام شود؟','Create this code for '+mmStoreFmt(cost.total)+' coins?')))return;
+ mmStoreBusy=true;mmStoreEls.createButton.disabled=true;mmStoreEls.createStatus.textContent=mmStoreText('در حال ساخت کد…','Creating code…');
+ try{const result=await mmStoreRpc('mm_store_create_gift_code',{p_code:code||null,p_reward:reward,p_capacity:capacity,p_days:days});mmStoreEls.createStatus.textContent=mmStoreText('کد ساخته شد: ','Code created: ')+result.code+' | '+mmStoreText('هزینه: ','Cost: ')+mmStoreFmt(result.total_cost);mmStoreEls.giftCode.value='';await mmStoreRefreshBalance();}
+ catch(error){mmStoreEls.createStatus.textContent=mmStoreError(error);}
+ finally{mmStoreBusy=false;mmStoreEls.createButton.disabled=false;await renderMmStore();}
+});
+
 const pageElements={clicker:document.getElementById('mmClickerPage'),upgrade:upgradeOverlay,gift:document.getElementById('mmGiftPage'),deposit:document.getElementById('mmDepositPage'),leaderboard:document.getElementById('mmLeaderboardPage'),settings:document.getElementById('mmSettingsPage')};
 function activatePage(page){
  for(const [key,element] of Object.entries(pageElements))element.classList.toggle('page-active',key===page);
