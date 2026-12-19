@@ -1234,7 +1234,7 @@ transferSendButton.addEventListener('click',async()=>{
     return;
    }
    if(pendingTransferInvalid)return;
-   if(!pendingTransferRequestId&&mmServerNow()===null){
+   if(mmServerNow()===null){
     try{await syncMmServerClock()}catch(clockError){console.warn('Transfer blocked because authoritative server time is unavailable',clockError);showTransferButtonMessage('دریافت زمان معتبر از سرور ناموفق بود؛ برای جلوگیری از انتقال تکراری دوباره تلاش کن.','warning');return}
    }
    if(!pendingTransferRequestId){
