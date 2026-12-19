@@ -663,10 +663,22 @@ supabaseClient.auth.onAuthStateChange((event,session)=>{
  }
 });
 let pendingClicksStorageKey=null;
-function persistPendingClicks(){
+function persistPendingClicks(acknowledgedIds=[]){
  if(!pendingClicksStorageKey)return;
- try{localStorage.setItem(pendingClicksStorageKey,JSON.stringify([...inFlightRequestIds,...pendingRequestIds]));}
- catch(error){console.warn('Could not persist pending click IDs',error)}
+ const update=()=>{
+  try{
+   const saved=JSON.parse(localStorage.getItem(pendingClicksStorageKey)||'[]');
+   const validSaved=Array.isArray(saved)?saved.filter(id=>typeof id==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)):[];
+   const acknowledged=new Set(acknowledgedIds);
+   const localIds=[...inFlightRequestIds,...pendingRequestIds];
+   const merged=[...new Set([...validSaved.filter(id=>!acknowledged.has(id)),...localIds])];
+   localStorage.setItem(pendingClicksStorageKey,JSON.stringify(merged));
+  }catch(error){console.warn('Could not merge pending click IDs',error)}
+ };
+ if(navigator.locks?.request&&onlineUserId){
+  navigator.locks.request('mm-click-queue-v1-'+onlineUserId,{mode:'exclusive'},update)
+   .catch(error=>console.warn('Could not acquire shared click-queue lock',error));
+ }else update();
 }
 function restorePendingClicks(userId){
  pendingClicksStorageKey='mm_pending_click_ids_v1_'+userId;
@@ -677,6 +689,20 @@ function restorePendingClicks(userId){
  inFlightRequestIds=[];
  persistPendingClicks();
 }
+window.addEventListener('storage',event=>{
+ if(!pendingClicksStorageKey||event.key!==pendingClicksStorageKey||!onlineReady||!event.newValue)return;
+ try{
+  const saved=JSON.parse(event.newValue);
+  if(!Array.isArray(saved))return;
+  const valid=saved.filter(id=>typeof id==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id));
+  const shared=new Set(valid);
+  pendingRequestIds=pendingRequestIds.filter(id=>shared.has(id));
+  const known=new Set([...pendingRequestIds,...inFlightRequestIds]);
+  for(const id of valid)if(!known.has(id))pendingRequestIds.push(id);
+  coins=serverBalance+(pendingRequestIds.length+inFlightRequestIds.length)*clickReward;
+  render();renderUpgradeShop();
+ }catch(error){console.warn('Could not synchronize click queue from another tab',error)}
+});
 let upgradeState=null,clickReward=1,buyingUpgrade=false,optimisticUpgradeSpend=0;
 let modelVisualReady=document.documentElement.dataset.mmModelReady==='1';
 function syncUpgradeButtonVisibility(){if(upgradeButton)upgradeButton.disabled=false;}
@@ -775,7 +801,7 @@ async function buyUpgrade(key,button){
   inFlightRequestIds=inFlightRequestIds.filter(id=>!capturedIds.has(id));
   const rejectedIds=Array.isArray(data?.rejected_request_ids)?data.rejected_request_ids:[];
   for(const id of rejectedIds)if(typeof id==='string'&&!pendingRequestIds.includes(id)&&!inFlightRequestIds.includes(id))pendingRequestIds.push(id);
-  persistPendingClicks();
+  persistPendingClicks(requestIds.filter(id=>!rejectedIds.includes(id)));
   upgradeState=nextState;
   clickReward=Number(nextState.click_reward)||clickReward;
   serverBalance=nextBalance;
@@ -1333,7 +1359,7 @@ async function flushClickBatch(){
    const rejectedIds=Array.isArray(data?.rejected_request_ids)?data.rejected_request_ids:[];
    if(rejectedIds.length)pendingRequestIds=[...new Set([...rejectedIds,...pendingRequestIds])];
    inFlightRequestIds=[];
-   persistPendingClicks();
+   persistPendingClicks(batch.filter(id=>!rejectedIds.includes(id)));
    nextClickBatchAt=Date.now()+250;
    coins=serverBalance+pendingRequestIds.length*clickReward;
    if(upgradeState)upgradeState.balance=serverBalance;
