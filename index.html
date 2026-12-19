@@ -216,7 +216,11 @@ html[lang="en"] #mmCopyPlayerId svg{transform:none}
 #mmSettingsSaveId.mm-id-fee-warning{background:#eab308!important;color:#1f2937!important}
 #mmSettingsSaveId:disabled{opacity:.75}
 .mm-settings-status{display:none!important}
-#mmAccountSecurityStatus{display:block!important;box-sizing:border-box;width:100%;height:46px;min-height:46px;max-height:46px;overflow:auto;margin:2px 0 0;font-size:12px;line-height:1.8}
+#mmAccountSecurityStatus{display:block!important;box-sizing:border-box;width:100%;height:auto;min-height:30px;max-height:72px;overflow:auto;margin:0;font-size:12px;line-height:1.65}
+#mmAccountSecurityCard{min-width:0;max-width:100%;overflow:hidden}
+#mmAccountSecurityCard .mm-community-button{width:100%;min-width:0;max-width:100%;margin:4px 0!important;box-sizing:border-box}
+#mmAccountSecurityCard .mm-community-button:disabled{background:#858b91!important;border-color:#858b91!important;color:#fff!important;opacity:1;box-shadow:none;cursor:wait}
+#mmAccountSecurityCard .mm-community-button:disabled svg{opacity:.9}
 .mm-community-button{width:100%;min-height:52px;padding:10px 16px;border:0;border-radius:13px;background:#078db8;color:#fff;font:800 14px Tahoma,Arial,sans-serif;display:flex;align-items:center;justify-content:center;gap:11px;box-shadow:0 3px 0 rgba(0,75,105,.18)}
 .mm-community-button svg{width:32px;height:32px;flex:0 0 32px;fill:none;stroke:none}
 .mm-community-button>span{transform:translateX(6px)}
@@ -343,7 +347,7 @@ body:has(#mmSettingsPage.page-active) .stage-track{display:none!important}
   <section class="mm-settings-card" id="mmAccountSecurityCard">
    <h3>ورود و بازیابی حساب</h3>
    <button id="mmGoogleAccount" type="button" class="mm-transfer-primary mm-community-button" style="width:100%;margin:8px 0;background:#078db8;color:#fff;border:1px solid #078db8;font-size:12px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Email icon" style="fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round"><rect x="9" y="15" width="46" height="34" rx="5"/><path d="M11 19 32 36 53 19"/></svg><span>اتصال گوگل به همین حساب</span></button>
-   <button id="mmGoogleRecovery" type="button" class="mm-transfer-primary mm-community-button" style="width:100%;margin:8px 0;background:#1769aa;color:#fff;border:1px solid #1769aa;font-size:12px"><span>بازیابی حساب قبلی با گوگل</span></button>
+   <button id="mmGoogleRecovery" type="button" class="mm-transfer-primary mm-community-button" style="width:100%;margin:8px 0;background:#1769aa;color:#fff;border:1px solid #1769aa;font-size:12px"><svg viewBox="0 0 48 48" role="img" aria-label="Google"><path fill="#FFC107" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44z"/><path fill="#4A90E2" d="M12.6 27.7a12 12 0 0 1 0-7.4V15H5.8a20 20 0 0 0 0 18z"/><path fill="#EA4335" d="M24 11.9c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 5.9 29.5 4 24 4A20 20 0 0 0 5.8 15l6.8 5.3c1.6-4.8 6.1-8.4 11.4-8.4z"/></svg><span>بازیابی حساب قبلی با گوگل</span></button>
    <p class="mm-settings-status">اگر قبلاً با گوگل حساب بازی ساخته‌ای، گزینه بازیابی را بزن. حساب مهمان فعلی با حساب قبلی ادغام نمی‌شود.</p>
    <p id="mmAccountSecurityStatus" class="mm-settings-status" role="status" aria-live="polite"></p>
   </section>
@@ -1265,13 +1269,9 @@ async function startMmGoogleAccountFlow(button){
     restoreButton();
     return;
    }
-   const {data,error}=await supabaseClient.auth.linkIdentity({provider:'google',options:{redirectTo:MM_PUBLIC_GAME_URL}});
-   if(error)throw error;
-   if(!data?.url)throw new Error('Google authorization URL was not returned.');
+   await beginMmGoogleOAuth({linkCurrentAccount:true});
   }else{
-   const {data,error}=await supabaseClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:MM_PUBLIC_GAME_URL}});
-   if(error)throw error;
-   if(!data?.url)throw new Error('Google authorization URL was not returned.');
+   await beginMmGoogleOAuth();
   }
  }catch(error){
   // Keep the full diagnostic in the browser console, but show a safe,
@@ -1304,37 +1304,60 @@ async function startMmGoogleAccountFlow(button){
  }
 }
 document.getElementById('mmGoogleAccount')?.addEventListener('click',event=>startMmGoogleAccountFlow(event.currentTarget));
+function showMmRecoveryConfirmModal(){
+ return new Promise(resolve=>{
+  const overlay=document.createElement('div');
+  overlay.id='mmGoogleRecoveryConfirm';
+  overlay.setAttribute('role','presentation');
+  overlay.style.cssText='position:fixed;inset:0;z-index:20000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(3,18,30,.68);direction:rtl';
+  overlay.innerHTML='<section role="dialog" aria-modal="true" aria-labelledby="mmGoogleRecoveryTitle" style="width:min(100%,420px);padding:22px;border-radius:20px;background:#f4fbff;color:#164257;box-shadow:0 18px 60px rgba(0,0,0,.35);font-family:Tahoma,Arial,sans-serif"><h3 id="mmGoogleRecoveryTitle" style="margin:0 0 12px;font-size:18px">بازیابی حساب گوگل</h3><p style="margin:0 0 20px;font-size:14px;line-height:2">این گزینه فقط حساب بازی‌ای را بازیابی می‌کند که قبلاً به همین حساب گوگل متصل شده باشد. حساب مهمان فعلی با حساب قبلی ادغام نمی‌شود و این مرورگر وارد حساب گوگل خواهد شد. ادامه می‌دهی؟</p><div style="display:flex;gap:10px"><button type="button" data-choice="cancel" style="flex:1;min-height:44px;border:0;border-radius:11px;background:#dceaf0;color:#164257;font:700 14px Tahoma">لغو</button><button type="button" data-choice="continue" style="flex:1;min-height:44px;border:0;border-radius:11px;background:#087fa5;color:white;font:700 14px Tahoma">ادامه</button></div></section>';
+  const finish=value=>{overlay.remove();resolve(value)};
+  overlay.addEventListener('click',event=>{if(event.target===overlay)finish(false)});
+  overlay.querySelector('[data-choice="cancel"]').addEventListener('click',()=>finish(false));
+  overlay.querySelector('[data-choice="continue"]').addEventListener('click',()=>finish(true));
+  document.body.appendChild(overlay);
+  overlay.querySelector('[data-choice="continue"]').focus();
+ });
+}
+async function beginMmGoogleOAuth({linkCurrentAccount=false}={}){
+ const options={redirectTo:MM_PUBLIC_GAME_URL,skipBrowserRedirect:true};
+ const result=linkCurrentAccount
+  ?await supabaseClient.auth.linkIdentity({provider:'google',options})
+  :await supabaseClient.auth.signInWithOAuth({provider:'google',options});
+ if(result.error)throw result.error;
+ const authUrl=result.data?.url;
+ if(!authUrl)throw new Error('Google authorization URL was not returned.');
+ const parsed=new URL(authUrl);
+ const redirectTarget=parsed.searchParams.get('redirect_to');
+ if(!redirectTarget)throw new Error('OAuth redirect target is missing; sign-in was stopped to protect the game account.');
+ const target=new URL(redirectTarget);
+ if(target.origin!==new URL(MM_PUBLIC_GAME_URL).origin){
+  throw new Error('OAuth redirect target is not the official MM World site; sign-in was stopped.');
+ }
+ window.location.assign(parsed.href);
+}
 async function startMmGoogleRecoveryFlow(button){
  if(button?.disabled)return;
- const confirmed=window.confirm('این گزینه فقط برای بازیابی حسابی است که قبلاً به همین حساب گوگل متصل شده است. حساب مهمان فعلی با حساب قبلی ادغام نمی‌شود و پس از ورود، این مرورگر به حساب گوگل منتقل می‌شود. ادامه می‌دهی؟');
+ const confirmed=await showMmRecoveryConfirmModal();
  if(!confirmed)return;
  const label=button?.querySelector('span')||button;
  const original=label?.textContent||'بازیابی حساب قبلی با گوگل';
- let recoveryTimer=null;
  const restoreRecoveryButton=()=>{
-  if(recoveryTimer!==null)clearTimeout(recoveryTimer);
   if(button){button.disabled=false;button.removeAttribute('aria-busy');label.textContent=original}
  };
- if(button){button.disabled=true;button.setAttribute('aria-busy','true');label.textContent='در حال ورود به گوگل…'}
- setMmAccountSecurityStatus('در حال انتقال به گوگل برای بازیابی حساب قبلی…');
- recoveryTimer=window.setTimeout(()=>{
-  if(!button?.disabled)return;
-  restoreRecoveryButton();
-  setMmAccountSecurityStatus('انتقال به گوگل انجام نشد. اینترنت را بررسی کن و دوباره تلاش کن.',true);
- },30000);
+ if(button){button.disabled=true;button.setAttribute('aria-busy','true');label.textContent='در حال ورود به گوگل…';button.style.background='#858b91';button.style.borderColor='#858b91'}
+ setMmAccountSecurityStatus('در حال انتقال امن به گوگل برای بازیابی حساب قبلی…');
  try{
-  const {data,error}=await supabaseClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:MM_PUBLIC_GAME_URL}});
-  if(error)throw error;
-  if(!data?.url)throw new Error('Google authorization URL was not returned.');
+  await beginMmGoogleOAuth();
  }catch(error){
   console.error('MM Google account recovery failed',{name:error?.name||'AuthError',status:error?.status||error?.statusCode||null,code:error?.code||null,message:error?.message||String(error)});
   const message=String(error?.message||'');
   let userMessage='بازیابی با گوگل ناموفق بود. اتصال اینترنت را بررسی کن و دوباره تلاش کن.';
-  if(/provider.*(not enabled|disabled)|unsupported provider/i.test(message)||error?.code==='provider_disabled')userMessage='ورود گوگل در سرور فعال نیست یا تنظیمات OAuth کامل نیست.';
-  else if(/redirect.*(uri|url)|callback.*(url|uri)|redirect_uri_mismatch/i.test(message))userMessage='آدرس بازگشت گوگل با تنظیمات OAuth مطابقت ندارد.';
+  if(/redirect target|redirect.*(uri|url)|callback.*(url|uri)|redirect_uri_mismatch/i.test(message))userMessage='آدرس بازگشت ورود گوگل درست تنظیم نشده است؛ برای جلوگیری از ورود به آدرس اشتباه، انتقال متوقف شد.';
+  else if(/provider.*(not enabled|disabled)|unsupported provider/i.test(message)||error?.code==='provider_disabled')userMessage='ورود گوگل در سرور فعال نیست یا تنظیمات OAuth کامل نیست.';
   else if(/invalid_client|unauthorized_client|client_secret|client_id/i.test(message))userMessage='تنظیمات OAuth گوگل معتبر نیست و باید بررسی شود.';
   else if(Number(error?.status||error?.statusCode||0)===429||/rate limit|too many requests/i.test(message))userMessage='درخواست‌های ورود بیش از حد شده‌اند؛ کمی صبر کن و دوباره تلاش کن.';
-  else if(/network|fetch failed|failed to fetch|load failed|timeout/i.test(message))userMessage='ارتباط با سرویس ورود برقرار نشد؛ اینترنت را بررسی کن.';
+  else if(/network|fetch failed|failed to fetch|load failed|timeout/i.test(message))userMessage='ارتباط با سرویس گوگل برقرار نشد؛ اینترنت را بررسی کن.';
   setMmAccountSecurityStatus(userMessage,true);
   restoreRecoveryButton();
  }
