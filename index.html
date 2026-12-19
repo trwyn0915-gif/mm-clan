@@ -1504,10 +1504,12 @@ async function beginMmGoogleOAuth({linkCurrentAccount=false}={}){
  if(linkCurrentAccount)localStorage.setItem(MM_GOOGLE_LINK_PENDING_KEY,JSON.stringify({userId:expectedGuestId,startedAt:mmServerNow()}));
  window.location.assign(parsed.href);
 }
+let mmGoogleRecoveryInProgress=false;
 async function startMmGoogleRecoveryFlow(button){
- if(button?.disabled)return;
+ if(button?.disabled||mmGoogleRecoveryInProgress)return;
+ mmGoogleRecoveryInProgress=true;
  const confirmed=await showMmRecoveryConfirmModal();
- if(!confirmed)return;
+ if(!confirmed){mmGoogleRecoveryInProgress=false;return;}
  // The player explicitly chose account recovery rather than completing a pending
  // guest-link flow. Remove only this local OAuth handoff marker; server accounts
  // and their balances are never changed by this cleanup.
@@ -1534,6 +1536,7 @@ async function startMmGoogleRecoveryFlow(button){
   else if(/network|fetch failed|failed to fetch|load failed|timeout/i.test(message))userMessage='ارتباط با سرویس گوگل برقرار نشد؛ اینترنت را بررسی کن.';
   setMmAccountSecurityStatus(userMessage,true);
   restoreRecoveryButton();
+  mmGoogleRecoveryInProgress=false;
  }
 }
 document.getElementById('mmGoogleRecovery')?.addEventListener('click',event=>startMmGoogleRecoveryFlow(event.currentTarget));
