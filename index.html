@@ -1377,7 +1377,7 @@ function showMmRecoveryConfirmModal(){
  });
 }
 async function beginMmGoogleOAuth({linkCurrentAccount=false}={}){
- const options={redirectTo:MM_PUBLIC_GAME_URL,skipBrowserRedirect:true};
+ const options={redirectTo:MM_PUBLIC_GAME_URL,skipBrowserRedirect:true,queryParams:{prompt:'select_account'}};
  let expectedGuestId=null;
  if(linkCurrentAccount){
   const {data:{session},error:sessionError}=await withMmTimeout(supabaseClient.auth.getSession(),12000,'بررسی نشست برای اتصال گوگل بیش از حد طول کشید.');
