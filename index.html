@@ -558,9 +558,11 @@ function isMmUnrecoverableStoredSessionError(error){
   ||/refresh.?token.*(not found|invalid|expired|revoked)|invalid.*refresh.?token|invalid_grant|jwt.*(expired|invalid)|invalid jwt|stored game session data is unreadable|no recoverable token pair/.test(message);
 }
 async function createMmFallbackGuestSession(previousRaw){
- // Only called after a definitive local-session loss, never for network/rate-limit failures.
- await supabaseClient.auth.signOut({scope:'local'});
+ // Create a separate guest only after a definitive, server-confirmed loss of the old session.
+ // Temporary network/rate-limit/server errors never reach this function.
  try{
+  const {error:signOutError}=await supabaseClient.auth.signOut({scope:'local'});
+  if(signOutError)throw signOutError;
   const captchaToken=await getTurnstileToken();
   const {data,error}=await supabaseClient.auth.signInAnonymously({options:{captchaToken}});
   if(error)throw error;
@@ -569,12 +571,18 @@ async function createMmFallbackGuestSession(previousRaw){
   localStorage.setItem(GUEST_ACCOUNT_MARKER,'1');
   return session;
  }catch(error){
-  // If guest creation fails, put the original browser session bytes back exactly as found.
+  // Always restore the exact previous browser token bytes if fallback creation fails.
   try{
    await supabaseClient.auth.signOut({scope:'local'});
+  }catch(restoreSignOutError){
+   console.error('Could not clear partial guest auth state before restoring old session',restoreSignOutError);
+  }
+  try{
    if(previousRaw!==null)localStorage.setItem(AUTH_STORAGE_KEY,previousRaw);
    else localStorage.removeItem(AUTH_STORAGE_KEY);
-  }catch(restoreError){console.error('Could not restore original auth storage after guest fallback failure',restoreError)}
+  }catch(restoreStorageError){
+   console.error('Could not restore original auth storage after guest fallback failure',restoreStorageError);
+  }
   throw error;
  }
 }
@@ -1666,7 +1674,7 @@ async function runOnlineGameInitialization(){
   console.error('MM online initialization failed',error);
   const message=['نشست حساب قبلی','بازگشت اتصال گوگل','بازگشت گوگل','نشست حساب مهمان'].some(part=>String(error?.message||'').includes(part))
    ?error.message
-   :'اتصال بازی موقتاً برقرار نشد. لودینگ ادامه دارد؛ از دکمه تلاش مجدد استفاده کن. حساب تازه‌ای ساخته نمی‌شود.';
+   :'اتصال بازی موقتاً برقرار نشد. لودینگ ادامه دارد؛ از دکمه تلاش مجدد استفاده کن. اگر نشست قبلی قطعیتاً نامعتبر باشد، حساب مهمان جداگانه ساخته می‌شود.';
   console.warn('MM auth status:',message);
   if(authStatusEl){
    authStatusEl.textContent='در حال اتصال به حساب بازی…';
