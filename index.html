@@ -687,8 +687,8 @@ async function authenticatedRpc(name,args){
    mmAuthRefreshBlockedUntil=0;
    mmAuthRefreshFailureCount=0;
   }
-  if(Date.now()<mmAuthRefreshBlockedUntil){
-   const waitSeconds=Math.max(1,Math.ceil((mmAuthRefreshBlockedUntil-Date.now())/1000));
+  if(performance.now()<mmAuthRefreshBlockedUntil){
+   const waitSeconds=Math.max(1,Math.ceil((mmAuthRefreshBlockedUntil-performance.now())/1000));
    throw new Error('Session refresh is temporarily throttled; retry in '+waitSeconds+' seconds.');
   }
   if(!mmExpiredSessionRecoveryPromise){
@@ -708,7 +708,7 @@ async function authenticatedRpc(name,args){
       mmAuthRefreshBlockedUserId=session.user.id;
       mmAuthRefreshFailureCount=Math.min(5,mmAuthRefreshFailureCount+1);
       const delay=Math.min(60000,5000*Math.pow(2,mmAuthRefreshFailureCount-1));
-      mmAuthRefreshBlockedUntil=Date.now()+delay;
+      mmAuthRefreshBlockedUntil=performance.now()+delay;
      }
      throw refreshError;
     }
@@ -735,6 +735,29 @@ async function authenticatedRpc(name,args){
   }};
  }
  return {data:payload,error:null};
+}
+// Server time is the only authority for game timestamps. Once synchronized,
+ // keep time using the monotonic performance clock so changing the device date
+ // cannot move game timers or persisted duplicate-transfer guards.
+let mmServerClockAnchorEpochMs=null,mmServerClockAnchorPerfMs=null,mmServerClockSyncPromise=null;
+function mmServerNow(){
+ if(!Number.isFinite(mmServerClockAnchorEpochMs)||!Number.isFinite(mmServerClockAnchorPerfMs))return null;
+ return mmServerClockAnchorEpochMs+(performance.now()-mmServerClockAnchorPerfMs);
+}
+async function syncMmServerClock(){
+ if(mmServerClockSyncPromise)return mmServerClockSyncPromise;
+ mmServerClockSyncPromise=(async()=>{
+  const startedAt=performance.now();
+  const {data,error}=await authenticatedRpc('mm_get_server_time');
+  const finishedAt=performance.now();
+  if(error)throw error;
+  const serverEpochMs=Date.parse(data);
+  if(!Number.isFinite(serverEpochMs))throw new Error('Invalid server clock response.');
+  mmServerClockAnchorEpochMs=serverEpochMs;
+  mmServerClockAnchorPerfMs=(startedAt+finishedAt)/2;
+  return mmServerNow();
+ })().finally(()=>{mmServerClockSyncPromise=null});
+ return mmServerClockSyncPromise;
 }
 const countEl=document.getElementById('count'),coin=document.getElementById('coin'),stageFill=document.getElementById('stageFill'),backgroundMusic=document.getElementById('mmBackgroundMusic'),authStatusEl=document.getElementById('mmAuthStatus');
 const captchaGate=document.getElementById('mmCaptchaGate'),captchaMessage=document.getElementById('mmCaptchaMessage');
@@ -1164,7 +1187,7 @@ async function executeCoinTransfer(){
   if(error)throw error;
   if(!data?.success)throw new Error('transfer_failed');
   let recentGuardSaved=false;
-  try{localStorage.setItem('mm_recent_transfer_v1_'+onlineUserId,JSON.stringify({recipient_player_id:pendingTransferRecipientId.toLowerCase(),amount:pendingTransferAmount,completed_at:Date.now()}));recentGuardSaved=true}catch(storageError){console.warn('Could not persist recent transfer guard; keeping the same request ID for safe retry',storageError)}
+  try{localStorage.setItem('mm_recent_transfer_v1_'+onlineUserId,JSON.stringify({recipient_player_id:pendingTransferRecipientId.toLowerCase(),amount:pendingTransferAmount,completed_at:mmServerNow()}));recentGuardSaved=true}catch(storageError){console.warn('Could not persist recent transfer guard; keeping the same request ID for safe retry',storageError)}
   if(recentGuardSaved)clearPendingTransfer();
   else setPendingTransferInputsLocked(true);
   transferAmountInput.value='';
@@ -1211,13 +1234,16 @@ transferSendButton.addEventListener('click',async()=>{
     return;
    }
    if(pendingTransferInvalid)return;
+   if(!pendingTransferRequestId&&mmServerNow()===null){
+    try{await syncMmServerClock()}catch(clockError){console.warn('Transfer blocked because authoritative server time is unavailable',clockError);showTransferButtonMessage('دریافت زمان معتبر از سرور ناموفق بود؛ برای جلوگیری از انتقال تکراری دوباره تلاش کن.','warning');return}
+   }
    if(!pendingTransferRequestId){
     const target=recipientPlayerIdInput.value.trim().toLowerCase();
     const amount=Number(transferAmountInput.value);
     if(target&&Number.isSafeInteger(amount)&&amount>=1000){
      try{
       const recent=JSON.parse(localStorage.getItem('mm_recent_transfer_v1_'+onlineUserId)||'null');
-      const age=Date.now()-Number(recent?.completed_at);
+      const serverNow=mmServerNow();const age=serverNow===null?NaN:serverNow-Number(recent?.completed_at);
       if(recent&&age>=0&&age<5000&&recent.recipient_player_id===target&&recent.amount===amount){
        try{await refreshTransferHistory()}catch(refreshError){console.warn('Transfer history refresh deferred after another tab completed the same transfer',refreshError)}
        showTransferButtonMessage('این انتقال در تب دیگری ثبت شده است؛ تاریخچه به‌روزرسانی شد.','success',2500);
@@ -1478,7 +1504,7 @@ async function beginMmGoogleOAuth({linkCurrentAccount=false}={}){
  if(target.origin!==new URL(MM_PUBLIC_GAME_URL).origin){
   throw new Error('OAuth redirect target is not the official MM World site; sign-in was stopped.');
  }
- if(linkCurrentAccount)localStorage.setItem(MM_GOOGLE_LINK_PENDING_KEY,JSON.stringify({userId:expectedGuestId,startedAt:Date.now()}));
+ if(linkCurrentAccount)localStorage.setItem(MM_GOOGLE_LINK_PENDING_KEY,JSON.stringify({userId:expectedGuestId,startedAt:mmServerNow()}));
  window.location.assign(parsed.href);
 }
 async function startMmGoogleRecoveryFlow(button){
@@ -1561,7 +1587,7 @@ function sound(){
 }
 async function flushClickBatch(){
  if(!onlineReady||buyingUpgrade||batchInFlight||pendingRequestIds.length===0)return;
- if(Date.now()<nextClickBatchAt)return;
+ if(performance.now()<nextClickBatchAt)return;
  batchInFlight=true;
  const batch=pendingRequestIds.splice(0,25);
  inFlightRequestIds=batch;
@@ -1579,7 +1605,7 @@ async function flushClickBatch(){
    if(rejectedIds.length)pendingRequestIds=[...new Set([...rejectedIds,...pendingRequestIds])];
    inFlightRequestIds=[];
    persistPendingClicks(batch.filter(id=>!rejectedIds.includes(id)));
-   nextClickBatchAt=Date.now()+250;
+   nextClickBatchAt=performance.now()+250;
    coins=serverBalance+pendingRequestIds.length*clickReward;
    if(upgradeState)upgradeState.balance=serverBalance;
    render();renderUpgradeShop();
@@ -1590,13 +1616,13 @@ async function flushClickBatch(){
   pendingRequestIds=batch.concat(pendingRequestIds);
    inFlightRequestIds=[];
    persistPendingClicks();
-   nextClickBatchAt=Date.now()+1500;
+   nextClickBatchAt=performance.now()+1500;
    coins=serverBalance+pendingRequestIds.length*clickReward;
    render();
  }finally{
   batchInFlight=false;
   renderUpgradeShop();
-  if(!buyingUpgrade&&pendingRequestIds.length)window.setTimeout(flushClickBatch,Math.max(0,nextClickBatchAt-Date.now()));
+  if(!buyingUpgrade&&pendingRequestIds.length)window.setTimeout(flushClickBatch,Math.max(0,nextClickBatchAt-performance.now()));
  }
 }
 window.setInterval(flushClickBatch,100);
@@ -1740,6 +1766,7 @@ async function runOnlineGameInitialization(){
    restorePendingTransfer(session.user.id);
    await refreshUpgradeState();
   }
+  try{await syncMmServerClock()}catch(clockError){console.warn('Server clock sync deferred; core game data remains server-authoritative',clockError)}
   onlineReady=true;
   if(authStatusEl){authStatusEl.textContent='';authStatusEl.style.display='none'}
   ['mmAuthRetry','mmGoogleRecoveryRetry','mmStartFresh'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true});
