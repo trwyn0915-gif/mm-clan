@@ -543,6 +543,33 @@ async function getManagedAuthSession(){
  // did not produce a session. Never create a replacement account here.
  return await rehydrateStoredBrowserSession();
 }
+function isMmUnrecoverableStoredSessionError(error){
+ const code=String(error?.code||'').toLowerCase();
+ const message=String(error?.message||error||'').toLowerCase();
+ return ['refresh_token_not_found','invalid_refresh_token','invalid_grant','session_not_found'].includes(code)
+  ||/refresh.?token.*(not found|invalid|expired|revoked)|invalid.*refresh.?token|invalid_grant|stored game session data is unreadable|no recoverable token pair/.test(message);
+}
+async function createMmFallbackGuestSession(previousRaw){
+ // Only called after a definitive local-session loss, never for network/rate-limit failures.
+ await supabaseClient.auth.signOut({scope:'local'});
+ try{
+  const captchaToken=await getTurnstileToken();
+  const {data,error}=await supabaseClient.auth.signInAnonymously({options:{captchaToken}});
+  if(error)throw error;
+  const session=data?.session;
+  if(!session?.access_token||!session?.user?.id)throw new Error('Anonymous guest session required.');
+  localStorage.setItem(GUEST_ACCOUNT_MARKER,'1');
+  return session;
+ }catch(error){
+  // If guest creation fails, put the original browser session bytes back exactly as found.
+  try{
+   await supabaseClient.auth.signOut({scope:'local'});
+   if(previousRaw!==null)localStorage.setItem(AUTH_STORAGE_KEY,previousRaw);
+   else localStorage.removeItem(AUTH_STORAGE_KEY);
+  }catch(restoreError){console.error('Could not restore original auth storage after guest fallback failure',restoreError)}
+  throw error;
+ }
+}
 async function authenticatedRpc(name,args){
  // Device clocks are untrusted. Send the stored token and let Supabase validate it.
  let session=await getManagedAuthSession();
@@ -1533,16 +1560,27 @@ async function runOnlineGameInitialization(){
   const storedAuthRaw=localStorage.getItem(AUTH_STORAGE_KEY);
   const hadStoredAuth=storedAuthRaw!==null;
   hadGuestAccount=localStorage.getItem(GUEST_ACCOUNT_MARKER)==='1'||hadStoredAuth;
-  let session=await getManagedAuthSession();
-   // Session presence is independent of the phone clock. Supabase validates expiry.
-   const usableSession=Boolean(session?.access_token&&session?.user?.id);
-  if(!usableSession&&hadGuestAccount){
-   throw new Error('نشست حساب قبلی فعلاً بازیابی نشد. حساب جدیدی ساخته نشده و اطلاعات مرورگر حفظ شده است. اتصال را بررسی کن و روی تلاش مجدد بزن.');
+  let session=null;
+  try{
+   session=await getManagedAuthSession();
+  }catch(sessionError){
+   if(!hadGuestAccount||!isMmUnrecoverableStoredSessionError(sessionError))throw sessionError;
+   console.warn('Stored game session is permanently invalid; opening a separate guest session so the player can recover the old account from Settings.',sessionError);
+   session=await createMmFallbackGuestSession(storedAuthRaw);
   }
-  if(usableSession){
+  // Session presence is independent of the phone clock. Supabase validates expiry.
+  const usableSession=Boolean(session?.access_token&&session?.user?.id);
+  if(!usableSession&&hadGuestAccount){
+   if(!hadStoredAuth){
+    // The marker remains but the browser session itself was cleared (for example,
+    // browser storage was partially wiped). Preserve the old server-side account.
+    session=await createMmFallbackGuestSession(storedAuthRaw);
+   }else{
+    throw new Error('نشست حساب قبلی فعلاً بازیابی نشد. اطلاعات حساب قبلی حذف نشده؛ اتصال را بررسی کن و دوباره تلاش کن.');
+   }
+  }else if(usableSession){
    localStorage.setItem(GUEST_ACCOUNT_MARKER,'1');
   }else{
-   // Never silently create a replacement wallet for a browser that already had a guest account.
    const captchaToken=await getTurnstileToken();
    const {data,error}=await supabaseClient.auth.signInAnonymously({options:{captchaToken}});
    if(error)throw error;
