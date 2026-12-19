@@ -1310,20 +1310,19 @@ async function startMmGoogleAccountFlow(button){
  try{
   const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();
   if(sessionError)throw sessionError;
-  if(session?.user?.id){
-   if(onlineReady&&session.user.id!==onlineUserId)throw new Error('Game account changed; reload to protect account data.');
-   const {data:{user},error:userError}=await supabaseClient.auth.getUser();
-   if(userError)throw userError;
-   if(!user?.id||user.id!==session.user.id)throw new Error('Current game account could not be verified.');
-   if(Array.isArray(user.identities)&&user.identities.some(identity=>identity.provider==='google')){
-    hideMmGoogleAccountCard();
-    restoreButton();
-    return;
-   }
-   await beginMmGoogleOAuth({linkCurrentAccount:true});
-  }else{
-   await beginMmGoogleOAuth();
+  const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!onlineReady||!onlineUserId)throw new Error('Game guest session is not ready; Google was not opened and the current account was left unchanged.');
+  if(!session?.user?.id||session.user.id!==onlineUserId)throw new Error('Current guest account could not be verified; Google linking was stopped to protect the game account.');
+  const {data:{user},error:userError}=await supabaseClient.auth.getUser();
+  if(userError)throw userError;
+  if(!user?.id||user.id!==session.user.id||user.id!==onlineUserId)throw new Error('Current game account could not be verified.');
+  if(Array.isArray(user.identities)&&user.identities.some(identity=>identity.provider==='google')){
+   hideMmGoogleAccountCard();
+   restoreButton();
+   return;
   }
+  await beginMmGoogleOAuth({linkCurrentAccount:true});
  }catch(error){
   // Keep the full diagnostic in the browser console, but show a safe,
   // actionable cause to the player. Never expose tokens or provider secrets.
