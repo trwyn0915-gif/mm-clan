@@ -273,10 +273,13 @@ html[lang="en"] .mm-store-shell{direction:ltr}
 @media(min-width:500px){.mm-store-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.mm-store-grid>div:last-child{grid-column:auto}}
 
 /* Seven-day daily reward carousel, matching the supplied reference video */
-.mm-daily-card{gap:11px!important}
-.mm-daily-rewards{display:flex;flex-direction:row;gap:9px;overflow-x:auto;overflow-y:hidden;padding:7px 2px 12px;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;direction:ltr;scrollbar-width:none}
+.mm-daily-card{gap:12px!important;padding:16px!important}
+.mm-daily-card h3{font-size:19px!important;line-height:1.5}
+.mm-daily-status:empty{display:none}
+.mm-daily-status:not(:empty){padding:7px 10px;border-radius:10px;background:#fff3e8;color:#934314;font-size:12px!important;line-height:1.7}
+.mm-daily-rewards{display:flex;flex-direction:row;gap:9px;overflow-x:auto;overflow-y:hidden;padding:7px 2px 12px;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;direction:ltr;scrollbar-width:none;align-items:stretch}
 .mm-daily-rewards::-webkit-scrollbar{display:none}
-.mm-daily-reward{position:relative;flex:0 0 76px;min-width:76px;height:91px;padding:7px 4px 6px;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:#111827;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:3px;scroll-snap-align:center;box-shadow:0 4px 10px rgba(0,0,0,.18);text-align:center}
+.mm-daily-reward{position:relative;flex:0 0 clamp(76px,calc((100vw - 100px)/4),112px);min-width:76px;height:100px;padding:8px 5px 7px;border:1px solid rgba(255,255,255,.16);border-radius:13px;background:#111827;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:4px;scroll-snap-align:center;box-shadow:0 4px 10px rgba(0,0,0,.18);text-align:center}
 .mm-daily-reward .mm-daily-icon{width:42px;height:42px;display:grid;place-items:center;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}.mm-daily-reward .mm-daily-icon svg{display:block;width:100%;height:100%}
 .mm-daily-reward strong{font-size:11px;font-weight:900;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}
 .mm-daily-reward small{font-size:10px;font-weight:700;color:#d1d5db;line-height:1.1}
@@ -371,7 +374,7 @@ html[lang="en"] .mm-store-shell{direction:ltr}
  <div class="mm-store-shell">
   <section class="mm-store-card mm-daily-card">
    <h3 id="mmDailyTitle">جایزه روزانه</h3>
-   <p id="mmDailyInfo">در حال دریافت وضعیت…</p>
+   <p id="mmDailyInfo" class="mm-daily-status" role="status" aria-live="polite"></p>
    <div id="mmDailyRewards" class="mm-daily-rewards" role="list" aria-label="جوایز هفت روز"></div>
    <button id="mmDailyClaim" type="button" disabled>دریافت جایزه روزانه</button>
   </section>
