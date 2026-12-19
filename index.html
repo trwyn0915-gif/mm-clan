@@ -343,7 +343,10 @@ html[lang="en"] .mm-validity-trigger{text-align:left}
   if(!panel){panel=document.createElement('div');panel.className='mm-splash-retry';panel.style.cssText='position:absolute;left:50%;bottom:calc(12% + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(76%,460px);display:flex;flex-direction:column;align-items:center;gap:18px;z-index:2;bottom:calc(12% + env(safe-area-inset-bottom) + 7px)';splash.appendChild(panel)}
   return panel;
  };
+ let offlineRetryTimer=null;
  const showRetryButton=()=>{
+  // Never show a startup error after both required game systems are ready.
+  if(gameReady&&modelReady){closeSplash();return;}
   const panel=ensurePanel();
   if(panel.querySelector('[data-connection-retry]'))return;
   panel.replaceChildren();
@@ -370,10 +373,15 @@ html[lang="en"] .mm-validity-trigger{text-align:left}
  window.addEventListener('mm-model-ready',()=>{modelReady=true;closeSplash()});
  window.addEventListener('mm-model-retry-needed',showRetryButton);
  window.addEventListener('mm-auth-retry-needed',showRetryButton);
- window.addEventListener('offline',showRetryButton);
- // If the browser already knows it has no network, show the sole retry action
- // immediately instead of waiting for auth/network request timeouts.
- if(navigator.onLine===false)showRetryButton();
+ const scheduleOfflineRetry=()=>{
+  if(gameReady&&modelReady)return;
+  window.clearTimeout(offlineRetryTimer);
+  offlineRetryTimer=window.setTimeout(()=>{if(navigator.onLine===false&&(!gameReady||!modelReady))showRetryButton()},3500);
+ };
+ window.addEventListener('offline',scheduleOfflineRetry);
+ window.addEventListener('online',()=>window.clearTimeout(offlineRetryTimer));
+ // Debounce transient network-state changes during startup.
+ if(navigator.onLine===false)scheduleOfflineRetry();
  // A failed module import can prevent either subsystem from dispatching its
  // ready/error event. Keep the game hidden and expose only the same retry action.
  const startupWatchdog=window.setTimeout(()=>{
