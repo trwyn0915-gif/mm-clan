@@ -271,54 +271,57 @@ body:has(#mmSettingsPage.page-active) .stage-track{display:none!important}
 <script>
 (()=> {
  const splash=document.getElementById('mmSplash');if(!splash)return;
- const shapes=[...splash.querySelectorAll('path')];let index=0,gameReady=false,modelReady=false,authFailed=false;
+ const shapes=[...splash.querySelectorAll('path')];let index=0,gameReady=false,modelReady=false;
  const interval=window.setInterval(()=>{
   if(!shapes.length)return;
   shapes[index]?.classList.remove('active');index=(index+1)%shapes.length;
   shapes[index]?.classList.add('active');
  },1000);
+ const ensurePanel=()=>{
+  let panel=splash.querySelector('.mm-splash-retry');
+  if(!panel){panel=document.createElement('div');panel.className='mm-splash-retry';panel.style.cssText='position:absolute;left:50%;bottom:calc(12% + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(88%,340px);display:flex;flex-direction:column;gap:10px;z-index:2';splash.appendChild(panel)}
+  return panel;
+ };
+ const addReloadButton=()=>{
+  const panel=ensurePanel();
+  if(panel.querySelector('[data-model-retry]'))return;
+  const button=document.createElement('button');button.dataset.modelRetry='1';button.type='button';button.textContent='تلاش دوباره بارگذاری بازی';
+  button.style.cssText='width:100%;min-height:48px;padding:12px 16px;border:1px solid rgba(255,255,255,.85);border-radius:14px;background:rgba(20,65,82,.88);color:#fff;font:700 15px Tahoma;cursor:pointer;touch-action:manipulation';
+  button.addEventListener('click',()=>window.location.reload());panel.appendChild(button);
+ };
  const closeSplash=()=>{
   if(!gameReady||!modelReady)return;
-  window.clearInterval(interval);
+  window.clearInterval(interval);window.clearTimeout(startupWatchdog);
   splash.classList.add('mmSplashHidden');
   window.dispatchEvent(new Event('mm-splash-hidden'));
   window.setTimeout(()=>splash.remove(),350);
  };
- window.addEventListener('mm-game-ready',()=>{gameReady=true;closeSplash()});
+ window.addEventListener('mm-game-ready',()=>{gameReady=true;closeSplash();if(!modelReady)addReloadButton()});
  window.addEventListener('mm-model-ready',()=>{modelReady=true;closeSplash()});
- window.addEventListener('mm-model-retry-needed',()=>{
-  let panel=splash.querySelector('.mm-splash-retry');
-  if(!panel){panel=document.createElement('div');panel.className='mm-splash-retry';panel.style.cssText='position:absolute;left:50%;bottom:calc(12% + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(88%,340px);display:flex;flex-direction:column;gap:10px;z-index:2';splash.appendChild(panel)}
-  if(!panel.querySelector('[data-model-retry]')){
-   const button=document.createElement('button');button.dataset.modelRetry='1';button.type='button';button.textContent='تلاش دوباره بارگذاری بازی';
-   button.style.cssText='width:100%;min-height:48px;padding:12px 16px;border:1px solid rgba(255,255,255,.85);border-radius:14px;background:rgba(20,65,82,.88);color:#fff;font:700 15px Tahoma;cursor:pointer;touch-action:manipulation';
-   button.addEventListener('click',()=>window.location.reload());panel.appendChild(button);
-  }
- });
+ window.addEventListener('mm-model-retry-needed',addReloadButton);
  window.addEventListener('mm-auth-retry-needed',event=>{
-  authFailed=true;
-  let panel=splash.querySelector('.mm-splash-retry');
-  if(!panel){
-   panel=document.createElement('div');panel.className='mm-splash-retry';
-   panel.style.cssText='position:absolute;left:50%;bottom:calc(12% + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(88%,340px);display:flex;flex-direction:column;gap:10px;z-index:2';
-   splash.appendChild(panel);
-  }
-  panel.replaceChildren();
+  const panel=ensurePanel();panel.replaceChildren();
   const makeButton=(label,action)=>{
    const button=document.createElement('button');button.type='button';button.textContent=label;
    button.style.cssText='width:100%;min-height:48px;padding:12px 16px;border:1px solid rgba(255,255,255,.85);border-radius:14px;background:rgba(20,65,82,.88);color:#fff;font:700 15px Tahoma;cursor:pointer;touch-action:manipulation';
    button.addEventListener('click',async()=>{
     if(button.disabled)return;button.disabled=true;button.textContent='در حال تلاش…';
-    try{await action();if(!document.documentElement.dataset.mmGameReady){button.disabled=false;button.textContent=label}}
+    try{await action();if(!gameReady||!modelReady){button.disabled=false;button.textContent=label;if(gameReady&&!modelReady)addReloadButton()}}
     catch(error){console.error('MM splash retry failed',error);button.disabled=false;button.textContent=label}
    });
    panel.appendChild(button);
   };
   makeButton('تلاش دوباره اتصال',()=>initializeOnlineGame());
   if(event.detail?.hadGuestAccount)makeButton('بازیابی حساب قبلی با گوگل',()=>startMmGoogleRecoveryFlow(panel.lastElementChild));
+  if(gameReady&&!modelReady)addReloadButton();
  });
- // Deliberately no fixed splash timeout: never reveal a half-started game screen.
-})();
+ // A failed module import can prevent either subsystem from dispatching its
+ // ready/error event. Keep the game hidden and expose a recovery action instead
+ // of leaving an endless, buttonless loading screen.
+ const startupWatchdog=window.setTimeout(()=>{
+  if(!gameReady||!modelReady)addReloadButton();
+ },30000);
+})(););
 </script>
 <div class="stage-track"><span id="stageFill"></span><div id="stageLevel" aria-label="Stage level">1</div></div>
 <main class="game mm-page page-active" id="mmClickerPage">
