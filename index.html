@@ -564,7 +564,7 @@ async function createMmFallbackGuestSession(previousRaw){
   const {error:signOutError}=await supabaseClient.auth.signOut({scope:'local'});
   if(signOutError)throw signOutError;
   const captchaToken=await getTurnstileToken();
-  const {data,error}=await supabaseClient.auth.signInAnonymously({options:{captchaToken}});
+  const {data,error}=await withMmTimeout(supabaseClient.auth.signInAnonymously({options:{captchaToken}}),20000,'ورود مهمان بیش از حد طول کشید؛ اتصال را بررسی و دوباره تلاش کن.');
   if(error)throw error;
   const session=data?.session;
   if(!session?.access_token||!session?.user?.id)throw new Error('Anonymous guest session required.');
@@ -700,9 +700,11 @@ async function getTurnstileToken(){
  captchaGate.classList.add('show');captchaMessage.textContent='';
  return new Promise((resolve,reject)=>{
   let settled=false;
+  const tokenTimer=window.setTimeout(()=>finish(new Error('تأیید امنیتی بیش از ۴۵ ثانیه طول کشید؛ دوباره تلاش کن.')),45000);
   const finish=(error,token)=>{
    if(settled)return;
    settled=true;
+   window.clearTimeout(tokenTimer);
    captchaGate.classList.remove('show');
    if(error){captchaMessage.textContent=error.message||'تأیید امنیتی ناموفق بود.';reject(error)}
    else{captchaMessage.textContent='';resolve(token)}
@@ -1640,7 +1642,7 @@ async function runOnlineGameInitialization(){
    localStorage.setItem(GUEST_ACCOUNT_MARKER,'1');
   }else{
    const captchaToken=await getTurnstileToken();
-   const {data,error}=await supabaseClient.auth.signInAnonymously({options:{captchaToken}});
+   const {data,error}=await withMmTimeout(supabaseClient.auth.signInAnonymously({options:{captchaToken}}),20000,'ورود مهمان بیش از حد طول کشید؛ اتصال را بررسی و دوباره تلاش کن.');
    if(error)throw error;
    const newSession=data.session;
    if(!newSession?.access_token||!newSession?.user?.id){
@@ -1693,7 +1695,7 @@ async function runOnlineGameInitialization(){
      retryButton.addEventListener('click',()=>{
       if(retryButton.disabled)return;
       retryButton.disabled=true;retryButton.textContent='در حال تلاش مجدد…';
-      initializeOnlineGame().finally(()=>{if(!onlineReady){retryButton.disabled=false;retryButton.textContent=localStorage.getItem(GUEST_ACCOUNT_MARKER)==='1'||localStorage.getItem(AUTH_STORAGE_KEY)!==null?'تلاش دوباره اتصال':'تلاش دوباره برای ورود مهمان'}});
+      initializeOnlineGame().catch(error=>console.error('MM connection retry failed',error)).finally(()=>{if(!onlineReady){retryButton.disabled=false;retryButton.textContent=localStorage.getItem(GUEST_ACCOUNT_MARKER)==='1'||localStorage.getItem(AUTH_STORAGE_KEY)!==null?'تلاش دوباره اتصال':'تلاش دوباره برای ورود مهمان'}});
      },{passive:true});
     }
     retryButton.hidden=false;
