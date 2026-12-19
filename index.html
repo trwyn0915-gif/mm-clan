@@ -314,7 +314,7 @@ body:has(#mmSettingsPage.page-active) .stage-track{display:none!important}
  // ready/error event. Keep the game hidden and expose only the same retry action.
  const startupWatchdog=window.setTimeout(()=>{
   if(!gameReady||!modelReady)showRetryButton();
- },30000);
+ },10000);
 })();
 </script>
 <div class="stage-track"><span id="stageFill"></span><div id="stageLevel" aria-label="Stage level">1</div></div>
