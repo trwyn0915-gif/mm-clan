@@ -903,6 +903,7 @@ function clearPendingTransfer(){
  setPendingTransferInputsLocked(false);
 }
 function restorePendingTransfer(userId){
+ pendingTransferInvalid=false;
  pendingTransferStorageKey='mm_pending_transfer_v1_'+userId;
  let raw=null;
  try{raw=localStorage.getItem(pendingTransferStorageKey)}catch(error){
@@ -991,7 +992,7 @@ ownPlayerIdBox.addEventListener('keydown',event=>{
  if(event.target===copyPlayerIdButton)return;
  if(event.key==='Enter'||event.key===' '){event.preventDefault();copyOwnPlayerId();}
 });
-transferSendButton.addEventListener('click',async()=>{
+async function executeCoinTransfer(){
  if(!onlineReady||transferSending||transferButtonLocked||pendingTransferInvalid)return;
  const target=pendingTransferRequestId?pendingTransferRecipientId:recipientPlayerIdInput.value.trim();
  const amount=pendingTransferRequestId?pendingTransferAmount:Number(transferAmountInput.value);
@@ -1042,6 +1043,48 @@ transferSendButton.addEventListener('click',async()=>{
   if(!definitelyNotCommitted)setPendingTransferInputsLocked(true);
  }finally{
   transferSending=false;if(!transferButtonLocked)transferSendButton.disabled=false;
+ }
+}
+transferSendButton.addEventListener('click',async()=>{
+ if(!onlineReady||transferSending||transferButtonLocked||pendingTransferInvalid)return;
+ if(!navigator.locks?.request||!onlineUserId){
+  await executeCoinTransfer();
+  return;
+ }
+ try{
+  await navigator.locks.request('mm-transfer-send-v1-'+onlineUserId,{mode:'exclusive'},async()=>{
+   try{
+    const sharedRaw=localStorage.getItem(pendingTransferStorageKey);
+    if(sharedRaw)restorePendingTransfer(onlineUserId);
+    else if(pendingTransferRequestId)clearPendingTransfer();
+   }catch(storageError){
+    pendingTransferInvalid=true;
+    setPendingTransferInputsLocked(true);
+    showTransferButtonMessage('وضعیت انتقال قبلی قابل‌بررسی نیست؛ برای جلوگیری از ارسال تکراری، انتقال جدید مسدود شد.','error');
+    transferSendButton.disabled=true;
+    return;
+   }
+   if(pendingTransferInvalid)return;
+   if(!pendingTransferRequestId){
+    const target=recipientPlayerIdInput.value.trim().toLowerCase();
+    const amount=Number(transferAmountInput.value);
+    if(target&&Number.isSafeInteger(amount)&&amount>=1000){
+     try{
+      const recent=JSON.parse(localStorage.getItem('mm_recent_transfer_v1_'+onlineUserId)||'null');
+      const age=Date.now()-Number(recent?.completed_at);
+      if(recent&&age>=0&&age<5000&&recent.recipient_player_id===target&&recent.amount===amount){
+       try{await refreshTransferHistory()}catch(refreshError){console.warn('Transfer history refresh deferred after another tab completed the same transfer',refreshError)}
+       showTransferButtonMessage('این انتقال در تب دیگری ثبت شده است؛ تاریخچه به‌روزرسانی شد.','success',2500);
+       return;
+      }
+     }catch(storageError){console.warn('Recent transfer guard could not be read',storageError)}
+    }
+   }
+   await executeCoinTransfer();
+  });
+ }catch(lockError){
+  console.error('Could not safely coordinate transfer across tabs',lockError);
+  showTransferButtonMessage('هماهنگی انتقال بین تب‌ها ناموفق بود؛ صفحه را تازه‌سازی کن و تاریخچه را بررسی کن.','error');
  }
 });
 recipientPlayerIdInput.addEventListener('input',()=>{if(!transferSending&&!transferButtonLocked&&(transferSendButton.classList.contains('is-error')||transferSendButton.classList.contains('is-warning')))resetTransferButton();});
