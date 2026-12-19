@@ -1632,7 +1632,7 @@ async function runOnlineGameInitialization(){
    if(localStorage.getItem(MM_GOOGLE_LINK_PENDING_KEY))throw new Error('بازگشت اتصال گوگل کامل نشد؛ برای جلوگیری از ساخت حساب مهمان تازه، نشست فعلی تغییر داده نشد. اتصال را دوباره بررسی کن.');
    if(!hadGuestAccount||!isMmUnrecoverableStoredSessionError(sessionError))throw sessionError;
    console.warn('Stored game session is permanently invalid; opening a separate guest session so the player can recover the old account from Settings.',sessionError);
-   session=await createMmFallbackGuestSession(localStorage.getItem(AUTH_STORAGE_KEY));
+   session=await createMmFallbackGuestSession(localStorage.getItem(AUTH_STORAGE_KEY)??storedAuthRaw);
   }
   // Session presence is independent of the phone clock. Supabase validates expiry.
   const pendingGoogleLinkRaw=localStorage.getItem(MM_GOOGLE_LINK_PENDING_KEY);
@@ -1650,7 +1650,7 @@ async function runOnlineGameInitialization(){
    if(!hadStoredAuth){
     // The marker remains but the browser session itself was cleared (for example,
     // browser storage was partially wiped). Preserve the old server-side account.
-    session=await createMmFallbackGuestSession(localStorage.getItem(AUTH_STORAGE_KEY));
+    session=await createMmFallbackGuestSession(localStorage.getItem(AUTH_STORAGE_KEY)??storedAuthRaw);
    }else{
     throw new Error('نشست حساب قبلی فعلاً بازیابی نشد. اطلاعات حساب قبلی حذف نشده؛ اتصال را بررسی کن و دوباره تلاش کن.');
    }
@@ -1676,7 +1676,7 @@ async function runOnlineGameInitialization(){
   }catch(initialSyncError){
    if(!hadGuestAccount||!isMmUnrecoverableStoredSessionError(initialSyncError))throw initialSyncError;
    console.warn('The existing session was rejected during the first authenticated game request; opening a guest session for account recovery.',initialSyncError);
-   session=await createMmFallbackGuestSession(localStorage.getItem(AUTH_STORAGE_KEY));
+   session=await createMmFallbackGuestSession(localStorage.getItem(AUTH_STORAGE_KEY)??storedAuthRaw);
    onlineUserId=session.user.id;
    restorePendingClicks(session.user.id);
    restorePendingTransfer(session.user.id);
