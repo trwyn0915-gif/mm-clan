@@ -1649,7 +1649,7 @@ async function renderMmStore(){
   if(!Array.isArray(codes)||!codes.length){mmStoreEls.codes.innerHTML='<p class="mm-store-muted">'+mmStoreText('هنوز کدی نساخته‌ای.','You have not created any codes yet.')+'</p>';}
   else mmStoreEls.codes.innerHTML=codes.map(x=>{
    const status=x.status==='expired'?mmStoreText('منقضی','Expired'):x.status==='full'?mmStoreText('تکمیل ظرفیت','Full'):mmStoreText('فعال','Active');
-   return '<div class="mm-store-code"><strong>'+String(x.code).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]))+'</strong><span>'+mmStoreText('جایزه هر نفر: ','Reward each: ')+mmStoreFmt(x.reward_per_user)+' | '+mmStoreText('ظرفیت: ','Capacity: ')+x.capacity+' | '+mmStoreText('استفاده‌شده: ','Used: ')+x.used_count+' | '+mmStoreText('باقی‌مانده: ','Remaining: ')+x.remaining+'</span><span>'+mmStoreText('ساخت: ','Created: ')+new Date(x.created_at).toLocaleString()+' | '+mmStoreText('انقضا: ','Expires: ')+new Date(x.expires_at).toLocaleString()+' | '+status+'</span></div>';
+   return '<div class="mm-store-code"><strong>'+String(x.code).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]))+'</strong><span>'+mmStoreText('سازنده: ','Creator: ')+(x.creator_player_id||'—')+' | '+mmStoreText('جایزه هر نفر: ','Reward each: ')+mmStoreFmt(x.reward_per_user)+' | '+mmStoreText('ظرفیت: ','Capacity: ')+x.capacity+' | '+mmStoreText('استفاده‌شده: ','Used: ')+x.used_count+' | '+mmStoreText('باقی‌مانده: ','Remaining: ')+x.remaining+'</span><span>'+mmStoreText('ساخت: ','Created: ')+new Date(x.created_at).toLocaleString()+' | '+mmStoreText('انقضا: ','Expires: ')+new Date(x.expires_at).toLocaleString()+' | '+status+'</span></div>';
   }).join('');
  }catch(error){console.warn('MM store load failed',error);mmStoreEls.dailyInfo.textContent=mmStoreError(error);}
 }
@@ -1663,7 +1663,7 @@ mmStoreEls.dailyButton.addEventListener('click',async()=>{
  if(mmStoreBusy)return;mmStoreBusy=true;mmStoreEls.dailyButton.disabled=true;
  try{const result=await mmStoreRpc('mm_store_claim_daily');mmStoreEls.dailyInfo.textContent=mmStoreText('جایزه '+mmStoreFmt(result.reward)+' سکه‌ای دریافت شد.','Claimed '+mmStoreFmt(result.reward)+' coins.');await mmStoreRefreshBalance();await renderMmStore();}
  catch(error){mmStoreEls.dailyInfo.textContent=mmStoreError(error);await renderMmStore();}
- finally{mmStoreBusy=false;}
+ finally{mmStoreBusy=false;await renderMmStore();}
 });
 mmStoreEls.redeemButton.addEventListener('click',async()=>{
  if(mmStoreBusy)return;const code=mmStoreEls.redeemCode.value.trim().toUpperCase();if(!code){mmStoreEls.redeemStatus.textContent=mmStoreText('کد هدیه را وارد کن.','Enter a gift code.');return;}
@@ -1687,6 +1687,7 @@ function activatePage(page){
  for(const [key,element] of Object.entries(pageElements))element.classList.toggle('page-active',key===page);
  document.querySelectorAll('.mm-nav-item').forEach(button=>button.classList.toggle('active',button.dataset.page===page));
  if(page==='upgrade'){renderUpgradeShop();}
+ if(page==='gift'&&onlineReady){renderMmStore();}
  if(page==='deposit'||page==='settings'){loadDepositPage();}
 }
 document.querySelectorAll('.mm-nav-item').forEach(button=>button.addEventListener('click',()=>{playUiClickSound();activatePage(button.dataset.page)}));
