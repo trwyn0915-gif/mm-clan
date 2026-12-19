@@ -270,6 +270,16 @@ body:has(#mmSettingsPage.page-active) .stage-track{display:none!important}
 .mm-store-muted{color:#64818e!important;font-size:12px!important}.mm-store-status{min-height:0;color:#a34b18;font-size:12px!important;overflow-wrap:anywhere}
 .mm-store-code{padding:10px;border:1px solid #cfe4eb;border-radius:12px;background:#fff;display:flex;flex-direction:column;gap:5px;margin-top:7px}.mm-store-code strong{font-size:15px;letter-spacing:.5px;overflow-wrap:anywhere}.mm-store-code span{font-size:11px;line-height:1.7;color:#557382}
 html[lang="en"] .mm-store-shell{direction:ltr}
+.mm-validity-trigger{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:right;background:#fff!important;color:#164257!important;border:1px solid #b9d8e3!important;font-weight:800!important}
+.mm-validity-trigger:after{content:"⌄";font-size:18px;color:#078db8}
+.mm-validity-overlay{position:fixed;inset:0;z-index:10050;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,18,30,.68);backdrop-filter:blur(5px)}
+.mm-validity-overlay.is-open{display:flex}
+.mm-validity-dialog{width:min(100%,360px);padding:18px;border:1px solid rgba(255,255,255,.16);border-radius:20px;background:linear-gradient(160deg,#102b3b,#071824);box-shadow:0 20px 60px rgba(0,0,0,.4);color:#fff;display:flex;flex-direction:column;gap:12px}
+.mm-validity-dialog h3{margin:0 0 3px;font-size:17px}
+.mm-validity-option{width:100%;min-height:44px;border:1px solid rgba(130,190,210,.2)!important;border-radius:12px!important;background:rgba(255,255,255,.07)!important;color:#fff!important;text-align:center;font-weight:800}
+.mm-validity-option[aria-checked="true"]{border-color:#28c5e8!important;background:rgba(10,151,190,.25)!important;color:#8eeaff!important}
+.mm-validity-cancel{background:rgba(255,255,255,.12)!important;color:#dbeaf0!important}
+html[lang="en"] .mm-validity-trigger{text-align:left}
 @media(min-width:500px){.mm-store-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.mm-store-grid>div:last-child{grid-column:auto}}
 
 /* Seven-day daily reward carousel, matching the supplied reference video */
@@ -409,7 +419,7 @@ html[lang="en"] .mm-store-shell{direction:ltr}
    <div class="mm-store-grid">
     <div><label for="mmGiftReward">جایزه هر نفر</label><input id="mmGiftReward" type="number" min="1" step="1" inputmode="numeric" placeholder="مثلاً 10000"></div>
     <div><label for="mmGiftCapacity">ظرفیت</label><input id="mmGiftCapacity" type="number" min="1" max="10000" step="1" inputmode="numeric" value="10"></div>
-    <div><label for="mmGiftDays">اعتبار (روز)</label><select id="mmGiftDays"><option value="1">۱ روز</option><option value="2">۲ روز</option><option value="3">۳ روز</option><option value="4">۴ روز</option><option value="5">۵ روز</option><option value="6">۶ روز</option><option value="7" selected>۷ روز</option></select></div>
+    <div><label for="mmGiftDaysTrigger">اعتبار (روز)</label><input id="mmGiftDays" type="hidden" value="7"><button id="mmGiftDaysTrigger" class="mm-validity-trigger" type="button" aria-haspopup="dialog" aria-expanded="false"><span id="mmGiftDaysValue">۷ روز</span></button></div>
    </div>
    <p id="mmGiftCostPreview" class="mm-store-muted">هزینه کل پس از وارد کردن اطلاعات نمایش داده می‌شود.</p>
    <button id="mmCreateGiftButton" type="button">ساخت کد و پرداخت</button>
@@ -420,7 +430,8 @@ html[lang="en"] .mm-store-shell{direction:ltr}
   </section>
  </div>
 </section>
-<section id="mmDepositPage" class="mm-page" aria-labelledby="mmDepositTitle">
+<div id="mmValidityOverlay" class="mm-validity-overlay" aria-hidden="true"><div class="mm-validity-dialog" role="dialog" aria-modal="true" aria-labelledby="mmValidityTitle"><h3 id="mmValidityTitle">مدت اعتبار کد</h3><div id="mmValidityOptions" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"></div><button id="mmValidityCancel" class="mm-validity-option mm-validity-cancel" type="button">بستن</button></div></div>
+ <section id="mmDepositPage" class="mm-page" aria-labelledby="mmDepositTitle">
  <div class="mm-deposit-panel">
   <div class="mm-own-id-box" role="button" tabindex="0" aria-label="کپی شناسه بازیکن">
    <div><strong id="mmOwnPlayerId">در حال دریافت…</strong></div>
@@ -1632,13 +1643,23 @@ const mmStoreEls={
  balance:document.getElementById('mmStoreBalance'),redeemCode:document.getElementById('mmRedeemCode'),
  redeemButton:document.getElementById('mmRedeemButton'),redeemStatus:document.getElementById('mmRedeemStatus'),
  giftCode:document.getElementById('mmGiftCode'),giftReward:document.getElementById('mmGiftReward'),
- giftCapacity:document.getElementById('mmGiftCapacity'),giftDays:document.getElementById('mmGiftDays'),
+ giftCapacity:document.getElementById('mmGiftCapacity'),giftDays:document.getElementById('mmGiftDays'),giftDaysTrigger:document.getElementById('mmGiftDaysTrigger'),
  costPreview:document.getElementById('mmGiftCostPreview'),createButton:document.getElementById('mmCreateGiftButton'),
  createStatus:document.getElementById('mmCreateStatus'),codes:document.getElementById('mmMyGiftCodes')
 };
 let mmStoreState=null,mmStoreBusy=false;
 const mmStoreFmt=n=>Number(n||0).toLocaleString(mmSettings.language==='en'?'en-US':'fa-IR');
 const mmStoreText=(fa,en)=>mmSettings.language==='en'?en:fa;
+const mmValidityOverlay=document.getElementById('mmValidityOverlay'),mmValidityOptions=document.getElementById('mmValidityOptions'),mmValidityValue=document.getElementById('mmGiftDaysValue');
+function mmValidityLabel(days){return mmStoreText(days+' روز',days+' days');}
+function mmValiditySync(){const days=Number(mmStoreEls.giftDays.value)||7;mmValidityValue.textContent=mmValidityLabel(days);mmStoreEls.giftDaysTrigger.setAttribute('aria-label',mmStoreText('اعتبار '+days+' روز','Validity '+days+' days'));}
+function mmValidityClose(){mmValidityOverlay.classList.remove('is-open');mmValidityOverlay.setAttribute('aria-hidden','true');mmStoreEls.giftDaysTrigger.setAttribute('aria-expanded','false');}
+function mmValidityOpen(){mmValidityOptions.innerHTML='';for(let day=1;day<=7;day++){const option=document.createElement('button');option.type='button';option.className='mm-validity-option';option.textContent=mmValidityLabel(day);option.setAttribute('role','radio');option.setAttribute('aria-checked',String(Number(mmStoreEls.giftDays.value)===day));option.addEventListener('click',()=>{mmStoreEls.giftDays.value=String(day);mmStoreEls.giftDays.dispatchEvent(new Event('input',{bubbles:true}));mmValiditySync();mmValidityClose();});mmValidityOptions.appendChild(option);}mmValidityOverlay.classList.add('is-open');mmValidityOverlay.setAttribute('aria-hidden','false');mmStoreEls.giftDaysTrigger.setAttribute('aria-expanded','true');}
+mmStoreEls.giftDaysTrigger.addEventListener('click',mmValidityOpen);
+document.getElementById('mmValidityCancel').addEventListener('click',mmValidityClose);
+mmValidityOverlay.addEventListener('click',event=>{if(event.target===mmValidityOverlay)mmValidityClose();});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&mmValidityOverlay.classList.contains('is-open'))mmValidityClose();});
+mmValiditySync();
 function mmStoreCost(){
  const reward=Number(mmStoreEls.giftReward.value),capacity=Number(mmStoreEls.giftCapacity.value),days=Number(mmStoreEls.giftDays.value);
  if(!Number.isSafeInteger(reward)||reward<=0||!Number.isSafeInteger(capacity)||capacity<1||capacity>10000||!Number.isInteger(days)||days<1||days>7){mmStoreEls.costPreview.textContent=mmStoreText('مقادیر جایزه، ظرفیت و اعتبار را بررسی کن.','Check reward, capacity and validity.');return null;}
@@ -1683,11 +1704,12 @@ async function applyMmStoreLanguage(){
  set('mmRedeemTitle','استفاده از کد هدیه','Redeem a gift code');
  set('mmCreateTitle','ساخت کد هدیه','Create a gift code');
  set('mmMyCodesTitle','کدهای ساخته‌شده من','My created codes');
- const labels=[['mmGiftCode','کد دلخواه (اختیاری)','Custom code (optional)'],['mmGiftReward','جایزه هر نفر','Reward per player'],['mmGiftCapacity','ظرفیت','Capacity'],['mmGiftDays','اعتبار (روز)','Validity (days)']];
+ const labels=[['mmGiftCode','کد دلخواه (اختیاری)','Custom code (optional)'],['mmGiftReward','جایزه هر نفر','Reward per player'],['mmGiftCapacity','ظرفیت','Capacity'],['mmGiftDaysTrigger','اعتبار (روز)','Validity (days)']];
  for(const [id,fa,enText] of labels){const el=document.querySelector('label[for="'+id+'"]');if(el)el.textContent=en?enText:fa;}
  mmStoreEls.redeemCode.placeholder=en?'Enter gift code':'کد هدیه را وارد کن';
  mmStoreEls.giftCode.placeholder=en?'e.g. MM-HELLO':'مثلاً MM-HELLO';
  mmStoreEls.giftReward.placeholder=en?'e.g. 10000':'مثلاً 10000';
+  const validityTitle=document.getElementById('mmValidityTitle'),validityCancel=document.getElementById('mmValidityCancel');if(validityTitle)validityTitle.textContent=en?'Code validity':'مدت اعتبار کد';if(validityCancel)validityCancel.textContent=en?'Close':'بستن';mmValiditySync();
  mmStoreEls.dailyButton.textContent=en?'Claim daily reward':'دریافت جایزه روزانه';
  mmStoreEls.redeemButton.textContent=en?'Redeem code':'ثبت کد';
  mmStoreEls.createButton.textContent=en?'Create code and pay':'ساخت کد و پرداخت';
