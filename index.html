@@ -286,6 +286,15 @@ body:has(#mmSettingsPage.page-active) .stage-track{display:none!important}
  };
  window.addEventListener('mm-game-ready',()=>{gameReady=true;closeSplash()});
  window.addEventListener('mm-model-ready',()=>{modelReady=true;closeSplash()});
+ window.addEventListener('mm-model-retry-needed',()=>{
+  let panel=splash.querySelector('.mm-splash-retry');
+  if(!panel){panel=document.createElement('div');panel.className='mm-splash-retry';panel.style.cssText='position:absolute;left:50%;bottom:calc(12% + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(88%,340px);display:flex;flex-direction:column;gap:10px;z-index:2';splash.appendChild(panel)}
+  if(!panel.querySelector('[data-model-retry]')){
+   const button=document.createElement('button');button.dataset.modelRetry='1';button.type='button';button.textContent='تلاش دوباره بارگذاری بازی';
+   button.style.cssText='width:100%;min-height:48px;padding:12px 16px;border:1px solid rgba(255,255,255,.85);border-radius:14px;background:rgba(20,65,82,.88);color:#fff;font:700 15px Tahoma;cursor:pointer;touch-action:manipulation';
+   button.addEventListener('click',()=>window.location.reload());panel.appendChild(button);
+  }
+ });
  window.addEventListener('mm-auth-retry-needed',event=>{
   authFailed=true;
   let panel=splash.querySelector('.mm-splash-retry');
@@ -510,7 +519,7 @@ loader.load('./mm-icons.glb',gltf=>{
   window.dispatchEvent(new Event('mm-model-ready'));
  }else console.error('Initial 3D model not found:',names[savedStage]);
  preloadRemainingModels();
-},undefined,error=>{console.error('GLB load failed',error)});
+},undefined,error=>{console.error('GLB load failed',error);window.dispatchEvent(new CustomEvent('mm-model-retry-needed',{detail:{message:'بارگذاری بازی کامل نشد.'}}))});
 function resize(){const w=canvas.clientWidth||340,h=canvas.clientHeight||340;renderer.setSize(w,h,false);camera.left=-2.05;camera.right=2.05;camera.top=2.05;camera.bottom=-2.05;camera.updateProjectionMatrix()}
 if('ResizeObserver'in window)new ResizeObserver(resize).observe(canvas);window.addEventListener('resize',resize);resize();
 function animate(){requestAnimationFrame(animate);renderer.render(scene,camera)}animate();
@@ -1741,49 +1750,13 @@ async function runOnlineGameInitialization(){
    :'اتصال بازی موقتاً برقرار نشد. لودینگ ادامه دارد؛ از دکمه تلاش مجدد استفاده کن. اگر نشست قبلی قطعیتاً نامعتبر باشد، حساب مهمان جداگانه ساخته می‌شود.';
   console.warn('MM auth status:',message);
   window.dispatchEvent(new CustomEvent('mm-auth-retry-needed',{detail:{hadGuestAccount}}));
-  if(authStatusEl){
-   authStatusEl.textContent='در حال اتصال به حساب بازی…';
-   authStatusEl.style.display='none';
-   {
-    // Always provide a retry path, including first-time visitors whose initial
-    // anonymous sign-in failed. Recovery/fresh-account actions stay conditional.
-    let retryButton=document.getElementById('mmAuthRetry');
-    if(!retryButton){
-     retryButton=document.createElement('button');
-     retryButton.id='mmAuthRetry';
-     retryButton.type='button';
-     retryButton.textContent='ورود و بازیابی با حساب گوگل';
-     retryButton.style.cssText='position:fixed;left:50%;bottom:calc(42px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9800;display:block;min-width:240px;padding:14px 18px;border:2px solid rgba(255,255,255,.8);border-radius:14px;background:#159B15;color:#fff;font:700 15px Tahoma;cursor:pointer;pointer-events:auto;touch-action:manipulation;box-shadow:0 4px 16px rgba(0,0,0,.28)';
-     document.body.appendChild(retryButton);
-     retryButton.addEventListener('click',()=>{
-      if(retryButton.disabled)return;
-      retryButton.disabled=true;retryButton.textContent='در حال تلاش مجدد…';
-      initializeOnlineGame().catch(error=>console.error('MM connection retry failed',error)).finally(()=>{if(!onlineReady){retryButton.disabled=false;retryButton.textContent=localStorage.getItem(GUEST_ACCOUNT_MARKER)==='1'||localStorage.getItem(AUTH_STORAGE_KEY)!==null?'تلاش دوباره اتصال':'تلاش دوباره برای ورود مهمان'}});
-     },{passive:true});
-    }
-    retryButton.hidden=false;
-    let recoveryButton=document.getElementById('mmGoogleRecoveryRetry');
-    if(hadGuestAccount&&!recoveryButton){
-     recoveryButton=document.createElement('button');
-     recoveryButton.id='mmGoogleRecoveryRetry';
-     recoveryButton.type='button';
-     recoveryButton.textContent='بازیابی حساب قبلی با گوگل';
-     recoveryButton.style.cssText='position:fixed;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9800;display:block;min-width:240px;padding:14px 18px;border:2px solid rgba(255,255,255,.8);border-radius:14px;background:#159B15;color:#fff;font:700 15px Tahoma;cursor:pointer;pointer-events:auto;touch-action:manipulation;box-shadow:0 4px 16px rgba(0,0,0,.28)';
-     document.body.appendChild(recoveryButton);
-     recoveryButton.addEventListener('click',()=>startMmGoogleRecoveryFlow(recoveryButton),{passive:true});
-    }
-    if(recoveryButton)recoveryButton.hidden=!hadGuestAccount;
-    const freshButton=document.getElementById('mmStartFresh');
-    if(freshButton)freshButton.hidden=true;
-    retryButton.hidden=false;
-    retryButton.disabled=false;
-    retryButton.textContent=hadGuestAccount?'تلاش دوباره اتصال':'تلاش دوباره برای ورود مهمان';
-    retryButton.style.bottom=hadGuestAccount?'calc(182px + env(safe-area-inset-bottom))':'calc(112px + env(safe-area-inset-bottom))';
-    retryButton.style.pointerEvents='auto';
-    retryButton.style.touchAction='manipulation';
-   }
-  }
-  render();coin.disabled=true;
+  if(authStatusEl){authStatusEl.textContent='';authStatusEl.style.display='none'}
+  // Keep the game behind the startup splash until authentication succeeds.
+  // Retry and recovery controls live only inside the splash, never over the game.
+  document.documentElement.dataset.mmGameReady='0';
+  coin.classList.add('loading');
+  coin.disabled=true;
+  render();
  }
 }
 
