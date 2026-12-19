@@ -1431,6 +1431,10 @@ async function startMmGoogleRecoveryFlow(button){
  if(button?.disabled)return;
  const confirmed=await showMmRecoveryConfirmModal();
  if(!confirmed)return;
+ // The player explicitly chose account recovery rather than completing a pending
+ // guest-link flow. Remove only this local OAuth handoff marker; server accounts
+ // and their balances are never changed by this cleanup.
+ try{localStorage.removeItem(MM_GOOGLE_LINK_PENDING_KEY)}catch(storageError){console.warn('Could not clear stale Google-link handoff marker',storageError)}
  const label=button?.querySelector('span')||button;
  const original=label?.textContent||'بازیابی حساب قبلی با گوگل';
  const originalBackground=button?.style.background||'';
