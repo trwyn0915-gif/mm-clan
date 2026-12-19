@@ -546,8 +546,11 @@ async function getManagedAuthSession(){
 function isMmUnrecoverableStoredSessionError(error){
  const code=String(error?.code||'').toLowerCase();
  const message=String(error?.message||error||'').toLowerCase();
- return ['refresh_token_not_found','invalid_refresh_token','invalid_grant','session_not_found'].includes(code)
-  ||/refresh.?token.*(not found|invalid|expired|revoked)|invalid.*refresh.?token|invalid_grant|stored game session data is unreadable|no recoverable token pair/.test(message);
+ // A 401 from the authenticated game RPC means the access token was rejected.
+ // Network errors, 429s and 5xx responses must never trigger a replacement guest.
+ return Number(error?.status||error?.statusCode||0)===401
+  ||['refresh_token_not_found','invalid_refresh_token','invalid_grant','session_not_found'].includes(code)
+  ||/refresh.?token.*(not found|invalid|expired|revoked)|invalid.*refresh.?token|invalid_grant|jwt.*(expired|invalid)|invalid jwt|stored game session data is unreadable|no recoverable token pair/.test(message);
 }
 async function createMmFallbackGuestSession(previousRaw){
  // Only called after a definitive local-session loss, never for network/rate-limit failures.
@@ -1628,7 +1631,7 @@ async function runOnlineGameInitialization(){
      retryButton.textContent='ورود و بازیابی با حساب گوگل';
      retryButton.style.cssText='position:fixed;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9800;display:block;min-width:240px;padding:14px 18px;border:2px solid rgba(255,255,255,.8);border-radius:14px;background:#159B15;color:#fff;font:700 15px Tahoma;cursor:pointer;pointer-events:auto;touch-action:manipulation;box-shadow:0 4px 16px rgba(0,0,0,.28)';
      document.body.appendChild(retryButton);
-     retryButton.addEventListener('click',()=>startMmGoogleAccountFlow(retryButton),{passive:true});
+     retryButton.addEventListener('click',()=>startMmGoogleRecoveryFlow(retryButton),{passive:true});
     }
     retryButton.hidden=false;
     let freshButton=document.getElementById('mmStartFresh');
