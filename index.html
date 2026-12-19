@@ -366,9 +366,8 @@ html[lang="en"] .mm-store-shell{direction:ltr}
   <div id="mmUpgradeList"></div>
  </section>
 </section>
-<section id="mmGiftPage" class="mm-page mm-store-page" aria-labelledby="mmGiftTitle">
+<section id="mmGiftPage" class="mm-page mm-store-page">
  <div class="mm-store-shell">
-  <header class="mm-store-head"><h2 id="mmGiftTitle">فروشگاه</h2><p id="mmStoreBalance">موجودی: —</p></header>
   <section class="mm-store-card mm-daily-card">
    <h3 id="mmDailyTitle">جایزه روزانه</h3>
    <p id="mmDailyInfo">در حال دریافت وضعیت…</p>
@@ -1669,7 +1668,7 @@ async function renderMmStore(){
  try{
   const state=await mmStoreRpc('mm_store_get_state');
   mmStoreState=state||{};
-  mmStoreEls.balance.textContent=mmStoreText('موجودی: ','Balance: ')+mmStoreFmt(state.balance)+' '+mmStoreText('سکه','coins');
+  if(mmStoreEls.balance)mmStoreEls.balance.textContent=mmStoreText('موجودی: ','Balance: ')+mmStoreFmt(state.balance)+' '+mmStoreText('سکه','coins');
   if(Number(state.daily_reward)>0){
    const next=state.next_daily_at?new Date(state.next_daily_at):null;
    mmStoreEls.dailyInfo.textContent=state.daily_claimed
