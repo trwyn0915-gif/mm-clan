@@ -1629,8 +1629,25 @@ function mmStoreError(error){
  if(code.includes('23505'))return mmStoreText('این کد قبلاً استفاده شده یا تکراری است.','This code was already used or already exists.');
  return mmStoreText('عملیات انجام نشد. اتصال را بررسی کن و دوباره تلاش کن.','The action failed. Check your connection and try again.');
 }
-async function renderMmStore(){
+async function applyMmStoreLanguage(){
+ const en=mmSettings.language==='en';
+ const set=(id,fa,enText)=>{const el=document.getElementById(id);if(el)el.textContent=en?enText:fa;};
+ set('mmDailyTitle','جایزه روزانه','Daily reward');
+ set('mmRedeemTitle','استفاده از کد هدیه','Redeem a gift code');
+ set('mmCreateTitle','ساخت کد هدیه','Create a gift code');
+ set('mmMyCodesTitle','کدهای ساخته‌شده من','My created codes');
+ const labels=[['mmGiftCode','کد دلخواه (اختیاری)','Custom code (optional)'],['mmGiftReward','جایزه هر نفر','Reward per player'],['mmGiftCapacity','ظرفیت','Capacity'],['mmGiftDays','اعتبار (روز)','Validity (days)']];
+ for(const [id,fa,enText] of labels){const el=document.querySelector('label[for="'+id+'"]');if(el)el.textContent=en?enText:fa;}
+ mmStoreEls.redeemCode.placeholder=en?'Enter gift code':'کد هدیه را وارد کن';
+ mmStoreEls.giftCode.placeholder=en?'e.g. MM-HELLO':'مثلاً MM-HELLO';
+ mmStoreEls.giftReward.placeholder=en?'e.g. 10000':'مثلاً 10000';
+ mmStoreEls.dailyButton.textContent=en?'Claim daily reward':'دریافت جایزه روزانه';
+ mmStoreEls.redeemButton.textContent=en?'Redeem code':'ثبت کد';
+ mmStoreEls.createButton.textContent=en?'Create code and pay':'ساخت کد و پرداخت';
+}
+function renderMmStore(){
  if(!onlineReady)return;
+ applyMmStoreLanguage();
  try{
   const state=await mmStoreRpc('mm_store_get_state');
   mmStoreState=state||{};
@@ -1649,7 +1666,7 @@ async function renderMmStore(){
   if(!Array.isArray(codes)||!codes.length){mmStoreEls.codes.innerHTML='<p class="mm-store-muted">'+mmStoreText('هنوز کدی نساخته‌ای.','You have not created any codes yet.')+'</p>';}
   else mmStoreEls.codes.innerHTML=codes.map(x=>{
    const status=x.status==='expired'?mmStoreText('منقضی','Expired'):x.status==='full'?mmStoreText('تکمیل ظرفیت','Full'):mmStoreText('فعال','Active');
-   return '<div class="mm-store-code"><strong>'+String(x.code).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]))+'</strong><span>'+mmStoreText('سازنده: ','Creator: ')+(x.creator_player_id||'—')+' | '+mmStoreText('جایزه هر نفر: ','Reward each: ')+mmStoreFmt(x.reward_per_user)+' | '+mmStoreText('ظرفیت: ','Capacity: ')+x.capacity+' | '+mmStoreText('استفاده‌شده: ','Used: ')+x.used_count+' | '+mmStoreText('باقی‌مانده: ','Remaining: ')+x.remaining+'</span><span>'+mmStoreText('ساخت: ','Created: ')+new Date(x.created_at).toLocaleString()+' | '+mmStoreText('انقضا: ','Expires: ')+new Date(x.expires_at).toLocaleString()+' | '+status+'</span></div>';
+   return '<div class="mm-store-code"><strong>'+String(x.code).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]))+'</strong><span>'+mmStoreText('سازنده: ','Creator: ')+String(x.creator_player_id||'—').replace(/[&<>\"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[ch]))+' | '+mmStoreText('جایزه هر نفر: ','Reward each: ')+mmStoreFmt(x.reward_per_user)+' | '+mmStoreText('ظرفیت: ','Capacity: ')+x.capacity+' | '+mmStoreText('استفاده‌شده: ','Used: ')+x.used_count+' | '+mmStoreText('باقی‌مانده: ','Remaining: ')+x.remaining+'</span><span>'+mmStoreText('ساخت: ','Created: ')+new Date(x.created_at).toLocaleString()+' | '+mmStoreText('انقضا: ','Expires: ')+new Date(x.expires_at).toLocaleString()+' | '+status+'</span></div>';
   }).join('');
  }catch(error){console.warn('MM store load failed',error);mmStoreEls.dailyInfo.textContent=mmStoreError(error);}
 }
@@ -1659,6 +1676,7 @@ async function mmStoreRefreshBalance(){
  renderUpgradeShop();
 }
 for(const input of [mmStoreEls.giftReward,mmStoreEls.giftCapacity,mmStoreEls.giftDays])input.addEventListener('input',mmStoreCost);
+mmStoreCost();
 mmStoreEls.dailyButton.addEventListener('click',async()=>{
  if(mmStoreBusy)return;mmStoreBusy=true;mmStoreEls.dailyButton.disabled=true;
  try{const result=await mmStoreRpc('mm_store_claim_daily');mmStoreEls.dailyInfo.textContent=mmStoreText('جایزه '+mmStoreFmt(result.reward)+' سکه‌ای دریافت شد.','Claimed '+mmStoreFmt(result.reward)+' coins.');await mmStoreRefreshBalance();await renderMmStore();}
