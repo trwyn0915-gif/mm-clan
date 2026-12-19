@@ -1342,8 +1342,10 @@ async function startMmGoogleRecoveryFlow(button){
  if(!confirmed)return;
  const label=button?.querySelector('span')||button;
  const original=label?.textContent||'بازیابی حساب قبلی با گوگل';
+ const originalBackground=button?.style.background||'';
+ const originalBorderColor=button?.style.borderColor||'';
  const restoreRecoveryButton=()=>{
-  if(button){button.disabled=false;button.removeAttribute('aria-busy');label.textContent=original}
+  if(button){button.disabled=false;button.removeAttribute('aria-busy');label.textContent=original;button.style.background=originalBackground;button.style.borderColor=originalBorderColor}
  };
  if(button){button.disabled=true;button.setAttribute('aria-busy','true');label.textContent='در حال ورود به گوگل…';button.style.background='#858b91';button.style.borderColor='#858b91'}
  setMmAccountSecurityStatus('در حال انتقال امن به گوگل برای بازیابی حساب قبلی…');
