@@ -269,7 +269,47 @@ body:has(#mmSettingsPage.page-active) .stage-track{display:none!important}
  </svg>
 </div>
 <script>
-(()=>{const splash=document.getElementById('mmSplash');if(!splash)return;const shapes=[...splash.querySelectorAll('path')];let index=0;const interval=window.setInterval(()=>{const previous=shapes[index];previous.classList.remove('active');window.setTimeout(()=>{index=(index+1)%shapes.length;shapes[index].classList.add('active')},320)},1000);window.setTimeout(()=>{window.clearInterval(interval);splash.classList.add('mmSplashHidden');window.dispatchEvent(new Event('mm-splash-hidden'));window.setTimeout(()=>{splash.remove()},350)},7000)})();
+(()=> {
+ const splash=document.getElementById('mmSplash');if(!splash)return;
+ const shapes=[...splash.querySelectorAll('path')];let index=0,gameReady=false,modelReady=false,authFailed=false;
+ const interval=window.setInterval(()=>{
+  if(!shapes.length)return;
+  shapes[index]?.classList.remove('active');index=(index+1)%shapes.length;
+  shapes[index]?.classList.add('active');
+ },1000);
+ const closeSplash=()=>{
+  if(!gameReady||!modelReady)return;
+  window.clearInterval(interval);
+  splash.classList.add('mmSplashHidden');
+  window.dispatchEvent(new Event('mm-splash-hidden'));
+  window.setTimeout(()=>splash.remove(),350);
+ };
+ window.addEventListener('mm-game-ready',()=>{gameReady=true;closeSplash()});
+ window.addEventListener('mm-model-ready',()=>{modelReady=true;closeSplash()});
+ window.addEventListener('mm-auth-retry-needed',event=>{
+  authFailed=true;
+  let panel=splash.querySelector('.mm-splash-retry');
+  if(!panel){
+   panel=document.createElement('div');panel.className='mm-splash-retry';
+   panel.style.cssText='position:absolute;left:50%;bottom:calc(12% + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(88%,340px);display:flex;flex-direction:column;gap:10px;z-index:2';
+   splash.appendChild(panel);
+  }
+  panel.replaceChildren();
+  const makeButton=(label,action)=>{
+   const button=document.createElement('button');button.type='button';button.textContent=label;
+   button.style.cssText='width:100%;min-height:48px;padding:12px 16px;border:1px solid rgba(255,255,255,.85);border-radius:14px;background:rgba(20,65,82,.88);color:#fff;font:700 15px Tahoma;cursor:pointer;touch-action:manipulation';
+   button.addEventListener('click',async()=>{
+    if(button.disabled)return;button.disabled=true;button.textContent='در حال تلاش…';
+    try{await action();if(!document.documentElement.dataset.mmGameReady){button.disabled=false;button.textContent=label}}
+    catch(error){console.error('MM splash retry failed',error);button.disabled=false;button.textContent=label}
+   });
+   panel.appendChild(button);
+  };
+  makeButton('تلاش دوباره اتصال',()=>initializeOnlineGame());
+  if(event.detail?.hadGuestAccount)makeButton('بازیابی حساب قبلی با گوگل',()=>startMmGoogleRecoveryFlow(panel.lastElementChild));
+ });
+ // Deliberately no fixed splash timeout: never reveal a half-started game screen.
+})();
 </script>
 <div class="stage-track"><span id="stageFill"></span><div id="stageLevel" aria-label="Stage level">1</div></div>
 <main class="game mm-page page-active" id="mmClickerPage">
@@ -1700,6 +1740,7 @@ async function runOnlineGameInitialization(){
    ?error.message
    :'اتصال بازی موقتاً برقرار نشد. لودینگ ادامه دارد؛ از دکمه تلاش مجدد استفاده کن. اگر نشست قبلی قطعیتاً نامعتبر باشد، حساب مهمان جداگانه ساخته می‌شود.';
   console.warn('MM auth status:',message);
+  window.dispatchEvent(new CustomEvent('mm-auth-retry-needed',{detail:{hadGuestAccount}}));
   if(authStatusEl){
    authStatusEl.textContent='در حال اتصال به حساب بازی…';
    authStatusEl.style.display='none';
