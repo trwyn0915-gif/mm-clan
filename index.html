@@ -1100,7 +1100,7 @@ async function startMmGoogleAccountFlow(button){
    if(!user?.id||user.id!==session.user.id)throw new Error('Current game account could not be verified.');
    if(Array.isArray(user.identities)&&user.identities.some(identity=>identity.provider==='google')){
     setMmAccountSecurityStatus('این حساب از قبل به گوگل متصل است. دفعه بعد با همان حساب گوگل وارد شو.');
-    if(button)button.disabled=false;
+    restoreButton();
     return;
    }
    const {data,error}=await supabaseClient.auth.linkIdentity({provider:'google',options:{redirectTo:MM_PUBLIC_GAME_URL}});
@@ -1138,7 +1138,7 @@ async function startMmGoogleAccountFlow(button){
    userMessage='ارتباط با سرویس ورود برقرار نشد؛ اینترنت یا دسترسی به سرویس گوگل را بررسی کن.';
   }
   setMmAccountSecurityStatus(userMessage,true);
-  if(button)button.disabled=false;
+  restoreButton();
  }
 }
 document.getElementById('mmGoogleAccount')?.addEventListener('click',event=>startMmGoogleAccountFlow(event.currentTarget));
