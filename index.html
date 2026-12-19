@@ -1058,6 +1058,23 @@ document.getElementById('mmRubikaChat')?.addEventListener('click',()=>{location.
 const mmAccountSecurityStatus=document.getElementById('mmAccountSecurityStatus');
 // OAuth must always return to the deployed game, never a local development origin.
 const MM_PUBLIC_GAME_URL='https://mmworld.runs-at.dev/';
+function hideMmGoogleAccountCard(){
+ const card=document.getElementById('mmAccountSecurityCard');
+ if(card)card.style.display='none';
+}
+async function syncMmGoogleAccountVisibility(){
+ try{
+  const {data:{user},error}=await supabaseClient.auth.getUser();
+  if(error)throw error;
+  if(user?.id&&Array.isArray(user.identities)&&user.identities.some(identity=>identity.provider==='google')){
+   hideMmGoogleAccountCard();
+   return true;
+  }
+ }catch(error){
+  console.warn('Could not verify Google account connection state',error);
+ }
+ return false;
+}
 function setMmAccountSecurityStatus(message,isError=false){
  if(!mmAccountSecurityStatus)return;
  mmAccountSecurityStatus.textContent=message;
@@ -1099,7 +1116,7 @@ async function startMmGoogleAccountFlow(button){
    if(userError)throw userError;
    if(!user?.id||user.id!==session.user.id)throw new Error('Current game account could not be verified.');
    if(Array.isArray(user.identities)&&user.identities.some(identity=>identity.provider==='google')){
-    setMmAccountSecurityStatus('این حساب از قبل به گوگل متصل است. دفعه بعد با همان حساب گوگل وارد شو.');
+    hideMmGoogleAccountCard();
     restoreButton();
     return;
    }
@@ -1334,7 +1351,9 @@ async function runOnlineGameInitialization(){
   onlineUserId=session.user.id;
   restorePendingClicks(session.user.id);
   await refreshUpgradeState();
-  onlineReady=true;if(authStatusEl){authStatusEl.textContent='';authStatusEl.style.display='none'}document.documentElement.dataset.mmGameReady='1';window.dispatchEvent(new Event('mm-game-ready'));countEl.style.visibility='visible';coin.classList.remove('loading');coin.disabled=false;syncUpgradeButtonVisibility();render();renderUpgradeShop();
+  onlineReady=true;
+  await syncMmGoogleAccountVisibility();
+  if(authStatusEl){authStatusEl.textContent='';authStatusEl.style.display='none'}document.documentElement.dataset.mmGameReady='1';window.dispatchEvent(new Event('mm-game-ready'));countEl.style.visibility='visible';coin.classList.remove('loading');coin.disabled=false;syncUpgradeButtonVisibility();render();renderUpgradeShop();
   if(pendingRequestIds.length)flushClickBatch().catch(error=>console.warn('Restored click queue will retry automatically',error));
  }catch(error){
   console.error('MM online initialization failed',error);
