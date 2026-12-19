@@ -1126,7 +1126,7 @@ async function startMmGoogleAccountFlow(button){
    if(error)throw error;
    if(!data?.url)throw new Error('Google authorization URL was not returned.');
   }else{
-   const {data,error}=await supabaseClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});
+   const {data,error}=await supabaseClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:MM_PUBLIC_GAME_URL}});
    if(error)throw error;
    if(!data?.url)throw new Error('Google authorization URL was not returned.');
   }
@@ -1167,8 +1167,18 @@ async function startMmGoogleRecoveryFlow(button){
  if(!confirmed)return;
  const label=button?.querySelector('span')||button;
  const original=label?.textContent||'بازیابی حساب قبلی با گوگل';
+ let recoveryTimer=null;
+ const restoreRecoveryButton=()=>{
+  if(recoveryTimer!==null)clearTimeout(recoveryTimer);
+  if(button){button.disabled=false;button.removeAttribute('aria-busy');label.textContent=original}
+ };
  if(button){button.disabled=true;button.setAttribute('aria-busy','true');label.textContent='در حال ورود به گوگل…'}
  setMmAccountSecurityStatus('در حال انتقال به گوگل برای بازیابی حساب قبلی…');
+ recoveryTimer=window.setTimeout(()=>{
+  if(!button?.disabled)return;
+  restoreRecoveryButton();
+  setMmAccountSecurityStatus('انتقال به گوگل انجام نشد. اینترنت را بررسی کن و دوباره تلاش کن.',true);
+ },30000);
  try{
   const {data,error}=await supabaseClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:MM_PUBLIC_GAME_URL}});
   if(error)throw error;
@@ -1183,7 +1193,7 @@ async function startMmGoogleRecoveryFlow(button){
   else if(Number(error?.status||error?.statusCode||0)===429||/rate limit|too many requests/i.test(message))userMessage='درخواست‌های ورود بیش از حد شده‌اند؛ کمی صبر کن و دوباره تلاش کن.';
   else if(/network|fetch failed|failed to fetch|load failed|timeout/i.test(message))userMessage='ارتباط با سرویس ورود برقرار نشد؛ اینترنت را بررسی کن.';
   setMmAccountSecurityStatus(userMessage,true);
-  if(button){button.disabled=false;button.removeAttribute('aria-busy');label.textContent=original}
+  restoreRecoveryButton();
  }
 }
 document.getElementById('mmGoogleRecovery')?.addEventListener('click',event=>startMmGoogleRecoveryFlow(event.currentTarget));
