@@ -480,8 +480,22 @@ window.addEventListener('mm-stage-change',e=>showModel(e.detail));
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm';
 // Preserve the Auth server's retry metadata while making refresh throttling
 // transient for supabase-js instead of allowing a 429 to look like bad credentials.
-const mmAuthFetch=async(input,init)=>{
- const response=await fetch(input,init);
+const mmAuthFetch=async(input,init={})=>{
+ const controller=new AbortController();
+ const originalSignal=init.signal;
+ const abortFromOriginal=()=>controller.abort();
+ if(originalSignal){
+  if(originalSignal.aborted)abortFromOriginal();
+  else originalSignal.addEventListener('abort',abortFromOriginal,{once:true});
+ }
+ const requestTimer=window.setTimeout(()=>controller.abort(),18000);
+ let response;
+ try{
+  response=await fetch(input,{...init,signal:controller.signal});
+ }finally{
+  window.clearTimeout(requestTimer);
+  if(originalSignal)originalSignal.removeEventListener('abort',abortFromOriginal);
+ }
  const requestUrl=typeof input==='string'?input:(input?.url||String(input));
  if(response.status===429&&requestUrl.includes('/auth/v1/token')&&requestUrl.includes('grant_type=refresh_token')){
   const headers=new Headers(response.headers);
@@ -564,7 +578,7 @@ async function createMmFallbackGuestSession(previousRaw){
   const {error:signOutError}=await supabaseClient.auth.signOut({scope:'local'});
   if(signOutError)throw signOutError;
   const captchaToken=await getTurnstileToken();
-  const {data,error}=await withMmTimeout(supabaseClient.auth.signInAnonymously({options:{captchaToken}}),20000,'ورود مهمان بیش از حد طول کشید؛ اتصال را بررسی و دوباره تلاش کن.');
+  const {data,error}=await withMmTimeout(supabaseClient.auth.signInAnonymously({options:{captchaToken}}),22000,'ورود مهمان بیش از حد طول کشید؛ اتصال را بررسی و دوباره تلاش کن.');
   if(error)throw error;
   const session=data?.session;
   if(!session?.access_token||!session?.user?.id)throw new Error('Anonymous guest session required.');
@@ -1642,7 +1656,7 @@ async function runOnlineGameInitialization(){
    localStorage.setItem(GUEST_ACCOUNT_MARKER,'1');
   }else{
    const captchaToken=await getTurnstileToken();
-   const {data,error}=await withMmTimeout(supabaseClient.auth.signInAnonymously({options:{captchaToken}}),20000,'ورود مهمان بیش از حد طول کشید؛ اتصال را بررسی و دوباره تلاش کن.');
+   const {data,error}=await withMmTimeout(supabaseClient.auth.signInAnonymously({options:{captchaToken}}),22000,'ورود مهمان بیش از حد طول کشید؛ اتصال را بررسی و دوباره تلاش کن.');
    if(error)throw error;
    const newSession=data.session;
    if(!newSession?.access_token||!newSession?.user?.id){
