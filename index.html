@@ -491,6 +491,7 @@ const supabaseClient=createClient('https://nnvcwtwmmhmaivkmunkv.supabase.co','sb
 let mmExpiredSessionRecoveryPromise=null;
 let mmAuthRefreshBlockedUntil=0;
 let mmAuthRefreshFailureCount=0;
+let mmAuthRefreshBlockedUserId=null;
 let mmStoredSessionRehydrationPromise=null;
 async function rehydrateStoredBrowserSession(){
  if(mmStoredSessionRehydrationPromise)return mmStoredSessionRehydrationPromise;
@@ -561,6 +562,11 @@ async function authenticatedRpc(name,args){
  // A 401 is the server's authoritative indication that this access token is
  // no longer accepted. Refresh once, then retry the same RPC exactly once.
  if(response.status===401&&session.refresh_token){
+  if(mmAuthRefreshBlockedUserId!==session.user.id){
+   mmAuthRefreshBlockedUserId=session.user.id;
+   mmAuthRefreshBlockedUntil=0;
+   mmAuthRefreshFailureCount=0;
+  }
   if(Date.now()<mmAuthRefreshBlockedUntil){
    const waitSeconds=Math.max(1,Math.ceil((mmAuthRefreshBlockedUntil-Date.now())/1000));
    throw new Error('Session refresh is temporarily throttled; retry in '+waitSeconds+' seconds.');
@@ -573,11 +579,13 @@ async function authenticatedRpc(name,args){
      if(!data?.session?.access_token||!data?.session?.user?.id)throw new Error('Supabase did not return a refreshed game session.');
      mmAuthRefreshFailureCount=0;
      mmAuthRefreshBlockedUntil=0;
+     mmAuthRefreshBlockedUserId=session.user.id;
      return data.session;
     }catch(refreshError){
      const status=Number(refreshError?.status||refreshError?.statusCode||refreshError?.cause?.status||0);
      const retryable=status===429||status===503||refreshError?.name==='AuthRetryableFetchError'||/network|fetch failed|load failed|timeout/i.test(String(refreshError?.message||''));
      if(retryable){
+      mmAuthRefreshBlockedUserId=session.user.id;
       mmAuthRefreshFailureCount=Math.min(5,mmAuthRefreshFailureCount+1);
       const delay=Math.min(60000,5000*Math.pow(2,mmAuthRefreshFailureCount-1));
       mmAuthRefreshBlockedUntil=Date.now()+delay;
