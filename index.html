@@ -1021,7 +1021,10 @@ async function executeCoinTransfer(){
   });
   if(error)throw error;
   if(!data?.success)throw new Error('transfer_failed');
-  clearPendingTransfer();
+  let recentGuardSaved=false;
+  try{localStorage.setItem('mm_recent_transfer_v1_'+onlineUserId,JSON.stringify({recipient_player_id:pendingTransferRecipientId.toLowerCase(),amount:pendingTransferAmount,completed_at:Date.now()}));recentGuardSaved=true}catch(storageError){console.warn('Could not persist recent transfer guard; keeping the same request ID for safe retry',storageError)}
+  if(recentGuardSaved)clearPendingTransfer();
+  else setPendingTransferInputsLocked(true);
   transferAmountInput.value='';
   showTransferButtonMessage('سکه واریز شد','success',2500);
   const refreshResults=await Promise.allSettled([refreshTransferHistory(),refreshUpgradeState()]);
@@ -1032,7 +1035,8 @@ async function executeCoinTransfer(){
   let message='نتیجه انتقال مشخص نیست؛ برای جلوگیری از ارسال تکراری، همان درخواست را دوباره بررسی کن.';
   const definitelyNotCommitted=/recipient_not_found|insufficient_coins|cannot_transfer_to_self|transfer_rate_limited|minimum_transfer_amount_1000|invalid_amount|invalid_player_id/.test(reason);
   if(definitelyNotCommitted)clearPendingTransfer();
-  if(reason.includes('recipient_not_found'))message='شناسه گیرنده در بازی پیدا نشد.';
+  if(reason.includes('request_id_conflict'))message='شناسه این درخواست قبلاً برای انتقال دیگری استفاده شده است؛ تاریخچه را بررسی کن. برای محافظت از موجودی، درخواست قبلی حفظ شده است.';
+  else if(reason.includes('recipient_not_found'))message='شناسه گیرنده در بازی پیدا نشد.';
   else if(reason.includes('insufficient_coins'))message='سکه کافی نیست؛ مبلغ انتقال به‌علاوه مالیات 10 درصد را در موجودی نداری.';
   else if(reason.includes('cannot_transfer_to_self'))message='نمی‌توانی به شناسه خودت سکه ارسال کنی.';
   else if(reason.includes('transfer_rate_limited'))message='تعداد انتقال‌ها در این دقیقه بیش از حد مجاز است. کمی بعد دوباره تلاش کن.';
@@ -1042,7 +1046,7 @@ async function executeCoinTransfer(){
   showTransferButtonMessage(message,definitelyNotCommitted?'error':'warning');
   if(!definitelyNotCommitted)setPendingTransferInputsLocked(true);
  }finally{
-  transferSending=false;if(!transferButtonLocked)transferSendButton.disabled=false;
+  transferSending=false;transferSendButton.disabled=transferButtonLocked||pendingTransferInvalid;
  }
 }
 transferSendButton.addEventListener('click',async()=>{
@@ -1077,7 +1081,7 @@ transferSendButton.addEventListener('click',async()=>{
        showTransferButtonMessage('این انتقال در تب دیگری ثبت شده است؛ تاریخچه به‌روزرسانی شد.','success',2500);
        return;
       }
-     }catch(storageError){console.warn('Recent transfer guard could not be read',storageError)}
+     }catch(storageError){console.warn('Recent transfer guard could not be read',storageError);showTransferButtonMessage('بررسی انتقال قبلی ممکن نشد؛ برای جلوگیری از ارسال دوباره، دوباره تلاش کن.','warning');return}
     }
    }
    await executeCoinTransfer();
