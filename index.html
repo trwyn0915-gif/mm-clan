@@ -279,21 +279,24 @@ body:has(#mmSettingsPage.page-active) .stage-track{display:none!important}
  },1000);
  const ensurePanel=()=>{
   let panel=splash.querySelector('.mm-splash-retry');
-  if(!panel){panel=document.createElement('div');panel.className='mm-splash-retry';panel.style.cssText='position:absolute;left:50%;bottom:calc(12% + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(88%,340px);display:flex;flex-direction:column;gap:10px;z-index:2';splash.appendChild(panel)}
+  if(!panel){panel=document.createElement('div');panel.className='mm-splash-retry';panel.style.cssText='position:absolute;left:50%;bottom:calc(12% + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(88%,560px);display:flex;flex-direction:column;gap:18px;z-index:2';splash.appendChild(panel)}
   return panel;
  };
  const showRetryButton=()=>{
   const panel=ensurePanel();
   if(panel.querySelector('[data-connection-retry]'))return;
   panel.replaceChildren();
+  const heading=document.createElement('div');heading.textContent='خطا در برقراری ارتباط!';
+  heading.style.cssText='width:100%;text-align:center;color:#fff;font:900 clamp(23px,5.5vw,38px)/1.45 Tahoma,sans-serif;-webkit-text-stroke:1.5px #111;text-shadow:3px 4px 0 #111,0 0 8px rgba(0,0,0,.25);padding:0 4px';
   const button=document.createElement('button');button.dataset.connectionRetry='1';button.type='button';button.textContent='تلاش مجدد';
-  button.style.cssText='width:100%;min-height:48px;padding:12px 16px;border:1px solid rgba(255,255,255,.85);border-radius:14px;background:rgba(20,65,82,.88);color:#fff;font:700 15px Tahoma;cursor:pointer;touch-action:manipulation';
+  button.style.cssText='width:100%;min-height:clamp(76px,22vw,112px);padding:18px 22px;border:2px solid #0b4fbd;border-radius:clamp(22px,5vw,32px);background:linear-gradient(180deg,#438fff 0%,#2474ed 55%,#155bd0 100%);box-shadow:0 7px 0 #1047a8,0 12px 22px rgba(0,0,0,.24),inset 0 2px 5px rgba(255,255,255,.32);color:#fff;font:900 clamp(24px,6vw,34px)/1.2 Tahoma,sans-serif;cursor:pointer;touch-action:manipulation;text-shadow:0 1px 2px rgba(0,0,0,.12)';
   button.addEventListener('click',()=>{
    if(button.disabled)return;
    button.disabled=true;button.textContent='در حال تلاش…';
+   button.style.filter='brightness(.88)';
    window.location.reload();
   });
-  panel.appendChild(button);
+  panel.append(heading,button);
  };
  const closeSplash=()=>{
   if(!gameReady||!modelReady)return;
