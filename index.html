@@ -1644,7 +1644,9 @@ async function runOnlineGameInitialization(){
   if(authStatusEl){
    authStatusEl.textContent=message;
    authStatusEl.style.display='block';
-   if(hadGuestAccount){
+   {
+    // Always provide a retry path, including first-time visitors whose initial
+    // anonymous sign-in failed. Recovery/fresh-account actions stay conditional.
     let retryButton=document.getElementById('mmAuthRetry');
     if(!retryButton){
      retryButton=document.createElement('button');
