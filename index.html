@@ -1371,6 +1371,13 @@ function showMmRecoveryConfirmModal(){
 }
 async function beginMmGoogleOAuth({linkCurrentAccount=false}={}){
  const options={redirectTo:MM_PUBLIC_GAME_URL,skipBrowserRedirect:true};
+ let expectedGuestId=null;
+ if(linkCurrentAccount){
+  const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!onlineReady||!onlineUserId||!session?.user?.id||session.user.id!==onlineUserId)throw new Error('Current guest session changed; Google linking was stopped to protect the account.');
+  expectedGuestId=session.user.id;
+ }
  const result=linkCurrentAccount
   ?await supabaseClient.auth.linkIdentity({provider:'google',options})
   :await supabaseClient.auth.signInWithOAuth({provider:'google',options});
@@ -1384,6 +1391,7 @@ async function beginMmGoogleOAuth({linkCurrentAccount=false}={}){
  if(target.origin!==new URL(MM_PUBLIC_GAME_URL).origin){
   throw new Error('OAuth redirect target is not the official MM World site; sign-in was stopped.');
  }
+ if(linkCurrentAccount)localStorage.setItem(MM_GOOGLE_LINK_PENDING_KEY,JSON.stringify({userId:expectedGuestId,startedAt:Date.now()}));
  window.location.assign(parsed.href);
 }
 async function startMmGoogleRecoveryFlow(button){
@@ -1537,6 +1545,7 @@ coin.addEventListener('pointerdown',e=>{
 for(const eventName of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(eventName,e=>activeCoinPointers.delete(e.pointerId));
 const GUEST_ACCOUNT_MARKER='mm_guest_account_created_v1';
 const AUTH_STORAGE_KEY='sb-nnvcwtwmmhmaivkmunkv-auth-token';
+const MM_GOOGLE_LINK_PENDING_KEY='mm_google_link_pending_v1';
 let onlineInitializationPromise=null;
 let mmFreshStartInProgress=false;
 async function startFreshGuestAccount(){
@@ -1587,12 +1596,23 @@ async function runOnlineGameInitialization(){
   try{
    session=await getManagedAuthSession();
   }catch(sessionError){
+   if(localStorage.getItem(MM_GOOGLE_LINK_PENDING_KEY))throw new Error('بازگشت اتصال گوگل کامل نشد؛ برای جلوگیری از ساخت حساب مهمان تازه، نشست فعلی تغییر داده نشد. اتصال را دوباره بررسی کن.');
    if(!hadGuestAccount||!isMmUnrecoverableStoredSessionError(sessionError))throw sessionError;
    console.warn('Stored game session is permanently invalid; opening a separate guest session so the player can recover the old account from Settings.',sessionError);
    session=await createMmFallbackGuestSession(storedAuthRaw);
   }
   // Session presence is independent of the phone clock. Supabase validates expiry.
+  const pendingGoogleLinkRaw=localStorage.getItem(MM_GOOGLE_LINK_PENDING_KEY);
+  if(pendingGoogleLinkRaw){
+   let pendingGoogleLink=null;
+   try{pendingGoogleLink=JSON.parse(pendingGoogleLinkRaw)}catch{}
+   if(!pendingGoogleLink?.userId||!session?.user?.id||session.user.id!==pendingGoogleLink.userId){
+    throw new Error('بازگشت گوگل با حساب مهمان قبلی مطابقت ندارد؛ برای جلوگیری از ساخت حساب تازه، ورود متوقف شد و حساب قبلی حذف نشده است.');
+   }
+   localStorage.removeItem(MM_GOOGLE_LINK_PENDING_KEY);
+  }
   const usableSession=Boolean(session?.access_token&&session?.user?.id);
+  if(pendingGoogleLinkRaw&&!usableSession)throw new Error('نشست حساب مهمان پس از بازگشت گوگل در دسترس نیست؛ حساب تازه‌ای ساخته نشد تا اطلاعات قبلی محفوظ بماند.');
   if(!usableSession&&hadGuestAccount){
    if(!hadStoredAuth){
     // The marker remains but the browser session itself was cleared (for example,
