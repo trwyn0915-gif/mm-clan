@@ -1673,14 +1673,7 @@ async function renderMmStore(){
   const state=await mmStoreRpc('mm_store_get_state');
   mmStoreState=state||{};
   if(mmStoreEls.balance)mmStoreEls.balance.textContent=mmStoreText('موجودی: ','Balance: ')+mmStoreFmt(state.balance)+' '+mmStoreText('سکه','coins');
-  if(Number(state.daily_reward)>0){
-   const next=state.next_daily_at?new Date(state.next_daily_at):null;
-   mmStoreEls.dailyInfo.textContent=state.daily_claimed
-    ?mmStoreText('جایزه امروز دریافت شده است. دریافت بعدی: ','Today’s reward has been claimed. Next claim: ')+(next?next.toLocaleString(mmSettings.language==='en'?'en-US':'fa-IR'):'—')
-    :mmStoreText('جایزه قابل دریافت: ','Available reward: ')+mmStoreFmt(state.daily_reward)+' '+mmStoreText('سکه','coins')+'. '+mmStoreText('شروع روز جدید ساعت ۰۰:۰۰ تهران.','New day starts at 00:00 Tehran time.');
-  }else{
-   mmStoreEls.dailyInfo.textContent=mmStoreText('جایزه روزانه هنوز فعال نشده است.','Daily reward has not been enabled yet.');
-  }
+  mmStoreEls.dailyInfo.textContent='';
   mmStoreEls.dailyButton.disabled=mmStoreBusy||Number(state.daily_reward)<=0||Boolean(state.daily_claimed);
   mmStoreEls.dailyButton.textContent=state.daily_claimed?mmStoreText('دریافت شد','Claimed'):mmStoreText('دریافت جایزه روزانه','Claim daily reward');
   const dailyRewards=[5000,10000,20000,40000,100000,150000,200000];
