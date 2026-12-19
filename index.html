@@ -1655,6 +1655,9 @@ async function mmStoreRpc(name,args={}){
 function mmStoreError(error){
  const code=String(error?.message||error?.details||error?.hint||'');
  const map={
+ mission_not_completed:['این مأموریت هنوز کامل نشده است.','This mission is not complete yet.'],
+ mission_already_claimed:['جایزه این مأموریت قبلاً دریافت شده است.','This mission reward has already been claimed.'],
+ invalid_mission:['این مأموریت معتبر نیست.','Invalid mission.'],
  daily_reward_disabled:['جایزه روزانه هنوز توسط مدیر فعال نشده است.','Daily reward is not enabled yet.'],
  gift_code_not_found:['کد هدیه پیدا نشد.','Gift code not found.'],
  gift_code_expired:['اعتبار این کد تمام شده است.','This code has expired.'],
