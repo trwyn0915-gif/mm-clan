@@ -1631,7 +1631,7 @@ async function runOnlineGameInitialization(){
   onlineReady=true;
   await syncMmGoogleAccountVisibility();
   if(authStatusEl){authStatusEl.textContent='';authStatusEl.style.display='none'}
-  ['mmAuthRetry','mmStartFresh'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true});
+  ['mmAuthRetry','mmGoogleRecoveryRetry','mmStartFresh'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true});
   document.documentElement.dataset.mmGameReady='1';window.dispatchEvent(new Event('mm-game-ready'));countEl.style.visibility='visible';coin.classList.remove('loading');coin.disabled=false;syncUpgradeButtonVisibility();render();renderUpgradeShop();
   if(pendingRequestIds.length)flushClickBatch().catch(error=>console.warn('Restored click queue will retry automatically',error));
  }catch(error){
@@ -1653,15 +1653,23 @@ async function runOnlineGameInitialization(){
      retryButton.style.cssText='position:fixed;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9800;display:block;min-width:240px;padding:14px 18px;border:2px solid rgba(255,255,255,.8);border-radius:14px;background:#159B15;color:#fff;font:700 15px Tahoma;cursor:pointer;pointer-events:auto;touch-action:manipulation;box-shadow:0 4px 16px rgba(0,0,0,.28)';
      document.body.appendChild(retryButton);
      retryButton.addEventListener('click',()=>{
-      if(localStorage.getItem(GUEST_ACCOUNT_MARKER)==='1'||localStorage.getItem(AUTH_STORAGE_KEY)!==null){
-       startMmGoogleRecoveryFlow(retryButton);
-      }else{
-       retryButton.disabled=true;retryButton.textContent='در حال تلاش مجدد…';
-       initializeOnlineGame().finally(()=>{if(!onlineReady){retryButton.disabled=false;retryButton.textContent='تلاش دوباره برای ورود مهمان'}});
-      }
+      if(retryButton.disabled)return;
+      retryButton.disabled=true;retryButton.textContent='در حال تلاش مجدد…';
+      initializeOnlineGame().finally(()=>{if(!onlineReady){retryButton.disabled=false;retryButton.textContent=localStorage.getItem(GUEST_ACCOUNT_MARKER)==='1'||localStorage.getItem(AUTH_STORAGE_KEY)!==null?'تلاش دوباره اتصال':'تلاش دوباره برای ورود مهمان'}});
      },{passive:true});
     }
     retryButton.hidden=false;
+    let recoveryButton=document.getElementById('mmGoogleRecoveryRetry');
+    if(hadGuestAccount&&!recoveryButton){
+     recoveryButton=document.createElement('button');
+     recoveryButton.id='mmGoogleRecoveryRetry';
+     recoveryButton.type='button';
+     recoveryButton.textContent='بازیابی حساب قبلی با گوگل';
+     recoveryButton.style.cssText='position:fixed;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9800;display:block;min-width:240px;padding:14px 18px;border:2px solid rgba(255,255,255,.8);border-radius:14px;background:#159B15;color:#fff;font:700 15px Tahoma;cursor:pointer;pointer-events:auto;touch-action:manipulation;box-shadow:0 4px 16px rgba(0,0,0,.28)';
+     document.body.appendChild(recoveryButton);
+     recoveryButton.addEventListener('click',()=>startMmGoogleRecoveryFlow(recoveryButton),{passive:true});
+    }
+    if(recoveryButton)recoveryButton.hidden=!hadGuestAccount;
     let freshButton=document.getElementById('mmStartFresh');
     if(!freshButton){
      freshButton=document.createElement('button');
@@ -1673,14 +1681,15 @@ async function runOnlineGameInitialization(){
      freshButton.addEventListener('click',()=>startFreshGuestAccount(),{passive:true});
     }
     freshButton.hidden=!hadGuestAccount;
+    if(freshButton)freshButton.style.bottom='calc(42px + env(safe-area-inset-bottom))';
     freshButton.disabled=false;
     freshButton.textContent='شروع با حساب مهمان جدید';
     freshButton.style.pointerEvents='auto';
     freshButton.style.touchAction='manipulation';
     retryButton.hidden=false;
     retryButton.disabled=false;
-    retryButton.textContent=hadGuestAccount?'ورود و بازیابی با حساب گوگل':'تلاش دوباره برای ورود مهمان';
-    retryButton.style.bottom=hadGuestAccount?'calc(112px + env(safe-area-inset-bottom))':'calc(42px + env(safe-area-inset-bottom))';
+    retryButton.textContent=hadGuestAccount?'تلاش دوباره اتصال':'تلاش دوباره برای ورود مهمان';
+    retryButton.style.bottom=hadGuestAccount?'calc(182px + env(safe-area-inset-bottom))':'calc(42px + env(safe-area-inset-bottom))';
     retryButton.style.pointerEvents='auto';
     retryButton.style.touchAction='manipulation';
    }
