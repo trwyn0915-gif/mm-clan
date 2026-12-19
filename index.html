@@ -1710,7 +1710,7 @@ async function renderMmStore(){
    const status=claimed?mmStoreText('دریافت شد','Claimed'):current?mmStoreText('آماده','Ready'):mmStoreText('قفل','Locked');
    return '<div class="mm-daily-reward'+(claimed?' is-claimed':'')+(current?' is-current':'')+(!claimed&&!current?' is-locked':'')+'" role="listitem" aria-label="'+mmStoreText('روز ','Day ')+day+': '+mmStoreFmt(reward)+' '+mmStoreText('سکه، ','coins, ')+status+'"><span class="mm-daily-icon" aria-hidden="true">'+coinIcon+'</span><strong>'+mmStoreFmt(reward)+'</strong><small>'+mmStoreText('روز ','Day ')+day+'</small></div>';
   }).join('');
-  catch(error){console.warn('MM store load failed',error);mmStoreEls.dailyInfo.textContent=mmStoreError(error);}
+  }catch(error){console.warn('MM store load failed',error);mmStoreEls.dailyInfo.textContent=mmStoreError(error);}
 }
 async function mmStoreRefreshBalance(){
  await refreshUpgradeState();
