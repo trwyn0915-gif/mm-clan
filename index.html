@@ -560,12 +560,14 @@ function buildModel(sceneRoot,prefix){
  const bounds=new THREE.Box3().setFromObject(group),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3()),scale=3.15/(Math.max(size.x,size.y,size.z)||1);
  group.scale.setScalar(scale);group.position.set(-center.x*scale,-center.y*scale,-center.z*scale);return group;
 }
+function renderScene(){renderer.render(scene,camera)}
 function showModel(index){
  desiredStage=Math.max(0,Math.min(names.length-1,Number(index)||0));
  if(!modelReady)return;
  const next=models.get(names[desiredStage]);if(!next)return;
  if(activeModel)turntable.remove(activeModel);
  activeModel=next;turntable.add(activeModel);
+ renderScene();
 }
 function buildNamedModel(index){
  if(builtModels.has(index)||!gltfScene)return;
@@ -604,9 +606,8 @@ loader.load('./mm-icons.glb',gltf=>{
  }else{console.error('Initial 3D model not found:',names[savedStage]);window.dispatchEvent(new CustomEvent('mm-model-retry-needed',{detail:{message:'مدل اولیه بازی پیدا نشد.'}}));}
  preloadRemainingModels();
 },undefined,error=>{console.error('GLB load failed',error);window.dispatchEvent(new CustomEvent('mm-model-retry-needed',{detail:{message:'بارگذاری بازی کامل نشد.'}}))});
-function resize(){const w=canvas.clientWidth||340,h=canvas.clientHeight||340;renderer.setSize(w,h,false);camera.left=-2.05;camera.right=2.05;camera.top=2.05;camera.bottom=-2.05;camera.updateProjectionMatrix()}
+function resize(){const w=canvas.clientWidth||340,h=canvas.clientHeight||340;renderer.setSize(w,h,false);camera.left=-2.05;camera.right=2.05;camera.top=2.05;camera.bottom=-2.05;camera.updateProjectionMatrix();renderScene()}
 if('ResizeObserver'in window)new ResizeObserver(resize).observe(canvas);window.addEventListener('resize',resize);resize();
-function animate(){requestAnimationFrame(animate);renderer.render(scene,camera)}animate();
 window.addEventListener('mm-stage-change',e=>showModel(e.detail));
 </script>
 <script type="module">
