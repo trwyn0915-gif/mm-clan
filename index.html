@@ -276,6 +276,8 @@ body:has(#mmSettingsPage.page-active) .stage-track{display:none!important}
 #mmGiftPage .mm-store-card button:not(.mm-create-price-incomplete),#mmValidityOverlay button{font-size:17px!important}
 #mmGiftPage .mm-store-card button.mm-create-price:not(.mm-create-price-incomplete){font-size:23px!important}
 .mm-store-card button:disabled{opacity:.55}
+#mmRedeemButton{background:#20ad62!important;color:#fff!important}
+#mmRedeemButton.mm-redeem-not-found{background:#dc414b!important;color:#fff!important}
 .mm-store-row{display:flex;gap:8px}.mm-store-row input{flex:1}.mm-store-row button{flex:0 0 94px}
 .mm-store-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.mm-store-grid>div{display:flex;flex-direction:column;gap:6px}.mm-store-grid>div:last-child{grid-column:1/-1}
 .mm-store-muted{color:#64818e!important;font-size:12px!important}.mm-store-status{min-height:0;color:#a34b18;font-size:12px!important;overflow-wrap:anywhere}
@@ -1876,10 +1878,21 @@ mmStoreEls.dailyButton.addEventListener('click',async()=>{
 });
 mmStoreEls.redeemButton.addEventListener('click',async()=>{
  if(mmStoreBusy)return;const code=mmStoreEls.redeemCode.value.trim().toUpperCase();if(!code){mmStoreEls.redeemStatus.textContent=mmStoreText('کد هدیه را وارد کن.','Enter a gift code.');return;}
- mmStoreBusy=true;mmStoreEls.redeemButton.disabled=true;mmStoreEls.redeemStatus.textContent=mmStoreText('در حال بررسی کد…','Checking code…');
+ const button=mmStoreEls.redeemButton;button.classList.remove('mm-redeem-not-found');button.textContent=mmStoreText('در حال بررسی…','Checking…');
+ mmStoreBusy=true;button.disabled=true;mmStoreEls.redeemStatus.textContent=mmStoreText('در حال بررسی کد…','Checking code…');
+ let feedback='';
  try{const result=await mmStoreRpc('mm_store_redeem_gift_code',{p_code:code});mmStoreEls.redeemStatus.textContent=mmStoreText('کد پذیرفته شد؛ '+mmStoreFmt(result.reward)+' سکه دریافت کردی.','Code accepted; you received '+mmStoreFmt(result.reward)+' coins.');mmStoreEls.redeemCode.value='';await mmStoreRefreshBalance();}
- catch(error){mmStoreEls.redeemStatus.textContent=mmStoreError(error);}
- finally{mmStoreBusy=false;mmStoreEls.redeemButton.disabled=false;await renderMmStore();}
+ catch(error){
+  const reason=String(error?.message||error?.details||'');
+  if(reason.includes('gift_code_not_found')){feedback='not-found';button.textContent=mmStoreText('پیدا نشد','Not found');button.classList.add('mm-redeem-not-found');}
+  else if(reason.includes('gift_code_expired')||reason.includes('gift_code_full')){feedback='expired';button.textContent=mmStoreText('منقضی است','Expired');button.classList.add('mm-redeem-not-found');}
+  mmStoreEls.redeemStatus.textContent=mmStoreError(error);
+ }
+ finally{
+  mmStoreBusy=false;button.disabled=false;await renderMmStore();
+  if(feedback){button.textContent=feedback==='not-found'?mmStoreText('پیدا نشد','Not found'):mmStoreText('منقضی است','Expired');button.classList.add('mm-redeem-not-found');window.setTimeout(()=>{if(!mmStoreBusy){button.textContent=mmStoreText('ثبت کد','Redeem');button.classList.remove('mm-redeem-not-found');}},2500);}
+  else{button.textContent=mmStoreText('ثبت کد','Redeem');button.classList.remove('mm-redeem-not-found');}
+ }
 });
 mmStoreEls.createButton.addEventListener('click',async()=>{
  if(mmStoreBusy)return;const cost=mmStoreCost();if(!cost)return;
