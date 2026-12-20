@@ -310,6 +310,7 @@ html[lang="en"] .mm-validity-trigger{text-align:left}
 .mm-owner-coin-actions #mmOwnerCoinAdd{background:#159447!important;border-color:#159447!important;color:#fff!important}
 .mm-owner-coin-actions #mmOwnerCoinSubtract{background:#d93636!important;border-color:#d93636!important;color:#fff!important}
 .mm-owner-coin-actions button.mm-owner-coin-done{background:#858b91!important;border-color:#858b91!important;color:#fff!important;opacity:1!important}
+.mm-owner-coin-actions button.mm-owner-coin-pending{background:#858b91!important;border-color:#858b91!important;color:#fff!important;opacity:1!important}
 </style>
 </head>
 <body><audio id="mmBackgroundMusic" loop preload="auto" playsinline><source src="https://d2ol7oe51mr4n9.cloudfront.net/user_3K50FCJs1msSTbBAWUvYyhaT9CO/4791f89d-7c5d-4413-aa3e-14dfe744b3df.mp3" type="audio/mpeg"></audio>
@@ -1658,32 +1659,36 @@ function initMmOwnerCoinControls(){
  if(!mmOwnerCoinCard)return;
  mmOwnerCoinCard.hidden=onlineUserId!==MM_OWNER_USER_ID;
 }
+let mmOwnerCoinBusy=false;
 async function adjustMmOwnerCoins(direction,button){
- if(onlineUserId!==MM_OWNER_USER_ID||button.disabled)return;
+ if(onlineUserId!==MM_OWNER_USER_ID||button.disabled||mmOwnerCoinBusy)return;
  const amount=Number(mmOwnerCoinAmount?.value);
  if(!Number.isSafeInteger(amount)||amount<1||amount>3000000000){
   mmOwnerCoinStatus.textContent='مقدار باید بین ۱ تا ۳٬۰۰۰٬۰۰۰٬۰۰۰ باشد.';
   mmOwnerCoinStatus.className='mm-store-status error';
   return;
  }
- const delta=direction*amount;
- const buttons=[document.getElementById('mmOwnerCoinAdd'),document.getElementById('mmOwnerCoinSubtract')];
- buttons.forEach(item=>{if(item)item.disabled=true});
- mmOwnerCoinStatus.textContent='در حال ثبت تغییر...';
+ mmOwnerCoinBusy=true;
+ const originalText=direction>0?mmStoreText('افزایش','Add'):mmStoreText('کاهش','Subtract');
+ button.disabled=true;
+ button.textContent=mmStoreText('در حال ثبت تغییر...','Saving...');
+ button.classList.add('mm-owner-coin-pending');
+ mmOwnerCoinStatus.textContent='';
  mmOwnerCoinStatus.className='mm-store-status';
+ let succeeded=false;
  try{
-  const {data,error}=await authenticatedRpc('mm_owner_adjust_coins',{p_delta:delta,p_request_id:crypto.randomUUID()});
+  const {data,error}=await authenticatedRpc('mm_owner_adjust_coins',{p_delta:direction*amount,p_request_id:crypto.randomUUID()});
   if(error)throw error;
   if(data?.success!==true||!Number.isSafeInteger(Number(data.balance_after)))throw new Error('پاسخ سرور معتبر نیست.');
+  succeeded=true;
+  if(mmOwnerCoinAmount)mmOwnerCoinAmount.value='';
   mmOwnerCoinStatus.textContent='';
   mmOwnerCoinStatus.className='mm-store-status';
   button.textContent=mmStoreText('انجام شد','Done');
-  button.classList.add('mm-owner-coin-done');
-  button.disabled=true;
   if(button._mmDoneTimer)window.clearTimeout(button._mmDoneTimer);
   button._mmDoneTimer=window.setTimeout(()=>{
-   button.textContent=direction>0?mmStoreText('افزایش','Add'):mmStoreText('کاهش','Subtract');
-   button.classList.remove('mm-owner-coin-done');
+   button.textContent=originalText;
+   button.classList.remove('mm-owner-coin-pending','mm-owner-coin-done');
    button.disabled=false;
    button._mmDoneTimer=null;
   },2500);
@@ -1693,8 +1698,11 @@ async function adjustMmOwnerCoins(direction,button){
   const message=String(error?.message||error);
   mmOwnerCoinStatus.textContent=/insufficient_balance/i.test(message)?'موجودی برای این کاهش کافی نیست.':/owner_access_denied|42501/i.test(message)?'دسترسی مجاز نیست.':'ثبت تغییر انجام نشد؛ دوباره تلاش کن.';
   mmOwnerCoinStatus.className='mm-store-status error';
+  button.textContent=originalText;
+  button.classList.remove('mm-owner-coin-pending','mm-owner-coin-done');
+  button.disabled=false;
  }finally{
-  buttons.forEach(item=>{if(item)item.disabled=false});
+  mmOwnerCoinBusy=false;
  }
 }
 document.getElementById('mmOwnerCoinAdd')?.addEventListener('click',event=>adjustMmOwnerCoins(1,event.currentTarget));
