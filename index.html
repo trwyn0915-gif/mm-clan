@@ -461,7 +461,7 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
   </section>
   <section class="mm-store-card">
    <h3 id="mmCreateTitle">ساخت کد هدیه</h3>
-   <input id="mmGiftCode" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="مثلاً MM-HELLO">
+   <input id="mmGiftCode" maxlength="32" autocomplete="off" autocapitalize="off" dir="auto" placeholder="نام کد را وارد کنید">
    <div class="mm-store-grid">
     <div><label for="mmGiftReward">جایزه هر نفر</label><input id="mmGiftReward" type="number" min="1" step="1" inputmode="numeric" placeholder="مثلاً 10000"></div>
     <div><label for="mmGiftCapacity">ظرفیت</label><input id="mmGiftCapacity" type="number" min="1" max="10000" step="1" inputmode="numeric" value="10"></div>
@@ -1828,7 +1828,7 @@ function mmStoreError(error){
  cannot_redeem_own_code:['نمی‌توانی از کد خودت استفاده کنی.','You cannot redeem your own code.'],
  insufficient_coins:['موجودی سکه کافی نیست.','Not enough coins.'],
  invalid_gift_parameters:['اطلاعات ساخت کد معتبر نیست.','Invalid gift settings.'],
- invalid_gift_code:['فرمت کد معتبر نیست؛ فقط حروف انگلیسی، عدد و خط تیره.','Invalid code format. Use letters, numbers and hyphens.']
+ invalid_gift_code:['نام کد باید ۴ تا ۳۲ نویسه و شامل حروف فارسی یا انگلیسی، عدد یا خط تیره باشد.','Code name must be 4–32 characters using Persian or English letters, numbers, or hyphens.']
  };
  for(const [key,value] of Object.entries(map))if(code.includes(key))return mmStoreText(value[0],value[1]);
  if(code.includes('duplicate key')||code.includes('mm_gift_codes_code_key'))return mmStoreText('این کد قبلاً ساخته شده است؛ کد دیگری انتخاب کن.','That code already exists. Choose another.');
