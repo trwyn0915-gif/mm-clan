@@ -305,6 +305,11 @@ html[lang="en"] .mm-validity-trigger{text-align:left}
 @media(max-width:360px){.mm-daily-reward{flex-basis:70px;min-width:70px;height:87px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>
+.mm-owner-coin-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mm-owner-coin-actions #mmOwnerCoinAdd{background:#159447!important;border-color:#159447!important;color:#fff!important}
+.mm-owner-coin-actions #mmOwnerCoinSubtract{background:#d93636!important;border-color:#d93636!important;color:#fff!important}
+</style>
 </head>
 <body><audio id="mmBackgroundMusic" loop preload="auto" playsinline><source src="https://d2ol7oe51mr4n9.cloudfront.net/user_3K50FCJs1msSTbBAWUvYyhaT9CO/4791f89d-7c5d-4413-aa3e-14dfe744b3df.mp3" type="audio/mpeg"></audio>
 <div id="mmSplash" aria-hidden="true">
@@ -396,9 +401,8 @@ html[lang="en"] .mm-validity-trigger{text-align:left}
  <div class="mm-store-shell">
   <section id="mmOwnerCoinCard" class="mm-store-card" hidden>
    <h3>مدیریت سکه مالک</h3>
-   <label for="mmOwnerCoinAmount">مقدار سکه</label>
-   <input id="mmOwnerCoinAmount" type="number" min="1" max="3000000000" step="1" inputmode="numeric" placeholder="مقدار دلخواه">
-   <div class="mm-store-row"><button id="mmOwnerCoinAdd" type="button">افزایش موجودی</button><button id="mmOwnerCoinSubtract" type="button">کاهش موجودی</button></div>
+   <input id="mmOwnerCoinAmount" type="number" min="1" max="3000000000" step="1" inputmode="numeric" aria-label="مقدار سکه" placeholder="مقدار دلخواه">
+   <div class="mm-store-row mm-owner-coin-actions"><button id="mmOwnerCoinAdd" type="button">افزایش</button><button id="mmOwnerCoinSubtract" type="button">کاهش</button></div>
    <p id="mmOwnerCoinStatus" class="mm-store-status" role="status" aria-live="polite"></p>
   </section>
   <section class="mm-store-card mm-daily-card">
