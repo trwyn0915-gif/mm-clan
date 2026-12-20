@@ -263,6 +263,8 @@ body:has(#mmSettingsPage.page-active) .stage-track{display:none!important}
 .mm-create-price-incomplete{background:#f28c28!important;color:#fff!important}
 .mm-create-price-enough{background:#20ad62!important;color:#fff!important}
 .mm-create-price-short{background:#dc414b!important;color:#fff!important}
+.mm-create-price-feedback-success{background:#20ad62!important;color:#fff!important}
+.mm-create-price-feedback-error{background:#dc414b!important;color:#fff!important}
 .mm-create-price:disabled{opacity:.75;cursor:wait}
 .mm-store-head{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#fff}.mm-store-head h2{margin:0;font-size:23px}.mm-store-head p{margin:0;font-size:13px;font-weight:800}
 .mm-store-card{padding:14px;border:1px solid #d5e8ef;border-radius:17px;background:#eafaff;color:#164257;display:flex;flex-direction:column;gap:9px}
@@ -1708,7 +1710,6 @@ const mmStoreEls={
  giftCode:document.getElementById('mmGiftCode'),giftReward:document.getElementById('mmGiftReward'),
  giftCapacity:document.getElementById('mmGiftCapacity'),giftDays:document.getElementById('mmGiftDays'),giftDaysTrigger:document.getElementById('mmGiftDaysTrigger'),
 createButton:document.getElementById('mmCreateGiftButton'),
- createStatus:document.getElementById('mmCreateStatus')
 };
 let mmStoreState=null,mmStoreBusy=false;
 const mmStoreFmt=n=>Number(n||0).toLocaleString(mmSettings.language==='en'?'en-US':'fa-IR');
