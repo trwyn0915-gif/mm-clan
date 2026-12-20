@@ -259,7 +259,8 @@ body:has(#mmSettingsPage.page-active) .stage-track{display:none!important}
 #mmGiftPage{overflow:hidden!important;overscroll-behavior:none;align-items:stretch;padding:0}
 .mm-store-shell{width:100%;max-width:620px;height:100%;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) 14px calc(112px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;color:#164257}
 .mm-create-price{width:100%;min-height:48px;border:0!important;border-radius:14px!important;font:900 19px/1.2 Tahoma,sans-serif!important;direction:ltr!important;font-variant-numeric:tabular-nums;transition:background .15s ease,color .15s ease}
-.mm-create-price-zero{background:#f28c28!important;color:#fff!important}
+.mm-create-price-zero{background:#f2bd35!important;color:#332300!important}
+.mm-create-price-incomplete{background:#f28c28!important;color:#fff!important}
 .mm-create-price-enough{background:#20ad62!important;color:#fff!important}
 .mm-create-price-short{background:#dc414b!important;color:#fff!important}
 .mm-create-price:disabled{opacity:.75;cursor:wait}
@@ -427,7 +428,7 @@ html[lang="en"] .mm-validity-trigger{text-align:left}
     <div><label for="mmGiftCapacity">ظرفیت</label><input id="mmGiftCapacity" type="number" min="1" max="10000" step="1" inputmode="numeric" value="10"></div>
     <div><label for="mmGiftDaysTrigger">اعتبار (روز)</label><input id="mmGiftDays" type="hidden" value="7"><button id="mmGiftDaysTrigger" class="mm-validity-trigger" type="button" aria-haspopup="dialog" aria-expanded="false"><span id="mmGiftDaysValue">۷ روز</span></button></div>
    </div>
-   <button id="mmCreateGiftButton" type="button" class="mm-create-price mm-create-price-zero">فرم را کامل کنید</button>
+   <button id="mmCreateGiftButton" type="button" class="mm-create-price mm-create-price-incomplete">فرم را کامل کنید</button>
    <p class="mm-store-status" id="mmCreateStatus" role="status" aria-live="polite"></p>
   </section>
  </div>
@@ -1744,8 +1745,8 @@ mmValiditySync();
 const totalFmt=n=>Number(n||0).toLocaleString('en-US');
 function mmStoreCost(){
  const reward=Number(mmStoreEls.giftReward.value),capacity=Number(mmStoreEls.giftCapacity.value),days=Number(mmStoreEls.giftDays.value),button=mmStoreEls.createButton;
- const setPrice=(amount,state)=>{button.textContent=typeof amount==='string'?amount:totalFmt(amount);button.classList.remove('mm-create-price-zero','mm-create-price-enough','mm-create-price-short');button.classList.add(state);};
- if(!mmStoreEls.giftReward.value.trim()||!Number.isSafeInteger(reward)||reward<=0||!Number.isSafeInteger(capacity)||capacity<1||capacity>10000||!Number.isInteger(days)||days<1||days>7){setPrice(mmStoreText('فرم را کامل کنید','Complete the form'),'mm-create-price-zero');return null;}
+ const setPrice=(amount,state)=>{button.textContent=typeof amount==='string'?amount:totalFmt(amount);button.classList.remove('mm-create-price-zero','mm-create-price-incomplete','mm-create-price-enough','mm-create-price-short');button.classList.add(state);};
+ if(!mmStoreEls.giftReward.value.trim()||!Number.isSafeInteger(reward)||reward<=0||!Number.isSafeInteger(capacity)||capacity<1||capacity>10000||!Number.isInteger(days)||days<1||days>7){setPrice(mmStoreText('فرم را کامل کنید','Complete the form'),'mm-create-price-incomplete');return null;}
  const budget=reward*capacity,expiry=Math.ceil(budget*.001*days),total=budget+30000+expiry;
  if(!Number.isSafeInteger(budget)||!Number.isSafeInteger(total)){setPrice(mmStoreText('مبلغ نامعتبر است','Invalid amount'),'mm-create-price-zero');return null;}
  setPrice(total,total<=serverBalance?'mm-create-price-enough':'mm-create-price-short');
