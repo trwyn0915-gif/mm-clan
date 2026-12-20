@@ -294,6 +294,9 @@ html[lang="en"] .mm-store-shell{direction:ltr}
 .mm-validity-option{width:100%;min-height:44px;border:1px solid rgba(130,190,210,.2)!important;border-radius:12px!important;background:rgba(255,255,255,.07)!important;color:#fff!important;text-align:center;font-weight:800}
 .mm-validity-option[aria-checked="true"]{border-color:#28c5e8!important;background:rgba(10,151,190,.25)!important;color:#8eeaff!important}
 .mm-validity-cancel{background:rgba(255,255,255,.12)!important;color:#dbeaf0!important}
+.mm-gift-confirm-dialog p{margin:2px 0 8px;font-size:14px;line-height:1.9;color:#e5edf2;overflow-wrap:anywhere}
+.mm-gift-confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mm-gift-confirm-accept{background:#087f43!important;border-color:#0a9b54!important;color:#fff!important}
 html[lang="en"] .mm-validity-trigger{text-align:left}
 @media(min-width:500px){.mm-store-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.mm-store-grid>div:last-child{grid-column:auto}}
 
@@ -464,6 +467,7 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
  </div>
 </section>
 <div id="mmValidityOverlay" class="mm-validity-overlay" aria-hidden="true"><div class="mm-validity-dialog" role="dialog" aria-modal="true" aria-labelledby="mmValidityTitle"><h3 id="mmValidityTitle">مدت اعتبار کد</h3><div id="mmValidityOptions" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"></div><button id="mmValidityCancel" class="mm-validity-option mm-validity-cancel" type="button">بستن</button></div></div>
+<div id="mmGiftConfirmOverlay" class="mm-validity-overlay mm-gift-confirm-overlay" aria-hidden="true"><div class="mm-validity-dialog mm-gift-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="mmGiftConfirmTitle" aria-describedby="mmGiftConfirmMessage" tabindex="-1"><h3 id="mmGiftConfirmTitle">تأیید ساخت کد هدیه</h3><p id="mmGiftConfirmMessage"></p><div class="mm-gift-confirm-actions"><button id="mmGiftConfirmCancel" class="mm-validity-option mm-validity-cancel" type="button">لغو</button><button id="mmGiftConfirmAccept" class="mm-validity-option mm-gift-confirm-accept" type="button">تأیید</button></div></div></div>
  <section id="mmDepositPage" class="mm-page" aria-labelledby="mmDepositTitle">
  <div class="mm-deposit-panel">
   <div class="mm-own-id-box" role="button" tabindex="0" aria-label="کپی شناسه بازیکن">
@@ -1908,10 +1912,39 @@ mmStoreEls.redeemButton.addEventListener('click',async()=>{
   mmRedeemFeedbackTimer=window.setTimeout(()=>{if(!mmStoreBusy){button.textContent=mmStoreText('ثبت کد','Redeem');button.classList.remove('mm-redeem-not-found','mm-redeem-checking');}mmRedeemFeedbackTimer=null;},2500);
  }
 });
+function mmConfirmGiftCreation(message){
+ const overlay=document.getElementById('mmGiftConfirmOverlay');
+ const dialog=overlay?.querySelector('[role="dialog"]');
+ const messageEl=document.getElementById('mmGiftConfirmMessage');
+ const accept=document.getElementById('mmGiftConfirmAccept');
+ const cancel=document.getElementById('mmGiftConfirmCancel');
+ if(!overlay||!dialog||!messageEl||!accept||!cancel)return Promise.resolve(false);
+ messageEl.textContent=message;
+ overlay.classList.add('is-open');overlay.setAttribute('aria-hidden','false');
+ const previousFocus=document.activeElement;
+ return new Promise(resolve=>{
+  let settled=false;
+  const finish=value=>{
+   if(settled)return;settled=true;
+   overlay.classList.remove('is-open');overlay.setAttribute('aria-hidden','true');
+   accept.removeEventListener('click',onAccept);cancel.removeEventListener('click',onCancel);
+   overlay.removeEventListener('click',onBackdrop);document.removeEventListener('keydown',onKeydown);
+   if(previousFocus&&typeof previousFocus.focus==='function')previousFocus.focus();
+   resolve(value);
+  };
+  const onAccept=()=>finish(true),onCancel=()=>finish(false);
+  const onBackdrop=event=>{if(event.target===overlay)finish(false);};
+  const onKeydown=event=>{if(event.key==='Escape'){event.preventDefault();finish(false);}};
+  accept.addEventListener('click',onAccept);cancel.addEventListener('click',onCancel);
+  overlay.addEventListener('click',onBackdrop);document.addEventListener('keydown',onKeydown);
+  accept.focus();
+ });
+}
 mmStoreEls.createButton.addEventListener('click',async()=>{
  if(mmStoreBusy)return;const cost=mmStoreCost();if(!cost)return;
  const reward=Number(mmStoreEls.giftReward.value),capacity=Number(mmStoreEls.giftCapacity.value),days=Number(mmStoreEls.giftDays.value),code=mmStoreEls.giftCode.value.trim().toUpperCase();
- if(!window.confirm(mmStoreText('ساخت کد با هزینه کل '+mmStoreFmt(cost.total)+' سکه انجام شود؟','Create this code for '+mmStoreFmt(cost.total)+' coins?')))return;
+ const confirmed=await mmConfirmGiftCreation(mmStoreText('ساخت کد با هزینه کل '+mmStoreFmt(cost.total)+' سکه انجام شود؟','Create this code for '+mmStoreFmt(cost.total)+' coins?'));
+ if(!confirmed||mmStoreBusy)return;
  mmStoreBusy=true;mmStoreEls.createButton.disabled=true;mmStoreEls.createStatus.textContent=mmStoreText('در حال ساخت کد…','Creating code…');
  try{const result=await mmStoreRpc('mm_store_create_gift_code',{p_code:code||null,p_reward:reward,p_capacity:capacity,p_days:days});mmStoreEls.createStatus.textContent=mmStoreText('کد ساخته شد: ','Code created: ')+result.code+' | '+mmStoreText('هزینه: ','Cost: ')+mmStoreFmt(result.total_cost);mmStoreEls.giftCode.value='';await mmStoreRefreshBalance();}
  catch(error){mmStoreEls.createStatus.textContent=mmStoreError(error);}
