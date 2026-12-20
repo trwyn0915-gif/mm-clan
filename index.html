@@ -2118,6 +2118,51 @@ function initializeOnlineGame(){
  return onlineInitializationPromise;
 }
 
+// Detect Android's system-back keyboard dismissal. Some mobile browsers keep
+// the focused input active even after the software keyboard has disappeared.
+(function installMobileKeyboardDismissDetection(){
+ let focusedField=null;
+ let viewportBeforeKeyboard=0;
+ let keyboardWasOpen=false;
+ const viewport=window.visualViewport;
+ const getHeight=()=>viewport?.height||window.innerHeight;
+ function onFieldFocus(event){
+  const field=event.target;
+  if(!(field instanceof HTMLElement))return;
+  if(!field.matches('input,textarea,[contenteditable="true"]'))return;
+  focusedField=field;
+  viewportBeforeKeyboard=getHeight();
+  keyboardWasOpen=false;
+ }
+ function onFieldBlur(event){
+  if(event.target===focusedField){
+   focusedField=null;
+   keyboardWasOpen=false;
+   viewportBeforeKeyboard=0;
+  }
+ }
+ function checkKeyboardVisibility(){
+  if(!focusedField||!focusedField.isConnected||document.activeElement!==focusedField){
+   focusedField=null;keyboardWasOpen=false;viewportBeforeKeyboard=0;return;
+  }
+  const currentHeight=getHeight();
+  if(!keyboardWasOpen&&viewportBeforeKeyboard-currentHeight>110){
+   keyboardWasOpen=true;
+   return;
+  }
+  if(keyboardWasOpen&&currentHeight>=viewportBeforeKeyboard-80){
+   const field=focusedField;
+   focusedField=null;keyboardWasOpen=false;viewportBeforeKeyboard=0;
+   field.blur();
+   document.activeElement instanceof HTMLElement&&document.activeElement.blur?.();
+   window.dispatchEvent(new CustomEvent('mm-mobile-keyboard-dismissed'));
+  }
+ }
+ document.addEventListener('focusin',onFieldFocus,true);
+ document.addEventListener('focusout',onFieldBlur,true);
+ viewport?.addEventListener('resize',checkKeyboardVisibility);
+ window.addEventListener('resize',checkKeyboardVisibility,{passive:true});
+})();
 window.addEventListener('DOMContentLoaded',()=>{history.pushState({mmGameGuard:true},'',location.href);});
 window.addEventListener('popstate',()=>{history.pushState({mmGameGuard:true},'',location.href);});
 render();
