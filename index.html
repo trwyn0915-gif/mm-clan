@@ -309,6 +309,7 @@ html[lang="en"] .mm-validity-trigger{text-align:left}
 .mm-owner-coin-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .mm-owner-coin-actions #mmOwnerCoinAdd{background:#159447!important;border-color:#159447!important;color:#fff!important}
 .mm-owner-coin-actions #mmOwnerCoinSubtract{background:#d93636!important;border-color:#d93636!important;color:#fff!important}
+.mm-owner-coin-actions button.mm-owner-coin-done{background:#858b91!important;border-color:#858b91!important;color:#fff!important;opacity:1!important}
 </style>
 </head>
 <body><audio id="mmBackgroundMusic" loop preload="auto" playsinline><source src="https://d2ol7oe51mr4n9.cloudfront.net/user_3K50FCJs1msSTbBAWUvYyhaT9CO/4791f89d-7c5d-4413-aa3e-14dfe744b3df.mp3" type="audio/mpeg"></audio>
@@ -1674,9 +1675,19 @@ async function adjustMmOwnerCoins(direction,button){
   const {data,error}=await authenticatedRpc('mm_owner_adjust_coins',{p_delta:delta,p_request_id:crypto.randomUUID()});
   if(error)throw error;
   if(data?.success!==true||!Number.isSafeInteger(Number(data.balance_after)))throw new Error('پاسخ سرور معتبر نیست.');
-  mmOwnerCoinStatus.textContent='موجودی با موفقیت به‌روزرسانی شد: '+mmStoreFmt(data.balance_after);
-  mmOwnerCoinStatus.className='mm-store-status success';
-  await refreshUpgradeState();
+  mmOwnerCoinStatus.textContent='';
+  mmOwnerCoinStatus.className='mm-store-status';
+  button.textContent=mmStoreText('انجام شد','Done');
+  button.classList.add('mm-owner-coin-done');
+  button.disabled=true;
+  if(button._mmDoneTimer)window.clearTimeout(button._mmDoneTimer);
+  button._mmDoneTimer=window.setTimeout(()=>{
+   button.textContent=direction>0?mmStoreText('افزایش','Add'):mmStoreText('کاهش','Subtract');
+   button.classList.remove('mm-owner-coin-done');
+   button.disabled=false;
+   button._mmDoneTimer=null;
+  },2500);
+  try{await refreshUpgradeState();}catch(refreshError){console.warn('Owner balance display refresh deferred after successful adjustment',refreshError);}
  }catch(error){
   console.error('Owner coin adjustment failed',error);
   const message=String(error?.message||error);
