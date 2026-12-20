@@ -1671,7 +1671,7 @@ async function adjustMmOwnerCoins(direction,button){
  mmOwnerCoinBusy=true;
  const originalText=direction>0?mmStoreText('افزایش','Add'):mmStoreText('کاهش','Subtract');
  button.disabled=true;
- button.textContent=mmStoreText('در حال ثبت تغییر...','Saving...');
+ button.textContent=originalText;
  button.classList.add('mm-owner-coin-pending');
  mmOwnerCoinStatus.textContent='';
  mmOwnerCoinStatus.className='mm-store-status';
