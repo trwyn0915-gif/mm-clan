@@ -1806,7 +1806,10 @@ function mmStoreCost(){
  const reward=Number(mmStoreEls.giftReward.value),capacity=Number(mmStoreEls.giftCapacity.value),days=Number(mmStoreEls.giftDays.value),button=mmStoreEls.createButton;
  const setPrice=(amount,state)=>{button.textContent=typeof amount==='string'?amount:totalFmt(amount);button.classList.remove('mm-create-price-zero','mm-create-price-incomplete','mm-create-price-enough','mm-create-price-short');button.classList.add(state);};
  const code=mmStoreEls.giftCode.value.trim();
- if(code.length<4||code.length>32||!mmStoreEls.giftReward.value.trim()||!Number.isSafeInteger(reward)||reward<=0||!Number.isSafeInteger(capacity)||capacity<1||capacity>10000||!Number.isInteger(days)||days<1||days>7){setPrice(mmStoreText('فرم را کامل کنید','Complete the form'),'mm-create-price-incomplete');button.disabled=true;return null;}
+ const incomplete=!code||code.length<4||!mmStoreEls.giftReward.value.trim()||!mmStoreEls.giftCapacity.value.trim();
+ if(incomplete){setPrice(mmStoreText('فرم را کامل کنید','Complete the form'),'mm-create-price-incomplete');button.disabled=true;return null;}
+ const invalid=code.length>32||!Number.isSafeInteger(reward)||reward<=0||!Number.isSafeInteger(capacity)||capacity<1||capacity>10000||!Number.isInteger(days)||days<1||days>7;
+ if(invalid){setPrice(mmStoreText('فرم را درست کامل کنید','Please complete the form correctly'),'mm-create-price-zero');button.disabled=true;return null;}
  const budget=reward*capacity,expiry=500000*days,total=budget+30000+expiry;
  if(!Number.isSafeInteger(budget)||!Number.isSafeInteger(total)){setPrice(mmStoreText('مبلغ نامعتبر است','Invalid amount'),'mm-create-price-zero');return null;}
  const enough=total<=serverBalance;
