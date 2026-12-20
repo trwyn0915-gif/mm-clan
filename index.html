@@ -1828,7 +1828,7 @@ function mmStoreError(error){
  cannot_redeem_own_code:['نمی‌توانی از کد خودت استفاده کنی.','You cannot redeem your own code.'],
  insufficient_coins:['موجودی سکه کافی نیست.','Not enough coins.'],
  invalid_gift_parameters:['اطلاعات ساخت کد معتبر نیست.','Invalid gift settings.'],
- invalid_gift_code:['نام کد باید ۴ تا ۳۲ نویسه و شامل حروف فارسی یا انگلیسی، عدد یا خط تیره باشد.','Code name must be 4–32 characters using Persian or English letters, numbers, or hyphens.']
+ invalid_gift_code:['نام کد باید ۴ تا ۳۲ نویسه و شامل حروف فارسی یا انگلیسی، عدد، فاصله یا خط تیره باشد.','Code name must be 4–32 characters using Persian or English letters, numbers, spaces, or hyphens.']
  };
  for(const [key,value] of Object.entries(map))if(code.includes(key))return mmStoreText(value[0],value[1]);
  if(code.includes('duplicate key')||code.includes('mm_gift_codes_code_key'))return mmStoreText('این کد قبلاً ساخته شده است؛ کد دیگری انتخاب کن.','That code already exists. Choose another.');
