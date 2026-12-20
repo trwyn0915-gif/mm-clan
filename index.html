@@ -1935,7 +1935,7 @@ mmStoreEls.createButton.addEventListener('click',async()=>{
  const cost=mmStoreCost();if(!cost||!cost.enough||cost.total>serverBalance)return;
  const reward=Number(mmStoreEls.giftReward.value),capacity=Number(mmStoreEls.giftCapacity.value),days=Number(mmStoreEls.giftDays.value),code=mmStoreEls.giftCode.value.trim().toUpperCase();
  const confirmed=await mmConfirmGiftCreation(mmStoreText('ساخت کد با هزینه کل '+mmStoreFmt(cost.total)+' سکه انجام شود؟','Create this code for '+mmStoreFmt(cost.total)+' coins?'));
- if(!confirmed||mmStoreBusy)return;
+ if(!confirmed||mmStoreBusy||cost.total>serverBalance)return;
  if(mmCreateFeedbackTimer){window.clearTimeout(mmCreateFeedbackTimer);mmCreateFeedbackTimer=null;}
  mmStoreBusy=true;mmStoreEls.createButton.disabled=true;mmStoreEls.createButton.textContent=mmStoreText('در حال ساخت…','Creating…');
  let feedbackText='',feedbackClass='mm-create-price-feedback-error';
