@@ -260,6 +260,7 @@ body:has(#mmSettingsPage.page-active) .stage-track{display:none!important}
 .mm-store-shell{width:100%;max-width:620px;height:100%;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) 14px calc(112px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;color:#164257}
 .mm-create-price{width:100%;min-height:48px;border:0!important;border-radius:14px!important;font:900 19px/1.2 Tahoma,sans-serif!important;direction:ltr!important;font-variant-numeric:tabular-nums;transition:background .15s ease,color .15s ease}
 .mm-create-price-zero{background:#f2bd35!important;color:#332300!important}
+.mm-create-price-invalid{background:#f28c28!important;color:#fff!important}
 .mm-create-price-incomplete{background:#f28c28!important;color:#fff!important}
 .mm-create-price-enough{background:#20ad62!important;color:#fff!important}
 .mm-create-price-short{background:#dc414b!important;color:#fff!important}
@@ -1809,7 +1810,7 @@ function mmStoreCost(){
  const incomplete=!code||code.length<4||!mmStoreEls.giftReward.value.trim()||!mmStoreEls.giftCapacity.value.trim();
  if(incomplete){setPrice(mmStoreText('فرم را کامل کنید','Complete the form'),'mm-create-price-incomplete');button.disabled=true;return null;}
  const invalid=code.length>32||!Number.isSafeInteger(reward)||reward<=0||!Number.isSafeInteger(capacity)||capacity<1||capacity>10000||!Number.isInteger(days)||days<1||days>7;
- if(invalid){setPrice(mmStoreText('فرم را درست کامل کنید','Please complete the form correctly'),'mm-create-price-zero');button.disabled=true;return null;}
+ if(invalid){setPrice(mmStoreText('فرم را درست کامل کنید','Please complete the form correctly'),'mm-create-price-invalid');button.disabled=true;return null;}
  const budget=reward*capacity,expiry=500000*days,total=budget+30000+expiry;
  if(!Number.isSafeInteger(budget)||!Number.isSafeInteger(total)){setPrice(mmStoreText('مبلغ نامعتبر است','Invalid amount'),'mm-create-price-zero');return null;}
  const enough=total<=serverBalance;
