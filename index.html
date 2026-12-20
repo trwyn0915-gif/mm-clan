@@ -1859,7 +1859,7 @@ async function renderMmStore(){
   mmStoreState=state||{};
   if(mmStoreEls.balance)mmStoreEls.balance.textContent=mmStoreText('موجودی: ','Balance: ')+mmStoreFmt(state.balance)+' '+mmStoreText('سکه','coins');
 
-  }catch(error){console.warn('MM store load failed',error);mmStoreEls.dailyInfo.textContent=mmStoreError(error);}
+  }catch(error){console.warn('MM store load failed',error);}
 }
 async function mmStoreRefreshBalance(){
  await refreshUpgradeState();
@@ -1927,8 +1927,7 @@ function mmConfirmGiftCreation(message){
   accept.focus();
  });
 }
-mmStoreEls.createButton.addEventListener('click',async()=>{
- if(mmStoreBusy)return;clet mmCreateFeedbackTimer=null;
+let mmCreateFeedbackTimer=null;
 mmStoreEls.createButton.setAttribute('aria-live','polite');
 mmStoreEls.createButton.addEventListener('click',async()=>{
  if(mmStoreBusy)return;
