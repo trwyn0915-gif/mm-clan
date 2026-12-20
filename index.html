@@ -454,12 +454,6 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
    <div class="mm-store-row mm-owner-coin-actions"><button id="mmOwnerCoinAdd" type="button">افزایش</button><button id="mmOwnerCoinSubtract" type="button">کاهش</button></div>
    <p id="mmOwnerCoinStatus" class="mm-store-status" role="status" aria-live="polite"></p>
   </section>
-  <section class="mm-store-card mm-daily-card">
-   <h3 id="mmDailyTitle">جایزه روزانه</h3>
-   <p id="mmDailyInfo" class="mm-daily-status" role="status" aria-live="polite"></p>
-   <div id="mmDailyRewards" class="mm-daily-rewards" role="list" aria-label="جوایز هفت روز"></div>
-   <button id="mmDailyClaim" type="button" disabled>دریافت جایزه روزانه</button>
-  </section>
   <section class="mm-store-card">
    <h3 id="mmRedeemTitle">استفاده از کد هدیه</h3>
    <div class="mm-store-row"><input id="mmRedeemCode" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="کد هدیه را وارد کن"><button id="mmRedeemButton" type="button">ثبت کد</button></div>
@@ -1709,7 +1703,6 @@ document.getElementById('mmGoogleRecovery')?.addEventListener('click',event=>sta
 initMmSettings();
 
 const mmStoreEls={
- dailyInfo:document.getElementById('mmDailyInfo'),dailyRewards:document.getElementById('mmDailyRewards'),dailyButton:document.getElementById('mmDailyClaim'),
  balance:document.getElementById('mmStoreBalance'),redeemCode:document.getElementById('mmRedeemCode'),
  redeemButton:document.getElementById('mmRedeemButton'),redeemStatus:document.getElementById('mmRedeemStatus'),
  giftCode:document.getElementById('mmGiftCode'),giftReward:document.getElementById('mmGiftReward'),
@@ -1845,7 +1838,6 @@ function mmStoreError(error){
 async function applyMmStoreLanguage(){
  const en=mmSettings.language==='en';
  const set=(id,fa,enText)=>{const el=document.getElementById(id);if(el)el.textContent=en?enText:fa;};
- set('mmDailyTitle','جایزه روزانه','Daily reward');
  set('mmRedeemTitle','استفاده از کد هدیه','Redeem a gift code');
  set('mmCreateTitle','ساخت کد هدیه','Create a gift code');
  const labels=[['mmGiftCode','کد دلخواه (اختیاری)','Custom code (optional)'],['mmGiftReward','جایزه هر نفر','Reward per player'],['mmGiftCapacity','ظرفیت','Capacity'],['mmGiftDaysTrigger','اعتبار (روز)','Validity (days)']];
@@ -1854,7 +1846,6 @@ async function applyMmStoreLanguage(){
  mmStoreEls.giftCode.placeholder=en?'e.g. MM-HELLO':'مثلاً MM-HELLO';
  mmStoreEls.giftReward.placeholder=en?'e.g. 10000':'مثلاً 10000';
   const validityTitle=document.getElementById('mmValidityTitle');if(validityTitle)validityTitle.textContent=en?'Code validity':'مدت اعتبار کد';mmValiditySync();
- mmStoreEls.dailyButton.textContent=en?'Claim daily reward':'دریافت جایزه روزانه';
  mmStoreEls.redeemButton.textContent=en?'Redeem code':'ثبت کد';
  // Keep the live price/form state as the only source of truth for this button.
  mmStoreCost();
@@ -1877,12 +1868,6 @@ async function mmStoreRefreshBalance(){
 }
 for(const input of [mmStoreEls.giftReward,mmStoreEls.giftCapacity,mmStoreEls.giftDays])input.addEventListener('input',mmStoreCost);
 mmStoreCost();
-mmStoreEls.dailyButton.addEventListener('click',async()=>{
- if(mmStoreBusy)return;mmStoreBusy=true;mmStoreEls.dailyButton.disabled=true;
- try{const result=await mmStoreRpc('mm_store_claim_daily');mmStoreEls.dailyInfo.textContent=mmStoreText('جایزه '+mmStoreFmt(result.reward)+' سکه‌ای دریافت شد.','Claimed '+mmStoreFmt(result.reward)+' coins.');await mmStoreRefreshBalance();await renderMmStore();}
- catch(error){mmStoreEls.dailyInfo.textContent=mmStoreError(error);await renderMmStore();}
- finally{mmStoreBusy=false;await renderMmStore();}
-});
 let mmRedeemFeedbackTimer=null;
 mmStoreEls.redeemButton.addEventListener('click',async()=>{
  if(mmStoreBusy)return;
