@@ -462,7 +462,7 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
   </section>
   <section class="mm-store-card">
    <h3 id="mmCreateTitle">ساخت کد هدیه</h3>
-   <input id="mmGiftCode" maxlength="32" autocomplete="off" autocapitalize="off" dir="auto" placeholder="نام کد را وارد کنید">
+   <input id="mmGiftCode" minlength="4" maxlength="32" required autocomplete="off" autocapitalize="off" dir="auto" placeholder="نام کد را وارد کنید">
    <div class="mm-store-grid">
     <div><label for="mmGiftReward">جایزه هر نفر</label><input id="mmGiftReward" type="number" min="1" step="1" inputmode="numeric" placeholder="مثلاً 10000"></div>
     <div><label for="mmGiftCapacity">ظرفیت</label><input id="mmGiftCapacity" type="text" inputmode="numeric" pattern="[0-9۰-۹٠-٩]*" value="10" autocomplete="off"></div>
@@ -1805,7 +1805,8 @@ const totalFmt=n=>Number(n||0).toLocaleString('en-US');
 function mmStoreCost(){
  const reward=Number(mmStoreEls.giftReward.value),capacity=Number(mmStoreEls.giftCapacity.value),days=Number(mmStoreEls.giftDays.value),button=mmStoreEls.createButton;
  const setPrice=(amount,state)=>{button.textContent=typeof amount==='string'?amount:totalFmt(amount);button.classList.remove('mm-create-price-zero','mm-create-price-incomplete','mm-create-price-enough','mm-create-price-short');button.classList.add(state);};
- if(!mmStoreEls.giftReward.value.trim()||!Number.isSafeInteger(reward)||reward<=0||!Number.isSafeInteger(capacity)||capacity<1||capacity>10000||!Number.isInteger(days)||days<1||days>7){setPrice(mmStoreText('فرم را کامل کنید','Complete the form'),'mm-create-price-incomplete');return null;}
+ const code=mmStoreEls.giftCode.value.trim();
+ if(code.length<4||code.length>32||!mmStoreEls.giftReward.value.trim()||!Number.isSafeInteger(reward)||reward<=0||!Number.isSafeInteger(capacity)||capacity<1||capacity>10000||!Number.isInteger(days)||days<1||days>7){setPrice(mmStoreText('فرم را کامل کنید','Complete the form'),'mm-create-price-incomplete');button.disabled=true;return null;}
  const budget=reward*capacity,expiry=500000*days,total=budget+30000+expiry;
  if(!Number.isSafeInteger(budget)||!Number.isSafeInteger(total)){setPrice(mmStoreText('مبلغ نامعتبر است','Invalid amount'),'mm-create-price-zero');return null;}
  const enough=total<=serverBalance;
@@ -1936,7 +1937,7 @@ let mmCreateFeedbackTimer=null;
 mmStoreEls.createButton.setAttribute('aria-live','polite');
 mmStoreEls.createButton.addEventListener('click',async()=>{
  if(mmStoreBusy)return;
- const cost=mmStoreCost();if(!cost||!cost.enough||cost.total>serverBalance)return;
+ const cost=mmStoreCost();if(!cost||!cost.enough||cost.total>serverBalance||mmStoreEls.giftCode.value.trim().length<4)return;
  const reward=Number(mmStoreEls.giftReward.value),capacity=Number(mmStoreEls.giftCapacity.value),days=Number(mmStoreEls.giftDays.value),code=mmStoreEls.giftCode.value.trim().toUpperCase();
  const confirmed=await mmConfirmGiftCreation(mmStoreText('ساخت کد با هزینه کل '+mmStoreFmt(cost.total)+' سکه انجام شود؟','Create this code for '+mmStoreFmt(cost.total)+' coins?'));
  if(!confirmed||mmStoreBusy||cost.total>serverBalance)return;
@@ -1944,7 +1945,7 @@ mmStoreEls.createButton.addEventListener('click',async()=>{
  mmStoreBusy=true;mmStoreEls.createButton.disabled=true;mmStoreEls.createButton.textContent=mmStoreText('در حال ساخت…','Creating…');
  let feedbackText='',feedbackClass='mm-create-price-feedback-error';
  try{
-  const result=await mmStoreRpc('mm_store_create_gift_code',{p_code:code||null,p_reward:reward,p_capacity:capacity,p_days:days});
+  const result=await mmStoreRpc('mm_store_create_gift_code',{p_code:code,p_reward:reward,p_capacity:capacity,p_days:days});
   feedbackText=mmStoreText('کد ساخته شد: ','Code created: ')+result.code;
   feedbackClass='mm-create-price-feedback-success';
   mmStoreEls.giftCode.value='';
