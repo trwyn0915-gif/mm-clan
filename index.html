@@ -460,7 +460,8 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
    <p class="mm-store-status" id="mmRedeemStatus" role="status" aria-live="polite"></p>
   </section>
   <section class="mm-store-card">
-   <label for="mmGiftCode">کد دلخواه (اختیاری)</label><input id="mmGiftCode" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="مثلاً MM-HELLO">
+   <h3 id="mmCreateTitle">ساخت کد هدیه</h3>
+   <input id="mmGiftCode" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="مثلاً MM-HELLO">
    <div class="mm-store-grid">
     <div><label for="mmGiftReward">جایزه هر نفر</label><input id="mmGiftReward" type="number" min="1" step="1" inputmode="numeric" placeholder="مثلاً 10000"></div>
     <div><label for="mmGiftCapacity">ظرفیت</label><input id="mmGiftCapacity" type="number" min="1" max="10000" step="1" inputmode="numeric" value="10"></div>
@@ -1838,10 +1839,11 @@ async function applyMmStoreLanguage(){
  const en=mmSettings.language==='en';
  const set=(id,fa,enText)=>{const el=document.getElementById(id);if(el)el.textContent=en?enText:fa;};
  set('mmRedeemTitle','استفاده از کد هدیه','Redeem a gift code');
- const labels=[['mmGiftCode','کد دلخواه (اختیاری)','Custom code (optional)'],['mmGiftReward','جایزه هر نفر','Reward per player'],['mmGiftCapacity','ظرفیت','Capacity'],['mmGiftDaysTrigger','اعتبار (روز)','Validity (days)']];
+ set('mmCreateTitle','ساخت کد هدیه','Create a gift code');
+ const labels=[['mmGiftReward','جایزه هر نفر','Reward per player'],['mmGiftCapacity','ظرفیت','Capacity'],['mmGiftDaysTrigger','اعتبار (روز)','Validity (days)']];
  for(const [id,fa,enText] of labels){const el=document.querySelector('label[for="'+id+'"]');if(el)el.textContent=en?enText:fa;}
  mmStoreEls.redeemCode.placeholder=en?'Enter gift code':'کد هدیه را وارد کن';
- mmStoreEls.giftCode.placeholder=en?'e.g. MM-HELLO':'مثلاً MM-HELLO';
+ mmStoreEls.giftCode.placeholder=en?'Enter code name':'نام کد را وارد کنید';
  mmStoreEls.giftReward.placeholder=en?'e.g. 10000':'مثلاً 10000';
   const validityTitle=document.getElementById('mmValidityTitle');if(validityTitle)validityTitle.textContent=en?'Code validity':'مدت اعتبار کد';mmValiditySync();
  mmStoreEls.redeemButton.textContent=en?'Redeem code':'ثبت کد';
