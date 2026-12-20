@@ -394,6 +394,13 @@ html[lang="en"] .mm-validity-trigger{text-align:left}
 </section>
 <section id="mmGiftPage" class="mm-page mm-store-page">
  <div class="mm-store-shell">
+  <section id="mmOwnerCoinCard" class="mm-store-card" hidden>
+   <h3>مدیریت سکه مالک</h3>
+   <label for="mmOwnerCoinAmount">مقدار سکه</label>
+   <input id="mmOwnerCoinAmount" type="number" min="1" max="3000000000" step="1" inputmode="numeric" placeholder="مقدار دلخواه">
+   <div class="mm-store-row"><button id="mmOwnerCoinAdd" type="button">افزایش موجودی</button><button id="mmOwnerCoinSubtract" type="button">کاهش موجودی</button></div>
+   <p id="mmOwnerCoinStatus" class="mm-store-status" role="status" aria-live="polite"></p>
+  </section>
   <section class="mm-store-card mm-daily-card">
    <h3 id="mmDailyTitle">جایزه روزانه</h3>
    <p id="mmDailyInfo" class="mm-daily-status" role="status" aria-live="polite"></p>
@@ -1638,6 +1645,46 @@ createButton:document.getElementById('mmCreateGiftButton'),
 };
 let mmStoreState=null,mmStoreBusy=false;
 const mmStoreFmt=n=>Number(n||0).toLocaleString(mmSettings.language==='en'?'en-US':'fa-IR');
+const mmOwnerCoinCard=document.getElementById('mmOwnerCoinCard');
+const mmOwnerCoinAmount=document.getElementById('mmOwnerCoinAmount');
+const mmOwnerCoinStatus=document.getElementById('mmOwnerCoinStatus');
+const MM_OWNER_USER_ID='c15a56c6-844f-4a3d-a667-7b13283a5856';
+function initMmOwnerCoinControls(){
+ if(!mmOwnerCoinCard)return;
+ mmOwnerCoinCard.hidden=onlineUserId!==MM_OWNER_USER_ID;
+}
+async function adjustMmOwnerCoins(direction,button){
+ if(onlineUserId!==MM_OWNER_USER_ID||button.disabled)return;
+ const amount=Number(mmOwnerCoinAmount?.value);
+ if(!Number.isSafeInteger(amount)||amount<1||amount>3000000000){
+  mmOwnerCoinStatus.textContent='مقدار باید بین ۱ تا ۳٬۰۰۰٬۰۰۰٬۰۰۰ باشد.';
+  mmOwnerCoinStatus.className='mm-store-status error';
+  return;
+ }
+ const delta=direction*amount;
+ const buttons=[document.getElementById('mmOwnerCoinAdd'),document.getElementById('mmOwnerCoinSubtract')];
+ buttons.forEach(item=>{if(item)item.disabled=true});
+ mmOwnerCoinStatus.textContent='در حال ثبت تغییر...';
+ mmOwnerCoinStatus.className='mm-store-status';
+ try{
+  const {data,error}=await authenticatedRpc('mm_owner_adjust_coins',{p_delta:delta,p_request_id:crypto.randomUUID()});
+  if(error)throw error;
+  if(data?.success!==true||!Number.isSafeInteger(Number(data.balance_after)))throw new Error('پاسخ سرور معتبر نیست.');
+  mmOwnerCoinStatus.textContent='موجودی با موفقیت به‌روزرسانی شد: '+mmStoreFmt(data.balance_after);
+  mmOwnerCoinStatus.className='mm-store-status success';
+  await refreshUpgradeState();
+ }catch(error){
+  console.error('Owner coin adjustment failed',error);
+  const message=String(error?.message||error);
+  mmOwnerCoinStatus.textContent=/insufficient_balance/i.test(message)?'موجودی برای این کاهش کافی نیست.':/owner_access_denied|42501/i.test(message)?'دسترسی مجاز نیست.':'ثبت تغییر انجام نشد؛ دوباره تلاش کن.';
+  mmOwnerCoinStatus.className='mm-store-status error';
+ }finally{
+  buttons.forEach(item=>{if(item)item.disabled=false});
+ }
+}
+document.getElementById('mmOwnerCoinAdd')?.addEventListener('click',event=>adjustMmOwnerCoins(1,event.currentTarget));
+document.getElementById('mmOwnerCoinSubtract')?.addEventListener('click',event=>adjustMmOwnerCoins(-1,event.currentTarget));
+
 const mmStoreText=(fa,en)=>mmSettings.language==='en'?en:fa;
 const mmValidityOverlay=document.getElementById('mmValidityOverlay'),mmValidityOptions=document.getElementById('mmValidityOptions'),mmValidityValue=document.getElementById('mmGiftDaysValue');
 function mmValidityLabel(days){return mmStoreText(days+' روز',days+' days');}
@@ -1966,6 +2013,7 @@ async function runOnlineGameInitialization(){
   }
   if(!session?.user?.id)throw new Error('Authenticated player session required.');
   onlineUserId=session.user.id;
+  initMmOwnerCoinControls();
   // One-time Yalda credit: the database function independently verifies auth.uid,
   // and its fixed request id makes retries safe. Never run for another account.
   if(session.user.id==='c15a56c6-844f-4a3d-a667-7b13283a5856'){
