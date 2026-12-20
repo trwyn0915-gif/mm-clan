@@ -460,7 +460,6 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
    <p class="mm-store-status" id="mmRedeemStatus" role="status" aria-live="polite"></p>
   </section>
   <section class="mm-store-card">
-   <h3 id="mmCreateTitle">ساخت کد هدیه</h3>
    <label for="mmGiftCode">کد دلخواه (اختیاری)</label><input id="mmGiftCode" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="مثلاً MM-HELLO">
    <div class="mm-store-grid">
     <div><label for="mmGiftReward">جایزه هر نفر</label><input id="mmGiftReward" type="number" min="1" step="1" inputmode="numeric" placeholder="مثلاً 10000"></div>
@@ -1839,7 +1838,6 @@ async function applyMmStoreLanguage(){
  const en=mmSettings.language==='en';
  const set=(id,fa,enText)=>{const el=document.getElementById(id);if(el)el.textContent=en?enText:fa;};
  set('mmRedeemTitle','استفاده از کد هدیه','Redeem a gift code');
- set('mmCreateTitle','ساخت کد هدیه','Create a gift code');
  const labels=[['mmGiftCode','کد دلخواه (اختیاری)','Custom code (optional)'],['mmGiftReward','جایزه هر نفر','Reward per player'],['mmGiftCapacity','ظرفیت','Capacity'],['mmGiftDaysTrigger','اعتبار (روز)','Validity (days)']];
  for(const [id,fa,enText] of labels){const el=document.querySelector('label[for="'+id+'"]');if(el)el.textContent=en?enText:fa;}
  mmStoreEls.redeemCode.placeholder=en?'Enter gift code':'کد هدیه را وارد کن';
