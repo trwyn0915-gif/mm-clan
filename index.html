@@ -478,7 +478,7 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
   </section>
  </div>
 </section>
-<div id="mmValidityOverlay" class="mm-validity-overlay" aria-hidden="true"><div class="mm-validity-dialog" role="dialog" aria-modal="true" aria-labelledby="mmValidityTitle"><h3 id="mmValidityTitle">مدت اعتبار کد</h3><div id="mmValidityOptions" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"></div><button id="mmValidityCancel" class="mm-validity-option mm-validity-cancel" type="button">بستن</button></div></div>
+<div id="mmValidityOverlay" class="mm-validity-overlay" aria-hidden="true"><div class="mm-validity-dialog" role="dialog" aria-modal="true" aria-labelledby="mmValidityTitle"><h3 id="mmValidityTitle">مدت اعتبار کد</h3><div id="mmValidityOptions" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"></div></div></div>
 <div id="mmGiftConfirmOverlay" class="mm-validity-overlay mm-gift-confirm-overlay" aria-hidden="true"><div class="mm-validity-dialog mm-gift-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="mmGiftConfirmTitle" aria-describedby="mmGiftConfirmMessage" tabindex="-1"><h3 id="mmGiftConfirmTitle">تأیید ساخت کد هدیه</h3><p id="mmGiftConfirmMessage"></p><div class="mm-gift-confirm-actions"><button id="mmGiftConfirmCancel" class="mm-validity-option mm-validity-cancel" type="button">لغو</button><button id="mmGiftConfirmAccept" class="mm-validity-option mm-gift-confirm-accept" type="button">تأیید</button></div></div></div>
  <section id="mmDepositPage" class="mm-page" aria-labelledby="mmDepositTitle">
  <div class="mm-deposit-panel">
@@ -1804,7 +1804,7 @@ function mmValiditySync(){const days=Number(mmStoreEls.giftDays.value)||7;mmVali
 function mmValidityClose(){mmValidityOverlay.classList.remove('is-open');mmValidityOverlay.setAttribute('aria-hidden','true');mmStoreEls.giftDaysTrigger.setAttribute('aria-expanded','false');}
 function mmValidityOpen(){mmValidityOptions.innerHTML='';for(let day=1;day<=7;day++){const option=document.createElement('button');option.type='button';option.className='mm-validity-option';option.textContent=mmValidityLabel(day);option.setAttribute('role','radio');option.setAttribute('aria-checked',String(Number(mmStoreEls.giftDays.value)===day));option.addEventListener('click',()=>{mmStoreEls.giftDays.value=String(day);mmStoreEls.giftDays.dispatchEvent(new Event('input',{bubbles:true}));mmValiditySync();mmValidityClose();});mmValidityOptions.appendChild(option);}mmValidityOverlay.classList.add('is-open');mmValidityOverlay.setAttribute('aria-hidden','false');mmStoreEls.giftDaysTrigger.setAttribute('aria-expanded','true');}
 mmStoreEls.giftDaysTrigger.addEventListener('click',mmValidityOpen);
-document.getElementById('mmValidityCancel').addEventListener('click',mmValidityClose);
+
 mmValidityOverlay.addEventListener('click',event=>{if(event.target===mmValidityOverlay)mmValidityClose();});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&mmValidityOverlay.classList.contains('is-open'))mmValidityClose();});
 mmValiditySync();
@@ -1853,7 +1853,7 @@ async function applyMmStoreLanguage(){
  mmStoreEls.redeemCode.placeholder=en?'Enter gift code':'کد هدیه را وارد کن';
  mmStoreEls.giftCode.placeholder=en?'e.g. MM-HELLO':'مثلاً MM-HELLO';
  mmStoreEls.giftReward.placeholder=en?'e.g. 10000':'مثلاً 10000';
-  const validityTitle=document.getElementById('mmValidityTitle'),validityCancel=document.getElementById('mmValidityCancel');if(validityTitle)validityTitle.textContent=en?'Code validity':'مدت اعتبار کد';if(validityCancel)validityCancel.textContent=en?'Close':'بستن';mmValiditySync();
+  const validityTitle=document.getElementById('mmValidityTitle');if(validityTitle)validityTitle.textContent=en?'Code validity':'مدت اعتبار کد';mmValiditySync();
  mmStoreEls.dailyButton.textContent=en?'Claim daily reward':'دریافت جایزه روزانه';
  mmStoreEls.redeemButton.textContent=en?'Redeem code':'ثبت کد';
  // Keep the live price/form state as the only source of truth for this button.
