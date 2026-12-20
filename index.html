@@ -1866,18 +1866,7 @@ async function renderMmStore(){
   const state=await mmStoreRpc('mm_store_get_state');
   mmStoreState=state||{};
   if(mmStoreEls.balance)mmStoreEls.balance.textContent=mmStoreText('موجودی: ','Balance: ')+mmStoreFmt(state.balance)+' '+mmStoreText('سکه','coins');
-  mmStoreEls.dailyInfo.textContent='';
-  mmStoreEls.dailyButton.disabled=mmStoreBusy||Number(state.daily_reward)<=0||Boolean(state.daily_claimed);
-  mmStoreEls.dailyButton.textContent=state.daily_claimed?mmStoreText('دریافت شد','Claimed'):mmStoreText('دریافت جایزه روزانه','Claim daily reward');
-  const dailyRewards=[5000,10000,20000,40000,100000,150000,200000];
-  const activeDay=Number.isInteger(Number(state.daily_day))&&Number(state.daily_day)>=1&&Number(state.daily_day)<=7?Number(state.daily_day):Math.max(1,dailyRewards.indexOf(Number(state.daily_reward))+1);
-  const coinIcon='<svg viewBox="0 0 48 48" role="img" aria-label="Coin" focusable="false"><circle cx="24" cy="24" r="20" fill="#9b5b08"/><circle cx="24" cy="22" r="19" fill="#f6bd32" stroke="#ffe58a" stroke-width="2"/><circle cx="24" cy="22" r="14.5" fill="#e99a16" stroke="#fff0a8" stroke-width="1.5"/><path d="M17 15.5h14M17 28.5h14M20 15.5v13m8-13v13M20 22h8" fill="none" stroke="#fff0a8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 9.5l3 2M36 9.5l-3 2M12 34.5l3-2m21 2l-3-2" fill="none" stroke="#fff4c2" stroke-width="1.6" stroke-linecap="round"/></svg>';
-  mmStoreEls.dailyRewards.innerHTML=dailyRewards.map((reward,index)=>{
-   const day=index+1,claimed=Boolean(state.daily_claimed)&&day<=activeDay||!state.daily_claimed&&day<activeDay;
-   const current=day===activeDay&&!state.daily_claimed;
-   const status=claimed?mmStoreText('دریافت شد','Claimed'):current?mmStoreText('آماده','Ready'):mmStoreText('قفل','Locked');
-   return '<div class="mm-daily-reward'+(claimed?' is-claimed':'')+(current?' is-current':'')+(!claimed&&!current?' is-locked':'')+'" role="listitem" aria-label="'+mmStoreText('روز ','Day ')+day+': '+mmStoreFmt(reward)+' '+mmStoreText('سکه، ','coins, ')+status+'"><span class="mm-daily-icon" aria-hidden="true">'+coinIcon+'</span><strong>'+mmStoreFmt(reward)+'</strong><small>'+mmStoreText('روز ','Day ')+day+'</small></div>';
-  }).join('');
+
   }catch(error){console.warn('MM store load failed',error);mmStoreEls.dailyInfo.textContent=mmStoreError(error);}
 }
 async function mmStoreRefreshBalance(){
