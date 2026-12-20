@@ -465,7 +465,7 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
    <input id="mmGiftCode" maxlength="32" autocomplete="off" autocapitalize="off" dir="auto" placeholder="نام کد را وارد کنید">
    <div class="mm-store-grid">
     <div><label for="mmGiftReward">جایزه هر نفر</label><input id="mmGiftReward" type="number" min="1" step="1" inputmode="numeric" placeholder="مثلاً 10000"></div>
-    <div><label for="mmGiftCapacity">ظرفیت</label><input id="mmGiftCapacity" type="number" min="1" max="10000" step="1" inputmode="numeric" value="10"></div>
+    <div><label for="mmGiftCapacity">ظرفیت</label><input id="mmGiftCapacity" type="text" inputmode="numeric" pattern="[0-9۰-۹٠-٩]*" value="10" autocomplete="off"></div>
     <div><label for="mmGiftDaysTrigger">اعتبار (روز)</label><input id="mmGiftDays" type="hidden" value="7"><button id="mmGiftDaysTrigger" class="mm-validity-trigger" type="button" aria-haspopup="dialog" aria-expanded="false"><span id="mmGiftDaysValue">۷ روز</span></button></div>
    </div>
    <button id="mmCreateGiftButton" type="button" class="mm-create-price mm-create-price-incomplete">فرم را کامل کنید</button>
@@ -1867,7 +1867,12 @@ async function mmStoreRefreshBalance(){
  renderUpgradeShop();
  mmStoreCost();
 }
-for(const input of [mmStoreEls.giftReward,mmStoreEls.giftCapacity,mmStoreEls.giftDays])input.addEventListener('input',mmStoreCost);
+mmStoreEls.giftCapacity.addEventListener('input',()=>{
+  const input=mmStoreEls.giftCapacity;
+  const normalized=input.value.replace(/[۰-۹٠-٩]/g,d=>String(d.charCodeAt(0)>=0x06f0&&d.charCodeAt(0)<=0x06f9?d.charCodeAt(0)-0x06f0:d.charCodeAt(0)-0x0660)).replace(/[^0-9]/g,'');
+  if(input.value!==normalized){const pos=input.selectionStart??input.value.length;input.value=normalized;input.setSelectionRange(Math.min(pos,normalized.length),Math.min(pos,normalized.length));}
+ });
+ for(const input of [mmStoreEls.giftReward,mmStoreEls.giftCapacity,mmStoreEls.giftDays])input.addEventListener('input',mmStoreCost);
 mmStoreCost();
 let mmRedeemFeedbackTimer=null;
 mmStoreEls.redeemButton.addEventListener('click',async()=>{
