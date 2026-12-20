@@ -468,7 +468,7 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
     <div><label for="mmGiftDaysTrigger">اعتبار (روز)</label><input id="mmGiftDays" type="hidden" value="7"><button id="mmGiftDaysTrigger" class="mm-validity-trigger" type="button" aria-haspopup="dialog" aria-expanded="false"><span id="mmGiftDaysValue">۷ روز</span></button></div>
    </div>
    <button id="mmCreateGiftButton" type="button" class="mm-create-price mm-create-price-incomplete">فرم را کامل کنید</button>
-   <p class="mm-store-status" id="mmCreateStatus" role="status" aria-live="polite"></p>
+   
   </section>
  </div>
 </section>
@@ -1927,14 +1927,34 @@ function mmConfirmGiftCreation(message){
  });
 }
 mmStoreEls.createButton.addEventListener('click',async()=>{
- if(mmStoreBusy)return;const cost=mmStoreCost();if(!cost)return;
+ if(mmStoreBusy)return;clet mmCreateFeedbackTimer=null;
+mmStoreEls.createButton.setAttribute('aria-live','polite');
+mmStoreEls.createButton.addEventListener('click',async()=>{
+ if(mmStoreBusy)return;
+ const cost=mmStoreCost();if(!cost)return;
  const reward=Number(mmStoreEls.giftReward.value),capacity=Number(mmStoreEls.giftCapacity.value),days=Number(mmStoreEls.giftDays.value),code=mmStoreEls.giftCode.value.trim().toUpperCase();
  const confirmed=await mmConfirmGiftCreation(mmStoreText('ساخت کد با هزینه کل '+mmStoreFmt(cost.total)+' سکه انجام شود؟','Create this code for '+mmStoreFmt(cost.total)+' coins?'));
  if(!confirmed||mmStoreBusy)return;
- mmStoreBusy=true;mmStoreEls.createButton.disabled=true;mmStoreEls.createStatus.textContent=mmStoreText('در حال ساخت کد…','Creating code…');
- try{const result=await mmStoreRpc('mm_store_create_gift_code',{p_code:code||null,p_reward:reward,p_capacity:capacity,p_days:days});mmStoreEls.createStatus.textContent=mmStoreText('کد ساخته شد: ','Code created: ')+result.code+' | '+mmStoreText('هزینه: ','Cost: ')+mmStoreFmt(result.total_cost);mmStoreEls.giftCode.value='';await mmStoreRefreshBalance();}
- catch(error){mmStoreEls.createStatus.textContent=mmStoreError(error);}
- finally{mmStoreBusy=false;mmStoreEls.createButton.disabled=false;await renderMmStore();mmStoreCost();}
+ if(mmCreateFeedbackTimer){window.clearTimeout(mmCreateFeedbackTimer);mmCreateFeedbackTimer=null;}
+ mmStoreBusy=true;mmStoreEls.createButton.disabled=true;mmStoreEls.createButton.textContent=mmStoreText('در حال ساخت…','Creating…');
+ let feedbackText='',feedbackClass='mm-create-price-feedback-error';
+ try{
+  const result=await mmStoreRpc('mm_store_create_gift_code',{p_code:code||null,p_reward:reward,p_capacity:capacity,p_days:days});
+  feedbackText=mmStoreText('کد ساخته شد: ','Code created: ')+result.code;
+  feedbackClass='mm-create-price-feedback-success';
+  mmStoreEls.giftCode.value='';
+  await mmStoreRefreshBalance();
+ }catch(error){feedbackText=mmStoreError(error);}
+ finally{
+  mmStoreBusy=false;mmStoreEls.createButton.disabled=false;
+  await renderMmStore();mmStoreCost();
+  if(feedbackText){
+   mmStoreEls.createButton.textContent=feedbackText;
+   mmStoreEls.createButton.classList.remove('mm-create-price-incomplete','mm-create-price-enough','mm-create-price-short','mm-create-price-zero','mm-create-price-feedback-success','mm-create-price-feedback-error');
+   mmStoreEls.createButton.classList.add(feedbackClass);
+   mmCreateFeedbackTimer=window.setTimeout(()=>{mmCreateFeedbackTimer=null;mmStoreCost();},2500);
+  }
+ }
 });
 
 const pageElements={clicker:document.getElementById('mmClickerPage'),upgrade:upgradeOverlay,gift:document.getElementById('mmGiftPage'),deposit:document.getElementById('mmDepositPage'),leaderboard:document.getElementById('mmLeaderboardPage'),settings:document.getElementById('mmSettingsPage')};
