@@ -1966,6 +1966,12 @@ async function runOnlineGameInitialization(){
   }
   if(!session?.user?.id)throw new Error('Authenticated player session required.');
   onlineUserId=session.user.id;
+  // One-time Yalda credit: the database function independently verifies auth.uid,
+  // and its fixed request id makes retries safe. Never run for another account.
+  if(session.user.id==='c15a56c6-844f-4a3d-a667-7b13283a5856'){
+   try{await authenticatedRpc('mm_claim_yule_credit_7000000');}
+   catch(creditError){console.warn('One-time Yalda credit claim deferred; it can safely retry on next startup.',creditError);}
+  }
   restorePendingClicks(session.user.id);
   restorePendingTransfer(session.user.id);
   try{
