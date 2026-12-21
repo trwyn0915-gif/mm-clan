@@ -2236,7 +2236,7 @@ function updateMmClickPenaltyNotice(){
  const remaining=Math.max(0,Math.ceil((mmClickBlockedUntilPerf-performance.now())/1000));
  const hours=Math.floor(remaining/3600),minutes=Math.ceil((remaining%3600)/60);
  const timeText=hours?fmt(hours)+' ساعت و '+fmt(minutes)+' دقیقه':fmt(minutes)+' دقیقه';
- notice.querySelector('.mm-click-penalty-time').textContent='زمان باقی‌مانده تا رفع محدودیت: '+timeText;
+ notice.querySelector('.mm-click-penalty-time').textContent='زمان باقی‌مانده: '+timeText;
 }
 function applyMmClickPenaltyState(state){
  const remaining=Math.max(0,Math.floor(Number(state?.remaining_seconds)||0));
@@ -2251,7 +2251,7 @@ function applyMmClickPenaltyState(state){
    notice.setAttribute('role','status');
    notice.setAttribute('aria-live','polite');
    notice.style.cssText='position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;width:100%;max-width:520px;margin:auto;padding:20px;color:#fff;font:700 17px/2 Tahoma,Arial,sans-serif;text-align:center;direction:rtl;pointer-events:none';
-   notice.innerHTML='<div class="mm-click-penalty-title" style="font-size:clamp(18px,4.8vw,23px);font-weight:900">دسترسی حساب شما موقتاً مسدود شده است</div><div class="mm-click-penalty-time" style="font-size:clamp(14px,3.8vw,18px);font-weight:700"></div>';
+   notice.innerHTML='<div class="mm-click-penalty-title" style="font-size:clamp(18px,4.8vw,23px);font-weight:900">شما موقتاً مسدود شده‌اید</div><div class="mm-click-penalty-time" style="font-size:clamp(14px,3.8vw,18px);font-weight:700"></div>';
    coin.parentElement.appendChild(notice);
   }
   updateMmClickPenaltyNotice();
