@@ -945,7 +945,7 @@ async function loadMmLeaderboard(){
    const item=rows[index];
    const playerId=typeof item?.player_id==='string'?item.player_id.trim():'';
    const balanceText=typeof item?.balance==='string'?item.balance:String(item?.balance??'');
-   if(!/^[A-Za-z0-9_-]{1,80}$/.test(playerId)||!/^\\d+$/.test(balanceText))continue;
+   if(!/^[A-Za-z0-9_-]{1,80}$/.test(playerId)||!/^\d+$/.test(balanceText))continue;
    const balance=BigInt(balanceText);
    const row=document.createElement('li');
    row.className='mm-leaderboard-row';
