@@ -1997,6 +1997,7 @@ function activatePage(page){
  if(page==='upgrade'){renderUpgradeShop();}
  if(page==='gift'&&onlineReady){renderMmStore();}
  if(page==='deposit'||page==='settings'){loadDepositPage();}
+ if(typeof mmUpdateFullscreenToggleVisibility==='function')mmUpdateFullscreenToggleVisibility();
 }
 document.querySelectorAll('.mm-nav-item').forEach(button=>button.addEventListener('click',()=>{playUiClickSound();activatePage(button.dataset.page)}));
 const mmFullscreenToggle=document.getElementById('mmFullscreenToggle');
