@@ -19,7 +19,7 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 .tap-pop{position:absolute;z-index:3;left:0;top:0;opacity:0;pointer-events:none;color:#159B15;font-size:25px;font-weight:900;white-space:nowrap;text-shadow:0 2px 9px rgba(0,0,0,.3);transform:translate(-50%,0)}
 .tap-pop.show{animation:tapFloat 1.5s linear}
 .mm-store-open .stage-track{display:none!important}
-.stage-track{position:fixed;top:9px;left:16px;right:16px;width:auto;max-width:680px;height:28px;margin:0 auto;padding:0;border:2px solid #626b72;border-radius:20px;overflow:hidden;background:#343a40;box-shadow:none;box-sizing:border-box;z-index:9400}
+#mmFullscreenToggle{position:fixed;top:46px;left:12px;z-index:9600;width:42px;height:42px;padding:0;display:none;place-items:center;border:1px solid rgba(255,255,255,.42);border-radius:13px;background:rgba(20,32,42,.72);color:#fff;box-shadow:0 3px 12px rgba(0,0,0,.2);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer;touch-action:manipulation}#mmFullscreenToggle.is-visible{display:grid}#mmFullscreenToggle svg{width:24px;height:24px;display:block;fill:currentColor}#mmFullscreenToggle .mm-fullscreen-exit{display:none}#mmFullscreenToggle.is-fullscreen .mm-fullscreen-enter{display:none}#mmFullscreenToggle.is-fullscreen .mm-fullscreen-exit{display:block}#mmFullscreenToggle:focus-visible{outline:2px solid #fff;outline-offset:3px}@media(max-width:380px){#mmFullscreenToggle{top:44px;left:9px;width:39px;height:39px}}.stage-track{position:fixed;top:9px;left:16px;right:16px;width:auto;max-width:680px;height:28px;margin:0 auto;padding:0;border:2px solid #626b72;border-radius:20px;overflow:hidden;background:#343a40;box-shadow:none;box-sizing:border-box;z-index:9400}
 .stage-track span{display:block;width:0;height:100%;border-radius:20px;background:#159B15;transition:width .25s ease}
 
 #stageLevel{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;color:#fff;font:700 19px Arial,sans-serif;line-height:1;border:0;outline:0;text-shadow:none;pointer-events:none;transform:translateY(1.5px)}
@@ -445,6 +445,11 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
 </script>
 <div class="stage-track"><span id="stageFill"></span><div id="stageLevel" aria-label="Stage level">1</div></div>
 <main class="game mm-page page-active" id="mmClickerPage">
+<button id="mmFullscreenToggle" type="button" aria-label="تمام صفحه" aria-pressed="false" title="تمام صفحه">
+ <svg class="mm-fullscreen-enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h6v2H7v4H5V5zm8 0h6v6h-2V7h-4V5zM5 13h2v4h4v2H5v-6zm12 4v-4h2v6h-6v-2h4z"/></svg>
+ <svg class="mm-fullscreen-exit" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9V5h4v2H7v2H5zm10-4h4v4h-2V7h-2V5zM5 15h2v2h2v2H5v-4zm12 2v-2h2v4h-4v-2h2z"/></svg>
+</button>
+
 <section class="balance"><div class="count" id="count"></div><div id="mmAuthStatus" role="status" aria-live="polite"></div></section>
 <div class="coin-wrap"><button class="coin loading" id="coin" aria-label="دریافت سکه" disabled><canvas id="coinCanvas"></canvas></button></div>
 
@@ -1994,6 +1999,43 @@ function activatePage(page){
  if(page==='deposit'||page==='settings'){loadDepositPage();}
 }
 document.querySelectorAll('.mm-nav-item').forEach(button=>button.addEventListener('click',()=>{playUiClickSound();activatePage(button.dataset.page)}));
+const mmFullscreenToggle=document.getElementById('mmFullscreenToggle');
+function mmIsFullscreen(){return Boolean(document.fullscreenElement||document.webkitFullscreenElement);}
+function mmUpdateFullscreenToggle(){
+ if(!mmFullscreenToggle)return;
+ const active=mmIsFullscreen();
+ mmFullscreenToggle.classList.toggle('is-fullscreen',active);
+ mmFullscreenToggle.setAttribute('aria-pressed',String(active));
+ mmFullscreenToggle.setAttribute('aria-label',active?'خروج از تمام صفحه':'تمام صفحه');
+ mmFullscreenToggle.title=active?'خروج از تمام صفحه':'تمام صفحه';
+}
+function mmUpdateFullscreenToggleVisibility(){
+ if(!mmFullscreenToggle)return;
+ const supported=Boolean(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);
+ mmFullscreenToggle.classList.toggle('is-visible',supported&&pageElements.clicker.classList.contains('page-active'));
+ mmUpdateFullscreenToggle();
+}
+if(mmFullscreenToggle){
+ mmUpdateFullscreenToggleVisibility();
+ mmFullscreenToggle.addEventListener('click',async()=>{
+  try{
+   if(mmIsFullscreen()){
+    const exit=document.exitFullscreen||document.webkitExitFullscreen;
+    if(exit)await exit.call(document);
+   }else{
+    const root=document.documentElement;
+    const enter=root.requestFullscreen||root.webkitRequestFullscreen;
+    if(!enter)throw new Error('Fullscreen is not supported by this browser.');
+    await enter.call(root);
+   }
+  }catch(error){console.warn('MM fullscreen toggle failed:',error);}
+  mmUpdateFullscreenToggle();
+ });
+ document.addEventListener('fullscreenchange',mmUpdateFullscreenToggle);
+ document.addEventListener('webkitfullscreenchange',mmUpdateFullscreenToggle);
+}
+
+mmUpdateFullscreenToggleVisibility();
 
 let crystalAudioContext=null,lastCrystalSound=-1;
 const crystalSounds=[
