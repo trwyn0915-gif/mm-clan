@@ -1577,7 +1577,6 @@ function applyMmLanguage(){
  if(transferSendButton&&!transferSending&&!transferButtonLocked)transferSendButton.textContent=t.send;
  const historyTitle=document.querySelector('.mm-transfer-history-head h3');if(historyTitle)historyTitle.textContent=t.history;
  const giftTitle=document.getElementById('mmGiftTitle');if(giftTitle)giftTitle.textContent=t.giftTitle;
- const leaderboard=document.getElementById('mmLeaderboardPage');if(leaderboard){const h=leaderboard.querySelector('h2'),notice=document.getElementById('mmQuranNotice'),instruction=document.getElementById('mmQuranInstruction');if(h)h.textContent=t.leaderTitle;if(notice)notice.textContent=t.leaderNotice;if(instruction)instruction.textContent=t.leaderText}
  document.querySelectorAll('.mm-language-button').forEach(b=>b.classList.toggle('active',b.dataset.language===mmSettings.language));
 }
 function enlargeMmSettingsText(){
