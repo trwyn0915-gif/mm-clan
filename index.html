@@ -917,6 +917,22 @@ async function authenticatedRpc(name,args){
  }
  return {data:payload,error:null};
 }
+async function reportSecurityEvent(eventType,rpcName,error){
+ try{
+  const allowed=new Set(['invalid_click_batch','invalid_upgrade_request','transfer_rate_limited','transfer_request_id_conflict']);
+  if(!allowed.has(eventType))return;
+  await authenticatedRpc('mm_log_security_event',{
+   p_event_type:eventType,
+   p_details:{
+    rpc:String(rpcName||'').slice(0,48),
+    code:String(error?.code||'').slice(0,32),
+    status:Number.isInteger(error?.status)?String(error.status):null
+   }
+  });
+ }catch(reportError){
+  console.warn('Security event report could not be delivered',reportError);
+ }
+}
 // Server time is the only authority for game timestamps. Once synchronized,
  // keep time using the monotonic performance clock so changing the device date
  // cannot move game timers or persisted duplicate-transfer guards.
@@ -1154,6 +1170,9 @@ async function buyUpgrade(key,button){
   render();
   renderUpgradeShop();
  }catch(error){
+  if(/invalid_upgrade_key|unknown_upgrade|upgrade_max_level/.test(String(error?.message||''))){
+   void reportSecurityEvent('invalid_upgrade_request','mm_buy_upgrade_with_clicks',error);
+  }
   console.error('MM atomic upgrade purchase failed',error);
   // Never leave a failed optimistic purchase displayed as an active upgrade.
   item.level=previousLevel;
@@ -1376,8 +1395,10 @@ async function executeCoinTransfer(){
   const refreshResults=await Promise.allSettled([refreshTransferHistory(),refreshUpgradeState()]);
   for(const result of refreshResults)if(result.status==='rejected')console.warn('Transfer completed, but a display refresh was deferred',result.reason);
  }catch(error){
-  console.error('Coin transfer failed',error);
   const reason=String(error?.message||error?.details||'');
+  if(reason.includes('transfer_rate_limited'))void reportSecurityEvent('transfer_rate_limited','mm_transfer_coins',error);
+  else if(reason.includes('request_id_conflict'))void reportSecurityEvent('transfer_request_id_conflict','mm_transfer_coins',error);
+  console.error('Coin transfer failed',error);
   let message='نتیجه انتقال مشخص نیست؛ برای جلوگیری از ارسال تکراری، همان درخواست را دوباره بررسی کن.';
   const definitelyNotCommitted=/recipient_not_found|insufficient_coins|cannot_transfer_to_self|transfer_rate_limited|minimum_transfer_amount_1000|invalid_amount|invalid_player_id/.test(reason);
   if(definitelyNotCommitted)clearPendingTransfer();
@@ -2100,6 +2121,9 @@ async function flushClickBatch(){
    if(rejectedCount)console.warn('Server rate-limited clicks; queued for retry:',rejectedCount);
  }catch(error){
   if(mutationVersion!==walletMutationVersion)return;
+  if(error?.status===400&&/invalid_click_batch_size|request_id_required/.test(String(error?.message||''))){
+   void reportSecurityEvent('invalid_click_batch','mm_register_coin_click_batch',error);
+  }
   console.error('Server batch sync failed; retaining click IDs for safe retry',error);
   pendingRequestIds=batch.concat(pendingRequestIds);
    inFlightRequestIds=[];
