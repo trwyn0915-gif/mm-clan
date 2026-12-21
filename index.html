@@ -1916,12 +1916,21 @@ async function mmStoreRefreshBalance(){
  renderUpgradeShop();
  mmStoreCost();
 }
-function mmGiftReadInteger(input){return Number(String(input?.value||'').replace(/,/g,'').replace(/[۰-۹٠-٩]/g,d=>String(d.charCodeAt(0)>=0x06f0&&d.charCodeAt(0)<=0x06f9?d.charCodeAt(0)-0x06f0:d.charCodeAt(0)-0x0660).replace(/[^0-9]/g,''));}
+function mmGiftNormalizeDigits(value){
+ return String(value??'').replace(/[۰-۹٠-٩]/g,d=>{
+  const code=d.charCodeAt(0);
+  return String(code>=0x06f0&&code<=0x06f9?code-0x06f0:code-0x0660);
+ });
+}
+function mmGiftReadInteger(input){
+ const digits=mmGiftNormalizeDigits(input?.value).replace(/,/g,'').replace(/[^0-9]/g,'');
+ return digits?Number(digits):NaN;
+}
 function mmGiftFormatIntegerInput(input){
  const original=String(input.value||'');
  const caret=input.selectionStart??original.length;
- const digitsBefore=(original.slice(0,caret).match(/[0-9۰-۹٠-٩]/g)||[]).length;
- const digits=original.replace(/[۰-۹٠-٩]/g,d=>String(d.charCodeAt(0)>=0x06f0&&d.charCodeAt(0)<=0x06f9?d.charCodeAt(0)-0x06f0:d.charCodeAt(0)-0x0660).replace(/[^0-9]/g,'');
+ const digitsBefore=(mmGiftNormalizeDigits(original.slice(0,caret)).match(/[0-9]/g)||[]).length;
+ const digits=mmGiftNormalizeDigits(original).replace(/[^0-9]/g,'');
  const formatted=digits.replace(/\B(?=(\d{3})+(?!\d))/g,',');
  if(input.value!==formatted){
   input.value=formatted;
