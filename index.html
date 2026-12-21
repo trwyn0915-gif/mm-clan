@@ -2217,6 +2217,7 @@ function sound(){
  }catch(e){console.warn('Crystal click sound unavailable',e)}
 }
 let mmClickBlockedUntilPerf=0,mmClickPenaltyTimer=null,mmClickPenaltyDisplayTimer=null,mmClickPenaltyStateVerified=false;
+let mmClickPenaltyRetryTimer=null,mmClickPenaltyRetryDelay=2000,mmClickPenaltyRefreshPromise=null;
 async function clearPendingClicksForPenalty(){
  pendingRequestIds=[];inFlightRequestIds=[];
  const clear=()=>{
@@ -2263,7 +2264,7 @@ function applyMmClickPenaltyState(state){
    refreshMmClickPenaltyState().catch(error=>{
     console.warn('Click penalty expiry check deferred',error);
     mmClickBlockedUntilPerf=Number.POSITIVE_INFINITY;
-    mmClickPenaltyTimer=window.setTimeout(()=>refreshMmClickPenaltyState().catch(()=>{}),30000);
+    scheduleMmClickPenaltyStateRetry();
    });
   },remaining*1000+500);
  }else{
@@ -2278,15 +2279,47 @@ function applyMmClickPenaltyState(state){
  }
 }
 async function refreshMmClickPenaltyState(){
+ if(mmClickPenaltyRefreshPromise)return mmClickPenaltyRefreshPromise;
  mmClickPenaltyStateVerified=false;
- const {data,error}=await authenticatedRpc('mm_get_click_penalty_state');
- if(error)throw error;
- if(!data||typeof data!=='object'||typeof data.blocked!=='boolean'||!Number.isFinite(Number(data.remaining_seconds))||Number(data.remaining_seconds)<0)throw new Error('Invalid click penalty state response.');
- if(data.blocked===true)await clearPendingClicksForPenalty();
- applyMmClickPenaltyState(data);
- mmClickPenaltyStateVerified=true;
- return data;
+ const refreshPromise=(async()=>{
+  const {data,error}=await authenticatedRpc('mm_get_click_penalty_state');
+  if(error)throw error;
+  if(!data||typeof data!=='object'||typeof data.blocked!=='boolean'||!Number.isFinite(Number(data.remaining_seconds))||Number(data.remaining_seconds)<0)throw new Error('Invalid click penalty state response.');
+  if(data.blocked===true)await clearPendingClicksForPenalty();
+  applyMmClickPenaltyState(data);
+  mmClickPenaltyStateVerified=true;
+  if(mmClickPenaltyRetryTimer)window.clearTimeout(mmClickPenaltyRetryTimer);
+  mmClickPenaltyRetryTimer=null;
+  mmClickPenaltyRetryDelay=2000;
+  return data;
+ })();
+ mmClickPenaltyRefreshPromise=refreshPromise;
+ try{return await refreshPromise;}
+ finally{if(mmClickPenaltyRefreshPromise===refreshPromise)mmClickPenaltyRefreshPromise=null;}
 }
+function scheduleMmClickPenaltyStateRetry(){
+ if(!onlineReady||mmClickPenaltyStateVerified||mmClickPenaltyRetryTimer)return;
+ const delay=mmClickPenaltyRetryDelay;
+ mmClickPenaltyRetryDelay=Math.min(30000,mmClickPenaltyRetryDelay*2);
+ mmClickPenaltyRetryTimer=window.setTimeout(async()=>{
+  mmClickPenaltyRetryTimer=null;
+  if(!onlineReady||mmClickPenaltyStateVerified)return;
+  try{await refreshMmClickPenaltyState();}
+  catch(error){
+   console.warn('Click penalty state retry deferred; click input remains safely paused.',error);
+   scheduleMmClickPenaltyStateRetry();
+  }
+ },delay);
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState!=='visible'||!onlineReady||mmClickPenaltyStateVerified)return;
+ if(mmClickPenaltyRetryTimer)window.clearTimeout(mmClickPenaltyRetryTimer);
+ mmClickPenaltyRetryTimer=null;
+ refreshMmClickPenaltyState().catch(error=>{
+  console.warn('Click penalty state refresh on return deferred.',error);
+  scheduleMmClickPenaltyStateRetry();
+ });
+});
 async function flushClickBatch(){
  if(!onlineReady||!mmClickPenaltyStateVerified||buyingUpgrade||batchInFlight||pendingRequestIds.length===0||mmClickBlockedUntilPerf>performance.now())return;
  if(performance.now()<nextClickBatchAt)return;
@@ -2553,7 +2586,10 @@ async function runOnlineGameInitialization(){
   if(authStatusEl){authStatusEl.textContent='';authStatusEl.style.display='none'}
   ['mmAuthRetry','mmGoogleRecoveryRetry','mmStartFresh'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true});
   document.documentElement.dataset.mmGameReady='1';window.dispatchEvent(new Event('mm-game-ready'));countEl.style.visibility='visible';coin.classList.remove('loading');coin.disabled=false;syncUpgradeButtonVisibility();render();renderUpgradeShop();
-  try{await refreshMmClickPenaltyState()}catch(penaltyStateError){console.warn('Click penalty state could not be refreshed; server enforcement remains active',penaltyStateError)}
+  try{await refreshMmClickPenaltyState()}catch(penaltyStateError){
+   console.warn('Click penalty state could not be refreshed; click input will remain paused until automatic verification succeeds.',penaltyStateError);
+   scheduleMmClickPenaltyStateRetry();
+  }
   showMmAccountReviewNotice().catch(noticeError=>console.warn('Account review notice could not be displayed',noticeError));
   withMmTimeout(syncMmGoogleAccountVisibility(),10000,'').catch(error=>console.warn('Google account visibility check skipped without blocking game startup',error));
   if(pendingRequestIds.length)flushClickBatch().catch(error=>console.warn('Restored click queue will retry automatically',error));
