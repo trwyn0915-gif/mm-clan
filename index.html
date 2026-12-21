@@ -2210,8 +2210,53 @@ function sound(){
   window.setTimeout(()=>{try{master.disconnect()}catch(e){}},500);
  }catch(e){console.warn('Crystal click sound unavailable',e)}
 }
+let mmClickBlockedUntilPerf=0,mmClickPenaltyTimer=null;
+function clearPendingClicksForPenalty(){
+ pendingRequestIds=[];inFlightRequestIds=[];
+ if(pendingClicksStorageKey){
+  try{localStorage.setItem(pendingClicksStorageKey,'[]')}catch(error){console.warn('Could not clear rejected click queue during penalty',error)}
+ }
+ coins=serverBalance;
+ if(upgradeState)upgradeState.balance=serverBalance;
+}
+function applyMmClickPenaltyState(state){
+ const remaining=Math.max(0,Math.floor(Number(state?.remaining_seconds)||0));
+ if(state?.blocked===true&&remaining>0){
+  mmClickBlockedUntilPerf=performance.now()+remaining*1000;
+  coin.disabled=true;
+  let notice=document.getElementById('mmClickPenaltyNotice');
+  if(!notice){
+   notice=document.createElement('div');
+   notice.id='mmClickPenaltyNotice';
+   notice.style.cssText='position:fixed;z-index:1000001;left:16px;right:16px;bottom:18px;max-width:440px;margin:auto;padding:13px 16px;border:1px solid rgba(255,190,90,.55);border-radius:14px;background:#392b18;color:#fff1d6;box-shadow:0 8px 28px rgba(0,0,0,.3);font:700 13px/1.9 Tahoma,Arial,sans-serif;text-align:center;direction:rtl';
+   document.body.appendChild(notice);
+  }
+  const hours=Math.floor(remaining/3600),minutes=Math.ceil((remaining%3600)/60);
+  notice.textContent='به‌دلیل تکرار درخواست‌های بیش از حد، دریافت پاداش کلیک موقتاً مسدود شده است. زمان باقی‌مانده: '+(hours?fmt(hours)+' ساعت ':'')+(minutes?fmt(minutes)+' دقیقه':'');
+  if(mmClickPenaltyTimer)window.clearTimeout(mmClickPenaltyTimer);
+  mmClickPenaltyTimer=window.setTimeout(()=>{
+   refreshMmClickPenaltyState().catch(error=>{
+    console.warn('Click penalty expiry check deferred',error);
+    mmClickBlockedUntilPerf=Number.POSITIVE_INFINITY;
+    mmClickPenaltyTimer=window.setTimeout(()=>refreshMmClickPenaltyState().catch(()=>{}),30000);
+   });
+  },remaining*1000+500);
+ }else{
+  mmClickBlockedUntilPerf=0;
+  if(mmClickPenaltyTimer)window.clearTimeout(mmClickPenaltyTimer);
+  mmClickPenaltyTimer=null;
+  if(onlineReady)coin.disabled=false;
+  document.getElementById('mmClickPenaltyNotice')?.remove();
+ }
+}
+async function refreshMmClickPenaltyState(){
+ const {data,error}=await authenticatedRpc('mm_get_click_penalty_state');
+ if(error)throw error;
+ applyMmClickPenaltyState(data);
+ return data;
+}
 async function flushClickBatch(){
- if(!onlineReady||buyingUpgrade||batchInFlight||pendingRequestIds.length===0)return;
+ if(!onlineReady||buyingUpgrade||batchInFlight||pendingRequestIds.length===0||mmClickBlockedUntilPerf>performance.now())return;
  if(performance.now()<nextClickBatchAt)return;
  batchInFlight=true;
  const batch=pendingRequestIds.splice(0,25);
@@ -2221,6 +2266,16 @@ async function flushClickBatch(){
   const {data,error}=await authenticatedRpc('mm_register_coin_click_batch',{p_request_ids:batch});
   if(error)throw error;
   if(mutationVersion!==walletMutationVersion)return;
+  if(data?.blocked===true){
+   const blockedBalance=Number(data?.balance);
+   if(!Number.isSafeInteger(blockedBalance)||blockedBalance<0)throw new Error('Invalid blocked response from server.');
+   serverBalance=blockedBalance;
+   clickReward=Number(data?.reward_per_click)||clickReward;
+   clearPendingClicksForPenalty();
+   applyMmClickPenaltyState(data);
+   render();renderUpgradeShop();
+   return;
+  }
   const nextBalance=Number(data?.balance);
   if(!Number.isSafeInteger(nextBalance)||nextBalance<0)throw new Error('Invalid batch response from server.');
   serverBalance=nextBalance;
@@ -2274,7 +2329,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 const activeCoinPointers=new Set();
 coin.addEventListener('pointerdown',e=>{
- if(!onlineReady||(e.pointerType==='mouse'&&e.button!==0))return;
+ if(!onlineReady||mmClickBlockedUntilPerf>performance.now()||(e.pointerType==='mouse'&&e.button!==0))return;
  e.preventDefault();
  if(backgroundMusic?.paused)backgroundMusic.play().catch(error=>console.warn('Background music playback blocked:',error));
  if(activeCoinPointers.has(e.pointerId)||activeCoinPointers.size>=4)return;
@@ -2465,6 +2520,7 @@ async function runOnlineGameInitialization(){
   if(authStatusEl){authStatusEl.textContent='';authStatusEl.style.display='none'}
   ['mmAuthRetry','mmGoogleRecoveryRetry','mmStartFresh'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true});
   document.documentElement.dataset.mmGameReady='1';window.dispatchEvent(new Event('mm-game-ready'));countEl.style.visibility='visible';coin.classList.remove('loading');coin.disabled=false;syncUpgradeButtonVisibility();render();renderUpgradeShop();
+  try{await refreshMmClickPenaltyState()}catch(penaltyStateError){console.warn('Click penalty state could not be refreshed; server enforcement remains active',penaltyStateError)}
   showMmAccountReviewNotice().catch(noticeError=>console.warn('Account review notice could not be displayed',noticeError));
   withMmTimeout(syncMmGoogleAccountVisibility(),10000,'').catch(error=>console.warn('Google account visibility check skipped without blocking game startup',error));
   if(pendingRequestIds.length)flushClickBatch().catch(error=>console.warn('Restored click queue will retry automatically',error));
