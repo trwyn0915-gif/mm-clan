@@ -2263,6 +2263,7 @@ function applyMmClickPenaltyState(state){
 async function refreshMmClickPenaltyState(){
  const {data,error}=await authenticatedRpc('mm_get_click_penalty_state');
  if(error)throw error;
+ if(data?.blocked===true)await clearPendingClicksForPenalty();
  applyMmClickPenaltyState(data);
  return data;
 }
