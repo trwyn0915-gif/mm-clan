@@ -2215,7 +2215,7 @@ function sound(){
   window.setTimeout(()=>{try{master.disconnect()}catch(e){}},500);
  }catch(e){console.warn('Crystal click sound unavailable',e)}
 }
-let mmClickBlockedUntilPerf=0,mmClickPenaltyTimer=null;
+let mmClickBlockedUntilPerf=0,mmClickPenaltyTimer=null,mmClickPenaltyDisplayTimer=null;
 async function clearPendingClicksForPenalty(){
  pendingRequestIds=[];inFlightRequestIds=[];
  const clear=()=>{
@@ -2230,20 +2230,33 @@ async function clearPendingClicksForPenalty(){
  coins=serverBalance;
  if(upgradeState)upgradeState.balance=serverBalance;
 }
+function updateMmClickPenaltyNotice(){
+ const notice=document.getElementById('mmClickPenaltyNotice');
+ if(!notice)return;
+ const remaining=Math.max(0,Math.ceil((mmClickBlockedUntilPerf-performance.now())/1000));
+ const hours=Math.floor(remaining/3600),minutes=Math.ceil((remaining%3600)/60);
+ const timeText=hours?fmt(hours)+' ساعت و '+fmt(minutes)+' دقیقه':fmt(minutes)+' دقیقه';
+ notice.querySelector('.mm-click-penalty-time').textContent='زمان باقی‌مانده تا رفع محدودیت: '+timeText;
+}
 function applyMmClickPenaltyState(state){
  const remaining=Math.max(0,Math.floor(Number(state?.remaining_seconds)||0));
  if(state?.blocked===true&&remaining>0){
   mmClickBlockedUntilPerf=performance.now()+remaining*1000;
   coin.disabled=true;
+  coin.style.visibility='hidden';
   let notice=document.getElementById('mmClickPenaltyNotice');
   if(!notice){
    notice=document.createElement('div');
    notice.id='mmClickPenaltyNotice';
-   notice.style.cssText='position:fixed;z-index:1000001;left:16px;right:16px;bottom:18px;max-width:440px;margin:auto;padding:13px 16px;border:1px solid rgba(255,190,90,.55);border-radius:14px;background:#392b18;color:#fff1d6;box-shadow:0 8px 28px rgba(0,0,0,.3);font:700 13px/1.9 Tahoma,Arial,sans-serif;text-align:center;direction:rtl';
-   document.body.appendChild(notice);
+   notice.setAttribute('role','status');
+   notice.setAttribute('aria-live','polite');
+   notice.style.cssText='position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;width:100%;max-width:520px;margin:auto;padding:20px;color:#fff;font:700 17px/2 Tahoma,Arial,sans-serif;text-align:center;direction:rtl;pointer-events:none';
+   notice.innerHTML='<div class="mm-click-penalty-title" style="font-size:clamp(18px,4.8vw,23px);font-weight:900">دسترسی حساب شما موقتاً مسدود شده است</div><div class="mm-click-penalty-time" style="font-size:clamp(14px,3.8vw,18px);font-weight:700"></div>';
+   coin.parentElement.appendChild(notice);
   }
-  const hours=Math.floor(remaining/3600),minutes=Math.ceil((remaining%3600)/60);
-  notice.textContent='به‌دلیل تکرار درخواست‌های بیش از حد، دریافت پاداش کلیک موقتاً مسدود شده است. زمان باقی‌مانده: '+(hours?fmt(hours)+' ساعت ':'')+(minutes?fmt(minutes)+' دقیقه':'');
+  updateMmClickPenaltyNotice();
+  if(mmClickPenaltyDisplayTimer)window.clearInterval(mmClickPenaltyDisplayTimer);
+  mmClickPenaltyDisplayTimer=window.setInterval(updateMmClickPenaltyNotice,30000);
   if(mmClickPenaltyTimer)window.clearTimeout(mmClickPenaltyTimer);
   mmClickPenaltyTimer=window.setTimeout(()=>{
    refreshMmClickPenaltyState().catch(error=>{
@@ -2256,6 +2269,9 @@ function applyMmClickPenaltyState(state){
   mmClickBlockedUntilPerf=0;
   if(mmClickPenaltyTimer)window.clearTimeout(mmClickPenaltyTimer);
   mmClickPenaltyTimer=null;
+  if(mmClickPenaltyDisplayTimer)window.clearInterval(mmClickPenaltyDisplayTimer);
+  mmClickPenaltyDisplayTimer=null;
+  coin.style.visibility='';
   if(onlineReady)coin.disabled=false;
   document.getElementById('mmClickPenaltyNotice')?.remove();
  }
