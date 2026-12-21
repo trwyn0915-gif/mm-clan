@@ -1578,6 +1578,8 @@ function applyMmLanguage(){
  const historyTitle=document.querySelector('.mm-transfer-history-head h3');if(historyTitle)historyTitle.textContent=t.history;
  const giftTitle=document.getElementById('mmGiftTitle');if(giftTitle)giftTitle.textContent=t.giftTitle;
  document.querySelectorAll('.mm-language-button').forEach(b=>b.classList.toggle('active',b.dataset.language===mmSettings.language));
+ const leaderboardPage=document.getElementById('mmLeaderboardPage');
+ if(onlineReady&&leaderboardPage?.classList.contains('page-active'))loadMmLeaderboard();
 }
 function enlargeMmSettingsText(){
  document.querySelectorAll('#mmSettingsPage *').forEach(el=>{
