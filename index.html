@@ -928,6 +928,7 @@ async function loadMmLeaderboard(){
  const requestId=++mmLeaderboardRequest;
  const english=mmSettings?.language==='en';
  list.replaceChildren();
+ status.replaceChildren();
  status.textContent=english?'Loading leaderboard…':'در حال دریافت رتبه‌بندی…';
  try{
   if(!onlineReady)throw new Error('leaderboard_session_not_ready');
@@ -935,18 +936,25 @@ async function loadMmLeaderboard(){
   if(result?.error)throw result.error;
   if(requestId!==mmLeaderboardRequest)return;
   if(!Array.isArray(result?.data))throw new Error('Invalid leaderboard response.');
-  const rows=result.data.slice(0,5);
+  const seenPlayers=new Set();
+  const validRows=[];
+  for(const item of result.data){
+   const playerId=typeof item?.player_id==='string'?item.player_id.trim():'';
+   const balanceText=typeof item?.balance==='string'?item.balance:'';
+   if(!/^[A-Za-z0-9_-]{1,80}$/.test(playerId)||! /^\d+$/.test(balanceText))continue;
+   const normalizedId=playerId.toLowerCase();
+   if(seenPlayers.has(normalizedId))continue;
+   seenPlayers.add(normalizedId);
+   validRows.push({playerId,balance:BigInt(balanceText)});
+  }
+  validRows.sort((a,b)=>a.balance===b.balance?(a.playerId<b.playerId?-1:a.playerId>b.playerId?1:0):(a.balance>b.balance?-1:1));
+  const rows=validRows.slice(0,5);
   if(!rows.length){
    status.textContent=english?'No ranked players yet.':'هنوز بازیکنی برای رتبه‌بندی وجود ندارد.';
    return;
   }
   const formatter=new Intl.NumberFormat('en-US');
-  for(let index=0;index<rows.length;index++){
-   const item=rows[index];
-   const playerId=typeof item?.player_id==='string'?item.player_id.trim():'';
-   const balanceText=typeof item?.balance==='string'?item.balance:String(item?.balance??'');
-   if(!/^[A-Za-z0-9_-]{1,80}$/.test(playerId)||!/^\d+$/.test(balanceText))continue;
-   const balance=BigInt(balanceText);
+  rows.forEach((item,index)=>{
    const row=document.createElement('li');
    row.className='mm-leaderboard-row';
    const rank=document.createElement('span');
@@ -954,20 +962,26 @@ async function loadMmLeaderboard(){
    rank.textContent=String(index+1);
    const id=document.createElement('span');
    id.className='mm-leaderboard-player';
-   id.textContent=playerId;
+   id.textContent=item.playerId;
    const coins=document.createElement('strong');
    coins.className='mm-leaderboard-balance';
-   coins.textContent=formatter.format(balance)+(english?' coins':' سکه');
+   coins.textContent=formatter.format(item.balance)+(english?' coins':' سکه');
    row.append(rank,id,coins);
    list.append(row);
-  }
-  if(!list.children.length)throw new Error('No valid leaderboard entries.');
+  });
   status.textContent=english?'Updated from the secure game database.':'رتبه‌بندی از اطلاعات معتبر بازی دریافت شد.';
  }catch(error){
   if(requestId!==mmLeaderboardRequest)return;
   console.error('Leaderboard could not be loaded',error);
   list.replaceChildren();
-  status.textContent=english?'Leaderboard is unavailable. Please try again later.':'دریافت لیدربورد ناموفق بود؛ کمی بعد دوباره وارد شو.';
+  status.replaceChildren();
+  status.append(document.createTextNode(english?'Leaderboard is unavailable.':'دریافت لیدربورد ناموفق بود؛'));
+  const retry=document.createElement('button');
+  retry.type='button';
+  retry.className='mm-leaderboard-retry';
+  retry.textContent=english?'Try again':'تلاش مجدد';
+  retry.addEventListener('click',loadMmLeaderboard,{once:true});
+  status.append(retry);
  }
 }
 async function reportSecurityEvent(eventType,rpcName,error){
