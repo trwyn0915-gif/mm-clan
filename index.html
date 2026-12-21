@@ -2351,14 +2351,15 @@ async function showMmAccountReviewNotice(){
  close.addEventListener('click',async()=>{
   close.disabled=true;
   errorText.textContent='';
-  const result=await authenticatedRpc('mm_dismiss_account_review_notice');
-  if(result.error){
+  try{
+   const result=await authenticatedRpc('mm_dismiss_account_review_notice');
+   if(result.error)throw result.error;
+   overlay.remove();
+  }catch(dismissError){
    close.disabled=false;
    errorText.textContent='ثبت بستن پیام انجام نشد؛ دوباره تلاش کنید.';
-   console.warn('Could not dismiss account review notice',result.error);
-   return;
+   console.warn('Could not dismiss account review notice',dismissError);
   }
-  overlay.remove();
  });
  card.append(title,message,contact,errorText,close);
  overlay.append(card);
