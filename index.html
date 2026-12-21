@@ -363,14 +363,14 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
 
 /* Secure top-five leaderboard */
 #mmLeaderboardPage{overflow:hidden!important;min-width:0;padding:0 0 calc(112px + env(safe-area-inset-bottom))!important}
-.mm-leaderboard-shell{width:100%;max-width:680px;height:100%;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:calc(24px + env(safe-area-inset-top)) 15px 24px;display:flex;flex-direction:column;gap:16px;color:#fff}
-.mm-leaderboard-heading{text-align:center;padding:8px 4px 2px}
+.mm-leaderboard-shell{width:100%;max-width:680px;height:100%;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:calc(12px + env(safe-area-inset-top)) 15px 24px;display:flex;flex-direction:column;gap:10px;color:#20242a}
+.mm-leaderboard-heading{text-align:center;padding:4px 4px 0}
 .mm-leaderboard-heading h2{margin:0;font-size:clamp(20px,5vw,25px);font-weight:900;line-height:1.6}
-.mm-leaderboard-heading p{margin:5px 0 0;color:#e2f7fc;font-size:12px;line-height:1.8}
-.mm-leaderboard-status{padding:12px 14px;text-align:center;color:#fff;font-size:13px;font-weight:700}
+.mm-leaderboard-heading p{display:none}
+.mm-leaderboard-status{padding:0;text-align:center;color:#20242a;font-size:13px;font-weight:700}.mm-leaderboard-status[hidden]{display:none!important}
 .mm-leaderboard-retry{display:inline-flex;align-items:center;justify-content:center;min-height:40px;margin:10px auto 0;padding:9px 20px;border:1px solid rgba(255,255,255,.35);border-radius:10px;background:#e5f5fb;color:#07566a;font:800 13px Tahoma,Arial,sans-serif;cursor:pointer;transition:background .15s ease,transform .15s ease}.mm-leaderboard-retry:hover{background:#fff}.mm-leaderboard-retry:active{transform:translateY(1px)}.mm-leaderboard-retry:focus-visible{outline:3px solid #facc15;outline-offset:3px}
 .mm-leaderboard-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-.mm-leaderboard-row{display:flex;align-items:center;justify-content:space-between;gap:10px;direction:ltr;min-height:62px;padding:12px 14px;border:1px solid rgba(255,255,255,.32);border-radius:14px;background:rgba(0,65,85,.2);color:#fff}
+.mm-leaderboard-row{display:flex;align-items:center;justify-content:space-between;gap:10px;direction:ltr;min-height:62px;padding:12px 14px;border:1px solid #e5e7eb;border-radius:14px;background:#fff;color:#20242a}
 .mm-leaderboard-player{min-width:0;overflow-wrap:anywhere;text-align:left;font-size:13px;font-weight:800;direction:ltr}
 .mm-leaderboard-balance{flex:0 0 auto;text-align:right;white-space:nowrap;font-size:13px;font-weight:900;font-variant-numeric:tabular-nums}
 /* Bootstrap Icons SVG paths, MIT License; Copyright (c) The Bootstrap Authors. */
@@ -540,7 +540,7 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
  <div class="mm-leaderboard-shell">
   <header class="mm-leaderboard-heading">
    <h2 data-i18n="leaderboardTitle">۵ بازیکن برتر</h2>
-   <p data-i18n="leaderboardSubtitle">برترین بازیکنان بر اساس موجودی سکه</p>
+   
   </header>
   <div id="mmLeaderboardStatus" class="mm-leaderboard-status" role="status" aria-live="polite">در حال دریافت رتبه‌بندی…</div>
   <ol id="mmLeaderboardList" class="mm-leaderboard-list" aria-label="۵ بازیکن برتر"></ol>
@@ -933,7 +933,7 @@ async function loadMmLeaderboard(){
  const english=mmSettings?.language==='en';
  list.replaceChildren();
  status.replaceChildren();
- status.textContent=english?'Loading leaderboard…':'در حال دریافت رتبه‌بندی…';
+ status.hidden=false;status.textContent=english?'Loading leaderboard…':'در حال دریافت رتبه‌بندی…';
  try{
   if(!onlineReady)throw new Error('leaderboard_session_not_ready');
   const result=await authenticatedRpc('mm_get_leaderboard');
@@ -990,7 +990,7 @@ async function loadMmLeaderboard(){
    row.append(rank,id,coins);
    list.append(row);
   });
-  status.textContent=english?'Updated from the secure game database.':'رتبه‌بندی از اطلاعات معتبر بازی دریافت شد.';
+  status.textContent='';status.hidden=true;
  }catch(error){
   if(requestId!==mmLeaderboardRequest)return;
   console.error('Leaderboard could not be loaded',error);
