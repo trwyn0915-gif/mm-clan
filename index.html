@@ -2216,7 +2216,7 @@ function sound(){
   window.setTimeout(()=>{try{master.disconnect()}catch(e){}},500);
  }catch(e){console.warn('Crystal click sound unavailable',e)}
 }
-let mmClickBlockedUntilPerf=0,mmClickPenaltyTimer=null,mmClickPenaltyDisplayTimer=null;
+let mmClickBlockedUntilPerf=0,mmClickPenaltyTimer=null,mmClickPenaltyDisplayTimer=null,mmClickPenaltyStateVerified=false;
 async function clearPendingClicksForPenalty(){
  pendingRequestIds=[];inFlightRequestIds=[];
  const clear=()=>{
@@ -2278,14 +2278,17 @@ function applyMmClickPenaltyState(state){
  }
 }
 async function refreshMmClickPenaltyState(){
+ mmClickPenaltyStateVerified=false;
  const {data,error}=await authenticatedRpc('mm_get_click_penalty_state');
  if(error)throw error;
- if(data?.blocked===true)await clearPendingClicksForPenalty();
+ if(!data||typeof data!=='object'||typeof data.blocked!=='boolean'||!Number.isFinite(Number(data.remaining_seconds))||Number(data.remaining_seconds)<0)throw new Error('Invalid click penalty state response.');
+ if(data.blocked===true)await clearPendingClicksForPenalty();
  applyMmClickPenaltyState(data);
+ mmClickPenaltyStateVerified=true;
  return data;
 }
 async function flushClickBatch(){
- if(!onlineReady||buyingUpgrade||batchInFlight||pendingRequestIds.length===0||mmClickBlockedUntilPerf>performance.now())return;
+ if(!onlineReady||!mmClickPenaltyStateVerified||buyingUpgrade||batchInFlight||pendingRequestIds.length===0||mmClickBlockedUntilPerf>performance.now())return;
  if(performance.now()<nextClickBatchAt)return;
  batchInFlight=true;
  const batch=pendingRequestIds.splice(0,25);
@@ -2310,7 +2313,8 @@ async function flushClickBatch(){
   serverBalance=nextBalance;
    clickReward=Number(data?.reward_per_click)||clickReward;
    const rejectedCount=Math.max(0,Math.min(batch.length,Number(data?.rejected_count)||0));
-   const rejectedIds=Array.isArray(data?.rejected_request_ids)?data.rejected_request_ids:[];
+   const rejectedIds=Array.isArray(data?.rejected_request_ids)?data.rejected_request_ids:null;
+   if(!rejectedIds||rejectedIds.length!==rejectedCount||new Set(rejectedIds).size!==rejectedIds.length||rejectedIds.some(id=>!batch.includes(id)))throw new Error('Invalid rejected click IDs in server response.');
    if(rejectedIds.length)pendingRequestIds=[...new Set([...rejectedIds,...pendingRequestIds])];
    inFlightRequestIds=[];
    persistPendingClicks(batch.filter(id=>!rejectedIds.includes(id)));
@@ -2358,7 +2362,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 const activeCoinPointers=new Set();
 coin.addEventListener('pointerdown',e=>{
- if(!onlineReady||mmClickBlockedUntilPerf>performance.now()||(e.pointerType==='mouse'&&e.button!==0))return;
+ if(!onlineReady||!mmClickPenaltyStateVerified||mmClickBlockedUntilPerf>performance.now()||(e.pointerType==='mouse'&&e.button!==0))return;
  e.preventDefault();
  if(backgroundMusic?.paused)backgroundMusic.play().catch(error=>console.warn('Background music playback blocked:',error));
  if(activeCoinPointers.has(e.pointerId)||activeCoinPointers.size>=4)return;
