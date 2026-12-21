@@ -368,6 +368,7 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
 .mm-leaderboard-heading h2{margin:0;font-size:clamp(20px,5vw,25px);font-weight:900;line-height:1.6}
 .mm-leaderboard-heading p{margin:5px 0 0;color:#e2f7fc;font-size:12px;line-height:1.8}
 .mm-leaderboard-status{padding:12px 14px;text-align:center;color:#fff;font-size:13px;font-weight:700}
+.mm-leaderboard-retry{display:inline-flex;align-items:center;justify-content:center;min-height:40px;margin:10px auto 0;padding:9px 20px;border:1px solid rgba(255,255,255,.35);border-radius:10px;background:#e5f5fb;color:#07566a;font:800 13px Tahoma,Arial,sans-serif;cursor:pointer;transition:background .15s ease,transform .15s ease}.mm-leaderboard-retry:hover{background:#fff}.mm-leaderboard-retry:active{transform:translateY(1px)}.mm-leaderboard-retry:focus-visible{outline:3px solid #facc15;outline-offset:3px}
 .mm-leaderboard-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .mm-leaderboard-row{display:flex;align-items:center;justify-content:space-between;gap:10px;direction:ltr;min-height:62px;padding:12px 14px;border:1px solid rgba(255,255,255,.32);border-radius:14px;background:rgba(0,65,85,.2);color:#fff}
 .mm-leaderboard-player{min-width:0;overflow-wrap:anywhere;text-align:left;font-size:13px;font-weight:800;direction:ltr}
@@ -935,26 +936,25 @@ async function loadMmLeaderboard(){
   const result=await authenticatedRpc('mm_get_leaderboard');
   if(result?.error)throw result.error;
   if(requestId!==mmLeaderboardRequest)return;
-  if(!Array.isArray(result?.data))throw new Error('Invalid leaderboard response.');
+  if(!Array.isArray(result?.data)||result.data.length>5)throw new Error('leaderboard_invalid_data');
+  if(!result.data.length){
+   status.textContent=english?'No ranked players yet.':'هنوز بازیکنی برای رتبه‌بندی وجود ندارد.';
+   return;
+  }
   const seenPlayers=new Set();
   const validRows=[];
   for(const item of result.data){
    const playerId=typeof item?.player_id==='string'?item.player_id.trim():'';
    const balanceText=typeof item?.balance==='string'?item.balance:'';
-   if(!/^[A-Za-z0-9_-]{1,80}$/.test(playerId)||! /^\d+$/.test(balanceText))continue;
+   if(!/^[A-Za-z0-9_-]{1,80}$/.test(playerId)||! /^\d+$/.test(balanceText))throw new Error('leaderboard_invalid_data');
    const normalizedId=playerId.toLowerCase();
-   if(seenPlayers.has(normalizedId))continue;
+   if(seenPlayers.has(normalizedId))throw new Error('leaderboard_invalid_data');
    seenPlayers.add(normalizedId);
    validRows.push({playerId,balance:BigInt(balanceText)});
   }
   validRows.sort((a,b)=>a.balance===b.balance?(a.playerId<b.playerId?-1:a.playerId>b.playerId?1:0):(a.balance>b.balance?-1:1));
-  const rows=validRows.slice(0,5);
-  if(!rows.length){
-   status.textContent=english?'No ranked players yet.':'هنوز بازیکنی برای رتبه‌بندی وجود ندارد.';
-   return;
-  }
   const formatter=new Intl.NumberFormat('en-US');
-  rows.forEach((item,index)=>{
+  validRows.forEach((item,index)=>{
    const row=document.createElement('li');
    row.className='mm-leaderboard-row';
    const rank=document.createElement('span');
@@ -975,7 +975,10 @@ async function loadMmLeaderboard(){
   console.error('Leaderboard could not be loaded',error);
   list.replaceChildren();
   status.replaceChildren();
-  status.append(document.createTextNode(english?'Leaderboard is unavailable.':'دریافت لیدربورد ناموفق بود؛'));
+  const invalidData=error?.message==='leaderboard_invalid_data';
+  status.append(document.createTextNode(invalidData
+   ?(english?'Leaderboard data is invalid. Please try again later.':'اطلاعات رتبه‌بندی معتبر نیست؛ لطفاً کمی بعد دوباره تلاش کن.')
+   :(english?'Leaderboard is unavailable.':'دریافت لیدربورد ناموفق بود؛')));
   const retry=document.createElement('button');
   retry.type='button';
   retry.className='mm-leaderboard-retry';
