@@ -1148,6 +1148,11 @@ window.addEventListener('storage',event=>{
  try{
   const saved=JSON.parse(event.newValue);
   if(!Array.isArray(saved))return;
+  if(saved.length===0){
+   pendingRequestIds=[];inFlightRequestIds=[];
+   coins=serverBalance;render();renderUpgradeShop();
+   return;
+  }
   const valid=saved.filter(id=>typeof id==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id));
   const known=new Set([...pendingRequestIds,...inFlightRequestIds]);
   for(const id of valid)if(!known.has(id))pendingRequestIds.push(id);
@@ -2211,11 +2216,17 @@ function sound(){
  }catch(e){console.warn('Crystal click sound unavailable',e)}
 }
 let mmClickBlockedUntilPerf=0,mmClickPenaltyTimer=null;
-function clearPendingClicksForPenalty(){
+async function clearPendingClicksForPenalty(){
  pendingRequestIds=[];inFlightRequestIds=[];
- if(pendingClicksStorageKey){
-  try{localStorage.setItem(pendingClicksStorageKey,'[]')}catch(error){console.warn('Could not clear rejected click queue during penalty',error)}
- }
+ const clear=()=>{
+  if(pendingClicksStorageKey){
+   try{localStorage.setItem(pendingClicksStorageKey,'[]')}catch(error){console.warn('Could not clear rejected click queue during penalty',error)}
+  }
+ };
+ if(navigator.locks?.request&&onlineUserId){
+  try{await navigator.locks.request('mm-click-queue-v1-'+onlineUserId,{mode:'exclusive'},clear)}
+  catch(error){console.warn('Could not lock shared click queue during penalty',error);clear()}
+ }else clear();
  coins=serverBalance;
  if(upgradeState)upgradeState.balance=serverBalance;
 }
@@ -2271,7 +2282,7 @@ async function flushClickBatch(){
    if(!Number.isSafeInteger(blockedBalance)||blockedBalance<0)throw new Error('Invalid blocked response from server.');
    serverBalance=blockedBalance;
    clickReward=Number(data?.reward_per_click)||clickReward;
-   clearPendingClicksForPenalty();
+   await clearPendingClicksForPenalty();
    applyMmClickPenaltyState(data);
    render();renderUpgradeShop();
    return;
