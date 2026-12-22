@@ -1166,12 +1166,10 @@ async function loadMmLeaderboard(){
  }
 }
 const mmLeaderboardAutoRefreshTimer=window.setInterval(()=>{
- const page=document.getElementById('mmLeaderboardPage');
- if(onlineReady&&page?.classList.contains('page-active')&&document.visibilityState==='visible')loadMmLeaderboard();
+ if(onlineReady&&document.visibilityState==='visible')loadMmLeaderboard();
 },300000);
 document.addEventListener('visibilitychange',()=>{
- const page=document.getElementById('mmLeaderboardPage');
- if(document.visibilityState==='visible'&&onlineReady&&page?.classList.contains('page-active'))loadMmLeaderboard();
+ if(document.visibilityState==='visible'&&onlineReady)loadMmLeaderboard();
 });
 async function reportSecurityEvent(eventType,rpcName,error){
  try{
@@ -2659,7 +2657,7 @@ function activatePage(page){
  document.querySelectorAll('.mm-nav-item').forEach(button=>button.classList.toggle('active',button.dataset.page===page));
  if(page==='upgrade'){renderUpgradeShop();}
  if(page==='gift'&&onlineReady){renderMmStore();}
- if(page==='leaderboard'){loadMmLeaderboard();}
+ 
  if(page==='deposit'||page==='settings'){loadDepositPage();}
  if(typeof mmUpdateFullscreenToggleVisibility==='function')mmUpdateFullscreenToggleVisibility();
 }
@@ -3104,6 +3102,7 @@ async function runOnlineGameInitialization(){
   }
   try{await syncMmServerClock()}catch(clockError){console.warn('Server clock sync deferred; core game data remains server-authoritative',clockError)}
   onlineReady=true;
+  loadMmLeaderboard();
   mmAvatarSyncSettingsThumb();
   if(authStatusEl){authStatusEl.textContent='';authStatusEl.style.display='none'}
   ['mmAuthRetry','mmGoogleRecoveryRetry','mmStartFresh'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true});
