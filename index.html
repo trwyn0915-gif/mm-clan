@@ -1420,11 +1420,13 @@ function renderUpgradeShop(){
 let upgradeStateRefreshPromise=null;
 async function refreshUpgradeState(){
  if(upgradeStateRefreshPromise)return upgradeStateRefreshPromise;
+ const mutationVersion=walletMutationVersion;
  upgradeStateRefreshPromise=(async()=>{
   const {data,error}=await authenticatedRpc('mm_get_upgrade_state');
   if(error)throw error;
   const nextBalance=Number(data?.balance);
   if(!Number.isSafeInteger(nextBalance)||nextBalance<0)throw new Error('Invalid upgrade wallet response.');
+  if(mutationVersion!==walletMutationVersion)return;
   const previousBalance=serverBalance;
   const shouldAnimateRobotGain=onlineReady&&!buyingUpgrade;
   upgradeState=data;clickReward=Number(data.click_reward)||1;serverBalance=nextBalance;
@@ -1433,7 +1435,12 @@ async function refreshUpgradeState(){
   render();renderUpgradeShop();
  })();
  try{return await upgradeStateRefreshPromise;}
- finally{upgradeStateRefreshPromise=null;}
+ finally{
+  upgradeStateRefreshPromise=null;
+  if(mutationVersion!==walletMutationVersion&&onlineReady){
+   window.setTimeout(()=>refreshUpgradeState().catch(error=>console.warn('Wallet refresh after concurrent mutation deferred',error)),0);
+  }
+ }
 }
 async function runUpgradePurchase(key,button){
  if(!navigator.locks?.request||!onlineUserId){await buyUpgrade(key,button);return;}
@@ -1876,12 +1883,12 @@ document.getElementById('mmSettingsEditId')?.addEventListener('click',()=>{if(!o
 document.getElementById('mmSettingsCancelId')?.addEventListener('click',()=>{mmSettingsIdEditor.hidden=true;updateMmIdFeeButton()});
 mmSettingsIdInput?.addEventListener('input',()=>updateMmIdFeeButton());
 document.getElementById('mmSettingsSaveId')?.addEventListener('click',async()=>{
- if(!onlineReady||!ownPlayerId)return;
+ if(!onlineReady||!ownPlayerId||buyingUpgrade||mmAvatarBusy)return;
  const nextId=mmSettingsIdInput.value.trim();
  if(!nextId){showMmIdButtonFailure();return}
  if(nextId.toLowerCase()===String(ownPlayerId).trim().toLowerCase()){mmSettingsIdEditor.hidden=true;updateMmIdFeeButton();return}
  if(Number(coins||0)<1000000){updateMmIdFeeButton();return}
- const saveButton=document.getElementById('mmSettingsSaveId');saveButton.disabled=true;updateMmIdFeeButton(mmSettings.language==='en'?'Processing…':'در حال بررسی…');
+ const saveButton=document.getElementById('mmSettingsSaveId');saveButton.disabled=true;const mutationVersion=++walletMutationVersion;updateMmIdFeeButton(mmSettings.language==='en'?'Processing…':'در حال بررسی…');
  try{
   const {data,error}=await authenticatedRpc('mm_change_my_player_id',{p_new_player_id:nextId});
   if(error)throw error;
@@ -1889,7 +1896,14 @@ document.getElementById('mmSettingsSaveId')?.addEventListener('click',async()=>{
   if(data?.code==='insufficient_coins'){updateMmIdFeeButton('',true);return}
   if(!data?.success||typeof data.player_id!=='string')throw new Error('player_id_update_failed');
   ownPlayerId=data.player_id;updateSettingsPlayerId(ownPlayerId);
-  if(Number.isSafeInteger(Number(data.balance))){serverBalance=Number(data.balance);coins=serverBalance+(pendingRequestIds.length+inFlightRequestIds.length)*clickReward;render();renderUpgradeShop()}
+  if(Number.isSafeInteger(Number(data.balance))&&mutationVersion===walletMutationVersion){
+   serverBalance=Number(data.balance);
+   coins=serverBalance+(pendingRequestIds.length+inFlightRequestIds.length)*clickReward;render();renderUpgradeShop();
+  }
+  walletMutationVersion++;
+  if(!Number.isSafeInteger(Number(data.balance))||mutationVersion!==walletMutationVersion-1){
+   try{await refreshUpgradeState()}catch(refreshError){console.warn('Wallet refresh after player ID change deferred',refreshError)}
+  }
   mmSettingsIdEditor.hidden=true;
   recipientPlayerIdInput.value='';
   updateMmIdFeeButton();
@@ -2651,8 +2665,8 @@ async function mmAvatarLoad(){
  }catch(error){console.error('Avatar profile load failed',error);mmAvatarSetStatus('دریافت پروفایل ناموفق بود؛ دوباره تلاش کن.',true);}
 }
 async function mmAvatarBuy(id,button){
- if(!onlineReady||mmAvatarBusy||!mmAvatarState)return;
- mmAvatarBusy=true;mmAvatarSetStatus('در حال ثبت خرید امن…');
+ if(!onlineReady||mmAvatarBusy||buyingUpgrade||!mmAvatarState)return;
+ mmAvatarBusy=true;const mutationVersion=++walletMutationVersion;mmAvatarSetStatus('در حال ثبت خرید امن…');
  if(button){button.disabled=true;button.textContent='در حال خرید…';}
  try{
   const {data,error}=await authenticatedRpc('mm_buy_avatar',{p_character_id:id});
@@ -2662,9 +2676,15 @@ async function mmAvatarBuy(id,button){
   if(!Number.isSafeInteger(updatedBalance)||updatedBalance<0)throw new Error('Invalid wallet response');
   const owned=new Set(Array.isArray(mmAvatarState.owned_character_ids)?mmAvatarState.owned_character_ids:[]);
   owned.add(id);mmAvatarState.owned_character_ids=[...owned];
-  serverBalance=updatedBalance;
-  coins=serverBalance+(inFlightRequestIds.length+pendingRequestIds.length)*clickReward;
-  mmAvatarEls.balance.textContent=mmAvatarFormat(updatedBalance)+' سکه';
+  if(mutationVersion===walletMutationVersion){
+   serverBalance=updatedBalance;
+   coins=serverBalance+(inFlightRequestIds.length+pendingRequestIds.length)*clickReward;
+   mmAvatarEls.balance.textContent=mmAvatarFormat(updatedBalance)+' سکه';
+  }
+  walletMutationVersion++;
+  if(mutationVersion!==walletMutationVersion-1){
+   try{await refreshUpgradeState()}catch(refreshError){console.warn('Wallet refresh after avatar purchase deferred',refreshError)}
+  }
   render();renderUpgradeShop();mmAvatarRenderGrid();
   mmAvatarSetStatus(data.already_owned?'این آواتار قبلاً خریداری شده است.':'آواتار با موفقیت خریداری شد؛ حالا می‌توانی انتخابش کنی.');
  }catch(error){
@@ -2916,6 +2936,7 @@ async function flushClickBatch(){
  const batch=pendingRequestIds.splice(0,25);
  inFlightRequestIds=batch;
  const mutationVersion=walletMutationVersion;
+ let walletMutationCommitted=false;
  try{
   const {data,error}=await authenticatedRpc('mm_register_coin_click_batch',{p_request_ids:batch});
   if(error)throw error;
@@ -2934,6 +2955,7 @@ async function flushClickBatch(){
   if(!Number.isSafeInteger(nextBalance)||nextBalance<0)throw new Error('Invalid batch response from server.');
   serverBalance=nextBalance;
    clickReward=Number(data?.reward_per_click)||clickReward;
+   walletMutationCommitted=true;
    const rejectedCount=Math.max(0,Math.min(batch.length,Number(data?.rejected_count)||0));
    const rejectedIds=Array.isArray(data?.rejected_request_ids)?data.rejected_request_ids:null;
    if(!rejectedIds||rejectedIds.length!==rejectedCount||new Set(rejectedIds).size!==rejectedIds.length||rejectedIds.some(id=>!batch.includes(id)))throw new Error('Invalid rejected click IDs in server response.');
@@ -2958,8 +2980,22 @@ async function flushClickBatch(){
    coins=serverBalance+pendingRequestIds.length*clickReward;
    render();
  }finally{
+  const walletResponseStale=mutationVersion!==walletMutationVersion;
+  if(!walletResponseStale&&walletMutationCommitted)walletMutationVersion++;
+  if(walletResponseStale){
+   const staleIds=inFlightRequestIds.filter(id=>batch.includes(id));
+   if(staleIds.length){
+    const staleSet=new Set(staleIds);
+    inFlightRequestIds=inFlightRequestIds.filter(id=>!staleSet.has(id));
+    pendingRequestIds=[...new Set([...staleIds,...pendingRequestIds])];
+    persistPendingClicks();
+   }
+  }
   batchInFlight=false;
   renderUpgradeShop();
+  if(walletResponseStale&&!buyingUpgrade&&onlineReady){
+   window.setTimeout(()=>refreshUpgradeState().catch(error=>console.warn('Wallet refresh after concurrent mutation deferred',error)),0);
+  }
   if(!buyingUpgrade&&pendingRequestIds.length)window.setTimeout(flushClickBatch,Math.max(0,nextClickBatchAt-performance.now()));
  }
 }
