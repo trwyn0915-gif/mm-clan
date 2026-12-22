@@ -389,8 +389,8 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
 .mm-settings-avatar-button{position:relative;width:52px;height:52px;flex:0 0 52px;padding:3px;border:0;border-radius:50%;background:#e7f6fb;display:grid;place-items:center;overflow:visible}
 .mm-settings-avatar-thumb{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:#dcecff}
 .mm-settings-avatar-thumb img{width:100%;height:100%;object-fit:contain}
-.mm-settings-avatar-gear{position:absolute;right:-5px;top:-5px;width:24px;height:24px;border:2px solid #fff;border-radius:50%;display:grid;place-items:center;background:#087fa5;color:#fff;box-shadow:0 2px 5px rgba(0,0,0,.2)}
-.mm-settings-avatar-gear svg{width:16px;height:16px;fill:currentColor!important;stroke:none!important}
+.mm-settings-avatar-gear{position:absolute;right:-5px;bottom:-5px;top:auto;width:23px;height:23px;border:0;border-radius:0;display:grid;place-items:center;background:transparent;color:#087fa5;box-shadow:none;filter:none}
+.mm-settings-avatar-gear svg{width:22px;height:22px;fill:currentColor!important;stroke:none!important}
 .mm-avatar-modal-head .mm-avatar-balance{font-size:12px;color:#eafaff}
 .mm-avatar-card{background:#f5fbff;color:#183d50;border:1px solid rgba(255,255,255,.55);border-radius:16px;padding:13px;box-shadow:0 4px 12px rgba(0,52,80,.12)}
 .mm-avatar-profile{display:flex;align-items:center;gap:13px}
@@ -2254,6 +2254,15 @@ function mmAvatarItem(id){return MM_AVATAR_ITEMS.find(x=>x[0]===id)||MM_AVATAR_I
 function mmAvatarAsset(id){return MM_AVATAR_ASSET_BASE+mmAvatarItem(id)[2];}
 function mmAvatarFilter(colour){return MM_AVATAR_COLOURS.find(x=>x[0]===colour)?.[3]||'none';}
 function mmAvatarImage(id,colour,alt){const img=document.createElement('img');img.src=mmAvatarAsset(id);img.alt=alt||mmAvatarItem(id)[1];img.loading='lazy';img.decoding='async';img.style.filter=mmAvatarFilter(colour);img.onerror=()=>{img.removeAttribute('src');img.alt='تصویر آواتار بارگذاری نشد';};return img;}
+const mmSettingsAvatarThumb=document.getElementById('mmSettingsAvatarThumb');
+if(mmSettingsAvatarThumb){
+ mmSettingsAvatarThumb.loading='eager';
+ mmSettingsAvatarThumb.decoding='async';
+ mmSettingsAvatarThumb.src=mmAvatarAsset('robot');
+ mmSettingsAvatarThumb.alt='آواتار پیش‌فرض ربات';
+ mmSettingsAvatarThumb.style.filter=mmAvatarFilter('blue');
+ mmSettingsAvatarThumb.onerror=()=>{mmSettingsAvatarThumb.removeAttribute('src');mmSettingsAvatarThumb.alt='آواتار پیش‌فرض';};
+}
 function mmAvatarFormat(n){return Number(n||0).toLocaleString(mmSettings?.language==='en'?'en-US':'fa-IR');}
 function mmAvatarSetStatus(message,isError=false){mmAvatarEls.status.textContent=message||'';mmAvatarEls.status.style.color=isError?'#ffe1e1':'#fff';}
 function mmAvatarRenderColours(){
