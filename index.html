@@ -1098,7 +1098,7 @@ async function loadMmLeaderboard(){
    const coins=document.createElement('strong');
    coins.className='mm-leaderboard-balance';
    coins.textContent=formatLeaderboardCoins(item.balance)+(english?' coins':' سکه');
-   const avatar=mmAvatarImage(item.avatar_character_id||'robot',null,(english?'Avatar of ':'آواتار ')+item.player_id);
+   const avatar=mmAvatarImage(item.avatar_character_id||'robot',mmAvatarDefaultColour(item.avatar_character_id||'robot'),(english?'Avatar of ':'آواتار ')+item.player_id);
    avatar.className='mm-leaderboard-avatar';
    row.append(rank,id,coins,avatar);
    list.append(row);
@@ -2258,6 +2258,16 @@ const MM_AVATAR_ITEMS=[
  ['briefcase','کیف','briefcase-3d-38f9b8e338fd.webp'],['clipboard','کلیپ‌بورد','clipboard-3d-022a141e3fff.webp'],
  ['bolt','صاعقه','bolt-3d-e4c518eb54fa.webp'],['ball','توپ','ball-3d-39752beba86c.webp']
 ];
+const MM_AVATAR_COLOURS=[
+ ['red','قرمز','#f87171','hue-rotate(135deg) saturate(1.12)'],
+ ['orange','نارنجی','#fb923c','hue-rotate(165deg) saturate(1.12)'],
+ ['yellow','زرد','#facc15','hue-rotate(195deg) saturate(1.08)'],
+ ['green','سبز','#4ade80','hue-rotate(250deg) saturate(1.08)'],
+ ['blue','آبی','#60a5fa','hue-rotate(90deg) saturate(1.12)'],
+ ['purple','بنفش','#c084fc','hue-rotate(55deg) saturate(1.12)'],
+ ['pink','صورتی','#f472b6','hue-rotate(95deg) saturate(1.12)']
+];
+
 let mmAvatarState=null,mmAvatarBusy=false,mmAvatarCurrentColour='blue',mmAvatarRequest=0;
 const mmAvatarEls={
  page:document.getElementById('mmAvatarPage'),grid:document.getElementById('mmAvatarGrid'),
@@ -2270,15 +2280,17 @@ const mmAvatarEls={
  publicResult:document.getElementById('mmAvatarPublicResult')
 };
 function mmAvatarItem(id){return MM_AVATAR_ITEMS.find(x=>x[0]===id)||MM_AVATAR_ITEMS[0];}
+function mmAvatarDefaultColour(id){const index=Math.max(0,MM_AVATAR_ITEMS.findIndex(x=>x[0]===id));return MM_AVATAR_COLOURS[index%MM_AVATAR_COLOURS.length][0];}
+function mmAvatarFilter(colour){return MM_AVATAR_COLOURS.find(x=>x[0]===colour)?.[3]||'none';}
 function mmAvatarAsset(id){return MM_AVATAR_ASSET_BASE+mmAvatarItem(id)[2];}
-function mmAvatarImage(id,colour,alt){const img=document.createElement('img');img.src=mmAvatarAsset(id);img.alt=alt||mmAvatarItem(id)[1];img.loading='lazy';img.decoding='async';img.style.filter='none';img.onerror=()=>{img.removeAttribute('src');img.alt='تصویر آواتار بارگذاری نشد';};return img;}
+function mmAvatarImage(id,colour,alt){const img=document.createElement('img');img.src=mmAvatarAsset(id);img.alt=alt||mmAvatarItem(id)[1];img.loading='lazy';img.decoding='async';img.style.filter=mmAvatarFilter(mmAvatarDefaultColour(id));img.onerror=()=>{img.removeAttribute('src');img.alt='تصویر آواتار بارگذاری نشد';};return img;}
 const mmSettingsAvatarThumb=document.getElementById('mmSettingsAvatarThumb');
 if(mmSettingsAvatarThumb){
  mmSettingsAvatarThumb.loading='eager';
  mmSettingsAvatarThumb.decoding='async';
  mmSettingsAvatarThumb.src=mmAvatarAsset('robot');
  mmSettingsAvatarThumb.alt='آواتار پیش‌فرض ربات';
- mmSettingsAvatarThumb.style.filter='none';
+ mmSettingsAvatarThumb.style.filter=mmAvatarFilter(mmAvatarDefaultColour('robot'));
  mmSettingsAvatarThumb.onerror=()=>{mmSettingsAvatarThumb.removeAttribute('src');mmSettingsAvatarThumb.alt='آواتار پیش‌فرض';};
 }
 function mmAvatarFormat(n){return Number(n||0).toLocaleString('en-US');}
@@ -2294,22 +2306,22 @@ function mmAvatarRenderGrid(){
   if(!item)continue;
   const price=Number(item.price)||0,isOwned=owned.has(id),isSelected=id===mmAvatarState.selected_character_id;
   const tile=document.createElement('article');tile.className='mm-avatar-tile';const tileColours=['#e3f2fd','#fce4ec','#fff3e0','#e8f5e9','#ede7f6','#e0f7fa','#f3e5f5','#fff8e1','#e1f5fe','#fbe9e7','#e8eaf6','#f9fbe7','#e0f2f1','#fce4ec','#ede7f6','#e3f2fd','#fff3e0','#e8f5e9','#f3e5f5','#e0f7fa'];tile.style.setProperty('--avatar-card',tileColours[index%tileColours.length]);
-  const tileColour='blue';
+  const tileColour=mmAvatarDefaultColour(id);
   const art=document.createElement('div');art.className='mm-avatar-art';art.append(mmAvatarImage(id,tileColour,label));
   const name=document.createElement('div');name.className='mm-avatar-name';name.textContent=label;
   const button=document.createElement('button');button.type='button';button.className='mm-avatar-action'+(isSelected?' selected':isOwned?' select':'');
   button.disabled=mmAvatarBusy||isSelected;
   button.textContent=isSelected?'انتخاب‌شده':isOwned?'انتخاب':price===0?'رایگان':mmAvatarFormat(price);
-  button.addEventListener('click',()=>{playUiClickSound();isOwned?mmAvatarSelect(id,'blue'):mmAvatarBuy(id,button)});
+  button.addEventListener('click',()=>{playUiClickSound();isOwned?mmAvatarSelect(id,mmAvatarDefaultColour(id)):mmAvatarBuy(id,button)});
   tile.append(art,name,button);mmAvatarEls.grid.append(tile);
  }
 }
 function mmAvatarRenderOwnProfile(profile){
  if(!profile)return;
- const avatar=profile.avatar||{},id=avatar.character_id||'robot',colour='blue';
+ const avatar=profile.avatar||{},id=avatar.character_id||'robot',colour=mmAvatarDefaultColour(id);
  mmAvatarEls.ownImage.src=mmAvatarAsset(id);
  mmAvatarEls.ownImage.alt='آواتار '+mmAvatarItem(id)[1];
- mmAvatarEls.ownImage.style.filter='none';
+ mmAvatarEls.ownImage.style.filter=mmAvatarFilter(mmAvatarDefaultColour(id));
  mmAvatarEls.ownId.textContent=profile.player_id||'';
  mmAvatarEls.ownTitle.textContent='بازیکن '+(profile.player_id||'');
  mmAvatarEls.ownSubtitle.textContent='آواتار: '+mmAvatarItem(id)[1];
@@ -2326,9 +2338,9 @@ async function mmAvatarSyncSettingsThumb(){
   if(!onlineReady||onlineUserId!==userId)return;
   const id=data?.selected_character_id||'robot';
   if(!MM_AVATAR_ITEMS.some(item=>item[0]===id))throw new Error('Invalid avatar state');
-  const colour='blue';
+  const colour=mmAvatarDefaultColour(id);
   const thumb=document.getElementById('mmSettingsAvatarThumb');
-  if(thumb){thumb.src=mmAvatarAsset(id);thumb.alt='آواتار '+mmAvatarItem(id)[1];thumb.style.filter='none';}
+  if(thumb){thumb.src=mmAvatarAsset(id);thumb.alt='آواتار '+mmAvatarItem(id)[1];thumb.style.filter=mmAvatarFilter(mmAvatarDefaultColour(id));}
  }catch(error){console.warn('Settings avatar sync deferred; server profile remains unchanged.',error);}
 }
 async function mmAvatarLoad(){
@@ -2343,7 +2355,7 @@ async function mmAvatarLoad(){
   mmAvatarState=stateResult.data;mmAvatarCurrentColour='blue';
   const initialBalance=Number(balanceResult.data?.balance);if(!Number.isSafeInteger(initialBalance)||initialBalance<0)throw new Error('Invalid wallet response');mmAvatarEls.balance.textContent=mmAvatarFormat(initialBalance)+' سکه';
   mmAvatarEls.ownId.textContent=idResult.data;
-  const thumb=document.getElementById('mmSettingsAvatarThumb');if(thumb){const selectedId=mmAvatarState.selected_character_id||'robot';thumb.src=mmAvatarAsset(selectedId);thumb.alt='آواتار '+mmAvatarItem(selectedId)[1];thumb.style.filter='none';}
+  const thumb=document.getElementById('mmSettingsAvatarThumb');if(thumb){const selectedId=mmAvatarState.selected_character_id||'robot';thumb.src=mmAvatarAsset(selectedId);thumb.alt='آواتار '+mmAvatarItem(selectedId)[1];thumb.style.filter=mmAvatarFilter(mmAvatarDefaultColour(id));}
   mmAvatarRenderColours();mmAvatarRenderGrid();
   const profileResult=await authenticatedRpc('mm_get_player_profile',{p_player_id:idResult.data});
   if(profileResult.error)throw profileResult.error;
@@ -2383,8 +2395,8 @@ async function mmAvatarSelect(id,colour){
  mmAvatarState.selected_character_id=id;mmAvatarState.selected_colour=colour;mmAvatarCurrentColour=colour;
  const updateVisibleAvatar=(characterId,avatarColour)=>{
   const thumb=document.getElementById('mmSettingsAvatarThumb');
-  if(thumb){thumb.src=mmAvatarAsset(characterId);thumb.alt='آواتار '+mmAvatarItem(characterId)[1];thumb.style.filter='none';}
-  mmAvatarEls.ownImage.src=mmAvatarAsset(characterId);mmAvatarEls.ownImage.alt='آواتار '+mmAvatarItem(characterId)[1];mmAvatarEls.ownImage.style.filter='none';
+  if(thumb){thumb.src=mmAvatarAsset(characterId);thumb.alt='آواتار '+mmAvatarItem(characterId)[1];thumb.style.filter=mmAvatarFilter(mmAvatarDefaultColour(id));}
+  mmAvatarEls.ownImage.src=mmAvatarAsset(characterId);mmAvatarEls.ownImage.alt='آواتار '+mmAvatarItem(characterId)[1];mmAvatarEls.ownImage.style.filter=mmAvatarFilter(mmAvatarDefaultColour(id));
   mmAvatarEls.ownSubtitle.textContent='آواتار: '+mmAvatarItem(characterId)[1];
  };
  updateVisibleAvatar(id,colour);mmAvatarRenderColours();mmAvatarRenderGrid();
