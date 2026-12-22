@@ -2278,7 +2278,7 @@ if(mmSettingsAvatarThumb){
  mmSettingsAvatarThumb.style.filter=mmAvatarFilter('blue');
  mmSettingsAvatarThumb.onerror=()=>{mmSettingsAvatarThumb.removeAttribute('src');mmSettingsAvatarThumb.alt='آواتار پیش‌فرض';};
 }
-function mmAvatarFormat(n){return Number(n||0).toLocaleString(mmSettings?.language==='en'?'en-US':'fa-IR');}
+function mmAvatarFormat(n){return Number(n||0).toLocaleString('en-US');}
 function mmAvatarSetStatus(message,isError=false){mmAvatarEls.status.textContent=message||'';mmAvatarEls.status.style.color=isError?'#ffe1e1':'#fff';}
 function mmAvatarRenderColours(){
  mmAvatarEls.colours.replaceChildren();
