@@ -1062,10 +1062,10 @@ async function authenticatedRpc(name,args){
 let mmLeaderboardRequest=0,mmLeaderboardLoading=false;
 async function loadMmLeaderboard(){
  if(mmLeaderboardLoading)return;
- mmLeaderboardLoading=true;
  const list=document.getElementById('mmLeaderboardList');
  const status=document.getElementById('mmLeaderboardStatus');
  if(!list||!status)return;
+ mmLeaderboardLoading=true;
  const requestId=++mmLeaderboardRequest;
  const english=mmSettings?.language==='en';
  list.replaceChildren();
