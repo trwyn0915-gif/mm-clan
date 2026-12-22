@@ -549,7 +549,7 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
  <div class="mm-store-shell">
   <section id="mmOwnerCoinCard" class="mm-store-card" hidden>
    <h3>مدیریت سکه مالک</h3>
-   <input id="mmOwnerCoinAmount" type="text" inputmode="numeric" autocomplete="off" aria-label="مقدار سکه" placeholder="مقدار دلخواه">
+   <input id="mmOwnerCoinAmount" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" aria-label="مقدار سکه" placeholder="مقدار دلخواه">
    <div class="mm-store-row mm-owner-coin-actions"><button id="mmOwnerCoinAdd" type="button">افزایش</button><button id="mmOwnerCoinSubtract" type="button">کاهش</button></div>
    <p id="mmOwnerCoinStatus" class="mm-store-status" role="status" aria-live="polite"></p>
   </section>
@@ -2042,6 +2042,13 @@ async function adjustMmOwnerCoins(direction,button){
   mmOwnerCoinBusy=false;
  }
 }
+const mmOwnerCoinAmountInput=document.getElementById('mmOwnerCoinAmount');
+mmOwnerCoinAmountInput?.addEventListener('keydown',event=>{
+ if(event.key==='Enter'){
+  event.preventDefault();
+  mmOwnerCoinAmountInput.blur();
+ }
+});
 document.getElementById('mmOwnerCoinAdd')?.addEventListener('click',event=>adjustMmOwnerCoins(1,event.currentTarget));
 document.getElementById('mmOwnerCoinSubtract')?.addEventListener('click',event=>adjustMmOwnerCoins(-1,event.currentTarget));
 
