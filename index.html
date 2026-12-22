@@ -1054,7 +1054,7 @@ async function loadMmLeaderboard(){
    if(seenPlayers.has(normalizedId))throw new Error('leaderboard_invalid_data');
    seenPlayers.add(normalizedId);
    const avatarId=typeof item?.avatar_character_id==='string'&&MM_AVATAR_ITEMS.some(entry=>entry[0]===item.avatar_character_id)?item.avatar_character_id:'robot';
-   const avatarColour=typeof item?.avatar_colour==='string'&&MM_AVATAR_COLOURS.some(entry=>entry[0]===item.avatar_colour)?item.avatar_colour:'blue';
+   const avatarColour=typeof item?.avatar_colour==='string'&&MM_AVATAR_COLOURS.some(entry=>entry[0]===item.avatar_colour)?item.avatar_colour:'purple';
    validRows.push({playerId,balance:BigInt(balanceText),avatar_character_id:avatarId,avatar_colour:avatarColour});
   }
   validRows.sort((a,b)=>a.balance===b.balance?(a.playerId<b.playerId?-1:a.playerId>b.playerId?1:0):(a.balance>b.balance?-1:1));
