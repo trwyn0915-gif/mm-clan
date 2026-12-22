@@ -370,9 +370,10 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
 .mm-leaderboard-status{padding:0;text-align:center;color:#20242a;font-size:13px;font-weight:700}.mm-leaderboard-status[hidden]{display:none!important}.mm-leaderboard-status.is-loading{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;transform:translateY(-75px)}.mm-leaderboard-status.is-loading .mm-leaderboard-spinner{margin:0}.mm-leaderboard-spinner{display:block;width:42px;height:42px;margin:4px auto 8px;border:3px solid rgba(255,255,255,.38);border-right-color:#fff;border-radius:50%;animation:mmLeaderboardSpin .85s linear infinite;box-sizing:border-box}@keyframes mmLeaderboardSpin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.mm-leaderboard-spinner{animation-duration:1.8s}}
 .mm-leaderboard-retry{display:inline-flex;align-items:center;justify-content:center;min-height:40px;margin:10px auto 0;padding:9px 20px;border:1px solid rgba(255,255,255,.35);border-radius:10px;background:#e5f5fb;color:#07566a;font:800 13px Tahoma,Arial,sans-serif;cursor:pointer;transition:background .15s ease,transform .15s ease}.mm-leaderboard-retry:hover{background:#fff}.mm-leaderboard-retry:active{transform:translateY(1px)}.mm-leaderboard-retry:focus-visible{outline:3px solid #facc15;outline-offset:3px}
 .mm-leaderboard-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-.mm-leaderboard-row{display:flex;align-items:center;justify-content:space-between;gap:10px;direction:ltr;min-height:62px;padding:12px 14px;border:1px solid #c9e5ec;border-radius:14px;background:#ebfafe;color:#164257}
-.mm-leaderboard-player{min-width:0;overflow-wrap:anywhere;text-align:left;font-size:15px;font-weight:800;direction:ltr;transform:translateY(2px)}
+.mm-leaderboard-row{display:flex;align-items:center;justify-content:flex-start;gap:10px;direction:ltr;min-height:62px;padding:10px 14px;border:1px solid #c9e5ec;border-radius:14px;background:#ebfafe;color:#164257}
+.mm-leaderboard-player{min-width:0;flex:1 1 auto;overflow-wrap:anywhere;text-align:left;font-size:15px;font-weight:800;direction:ltr;transform:translateY(2px)}
 .mm-leaderboard-balance{flex:0 0 auto;text-align:right;white-space:nowrap;font-size:15px;font-weight:900;font-variant-numeric:tabular-nums;transform:translateY(2px)}
+ .mm-leaderboard-avatar{width:42px;height:42px;flex:0 0 42px;object-fit:contain;border-radius:12px;background:#dcecff;display:block}
 /* Bootstrap Icons SVG paths, MIT License; Copyright (c) The Bootstrap Authors. */
 .mm-leaderboard-rank{flex:0 0 32px;width:32px;height:32px;display:grid;place-items:center;color:#e8faff}
 .mm-leaderboard-rank svg{display:block;width:29px;height:29px;fill:currentColor}
@@ -1052,7 +1053,9 @@ async function loadMmLeaderboard(){
    const normalizedId=playerId.toLowerCase();
    if(seenPlayers.has(normalizedId))throw new Error('leaderboard_invalid_data');
    seenPlayers.add(normalizedId);
-   validRows.push({playerId,balance:BigInt(balanceText)});
+   const avatarId=typeof item?.avatar_character_id==='string'&&MM_AVATAR_ITEMS.some(entry=>entry[0]===item.avatar_character_id)?item.avatar_character_id:'robot';
+   const avatarColour=typeof item?.avatar_colour==='string'&&MM_AVATAR_COLOURS.some(entry=>entry[0]===item.avatar_colour)?item.avatar_colour:'blue';
+   validRows.push({playerId,balance:BigInt(balanceText),avatar_character_id:avatarId,avatar_colour:avatarColour});
   }
   validRows.sort((a,b)=>a.balance===b.balance?(a.playerId<b.playerId?-1:a.playerId>b.playerId?1:0):(a.balance>b.balance?-1:1));
   const formatter=new Intl.NumberFormat('en-US');
@@ -1086,7 +1089,9 @@ async function loadMmLeaderboard(){
    const coins=document.createElement('strong');
    coins.className='mm-leaderboard-balance';
    coins.textContent=formatter.format(item.balance)+(english?' coins':' سکه');
-   row.append(rank,id,coins);
+   const avatar=mmAvatarImage(item.avatar_character_id||'robot',item.avatar_colour||'blue',(english?'Avatar of ':'آواتار ')+item.player_id);
+   avatar.className='mm-leaderboard-avatar';
+   row.append(rank,id,coins,avatar);
    list.append(row);
   });
   status.classList.remove('is-loading');status.textContent='';status.hidden=true;
