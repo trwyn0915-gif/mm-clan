@@ -463,12 +463,10 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
 .mm-public-risk-review h3{margin:0;font-size:16px;font-weight:900;color:#164257}
 .mm-public-risk-review>p{margin:0;color:#28566b;font-size:11px;line-height:1.8}
 .mm-public-risk-review input{width:100%;min-width:0;box-sizing:border-box;padding:11px 12px;border:1px solid #c5e1eb;border-radius:10px;background:#fff;color:#172b35;font:700 13px Tahoma,Arial,sans-serif;direction:ltr;text-align:left}
-.mm-public-risk-review button{width:100%;min-height:43px;height:43px;max-height:43px;overflow:hidden;border:1px solid #176a8d;border-radius:10px;background:#176a8d;color:#fff;font:800 15px Tahoma,Arial,sans-serif;display:flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap}
+.mm-public-risk-review button{width:100%;min-height:48px;height:auto;max-height:none;overflow:visible;padding:9px 12px;border:1px solid #176a8d;border-radius:10px;background:#176a8d;color:#fff;font:800 13px/1.5 Tahoma,Arial,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal;overflow-wrap:anywhere}
 .mm-public-risk-review button:disabled{opacity:.82}
 .mm-public-risk-review button{border:2px solid #176a8d;transition:border-color .18s ease}
 .mm-public-risk-review button.mm-credibility-0{background:#8f101c;border-color:#8f101c}.mm-public-risk-review button.mm-credibility-1{background:#bd2028;border-color:#bd2028}.mm-public-risk-review button.mm-credibility-2{background:#d9362b;border-color:#d9362b}.mm-public-risk-review button.mm-credibility-3{background:#df5526;border-color:#df5526}.mm-public-risk-review button.mm-credibility-4{background:#d7771c;border-color:#d7771c}.mm-public-risk-review button.mm-credibility-5{background:#bd8a20;border-color:#bd8a20}.mm-public-risk-review button.mm-credibility-6{background:#a9a52a;border-color:#a9a52a}.mm-public-risk-review button.mm-credibility-7{background:#80a936;border-color:#80a936}.mm-public-risk-review button.mm-credibility-8{background:#36a853;border-color:#36a853}.mm-public-risk-review button.mm-credibility-9{background:#159447;border-color:#159447}.mm-public-risk-review button.mm-credibility-10{background:#087b36;border-color:#087b36}.mm-public-risk-review button.mm-credibility-error{background:#c62828!important;border-color:#c62828!important;color:#fff!important}.mm-public-risk-review button.mm-credibility-wait{background:#e58a16!important;border-color:#e58a16!important;color:#fff!important}.mm-public-risk-review button.mm-credibility-valid{background:#159447!important;border-color:#159447!important;color:#fff!important}
-.mm-public-risk-button-result{color:#fff;font-size:16px;font-weight:900;font-variant-numeric:tabular-nums}
-.mm-public-risk-review .mm-public-risk-button-result{color:#28566b;font-size:13px;font-weight:900;line-height:1.8;text-align:center;overflow-wrap:anywhere}
 .mm-public-risk-note{font-size:10px!important;opacity:.92}
 
 /* Community page: keep the final cards scrollable above the fixed bottom navigation. */
@@ -644,7 +642,6 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
    <h3>بررسی امنیتی بازیکن</h3>
    <input id="mmPublicRiskPlayerId" type="text" maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="شناسه بازیکن برای تحلیل" placeholder="شناسه بازیکن">
    <button id="mmPublicRiskButton" type="button" aria-live="polite">شناسه را وارد کنید</button>
-   <p id="mmPublicRiskResult" class="mm-public-risk-button-result" role="status" aria-live="polite"></p>
   </section>
  </div>
 </section>
@@ -2187,7 +2184,6 @@ setMmOwnerZeroButtonState('invalid','شناسه را وارد کنید');
 
 const mmPublicRiskPlayerId=document.getElementById('mmPublicRiskPlayerId');
 const mmPublicRiskButton=document.getElementById('mmPublicRiskButton');
-const mmPublicRiskResult=document.getElementById('mmPublicRiskResult');
 let mmPublicRiskBusy=false,mmPublicRiskValid=false,mmPublicRiskValidatedId='',mmPublicRiskLookupSeq=0,mmPublicRiskLookupTimer=null;
 function setMmPublicRiskButtonState(state,label){
  if(!mmPublicRiskButton)return;
@@ -2200,7 +2196,6 @@ function validateMmPublicRiskPlayer(){
  if(mmPublicRiskLookupTimer)window.clearTimeout(mmPublicRiskLookupTimer);
  mmPublicRiskValid=false;
  mmPublicRiskValidatedId='';
- if(mmPublicRiskResult)mmPublicRiskResult.textContent='';
  const playerId=(mmPublicRiskPlayerId?.value||'').trim().toUpperCase();
  if(!playerId){setMmPublicRiskButtonState('wait','شناسه را وارد کنید');return;}
  if(!/^MM_[A-Z0-9_]{4,60}$/.test(playerId)){setMmPublicRiskButtonState('wait','شناسه معتبر نیست');return;}
@@ -2230,7 +2225,6 @@ async function runMmPublicRiskReview(){
  mmPublicRiskBusy=true;
  mmPublicRiskButton.disabled=true;
  mmPublicRiskPlayerId.disabled=true;
- if(mmPublicRiskResult)mmPublicRiskResult.textContent=mmSettings.language==='en'?'Analyzing…':'در حال تحلیل…';
  setMmPublicRiskButtonState('wait','در حال تحلیل…');
  try{
   const {data,error}=await authenticatedRpc('mm_get_public_player_risk_score',{p_player_id:playerId});
@@ -2240,11 +2234,9 @@ async function runMmPublicRiskReview(){
   const lowEvidence=data.evidence_status==='insufficient';
   const scoreLabel=mmSettings.language==='en'?(lowEvidence?'8 / 10 · Limited data':String(credibilityScore)+' / 10'):(lowEvidence?'8 / 10 · اطلاعات کم':String(credibilityScore)+' / 10');
   const coinLabel=BigInt(data.coins).toLocaleString('en-US');
-  setMmPublicRiskButtonState(String(credibilityScore),'🪙 '+coinLabel);
-  if(mmPublicRiskResult)mmPublicRiskResult.textContent=mmSettings.language==='en'?'Credibility: '+scoreLabel+' · Balance: '+coinLabel+' coins':'اعتبار: '+scoreLabel+' · موجودی: '+coinLabel+' سکه';
+  setMmPublicRiskButtonState(String(credibilityScore),mmSettings.language==='en'?'Credibility: '+scoreLabel+' · Balance: '+coinLabel+' coins':'اعتبار: '+scoreLabel+' · موجودی: '+coinLabel+' سکه');
  }catch(error){
   console.error('Public player risk review failed',error);
-  if(mmPublicRiskResult)mmPublicRiskResult.textContent='';
   const message=String(error?.message||error);
   const notice=/player_not_found|P0002/i.test(message)?'شناسه وجود ندارد':/review_rate_limited/i.test(message)?'کمی بعد دوباره تلاش کن':/authentication_required|28000/i.test(message)?'ابتدا وارد بازی شو':'تحلیل ناموفق بود';
   setMmPublicRiskButtonState(/review_rate_limited/i.test(message)?'wait':'error',notice);
