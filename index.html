@@ -3172,3 +3172,6 @@ window.addEventListener('popstate',()=>{history.pushState({mmGameGuard:true},'',
 render();
 initializeOnlineGame();
 </script></body></html>
+
+/* Community page: keep the final cards scrollable above the fixed bottom navigation. */
+#mmLeaderboardPage .mm-leaderboard-shell{padding-bottom:calc(136px + env(safe-area-inset-bottom));}
