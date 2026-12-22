@@ -2356,33 +2356,52 @@ async function mmAvatarLoad(){
  }catch(error){console.error('Avatar profile load failed',error);mmAvatarSetStatus('دریافت پروفایل ناموفق بود؛ دوباره تلاش کن.',true);}
 }
 async function mmAvatarBuy(id,button){
- if(!onlineReady||mmAvatarBusy)return;
- mmAvatarBusy=true;mmAvatarSetStatus('در حال ثبت خرید امن…');if(button)button.disabled=true;
+ if(!onlineReady||mmAvatarBusy||!mmAvatarState)return;
+ mmAvatarBusy=true;mmAvatarSetStatus('در حال ثبت خرید امن…');
+ if(button){button.disabled=true;button.textContent='در حال خرید…';}
  try{
   const {data,error}=await authenticatedRpc('mm_buy_avatar',{p_character_id:id});
-  if(error)throw error;if(data?.success!==true)throw new Error('avatar_purchase_failed');
-  const [stateResult,balanceResult]=await Promise.all([authenticatedRpc('mm_get_my_avatar_state'),authenticatedRpc('mm_get_upgrade_state')]);
-  if(stateResult.error)throw stateResult.error;if(balanceResult.error)throw balanceResult.error;
-  mmAvatarState=stateResult.data;const updatedBalance=Number(balanceResult.data?.balance);if(!Number.isSafeInteger(updatedBalance)||updatedBalance<0)throw new Error('Invalid wallet response');mmAvatarEls.balance.textContent=mmAvatarFormat(updatedBalance)+' سکه';
-  mmAvatarRenderGrid();mmAvatarSetStatus(data.already_owned?'این آواتار قبلاً خریداری شده است.':'آواتار با موفقیت خریداری شد؛ حالا می‌توانی انتخابش کنی.');
-  try{await refreshUpgradeState();}catch(e){console.warn('Wallet display refresh deferred after avatar purchase',e);}
- }catch(error){console.error('Avatar purchase failed',error);mmAvatarSetStatus(String(error?.message||'').includes('insufficient_coins')?'موجودی سکه کافی نیست.':'خرید انجام نشد؛ اتصال را بررسی کن و دوباره تلاش کن.',true);}
- finally{mmAvatarBusy=false;mmAvatarRenderGrid();}
+  if(error)throw error;
+  if(data?.success!==true)throw new Error('avatar_purchase_failed');
+  const updatedBalance=Number(data.balance);
+  if(!Number.isSafeInteger(updatedBalance)||updatedBalance<0)throw new Error('Invalid wallet response');
+  const owned=new Set(Array.isArray(mmAvatarState.owned_character_ids)?mmAvatarState.owned_character_ids:[]);
+  owned.add(id);mmAvatarState.owned_character_ids=[...owned];
+  serverBalance=updatedBalance;
+  coins=serverBalance+(inFlightRequestIds.length+pendingRequestIds.length)*clickReward;
+  mmAvatarEls.balance.textContent=mmAvatarFormat(updatedBalance)+' سکه';
+  render();renderUpgradeShop();mmAvatarRenderGrid();
+  mmAvatarSetStatus(data.already_owned?'این آواتار قبلاً خریداری شده است.':'آواتار با موفقیت خریداری شد؛ حالا می‌توانی انتخابش کنی.');
+ }catch(error){
+  console.error('Avatar purchase failed',error);
+  mmAvatarSetStatus(String(error?.message||'').includes('insufficient_coins')?'موجودی سکه کافی نیست.':'خرید انجام نشد؛ اتصال را بررسی کن و دوباره تلاش کن.',true);
+ }finally{mmAvatarBusy=false;mmAvatarRenderGrid();}
 }
 async function mmAvatarSelect(id,colour){
  if(!onlineReady||mmAvatarBusy||!mmAvatarState)return;
  if(!mmAvatarState.owned_character_ids?.includes(id)){mmAvatarSetStatus('ابتدا باید این آواتار را خریداری کنی.',true);return;}
+ const previousId=mmAvatarState.selected_character_id||'robot';
+ const previousColour=mmAvatarState.selected_colour||mmAvatarDefaultColour(previousId);
  mmAvatarBusy=true;mmAvatarSetStatus('در حال ذخیره انتخاب…');
+ mmAvatarState.selected_character_id=id;mmAvatarState.selected_colour=colour;mmAvatarCurrentColour=colour;
+ const updateVisibleAvatar=(characterId,avatarColour)=>{
+  const thumb=document.getElementById('mmSettingsAvatarThumb');
+  if(thumb){thumb.src=mmAvatarAsset(characterId);thumb.alt='آواتار '+mmAvatarItem(characterId)[1];thumb.style.filter=mmAvatarFilter(avatarColour);}
+  mmAvatarEls.ownImage.src=mmAvatarAsset(characterId);mmAvatarEls.ownImage.alt='آواتار '+mmAvatarItem(characterId)[1];mmAvatarEls.ownImage.style.filter=mmAvatarFilter(avatarColour);
+  mmAvatarEls.ownSubtitle.textContent='آواتار: '+mmAvatarItem(characterId)[1];
+ };
+ updateVisibleAvatar(id,colour);mmAvatarRenderColours();mmAvatarRenderGrid();
  try{
   const {data,error}=await authenticatedRpc('mm_select_avatar',{p_character_id:id,p_colour:colour});
-  if(error)throw error;if(data?.success!==true)throw new Error('avatar_selection_failed');
-  mmAvatarState.selected_character_id=id;mmAvatarState.selected_colour=colour;mmAvatarCurrentColour=colour;const thumb=document.getElementById('mmSettingsAvatarThumb');if(thumb){thumb.src=mmAvatarAsset(id);thumb.alt='آواتار '+mmAvatarItem(id)[1];thumb.style.filter=mmAvatarFilter(colour);}
-  mmAvatarRenderColours();mmAvatarRenderGrid();
-  const profile=await authenticatedRpc('mm_get_player_profile',{p_player_id:mmAvatarEls.ownId.textContent});
-  if(profile.error)throw profile.error;mmAvatarRenderOwnProfile(profile.data);
+  if(error)throw error;
+  if(data?.success!==true)throw new Error('avatar_selection_failed');
   mmAvatarSetStatus('آواتار پروفایل با موفقیت تغییر کرد.');
- }catch(error){console.error('Avatar selection failed',error);mmAvatarSetStatus('ذخیره آواتار انجام نشد؛ دوباره تلاش کن.',true);}
- finally{mmAvatarBusy=false;mmAvatarRenderGrid();}
+ }catch(error){
+  console.error('Avatar selection failed',error);
+  mmAvatarState.selected_character_id=previousId;mmAvatarState.selected_colour=previousColour;mmAvatarCurrentColour=previousColour;
+  updateVisibleAvatar(previousId,previousColour);mmAvatarRenderColours();
+  mmAvatarSetStatus('ذخیره آواتار انجام نشد؛ انتخاب قبلی بازگردانده شد.',true);
+ }finally{mmAvatarBusy=false;mmAvatarRenderGrid();}
 }
 async function mmAvatarLookup(){
  const id=mmAvatarEls.lookup.value.trim();if(!id){mmAvatarEls.publicResult.textContent='شناسه بازیکن را وارد کن.';return;}
