@@ -2166,7 +2166,7 @@ const mmPublicRiskButton=document.getElementById('mmPublicRiskButton');
 let mmPublicRiskBusy=false;
 function setMmPublicRiskButtonState(state,label){
  if(!mmPublicRiskButton)return;
- mmPublicRiskButton.className=mmPublicRiskButton.className.replace(/\\bmm-credibility-(?:\\d+|error|wait)\\b/g,'').trim();
+ for(const name of Array.from(mmPublicRiskButton.classList)){if(name.startsWith('mm-credibility-'))mmPublicRiskButton.classList.remove(name);}
  if(state)mmPublicRiskButton.classList.add('mm-credibility-'+state);
  mmPublicRiskButton.textContent=label;
 }
