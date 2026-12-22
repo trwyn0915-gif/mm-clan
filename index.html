@@ -2214,9 +2214,11 @@ async function runMmPublicRiskReview(){
  try{
   const {data,error}=await authenticatedRpc('mm_get_public_player_risk_score',{p_player_id:playerId});
   if(error)throw error;
-  if(data?.success!==true||String(data.player_id||'').toUpperCase()!==playerId||!Number.isInteger(data.score)||data.score<0||data.score>10)throw new Error('invalid_public_risk_result');
+  if(data?.success!==true||String(data.player_id||'').toUpperCase()!==playerId||!Number.isInteger(data.score)||data.score<0||data.score>10||!['available','insufficient'].includes(data.evidence_status))throw new Error('invalid_public_risk_result');
   const credibilityScore=10-data.score;
-  setMmPublicRiskButtonState(String(credibilityScore),String(credibilityScore)+' / 10');
+  const lowEvidence=data.evidence_status==='insufficient';
+  const scoreLabel=mmSettings.language==='en'?(lowEvidence?'8 / 10 · Limited data':String(credibilityScore)+' / 10'):(lowEvidence?'8 / 10 · اطلاعات کم':String(credibilityScore)+' / 10');
+  setMmPublicRiskButtonState(String(credibilityScore),scoreLabel);
  }catch(error){
   console.error('Public player risk review failed',error);
   const message=String(error?.message||error);
