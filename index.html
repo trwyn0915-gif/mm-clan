@@ -380,9 +380,17 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
 @media(max-width:360px){.mm-leaderboard-row{padding:10px;gap:7px}.mm-leaderboard-player,.mm-leaderboard-balance{font-size:11px}}
 
 /* MM public player profile + Character Picker avatar shop */
-#mmAvatarPage{position:fixed;inset:0;z-index:20;display:none;align-items:flex-start;justify-content:center;overflow:hidden;padding:0 0 calc(112px + env(safe-area-inset-bottom));background:var(--mm-theme-color,#00B7E0);direction:rtl}
+#mmAvatarPage{position:fixed;inset:0;z-index:9600;display:none;align-items:flex-start;justify-content:center;overflow:hidden;padding:calc(10px + env(safe-area-inset-top)) 0 calc(12px + env(safe-area-inset-bottom));background:rgba(9,24,34,.72);backdrop-filter:blur(4px);direction:rtl}
 #mmAvatarPage.page-active{display:flex}
-.mm-avatar-shell{width:100%;max-width:760px;height:100%;min-height:0;overflow:auto;overscroll-behavior:contain;padding:calc(18px + env(safe-area-inset-top)) 13px calc(124px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.mm-avatar-shell{position:relative;width:min(100% - 24px,760px);height:100%;min-height:0;overflow:auto;overscroll-behavior:contain;padding:16px 13px 22px;border-radius:20px;background:var(--mm-theme-color,#00B7E0);display:flex;flex-direction:column;gap:12px;box-shadow:0 16px 55px rgba(0,0,0,.3)}
+.mm-avatar-modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#fff;font-weight:900;font-size:16px}
+.mm-avatar-close{width:38px;height:38px;flex:0 0 38px;border:0;border-radius:12px;background:rgba(255,255,255,.2);color:#fff;font-size:25px;line-height:1}
+.mm-settings-avatar-button{position:relative;width:52px;height:52px;flex:0 0 52px;padding:3px;border:0;border-radius:50%;background:#e7f6fb;display:grid;place-items:center;overflow:visible}
+.mm-settings-avatar-thumb{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:#dcecff}
+.mm-settings-avatar-thumb img{width:100%;height:100%;object-fit:contain}
+.mm-settings-avatar-gear{position:absolute;right:-5px;top:-5px;width:24px;height:24px;border:2px solid #fff;border-radius:50%;display:grid;place-items:center;background:#087fa5;color:#fff;box-shadow:0 2px 5px rgba(0,0,0,.2)}
+.mm-settings-avatar-gear svg{width:16px;height:16px;fill:currentColor!important;stroke:none!important}
+.mm-avatar-modal-head .mm-avatar-balance{font-size:12px;color:#eafaff}
 .mm-avatar-card{background:#f5fbff;color:#183d50;border:1px solid rgba(255,255,255,.55);border-radius:16px;padding:13px;box-shadow:0 4px 12px rgba(0,52,80,.12)}
 .mm-avatar-profile{display:flex;align-items:center;gap:13px}
 .mm-avatar-portrait{width:88px;height:88px;flex:0 0 88px;border-radius:22px;background:#dcecff;display:grid;place-items:center;overflow:hidden}
@@ -400,7 +408,7 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
 .mm-avatar-colour{width:25px;height:25px;border:2px solid rgba(0,0,0,.12);border-radius:50%;background:var(--avatar-colour);padding:0}
 .mm-avatar-colour.active{outline:2px solid #fff;box-shadow:0 0 0 4px #087fa5}
 .mm-avatar-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
-.mm-avatar-tile{min-width:0;background:#f8fbff;border:1px solid rgba(255,255,255,.7);border-radius:13px;padding:7px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;color:#173c50}
+.mm-avatar-tile{min-width:0;background:var(--avatar-card,#f8fbff);border:1px solid rgba(255,255,255,.7);border-radius:13px;padding:7px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;color:#173c50}
 .mm-avatar-art{width:100%;aspect-ratio:1/1;border-radius:11px;background:var(--avatar-tint,#e6f3ff);display:grid;place-items:center;overflow:hidden}
 .mm-avatar-art img{width:88%;height:88%;object-fit:contain;filter:var(--avatar-filter,none);transition:transform .18s ease}
 .mm-avatar-tile:active .mm-avatar-art img{transform:scale(.94)}
@@ -618,6 +626,10 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
     <strong id="mmSettingsPlayerId">در حال دریافت…</strong>
     <button id="mmSettingsCopyId" type="button" aria-label="کپی شناسه" title="کپی شناسه"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-3M5 8h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z"/></svg></button>
     <button id="mmSettingsEditId" type="button" aria-label="ویرایش شناسه" title="ویرایش شناسه"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></button>
+    <button id="mmSettingsAvatarButton" class="mm-settings-avatar-button" type="button" aria-label="تنظیم پروفایل و انتخاب آواتار" title="تنظیم پروفایل">
+     <span class="mm-settings-avatar-thumb"><img id="mmSettingsAvatarThumb" alt="آواتار فعلی" loading="lazy"></span>
+     <span class="mm-settings-avatar-gear" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.33946 17.0002C2.90721 16.2515 2.58277 15.4702 2.36133 14.6741C3.3338 14.1779 3.99972 13.1668 3.99972 12.0002C3.99972 10.8345 3.3348 9.824 2.36353 9.32741C2.81025 7.71651 3.65857 6.21627 4.86474 4.99001C5.7807 5.58416 6.98935 5.65534 7.99972 5.072C9.01009 4.48866 9.55277 3.40635 9.4962 2.31604C11.1613 1.8846 12.8847 1.90004 14.5031 2.31862C14.4475 3.40806 14.9901 4.48912 15.9997 5.072C17.0101 5.65532 18.2187 5.58416 19.1346 4.99007C19.7133 5.57986 20.2277 6.25151 20.66 7.00021C21.0922 7.7489 21.4167 8.53025 21.6381 9.32628C20.6656 9.82247 19.9997 10.8336 19.9997 12.0002C19.9997 13.166 20.6646 14.1764 21.6359 14.673C21.1892 16.2839 20.3409 17.7841 19.1347 19.0104C18.2187 18.4163 17.0101 18.3451 15.9997 18.9284C14.9893 19.5117 14.4467 20.5941 14.5032 21.6844C12.8382 22.1158 11.1148 22.1004 9.49633 21.6818C9.55191 20.5924 9.00929 19.5117 7.99972 18.9284C6.98938 18.3451 5.78079 18.4163 4.86484 19.0103C4.28617 18.4205 3.77172 17.7489 3.33946 17.0002ZM8.99972 17.1964C10.0911 17.8264 10.8749 18.8228 11.2503 19.9659C11.7488 20.0131 12.2505 20.0131 12.7488 19.9659C13.1238 18.8228 13.9072 17.8264 14.9997 17.1964C16.0911 16.5663 17.3457 16.3857 18.5252 16.6324C18.8146 16.224 19.0648 15.7892 19.2729 15.334C18.4706 14.4373 17.9997 13.2604 17.9997 12.0002C17.9997 10.74 18.4706 9.5632 19.2729 8.6665C19.1688 8.4405 19.0539 8.2182 18.9279 8.0002C18.802 7.7822 18.6674 7.5715 18.5233 7.3684C17.3457 7.6149 16.0911 7.4341 14.9997 6.8041C13.9083 6.174 13.1246 5.1777 12.7491 4.0346C12.2509 3.9871 11.7491 3.9871 11.2509 4.0346C10.8756 5.1777 10.0916 6.1736 8.9997 6.8041C7.9078 7.4345 6.6525 7.6149 5.4743 7.368C5.1848 7.7764 4.9346 8.2112 4.7266 8.6664C5.5288 9.5631 5.9997 10.74 5.9997 12.0002C5.9997 13.2604 5.5288 14.4372 4.7266 15.3339C4.8307 15.5599 4.9456 15.7822 5.0715 16.0002C5.1974 16.2182 5.3324 16.4289 5.4761 16.632C6.6538 16.3857 7.9084 16.5663 8.9997 17.1964ZM11.9997 15.0002C10.3429 15.0002 8.9997 13.6571 8.9997 12.0002C8.9997 10.3434 10.3429 9.0002 11.9997 9.0002C13.6566 9.0002 14.9997 10.3434 14.9997 12.0002C14.9997 13.6571 13.6566 15.0002 11.9997 15.0002Z"/></svg></span>
+    </button>
    </div>
    <div id="mmSettingsIdEditor" class="mm-settings-id-editor" hidden>
     <input id="mmSettingsIdInput" type="text" autocomplete="off" autocapitalize="off" placeholder="شناسه جدید">
@@ -668,6 +680,7 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
 
 <section id="mmAvatarPage" class="mm-page" aria-label="پروفایل بازیکن">
  <div class="mm-avatar-shell">
+  <div class="mm-avatar-modal-head"><span>پروفایل و انتخاب آواتار</span><button id="mmAvatarClose" class="mm-avatar-close" type="button" aria-label="بستن">×</button></div>
   <div class="mm-avatar-head"><span>پروفایل بازیکن</span><span id="mmAvatarOwnId">در حال دریافت…</span></div>
   <section class="mm-avatar-card">
    <div class="mm-avatar-profile">
@@ -701,8 +714,7 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
  <button class="mm-nav-item" type="button" data-page="deposit"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M14.0049 2.00281C18.4232 2.00281 22.0049 5.58453 22.0049 10.0028C22.0049 13.2474 20.0733 16.0409 17.2973 17.296C16.0422 20.0718 13.249 22.0028 10.0049 22.0028C5.5866 22.0028 2.00488 18.4211 2.00488 14.0028C2.00488 10.7587 3.9359 7.96554 6.71122 6.71012C7.96681 3.93438 10.7603 2.00281 14.0049 2.00281ZM10.0049 8.00281C6.69117 8.00281 4.00488 10.6891 4.00488 14.0028C4.00488 17.3165 6.69117 20.0028 10.0049 20.0028C13.3186 20.0028 16.0049 17.3165 16.0049 14.0028C16.0049 10.6891 13.3186 8.00281 10.0049 8.00281ZM11.0049 9.00281V10.0028H13.0049V12.0028H9.00488C8.72874 12.0028 8.50488 12.2267 8.50488 12.5028C8.50488 12.7483 8.68176 12.9524 8.91501 12.9948L9.00488 13.0028H11.0049C12.3856 13.0028 13.5049 14.1221 13.5049 15.5028C13.5049 16.8835 12.3856 18.0028 11.0049 18.0028V19.0028H9.00488V18.0028H7.00488V16.0028H11.0049C11.281 16.0028 11.5049 15.7789 11.5049 15.5028C11.5049 15.2573 11.328 15.0532 11.0948 15.0109L11.0049 15.0028H9.00488C7.62417 15.0028 6.50488 13.8835 6.50488 12.5028C6.50488 11.1221 7.62417 10.0028 9.00488 10.0028V9.00281H11.0049ZM14.0049 4.00281C12.2214 4.00281 10.6196 4.78097 9.52064 6.01629C9.68133 6.00764 9.84254 6.00281 10.0049 6.00281C14.4232 6.00281 18.0049 9.58453 18.0049 14.0028C18.0049 14.1655 18 14.327 17.9905 14.4873C19.2265 13.3885 20.0049 11.7866 20.0049 10.0028C20.0049 6.6891 17.3186 4.00281 14.0049 4.00281Z"/></svg><span>واریز سکه</span></button>
  <button class="mm-nav-item" type="button" data-page="leaderboard"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 6.99999C16.4183 6.99999 20 10.5817 20 15C20 19.4183 16.4183 23 12 23C7.58172 23 4 19.4183 4 15C4 10.5817 7.58172 6.99999 12 6.99999ZM12 8.99999C8.68629 8.99999 6 11.6863 6 15C6 18.3137 8.68629 21 12 21C15.3137 21 18 18.3137 18 15C18 11.6863 15.3137 8.99999 12 8.99999ZM12 10.5L13.3225 13.1797L16.2798 13.6094L14.1399 15.6953L14.645 18.6406L12 17.25L9.35497 18.6406L9.86012 15.6953L7.72025 13.6094L10.6775 13.1797L12 10.5ZM18 1.99999V4.99999L16.6366 6.13755C15.5305 5.5577 14.3025 5.17884 13.0011 5.04948L13 1.99899L18 1.99999ZM11 1.99899L10.9997 5.04939C9.6984 5.17863 8.47046 5.55735 7.36441 6.13703L6 4.99999V1.99999L11 1.99899Z"/></svg><span>جامعه</span></button>
 <button class="mm-nav-item" type="button" data-page="settings"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M3.33946 17.0002C2.90721 16.2515 2.58277 15.4702 2.36133 14.6741C3.3338 14.1779 3.99972 13.1668 3.99972 12.0002C3.99972 10.8345 3.3348 9.824 2.36353 9.32741C2.81025 7.71651 3.65857 6.21627 4.86474 4.99001C5.7807 5.58416 6.98935 5.65534 7.99972 5.072C9.01009 4.48866 9.55277 3.40635 9.4962 2.31604C11.1613 1.8846 12.8847 1.90004 14.5031 2.31862C14.4475 3.40806 14.9901 4.48912 15.9997 5.072C17.0101 5.65532 18.2187 5.58416 19.1346 4.99007C19.7133 5.57986 20.2277 6.25151 20.66 7.00021C21.0922 7.7489 21.4167 8.53025 21.6381 9.32628C20.6656 9.82247 19.9997 10.8336 19.9997 12.0002C19.9997 13.166 20.6646 14.1764 21.6359 14.673C21.1892 16.2839 20.3409 17.7841 19.1347 19.0104C18.2187 18.4163 17.0101 18.3451 15.9997 18.9284C14.9893 19.5117 14.4467 20.5941 14.5032 21.6844C12.8382 22.1158 11.1148 22.1004 9.49633 21.6818C9.55191 20.5923 9.00929 19.5113 7.99972 18.9284C6.98938 18.3451 5.78079 18.4162 4.86484 19.0103C4.28617 18.4205 3.77172 17.7489 3.33946 17.0002ZM8.99972 17.1964C10.0911 17.8265 10.8749 18.8227 11.2503 19.9659C11.7486 20.0133 12.2502 20.014 12.7486 19.9675C13.1238 18.8237 13.9078 17.8268 14.9997 17.1964C16.0916 16.5659 17.347 16.3855 18.5252 16.6324C18.8146 16.224 19.0648 15.7892 19.2729 15.334C18.4706 14.4373 17.9997 13.2604 17.9997 12.0002C17.9997 10.74 18.4706 9.5632 19.2729 8.6665C19.1688 8.4405 19.0538 8.21822 18.9279 8.00021C18.802 7.78219 18.667 7.57148 18.5233 7.36842C17.3457 7.61476 16.0911 7.43414 14.9997 6.80405C13.9083 6.17395 13.1246 5.17768 12.7491 4.03455C12.2509 3.98714 11.7492 3.98646 11.2509 4.03292C10.8756 5.17671 10.0916 6.17364 8.99972 6.80405C7.9078 7.43447 6.65245 7.61494 5.47428 7.36803C5.18485 7.77641 4.93463 8.21117 4.72656 8.66637C5.52881 9.56311 5.99972 10.74 5.99972 12.0002C5.99972 13.2604 5.52883 14.4372 4.72656 15.3339C4.83067 15.5599 4.94564 15.7822 5.07152 16.0002C5.19739 16.2182 5.3324 16.4289 5.47612 16.632C6.65377 16.3857 7.90838 16.5663 8.99972 17.1964ZM11.9997 15.0002C10.3429 15.0002 8.99972 13.6571 8.99972 12.0002C8.99972 10.3434 10.3429 9.00021 11.9997 9.00021C13.6566 9.00021 14.9997 10.3434 14.9997 12.0002C14.9997 13.6571 13.6566 15.0002 11.9997 15.0002Z"/></svg><span>تنظیمات</span></button>
-<button class="mm-nav-item" type="button" data-page="profile"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 12a4.2 4.2 0 1 0 0-8.4 4.2 4.2 0 0 0 0 8.4Zm0 2c-4.1 0-7.5 2.1-7.5 4.7V21h15v-2.3c0-2.6-3.4-4.7-7.5-4.7Z"/></svg><span>پروفایل</span></button>
- </nav>
+</nav>
 <div id="mmCaptchaGate" role="dialog" aria-modal="true" aria-label="تأیید امنیتی">
  <div class="mm-captcha-card">
   <p>برای ساخت حساب مهمان، تأیید امنیتی را انجام بده.</p>
@@ -2259,7 +2271,7 @@ function mmAvatarRenderGrid(){
   const [id,label]=MM_AVATAR_ITEMS[index],item=catalog.find(x=>x.id===id);
   if(!item)continue;
   const price=Number(item.price)||0,isOwned=owned.has(id),isSelected=id===mmAvatarState.selected_character_id;
-  const tile=document.createElement('article');tile.className='mm-avatar-tile';
+  const tile=document.createElement('article');tile.className='mm-avatar-tile';const tileColours=['#e3f2fd','#fce4ec','#fff3e0','#e8f5e9','#ede7f6','#e0f7fa','#f3e5f5','#fff8e1','#e1f5fe','#fbe9e7','#e8eaf6','#f9fbe7','#e0f2f1','#fce4ec','#ede7f6','#e3f2fd','#fff3e0','#e8f5e9','#f3e5f5','#e0f7fa'];tile.style.setProperty('--avatar-card',tileColours[index%tileColours.length]);
   const art=document.createElement('div');art.className='mm-avatar-art';art.append(mmAvatarImage(id,isSelected?mmAvatarState.selected_colour:'blue',label));
   const name=document.createElement('div');name.className='mm-avatar-name';name.textContent=label;
   const button=document.createElement('button');button.type='button';button.className='mm-avatar-action'+(isSelected?' selected':isOwned?' select':'');
@@ -2294,6 +2306,7 @@ async function mmAvatarLoad(){
   mmAvatarState=stateResult.data;mmAvatarCurrentColour=mmAvatarState.selected_colour||'blue';
   const initialBalance=Number(balanceResult.data?.balance);if(!Number.isSafeInteger(initialBalance)||initialBalance<0)throw new Error('Invalid wallet response');mmAvatarEls.balance.textContent=mmAvatarFormat(initialBalance)+' سکه';
   mmAvatarEls.ownId.textContent=idResult.data;
+  const thumb=document.getElementById('mmSettingsAvatarThumb');thumb.src=mmAvatarAsset(mmAvatarState.selected_character_id||'robot');thumb.style.filter=mmAvatarFilter(mmAvatarState.selected_colour||'blue');
   mmAvatarRenderColours();mmAvatarRenderGrid();
   const profileResult=await authenticatedRpc('mm_get_player_profile',{p_player_id:idResult.data});
   if(profileResult.error)throw profileResult.error;
@@ -2322,7 +2335,7 @@ async function mmAvatarSelect(id,colour){
  try{
   const {data,error}=await authenticatedRpc('mm_select_avatar',{p_character_id:id,p_colour:colour});
   if(error)throw error;if(data?.success!==true)throw new Error('avatar_selection_failed');
-  mmAvatarState.selected_character_id=id;mmAvatarState.selected_colour=colour;mmAvatarCurrentColour=colour;
+  mmAvatarState.selected_character_id=id;mmAvatarState.selected_colour=colour;mmAvatarCurrentColour=colour;const thumb=document.getElementById('mmSettingsAvatarThumb');thumb.src=mmAvatarAsset(id);thumb.style.filter=mmAvatarFilter(colour);
   mmAvatarRenderColours();mmAvatarRenderGrid();
   const profile=await authenticatedRpc('mm_get_player_profile',{p_player_id:mmAvatarEls.ownId.textContent});
   if(profile.error)throw profile.error;mmAvatarRenderOwnProfile(profile.data);
@@ -2345,9 +2358,12 @@ async function mmAvatarLookup(){
  }catch(error){console.error('Public player profile lookup failed',error);mmAvatarEls.publicResult.textContent=String(error?.message||'').includes('player_not_found')?'بازیکنی با این شناسه پیدا نشد.':'دریافت پروفایل ناموفق بود.';}
  finally{mmAvatarEls.lookupButton.disabled=false;}
 }
+document.getElementById('mmSettingsAvatarButton').addEventListener('click',()=>{mmAvatarEls.page.classList.add('page-active');document.body.style.overflow='hidden';if(onlineReady)mmAvatarLoad();});
+document.getElementById('mmAvatarClose').addEventListener('click',()=>{mmAvatarEls.page.classList.remove('page-active');document.body.style.overflow='';});
+mmAvatarEls.page.addEventListener('click',e=>{if(e.target===mmAvatarEls.page){mmAvatarEls.page.classList.remove('page-active');document.body.style.overflow='';}});
 mmAvatarEls.lookupButton.addEventListener('click',mmAvatarLookup);
 mmAvatarEls.lookup.addEventListener('keydown',e=>{if(e.key==='Enter')mmAvatarLookup();});
-const pageElements={clicker:document.getElementById('mmClickerPage'),upgrade:upgradeOverlay,gift:document.getElementById('mmGiftPage'),deposit:document.getElementById('mmDepositPage'),leaderboard:document.getElementById('mmLeaderboardPage'),settings:document.getElementById('mmSettingsPage'),profile:document.getElementById('mmAvatarPage')};
+const pageElements={clicker:document.getElementById('mmClickerPage'),upgrade:upgradeOverlay,gift:document.getElementById('mmGiftPage'),deposit:document.getElementById('mmDepositPage'),leaderboard:document.getElementById('mmLeaderboardPage'),settings:document.getElementById('mmSettingsPage')};
 function activatePage(page){
  document.body.classList.toggle('mm-store-open',page==='gift');
  document.body.classList.toggle('mm-upgrade-open',page==='upgrade');
@@ -2356,7 +2372,6 @@ function activatePage(page){
  if(page==='upgrade'){renderUpgradeShop();}
  if(page==='gift'&&onlineReady){renderMmStore();}
  if(page==='leaderboard'){loadMmLeaderboard();}
- if(page==='profile'&&onlineReady){mmAvatarLoad();}
  if(page==='deposit'||page==='settings'){loadDepositPage();}
  if(typeof mmUpdateFullscreenToggleVisibility==='function')mmUpdateFullscreenToggleVisibility();
 }
