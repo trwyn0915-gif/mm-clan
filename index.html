@@ -433,6 +433,8 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
 #mmAvatarPage .mm-avatar-modal-head span{display:none!important}
 #mmAvatarPage .mm-avatar-shell>:not(.mm-avatar-modal-head):not(#mmAvatarGrid){display:none!important}
 #mmAvatarPage #mmAvatarGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0;padding:0}
+/* Remove the extra square frame behind each avatar image in the shop. */
+#mmAvatarPage .mm-avatar-art{background:transparent!important;border-radius:0!important}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <style>
