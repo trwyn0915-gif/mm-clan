@@ -1068,9 +1068,9 @@ async function loadMmLeaderboard(){
  mmLeaderboardLoading=true;
  const requestId=++mmLeaderboardRequest;
  const english=mmSettings?.language==='en';
- list.replaceChildren();
+ const hasCachedRows=list.children.length>0;
  status.replaceChildren();
- status.hidden=false;status.classList.add('is-loading');const spinner=document.createElement('span');spinner.className='mm-leaderboard-spinner';spinner.setAttribute('role','status');spinner.setAttribute('aria-label',english?'Loading leaderboard':'در حال دریافت رتبه‌بندی');status.append(spinner);
+ if(!hasCachedRows){status.hidden=false;status.classList.add('is-loading');const spinner=document.createElement('span');spinner.className='mm-leaderboard-spinner';spinner.setAttribute('role','status');spinner.setAttribute('aria-label',english?'Loading leaderboard':'در حال دریافت رتبه‌بندی');status.append(spinner);}else{status.hidden=true;status.classList.remove('is-loading');}
  try{
   if(!onlineReady)throw new Error('leaderboard_session_not_ready');
   const result=await authenticatedRpc('mm_get_leaderboard');
@@ -1078,7 +1078,9 @@ async function loadMmLeaderboard(){
   if(requestId!==mmLeaderboardRequest)return;
   if(!Array.isArray(result?.data)||result.data.length>5)throw new Error('leaderboard_invalid_data');
   if(!result.data.length){
+   list.replaceChildren();
    status.classList.remove('is-loading');status.textContent=english?'No ranked players yet.':'هنوز بازیکنی برای رتبه‌بندی وجود ندارد.';
+   status.hidden=false;
    return;
   }
   const seenPlayers=new Set();
@@ -1104,6 +1106,7 @@ async function loadMmLeaderboard(){
    const fraction=String(hundredths%100n).padStart(2,'0').replace(/0+$/,'');
    return whole.toString()+(fraction?'.'+fraction:'')+unit.suffix;
   };
+  const nextRows=document.createDocumentFragment();
   validRows.forEach((item,index)=>{
    const row=document.createElement('li');
    row.className='mm-leaderboard-row';
@@ -1138,15 +1141,17 @@ async function loadMmLeaderboard(){
    const avatar=mmAvatarImage(item.avatar_character_id||'robot',mmAvatarDefaultColour(item.avatar_character_id||'robot'),(english?'Avatar of ':'آواتار ')+item.player_id);
    avatar.className='mm-leaderboard-avatar';
    row.append(rank,id,coins,avatar);
-   list.append(row);
+   nextRows.append(row);
   });
+  list.replaceChildren(nextRows);
   status.classList.remove('is-loading');status.textContent='';status.hidden=true;
  }catch(error){
   if(requestId!==mmLeaderboardRequest)return;
   console.error('Leaderboard could not be loaded',error);
-  list.replaceChildren();
   status.replaceChildren();status.classList.remove('is-loading');
   const invalidData=error?.message==='leaderboard_invalid_data';
+  if(list.children.length){status.hidden=true;console.warn('Leaderboard background refresh failed; keeping cached rows.');return;}
+  status.hidden=false;
   status.append(document.createTextNode(invalidData
    ?(english?'Leaderboard data is invalid. Please try again later.':'اطلاعات رتبه‌بندی معتبر نیست؛ لطفاً کمی بعد دوباره تلاش کن.')
    :(english?'Leaderboard is unavailable.':'دریافت لیدربورد ناموفق بود؛')));
