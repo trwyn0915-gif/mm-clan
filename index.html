@@ -2229,12 +2229,13 @@ async function runMmPublicRiskReview(){
  if(!mmPublicRiskValid||mmPublicRiskValidatedId!==playerId){validateMmPublicRiskPlayer();return;}
  mmPublicRiskBusy=true;
  mmPublicRiskButton.disabled=true;
+ mmPublicRiskPlayerId.disabled=true;
  if(mmPublicRiskResult)mmPublicRiskResult.textContent=mmSettings.language==='en'?'Analyzing…':'در حال تحلیل…';
  setMmPublicRiskButtonState('wait','در حال تحلیل…');
  try{
   const {data,error}=await authenticatedRpc('mm_get_public_player_risk_score',{p_player_id:playerId});
   if(error)throw error;
-  if(data?.success!==true||String(data.player_id||'').toUpperCase()!==playerId||!Number.isInteger(data.score)||data.score<0||data.score>10||!['available','insufficient'].includes(data.evidence_status)||typeof data.coins!=='string'||!/^\\d+$/.test(data.coins))throw new Error('invalid_public_risk_result');
+  if(data?.success!==true||String(data.player_id||'').toUpperCase()!==playerId||!Number.isInteger(data.score)||data.score<0||data.score>10||!['available','insufficient'].includes(data.evidence_status)||typeof data.coins!=='string'||!/^\d+$/.test(data.coins))throw new Error('invalid_public_risk_result');
   const credibilityScore=10-data.score;
   const lowEvidence=data.evidence_status==='insufficient';
   const scoreLabel=mmSettings.language==='en'?(lowEvidence?'8 / 10 · Limited data':String(credibilityScore)+' / 10'):(lowEvidence?'8 / 10 · اطلاعات کم':String(credibilityScore)+' / 10');
@@ -2250,6 +2251,7 @@ async function runMmPublicRiskReview(){
  }finally{
   mmPublicRiskBusy=false;
   mmPublicRiskButton.disabled=false;
+  mmPublicRiskPlayerId.disabled=false;
  }
 }
 mmPublicRiskPlayerId?.addEventListener('input',validateMmPublicRiskPlayer);
@@ -2271,14 +2273,14 @@ mmValiditySync();
 const totalFmt=n=>Number(n||0).toLocaleString('en-US');
 function mmStoreCost(){
  const reward=mmGiftReadInteger(mmStoreEls.giftReward),capacity=mmGiftReadInteger(mmStoreEls.giftCapacity),days=Number(mmStoreEls.giftDays.value),button=mmStoreEls.createButton;
- const setPrice=(amount,state)=>{button.textContent=typeof amount==='string'?amount:totalFmt(amount);button.classList.remove('mm-create-price-zero','mm-create-price-incomplete','mm-create-price-enough','mm-create-price-short');button.classList.add(state);};
+ const setPrice=(amount,state)=>{button.textContent=typeof amount==='string'?amount:totalFmt(amount);button.classList.remove('mm-create-price-zero','mm-create-price-invalid','mm-create-price-incomplete','mm-create-price-enough','mm-create-price-short');button.classList.add(state);};
  const code=mmStoreEls.giftCode.value.trim();
  const incomplete=!code||code.length<4||!mmStoreEls.giftReward.value.trim()||!mmStoreEls.giftCapacity.value.trim();
  if(incomplete){setPrice(mmStoreText('فرم را کامل کنید','Complete the form'),'mm-create-price-incomplete');button.disabled=true;return null;}
  const invalid=code.length>32||!Number.isSafeInteger(reward)||reward<=0||!Number.isSafeInteger(capacity)||capacity<1||capacity>10000||!Number.isInteger(days)||days<1||days>7;
  if(invalid){setPrice(mmStoreText('فرم را درست کامل کنید','Please complete the form correctly'),'mm-create-price-invalid');button.disabled=true;return null;}
  const budget=reward*capacity,expiry=500000*days,total=budget+30000+expiry;
- if(!Number.isSafeInteger(budget)||!Number.isSafeInteger(total)){setPrice(mmStoreText('مبلغ نامعتبر است','Invalid amount'),'mm-create-price-zero');return null;}
+ if(!Number.isSafeInteger(budget)||!Number.isSafeInteger(total)){setPrice(mmStoreText('مبلغ نامعتبر است','Invalid amount'),'mm-create-price-zero');button.disabled=true;return null;}
  const enough=total<=serverBalance;
  setPrice(total,enough?'mm-create-price-enough':'mm-create-price-short');
  button.disabled=mmStoreBusy||!enough;
