@@ -427,6 +427,12 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
 @media(min-width:560px){.mm-avatar-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:11px}.mm-avatar-shell{padding-left:18px;padding-right:18px}}
 @media(max-width:360px){.mm-avatar-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.mm-avatar-stats{gap:5px}}
 @media(prefers-reduced-motion:reduce){.mm-avatar-art img{transition:none}}
+
+/* Avatar picker: show only the avatar profile cards; each character keeps its own preset colour. */
+#mmAvatarPage .mm-avatar-shell{gap:10px;padding-top:12px}
+#mmAvatarPage .mm-avatar-modal-head span{display:none!important}
+#mmAvatarPage .mm-avatar-shell>:not(.mm-avatar-modal-head):not(#mmAvatarGrid){display:none!important}
+#mmAvatarPage #mmAvatarGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0;padding:0}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <style>
@@ -2250,6 +2256,7 @@ const mmAvatarEls={
  publicResult:document.getElementById('mmAvatarPublicResult')
 };
 function mmAvatarItem(id){return MM_AVATAR_ITEMS.find(x=>x[0]===id)||MM_AVATAR_ITEMS[0];}
+function mmAvatarDefaultColour(id){const index=Math.max(0,MM_AVATAR_ITEMS.findIndex(x=>x[0]===id));return MM_AVATAR_COLOURS[index%MM_AVATAR_COLOURS.length][0];}
 function mmAvatarAsset(id){return MM_AVATAR_ASSET_BASE+mmAvatarItem(id)[2];}
 function mmAvatarFilter(colour){return MM_AVATAR_COLOURS.find(x=>x[0]===colour)?.[3]||'none';}
 function mmAvatarImage(id,colour,alt){const img=document.createElement('img');img.src=mmAvatarAsset(id);img.alt=alt||mmAvatarItem(id)[1];img.loading='lazy';img.decoding='async';img.style.filter=mmAvatarFilter(colour);img.onerror=()=>{img.removeAttribute('src');img.alt='تصویر آواتار بارگذاری نشد';};return img;}
@@ -2282,12 +2289,13 @@ function mmAvatarRenderGrid(){
   if(!item)continue;
   const price=Number(item.price)||0,isOwned=owned.has(id),isSelected=id===mmAvatarState.selected_character_id;
   const tile=document.createElement('article');tile.className='mm-avatar-tile';const tileColours=['#e3f2fd','#fce4ec','#fff3e0','#e8f5e9','#ede7f6','#e0f7fa','#f3e5f5','#fff8e1','#e1f5fe','#fbe9e7','#e8eaf6','#f9fbe7','#e0f2f1','#fce4ec','#ede7f6','#e3f2fd','#fff3e0','#e8f5e9','#f3e5f5','#e0f7fa'];tile.style.setProperty('--avatar-card',tileColours[index%tileColours.length]);
-  const art=document.createElement('div');art.className='mm-avatar-art';art.append(mmAvatarImage(id,isSelected?mmAvatarState.selected_colour:'blue',label));
+  const tileColour=isSelected?(mmAvatarState.selected_colour||mmAvatarDefaultColour(id)):mmAvatarDefaultColour(id);
+  const art=document.createElement('div');art.className='mm-avatar-art';art.append(mmAvatarImage(id,tileColour,label));
   const name=document.createElement('div');name.className='mm-avatar-name';name.textContent=label;
   const button=document.createElement('button');button.type='button';button.className='mm-avatar-action'+(isSelected?' selected':isOwned?' select':'');
   button.disabled=mmAvatarBusy||isSelected;
   button.textContent=isSelected?'انتخاب‌شده':isOwned?'انتخاب':price===0?'رایگان':mmAvatarFormat(price)+' سکه';
-  button.addEventListener('click',()=>isOwned?mmAvatarSelect(id,mmAvatarCurrentColour):mmAvatarBuy(id,button));
+  button.addEventListener('click',()=>isOwned?mmAvatarSelect(id,mmAvatarDefaultColour(id)):mmAvatarBuy(id,button));
   tile.append(art,name,button);mmAvatarEls.grid.append(tile);
  }
 }
@@ -2313,10 +2321,10 @@ async function mmAvatarLoad(){
   ]);
   if(request!==mmAvatarRequest)return;
   if(stateResult.error)throw stateResult.error;if(idResult.error)throw idResult.error;if(balanceResult.error)throw balanceResult.error;
-  mmAvatarState=stateResult.data;mmAvatarCurrentColour=mmAvatarState.selected_colour||'blue';
+  mmAvatarState=stateResult.data;mmAvatarCurrentColour=mmAvatarDefaultColour(mmAvatarState.selected_character_id||'robot');
   const initialBalance=Number(balanceResult.data?.balance);if(!Number.isSafeInteger(initialBalance)||initialBalance<0)throw new Error('Invalid wallet response');mmAvatarEls.balance.textContent=mmAvatarFormat(initialBalance)+' سکه';
   mmAvatarEls.ownId.textContent=idResult.data;
-  const thumb=document.getElementById('mmSettingsAvatarThumb');thumb.src=mmAvatarAsset(mmAvatarState.selected_character_id||'robot');thumb.style.filter=mmAvatarFilter(mmAvatarState.selected_colour||'blue');
+  const thumb=document.getElementById('mmSettingsAvatarThumb');thumb.src=mmAvatarAsset(mmAvatarState.selected_character_id||'robot');thumb.style.filter=mmAvatarFilter(mmAvatarDefaultColour(mmAvatarState.selected_character_id||'robot'));
   mmAvatarRenderColours();mmAvatarRenderGrid();
   const profileResult=await authenticatedRpc('mm_get_player_profile',{p_player_id:idResult.data});
   if(profileResult.error)throw profileResult.error;
@@ -2345,7 +2353,7 @@ async function mmAvatarSelect(id,colour){
  try{
   const {data,error}=await authenticatedRpc('mm_select_avatar',{p_character_id:id,p_colour:colour});
   if(error)throw error;if(data?.success!==true)throw new Error('avatar_selection_failed');
-  mmAvatarState.selected_character_id=id;mmAvatarState.selected_colour=colour;mmAvatarCurrentColour=colour;const thumb=document.getElementById('mmSettingsAvatarThumb');thumb.src=mmAvatarAsset(id);thumb.style.filter=mmAvatarFilter(colour);
+  mmAvatarState.selected_character_id=id;mmAvatarState.selected_colour=mmAvatarDefaultColour(id);mmAvatarCurrentColour=mmAvatarState.selected_colour;const thumb=document.getElementById('mmSettingsAvatarThumb');thumb.src=mmAvatarAsset(id);thumb.style.filter=mmAvatarFilter(mmAvatarDefaultColour(id));
   mmAvatarRenderColours();mmAvatarRenderGrid();
   const profile=await authenticatedRpc('mm_get_player_profile',{p_player_id:mmAvatarEls.ownId.textContent});
   if(profile.error)throw profile.error;mmAvatarRenderOwnProfile(profile.data);
