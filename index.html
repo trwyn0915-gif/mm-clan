@@ -454,8 +454,10 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
 .mm-owner-coin-actions #mmOwnerCoinAdd.mm-owner-coin-warning,.mm-owner-coin-actions #mmOwnerCoinSubtract.mm-owner-coin-warning{background:#eab308!important;border-color:#eab308!important;color:#263238!important;opacity:1!important}
 .mm-owner-player-zero{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12);display:grid;gap:8px}
 .mm-owner-player-zero h4{margin:0;font-size:14px}
-.mm-owner-player-zero button{background:#c62828!important;border-color:#c62828!important;color:#fff!important}
-.mm-owner-player-zero button:disabled{opacity:.65!important}
+.mm-owner-player-zero button{background:#e58a16!important;border:1px solid #e58a16!important;color:#fff!important}
+.mm-owner-player-zero button.mm-zero-valid{background:#159447!important;border-color:#159447!important;color:#fff!important}
+.mm-owner-player-zero button.mm-zero-invalid,.mm-owner-player-zero button.mm-zero-checking{background:#e58a16!important;border-color:#e58a16!important;color:#fff!important}
+.mm-owner-player-zero button:disabled{opacity:1!important;color:#fff!important}
 </style>
 </head>
 <body><audio id="mmBackgroundMusic" loop preload="auto" playsinline><source src="https://d2ol7oe51mr4n9.cloudfront.net/user_3K50FCJs1msSTbBAWUvYyhaT9CO/4791f89d-7c5d-4413-aa3e-14dfe744b3df.mp3" type="audio/mpeg"></audio>
@@ -2065,49 +2067,70 @@ document.getElementById('mmOwnerCoinSubtract')?.addEventListener('click',event=>
 const mmOwnerZeroPlayerId=document.getElementById('mmOwnerZeroPlayerId');
 const mmOwnerZeroPlayerButton=document.getElementById('mmOwnerZeroPlayerButton');
 const mmOwnerZeroPlayerStatus=document.getElementById('mmOwnerZeroPlayerStatus');
-let mmOwnerZeroBusy=false,mmOwnerZeroConfirmUntil=0,mmOwnerZeroConfirmTimer=null;
+let mmOwnerZeroBusy=false,mmOwnerZeroConfirmUntil=0,mmOwnerZeroConfirmTimer=null,mmOwnerZeroLookupTimer=null,mmOwnerZeroLookupSeq=0,mmOwnerZeroIsValid=false;
+function setMmOwnerZeroButtonState(state,label){
+ if(!mmOwnerZeroPlayerButton)return;
+ mmOwnerZeroPlayerButton.classList.remove('mm-zero-valid','mm-zero-invalid','mm-zero-checking');
+ if(state==='valid'){mmOwnerZeroPlayerButton.classList.add('mm-zero-valid');mmOwnerZeroIsValid=true;}
+ else{mmOwnerZeroPlayerButton.classList.add(state==='checking'?'mm-zero-checking':'mm-zero-invalid');mmOwnerZeroIsValid=false;}
+ mmOwnerZeroPlayerButton.textContent=label;
+ mmOwnerZeroPlayerButton.disabled=state==='checking'||mmOwnerZeroBusy;
+}
 function resetMmOwnerZeroConfirmation(){
  mmOwnerZeroConfirmUntil=0;
  if(mmOwnerZeroConfirmTimer)window.clearTimeout(mmOwnerZeroConfirmTimer);
  mmOwnerZeroConfirmTimer=null;
- if(mmOwnerZeroPlayerButton)mmOwnerZeroPlayerButton.textContent='صفرکردن موجودی';
+ if(mmOwnerZeroPlayerButton&&mmOwnerZeroIsValid){mmOwnerZeroPlayerButton.textContent='صفرکردن موجودی';}
+}
+async function validateMmOwnerZeroPlayer(){
+ const seq=++mmOwnerZeroLookupSeq;
+ if(mmOwnerZeroLookupTimer)window.clearTimeout(mmOwnerZeroLookupTimer);
+ resetMmOwnerZeroConfirmation();
+ const playerId=(mmOwnerZeroPlayerId?.value||'').trim().toUpperCase();
+ if(!playerId){setMmOwnerZeroButtonState('invalid','شناسه را وارد کنید');return;}
+ if(!/^MM_[A-Z0-9_]{4,60}$/.test(playerId)){setMmOwnerZeroButtonState('invalid','شناسه معتبر نیست');return;}
+ setMmOwnerZeroButtonState('checking','در حال بررسی شناسه…');
+ mmOwnerZeroLookupTimer=window.setTimeout(async()=>{
+  try{
+   const {data,error}=await authenticatedRpc('mm_get_player_profile',{p_player_id:playerId});
+   if(seq!==mmOwnerZeroLookupSeq)return;
+   if(error)throw error;
+   if(!data||String(data.player_id||'').toUpperCase()!==playerId)throw new Error('player_not_found');
+   setMmOwnerZeroButtonState('valid','صفرکردن موجودی');
+  }catch(error){
+   if(seq!==mmOwnerZeroLookupSeq)return;
+   const message=String(error?.message||error);
+   if(/player_not_found|P0002|not found/i.test(message))setMmOwnerZeroButtonState('invalid','چنین شناسه‌ای وجود ندارد');
+   else setMmOwnerZeroButtonState('invalid','بررسی شناسه ناموفق بود');
+   console.warn('Owner player ID validation failed',error);
+  }
+ },350);
 }
 async function runMmOwnerZeroPlayer(){
- if(onlineUserId!==MM_OWNER_USER_ID||mmOwnerZeroBusy||!mmOwnerZeroPlayerButton)return;
+ if(onlineUserId!==MM_OWNER_USER_ID||mmOwnerZeroBusy||!mmOwnerZeroPlayerButton||!mmOwnerZeroIsValid)return;
  const playerId=(mmOwnerZeroPlayerId?.value||'').trim().toUpperCase();
- if(!/^MM_[A-Z0-9_]{4,60}$/.test(playerId)){
-  mmOwnerZeroPlayerStatus.textContent='شناسه بازیکن معتبر نیست.';
-  mmOwnerZeroPlayerStatus.className='mm-store-status error';
-  resetMmOwnerZeroConfirmation();
-  return;
- }
+ if(!/^MM_[A-Z0-9_]{4,60}$/.test(playerId)){validateMmOwnerZeroPlayer();return;}
  if(Date.now()>mmOwnerZeroConfirmUntil){
   resetMmOwnerZeroConfirmation();
   mmOwnerZeroConfirmUntil=Date.now()+6000;
   mmOwnerZeroPlayerButton.textContent='برای تأیید، دوباره بزن';
-  mmOwnerZeroPlayerStatus.textContent='شناسه '+playerId+' را بررسی کن؛ برای صفرکردن موجودی همین بازیکن دوباره بزن.';
-  mmOwnerZeroPlayerStatus.className='mm-store-status';
   mmOwnerZeroConfirmTimer=window.setTimeout(resetMmOwnerZeroConfirmation,6000);
   return;
  }
  resetMmOwnerZeroConfirmation();
  mmOwnerZeroBusy=true;
  mmOwnerZeroPlayerButton.disabled=true;
- mmOwnerZeroPlayerButton.textContent='در حال ثبت...';
+ mmOwnerZeroPlayerButton.textContent='در حال ثبت…';
  mmOwnerZeroPlayerStatus.textContent='';
  mmOwnerZeroPlayerStatus.className='mm-store-status';
  try{
-  const {data,error}=await authenticatedRpc('mm_owner_zero_player_coins',{
-   p_player_id:playerId,
-   p_request_id:crypto.randomUUID()
-  });
+  const {data,error}=await authenticatedRpc('mm_owner_zero_player_coins',{p_player_id:playerId,p_request_id:crypto.randomUUID()});
   if(error)throw error;
-  if(data?.success!==true||String(data.player_id||'')!==playerId||
-     !Number.isSafeInteger(Number(data.amount_removed))||
-     Number(data.balance_after)!==0)throw new Error('invalid_server_response');
+  if(data?.success!==true||String(data.player_id||'')!==playerId||!Number.isSafeInteger(Number(data.amount_removed))||Number(data.balance_after)!==0)throw new Error('invalid_server_response');
   mmOwnerZeroPlayerStatus.textContent='موجودی '+playerId+' صفر شد؛ '+Number(data.amount_removed).toLocaleString('en-US')+' سکه کسر شد.';
   mmOwnerZeroPlayerStatus.className='mm-store-status success';
   if(mmOwnerZeroPlayerId)mmOwnerZeroPlayerId.value='';
+  setMmOwnerZeroButtonState('invalid','شناسه را وارد کنید');
  }catch(error){
   console.error('Owner player wallet zero failed',error);
   const message=String(error?.message||error);
@@ -2115,12 +2138,13 @@ async function runMmOwnerZeroPlayer(){
   mmOwnerZeroPlayerStatus.className='mm-store-status error';
  }finally{
   mmOwnerZeroBusy=false;
-  mmOwnerZeroPlayerButton.disabled=false;
-  mmOwnerZeroPlayerButton.textContent='صفرکردن موجودی';
+  if(mmOwnerZeroPlayerId?.value.trim())await validateMmOwnerZeroPlayer();
+  else setMmOwnerZeroButtonState('invalid','شناسه را وارد کنید');
  }
 }
 mmOwnerZeroPlayerButton?.addEventListener('click',runMmOwnerZeroPlayer);
-mmOwnerZeroPlayerId?.addEventListener('input',resetMmOwnerZeroConfirmation);
+mmOwnerZeroPlayerId?.addEventListener('input',validateMmOwnerZeroPlayer);
+setMmOwnerZeroButtonState('invalid','شناسه را وارد کنید');
 
 const mmStoreText=(fa,en)=>mmSettings.language==='en'?en:fa;
 const mmValidityOverlay=document.getElementById('mmValidityOverlay'),mmValidityOptions=document.getElementById('mmValidityOptions'),mmValidityValue=document.getElementById('mmGiftDaysValue');
