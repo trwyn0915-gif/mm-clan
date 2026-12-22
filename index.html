@@ -371,14 +371,14 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
 .mm-leaderboard-retry{display:inline-flex;align-items:center;justify-content:center;min-height:40px;margin:10px auto 0;padding:9px 20px;border:1px solid rgba(255,255,255,.35);border-radius:10px;background:#e5f5fb;color:#07566a;font:800 13px Tahoma,Arial,sans-serif;cursor:pointer;transition:background .15s ease,transform .15s ease}.mm-leaderboard-retry:hover{background:#fff}.mm-leaderboard-retry:active{transform:translateY(1px)}.mm-leaderboard-retry:focus-visible{outline:3px solid #facc15;outline-offset:3px}
 .mm-leaderboard-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .mm-leaderboard-row{display:flex;align-items:center;justify-content:flex-start;gap:8px;direction:ltr;min-height:72px;padding:9px 12px;border:1px solid #c9e5ec;border-radius:14px;background:#ebfafe;color:#164257}
-.mm-leaderboard-player{min-width:0;flex:1 1 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;font-size:clamp(10px,2.9vw,14px);font-weight:800;direction:ltr;transform:translateY(2px)}
-.mm-leaderboard-balance{flex:0 1 auto;max-width:45%;overflow:hidden;text-align:right;white-space:nowrap;font-size:clamp(11px,3vw,15px);font-weight:900;font-variant-numeric:tabular-nums;transform:translateY(2px)}
-.mm-leaderboard-avatar{width:56px;height:56px;flex:0 0 56px;object-fit:contain;border-radius:14px;background:#dcecff;display:block}
+.mm-leaderboard-player{min-width:0;flex:1 1 0;white-space:nowrap;overflow:hidden;text-overflow:clip;text-align:left;font-size:clamp(13px,3.7vw,17px);font-weight:800;direction:ltr;transform:translateY(2px)}
+.mm-leaderboard-balance{flex:0 1 auto;max-width:46%;overflow:hidden;text-align:right;white-space:nowrap;font-size:clamp(12.5px,3.4vw,16.5px);font-weight:900;font-variant-numeric:tabular-nums;transform:translateY(2px)}
+.mm-leaderboard-avatar{width:56px;height:56px;flex:0 0 56px;object-fit:contain;border-radius:0;background:transparent;display:block;transform:translateX(3px)}
 /* Bootstrap Icons SVG paths, MIT License; Copyright (c) The Bootstrap Authors. */
 .mm-leaderboard-rank{flex:0 0 32px;width:32px;height:32px;display:grid;place-items:center;color:#e8faff}
 .mm-leaderboard-rank svg{display:block;width:29px;height:29px;fill:currentColor}
 .mm-leaderboard-rank-1,.mm-leaderboard-rank-2,.mm-leaderboard-rank-3,.mm-leaderboard-rank-4,.mm-leaderboard-rank-5{color:#facc15}
-@media(max-width:360px){.mm-leaderboard-row{padding:8px 9px;gap:6px}.mm-leaderboard-player{font-size:10px}.mm-leaderboard-balance{font-size:11px;max-width:44%}.mm-leaderboard-avatar{width:52px;height:52px;flex-basis:52px}}
+@media(max-width:360px){.mm-leaderboard-row{padding:8px 9px;gap:6px}.mm-leaderboard-player{font-size:12px}.mm-leaderboard-balance{font-size:12px;max-width:44%}.mm-leaderboard-avatar{width:52px;height:52px;flex-basis:52px}}
 
 /* MM public player profile + Character Picker avatar shop */
 #mmAvatarPage{position:fixed;inset:0;z-index:9600;display:none;align-items:flex-start;justify-content:center;overflow:hidden;padding:calc(10px + env(safe-area-inset-top)) 0 calc(12px + env(safe-area-inset-bottom));background:rgba(9,24,34,.72);backdrop-filter:blur(4px);direction:rtl}
