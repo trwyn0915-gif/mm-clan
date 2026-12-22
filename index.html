@@ -1167,7 +1167,7 @@ async function loadMmLeaderboard(){
 }
 const mmLeaderboardAutoRefreshTimer=window.setInterval(()=>{
  if(onlineReady&&document.visibilityState==='visible')loadMmLeaderboard();
-},300000);
+},120000);
 document.addEventListener('visibilitychange',()=>{
  if(document.visibilityState==='visible'&&onlineReady)loadMmLeaderboard();
 });
