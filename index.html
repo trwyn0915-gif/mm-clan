@@ -98,6 +98,7 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 #mmUpgradeOverlay .mm-upgrade-buy.affordable{background:#16a34a!important}
 #mmUpgradeOverlay .mm-upgrade-buy.unaffordable{background:#dc2626!important}
 #mmUpgradeOverlay .mm-upgrade-buy:disabled.unaffordable{background:#dc2626!important;opacity:1}
+#mmUpgradeOverlay .mm-upgrade-buy.processing{background:#84979e!important;color:#fff!important;cursor:not-allowed;opacity:1}
 #mmUpgradeOverlay .mm-upgrade-buy.maxed,#mmUpgradeOverlay .mm-upgrade-buy:disabled:not(.unaffordable):not(.affordable){background:#84979e!important}
 .mm-nav-item{font-weight:800}
 .mm-nav-item span{font-size:clamp(11px,3.1vw,16px);font-weight:800;letter-spacing:.1px}
@@ -1407,9 +1408,10 @@ function renderUpgradeShop(){
   const button=document.createElement('button');button.type='button';button.className='mm-upgrade-buy';
   const maxed=Number(item.level)>=10,serverAffordable=availableBalance>=Number(item.price);
   const pending=Boolean(pendingUpgradePurchase),pendingForItem=pending&&!pendingUpgradePurchase.invalid&&pendingUpgradePurchase.upgrade_key===item.key;
-  button.textContent=pendingForItem?(mmSettings?.language==='en'?'Verify previous purchase':'بررسی خرید قبلی'):maxed?(mmSettings?.language==='en'?'Maxed':'تکمیل شد'):fmt(Number(item.price));
+  const processing=buyingUpgrade&&pendingForItem;
+  button.textContent=processing?(mmSettings?.language==='en'?'Processing':'درحال انجام'):pendingForItem?(mmSettings?.language==='en'?'Retry purchase':'تلاش مجدد'):maxed?(mmSettings?.language==='en'?'Maxed':'تکمیل شد'):fmt(Number(item.price));
   button.disabled=buyingUpgrade||(pending?!pendingForItem:(maxed||!serverAffordable));
-  if(pendingForItem)button.classList.add('affordable');else if(maxed)button.classList.add('maxed');else if(serverAffordable)button.classList.add('affordable');else button.classList.add('unaffordable');
+  if(processing)button.classList.add('processing');else if(pendingForItem)button.classList.add('affordable');else if(maxed)button.classList.add('maxed');else if(serverAffordable)button.classList.add('affordable');else button.classList.add('unaffordable');
   if(pendingForItem||(!pending&&!maxed&&serverAffordable))button.addEventListener('click',()=>{button.blur();void runUpgradePurchase(item.key,button)});
   card.append(info,button);upgradeList.append(card);
  }
