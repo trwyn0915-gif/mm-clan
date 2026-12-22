@@ -2295,7 +2295,7 @@ function mmAvatarRenderGrid(){
   const button=document.createElement('button');button.type='button';button.className='mm-avatar-action'+(isSelected?' selected':isOwned?' select':'');
   button.disabled=mmAvatarBusy||isSelected;
   button.textContent=isSelected?'انتخاب‌شده':isOwned?'انتخاب':price===0?'رایگان':mmAvatarFormat(price)+' سکه';
-  button.addEventListener('click',()=>isOwned?mmAvatarSelect(id,mmAvatarDefaultColour(id)):mmAvatarBuy(id,button));
+  button.addEventListener('click',()=>{playUiClickSound();isOwned?mmAvatarSelect(id,mmAvatarDefaultColour(id)):mmAvatarBuy(id,button)});
   tile.append(art,name,button);mmAvatarEls.grid.append(tile);
  }
 }
@@ -2376,7 +2376,7 @@ async function mmAvatarLookup(){
  }catch(error){console.error('Public player profile lookup failed',error);mmAvatarEls.publicResult.textContent=String(error?.message||'').includes('player_not_found')?'بازیکنی با این شناسه پیدا نشد.':'دریافت پروفایل ناموفق بود.';}
  finally{mmAvatarEls.lookupButton.disabled=false;}
 }
-document.getElementById('mmSettingsAvatarButton').addEventListener('click',()=>{mmAvatarEls.page.classList.add('page-active');document.body.style.overflow='hidden';if(onlineReady)mmAvatarLoad();});
+document.getElementById('mmSettingsAvatarButton').addEventListener('click',()=>{playUiClickSound();mmAvatarEls.page.classList.add('page-active');document.body.style.overflow='hidden';if(onlineReady)mmAvatarLoad();});
 document.getElementById('mmAvatarClose').addEventListener('click',()=>{mmAvatarEls.page.classList.remove('page-active');document.body.style.overflow='';});
 mmAvatarEls.page.addEventListener('click',e=>{if(e.target===mmAvatarEls.page){mmAvatarEls.page.classList.remove('page-active');document.body.style.overflow='';}});
 mmAvatarEls.lookupButton.addEventListener('click',mmAvatarLookup);
