@@ -2321,6 +2321,20 @@ function mmAvatarRenderOwnProfile(profile){
  mmAvatarEls.upgrades.textContent=mmAvatarFormat(profile.upgrade_count||0);
  mmAvatarEls.joined.textContent=profile.joined_at?new Intl.DateTimeFormat(mmSettings?.language==='en'?'en-US':'fa-IR',{year:'numeric',month:'short'}).format(new Date(profile.joined_at)):'—';
 }
+async function mmAvatarSyncSettingsThumb(){
+ if(!onlineReady)return;
+ const userId=onlineUserId;
+ try{
+  const {data,error}=await authenticatedRpc('mm_get_my_avatar_state');
+  if(error)throw error;
+  if(!onlineReady||onlineUserId!==userId)return;
+  const id=data?.selected_character_id||'robot';
+  if(!MM_AVATAR_ITEMS.some(item=>item[0]===id))throw new Error('Invalid avatar state');
+  const colour=MM_AVATAR_COLOURS.some(item=>item[0]===data?.selected_colour)?data.selected_colour:mmAvatarDefaultColour(id);
+  const thumb=document.getElementById('mmSettingsAvatarThumb');
+  if(thumb){thumb.src=mmAvatarAsset(id);thumb.alt='آواتار '+mmAvatarItem(id)[1];thumb.style.filter=mmAvatarFilter(colour);}
+ }catch(error){console.warn('Settings avatar sync deferred; server profile remains unchanged.',error);}
+}
 async function mmAvatarLoad(){
  if(!onlineReady||mmAvatarBusy)return;
  const request=++mmAvatarRequest;mmAvatarSetStatus('در حال دریافت اطلاعات آواتار…');
@@ -2330,10 +2344,10 @@ async function mmAvatarLoad(){
   ]);
   if(request!==mmAvatarRequest)return;
   if(stateResult.error)throw stateResult.error;if(idResult.error)throw idResult.error;if(balanceResult.error)throw balanceResult.error;
-  mmAvatarState=stateResult.data;mmAvatarCurrentColour=mmAvatarDefaultColour(mmAvatarState.selected_character_id||'robot');
+  mmAvatarState=stateResult.data;mmAvatarCurrentColour=mmAvatarState.selected_colour||mmAvatarDefaultColour(mmAvatarState.selected_character_id||'robot');
   const initialBalance=Number(balanceResult.data?.balance);if(!Number.isSafeInteger(initialBalance)||initialBalance<0)throw new Error('Invalid wallet response');mmAvatarEls.balance.textContent=mmAvatarFormat(initialBalance)+' سکه';
   mmAvatarEls.ownId.textContent=idResult.data;
-  const thumb=document.getElementById('mmSettingsAvatarThumb');thumb.src=mmAvatarAsset(mmAvatarState.selected_character_id||'robot');thumb.style.filter=mmAvatarFilter(mmAvatarDefaultColour(mmAvatarState.selected_character_id||'robot'));
+  const thumb=document.getElementById('mmSettingsAvatarThumb');if(thumb){const selectedId=mmAvatarState.selected_character_id||'robot';thumb.src=mmAvatarAsset(selectedId);thumb.alt='آواتار '+mmAvatarItem(selectedId)[1];thumb.style.filter=mmAvatarFilter(mmAvatarState.selected_colour||mmAvatarDefaultColour(selectedId));}
   mmAvatarRenderColours();mmAvatarRenderGrid();
   const profileResult=await authenticatedRpc('mm_get_player_profile',{p_player_id:idResult.data});
   if(profileResult.error)throw profileResult.error;
@@ -2362,7 +2376,7 @@ async function mmAvatarSelect(id,colour){
  try{
   const {data,error}=await authenticatedRpc('mm_select_avatar',{p_character_id:id,p_colour:colour});
   if(error)throw error;if(data?.success!==true)throw new Error('avatar_selection_failed');
-  mmAvatarState.selected_character_id=id;mmAvatarState.selected_colour=mmAvatarDefaultColour(id);mmAvatarCurrentColour=mmAvatarState.selected_colour;const thumb=document.getElementById('mmSettingsAvatarThumb');thumb.src=mmAvatarAsset(id);thumb.style.filter=mmAvatarFilter(mmAvatarDefaultColour(id));
+  mmAvatarState.selected_character_id=id;mmAvatarState.selected_colour=colour;mmAvatarCurrentColour=colour;const thumb=document.getElementById('mmSettingsAvatarThumb');if(thumb){thumb.src=mmAvatarAsset(id);thumb.alt='آواتار '+mmAvatarItem(id)[1];thumb.style.filter=mmAvatarFilter(colour);}
   mmAvatarRenderColours();mmAvatarRenderGrid();
   const profile=await authenticatedRpc('mm_get_player_profile',{p_player_id:mmAvatarEls.ownId.textContent});
   if(profile.error)throw profile.error;mmAvatarRenderOwnProfile(profile.data);
@@ -2843,6 +2857,7 @@ async function runOnlineGameInitialization(){
   }
   try{await syncMmServerClock()}catch(clockError){console.warn('Server clock sync deferred; core game data remains server-authoritative',clockError)}
   onlineReady=true;
+  mmAvatarSyncSettingsThumb();
   if(authStatusEl){authStatusEl.textContent='';authStatusEl.style.display='none'}
   ['mmAuthRetry','mmGoogleRecoveryRetry','mmStartFresh'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true});
   document.documentElement.dataset.mmGameReady='1';window.dispatchEvent(new Event('mm-game-ready'));countEl.style.visibility='visible';coin.classList.remove('loading');coin.disabled=false;syncUpgradeButtonVisibility();render();renderUpgradeShop();
