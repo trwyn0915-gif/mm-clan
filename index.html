@@ -2272,8 +2272,9 @@ function mmAvatarRenderGrid(){
 function mmAvatarRenderOwnProfile(profile){
  if(!profile)return;
  const avatar=profile.avatar||{},id=avatar.character_id||'robot',colour=avatar.colour||'blue';
- mmAvatarEls.ownImage.replaceWith(mmAvatarImage(id,colour,'آواتار '+mmAvatarItem(id)[1]));
- mmAvatarEls.ownImage=mmAvatarEls.page.querySelector('#mmAvatarOwnImage');
+ mmAvatarEls.ownImage.src=mmAvatarAsset(id);
+ mmAvatarEls.ownImage.alt='آواتار '+mmAvatarItem(id)[1];
+ mmAvatarEls.ownImage.style.filter=mmAvatarFilter(colour);
  mmAvatarEls.ownId.textContent=profile.player_id||'';
  mmAvatarEls.ownTitle.textContent='بازیکن '+(profile.player_id||'');
  mmAvatarEls.ownSubtitle.textContent='آواتار: '+mmAvatarItem(id)[1];
