@@ -2398,7 +2398,7 @@ async function mmAvatarBuy(id,button){
   mmAvatarSetStatus(String(error?.message||'').includes('insufficient_coins')?'موجودی سکه کافی نیست.':'خرید انجام نشد؛ اتصال را بررسی کن و دوباره تلاش کن.',true);
  }finally{mmAvatarBusy=false;mmAvatarRenderGrid();}
 }
-async function mmAvatarSelect(id,colour){
+async async function mmAvatarSelect(id,colour){
  if(!onlineReady||mmAvatarBusy||!mmAvatarState)return;
  colour='blue';
  if(!mmAvatarState.owned_character_ids?.includes(id)){mmAvatarSetStatus('ابتدا باید این آواتار را خریداری کنی.',true);return;}
