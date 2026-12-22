@@ -1025,7 +1025,7 @@ async function authenticatedRpc(name,args){
      return data.session;
     }catch(refreshError){
      const status=Number(refreshError?.status||refreshError?.statusCode||refreshError?.cause?.status||0);
-     const retryable=status===429||status===503||refreshError?.name==='AuthRetryableFetchError'||/network|fetch failed|load failed|timeout/i.test(String(refreshError?.message||''));
+     const retryable=status===429||status===503||(status>=500&&status<=599)||refreshError?.name==='AuthRetryableFetchError'||/network|fetch failed|load failed|timeout|unexpected eof/i.test(String(refreshError?.message||''));
      if(retryable){
       mmAuthRefreshBlockedUserId=session.user.id;
       mmAuthRefreshFailureCount=Math.min(5,mmAuthRefreshFailureCount+1);
