@@ -1100,7 +1100,6 @@ async function loadMmLeaderboard(){
    coins.className='mm-leaderboard-balance';
    coins.textContent=formatLeaderboardCoins(item.balance)+(english?' coins':' سکه');
    const avatar=mmAvatarImage(item.avatar_character_id||'robot',item.avatar_colour||'blue',(english?'Avatar of ':'آواتار ')+item.player_id);
-   avatar.style.filter='none';
    avatar.className='mm-leaderboard-avatar';
    row.append(rank,id,coins,avatar);
    list.append(row);
