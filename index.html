@@ -452,6 +452,10 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
 .mm-owner-coin-actions #mmOwnerCoinAdd.mm-owner-coin-done,.mm-owner-coin-actions #mmOwnerCoinSubtract.mm-owner-coin-done{background:#858b91!important;border-color:#858b91!important;color:#fff!important;opacity:1!important}
 .mm-owner-coin-actions #mmOwnerCoinAdd.mm-owner-coin-pending,.mm-owner-coin-actions #mmOwnerCoinSubtract.mm-owner-coin-pending{background:#858b91!important;border-color:#858b91!important;color:#fff!important;opacity:1!important}
 .mm-owner-coin-actions #mmOwnerCoinAdd.mm-owner-coin-warning,.mm-owner-coin-actions #mmOwnerCoinSubtract.mm-owner-coin-warning{background:#eab308!important;border-color:#eab308!important;color:#263238!important;opacity:1!important}
+.mm-owner-player-zero{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12);display:grid;gap:8px}
+.mm-owner-player-zero h4{margin:0;font-size:14px}
+.mm-owner-player-zero button{background:#c62828!important;border-color:#c62828!important;color:#fff!important}
+.mm-owner-player-zero button:disabled{opacity:.65!important}
 </style>
 </head>
 <body><audio id="mmBackgroundMusic" loop preload="auto" playsinline><source src="https://d2ol7oe51mr4n9.cloudfront.net/user_3K50FCJs1msSTbBAWUvYyhaT9CO/4791f89d-7c5d-4413-aa3e-14dfe744b3df.mp3" type="audio/mpeg"></audio>
@@ -552,6 +556,12 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
    <input id="mmOwnerCoinAmount" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" aria-label="مقدار سکه" placeholder="مقدار دلخواه">
    <div class="mm-store-row mm-owner-coin-actions"><button id="mmOwnerCoinAdd" type="button">افزایش</button><button id="mmOwnerCoinSubtract" type="button">کاهش</button></div>
    <p id="mmOwnerCoinStatus" class="mm-store-status" role="status" aria-live="polite"></p>
+   <div class="mm-owner-player-zero">
+    <h4>صفرکردن موجودی بازیکن</h4>
+    <input id="mmOwnerZeroPlayerId" type="text" maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="شناسه بازیکن" placeholder="شناسه بازیکن؛ مثال MM_XXXXXXXXXXXX">
+    <button id="mmOwnerZeroPlayerButton" type="button">صفرکردن موجودی</button>
+    <p id="mmOwnerZeroPlayerStatus" class="mm-store-status" role="status" aria-live="polite"></p>
+   </div>
   </section>
   <section class="mm-store-card">
    <h3 id="mmRedeemTitle">استفاده از کد هدیه</h3>
@@ -2051,6 +2061,66 @@ mmOwnerCoinAmountInput?.addEventListener('keydown',event=>{
 });
 document.getElementById('mmOwnerCoinAdd')?.addEventListener('click',event=>adjustMmOwnerCoins(1,event.currentTarget));
 document.getElementById('mmOwnerCoinSubtract')?.addEventListener('click',event=>adjustMmOwnerCoins(-1,event.currentTarget));
+
+const mmOwnerZeroPlayerId=document.getElementById('mmOwnerZeroPlayerId');
+const mmOwnerZeroPlayerButton=document.getElementById('mmOwnerZeroPlayerButton');
+const mmOwnerZeroPlayerStatus=document.getElementById('mmOwnerZeroPlayerStatus');
+let mmOwnerZeroBusy=false,mmOwnerZeroConfirmUntil=0,mmOwnerZeroConfirmTimer=null;
+function resetMmOwnerZeroConfirmation(){
+ mmOwnerZeroConfirmUntil=0;
+ if(mmOwnerZeroConfirmTimer)window.clearTimeout(mmOwnerZeroConfirmTimer);
+ mmOwnerZeroConfirmTimer=null;
+ if(mmOwnerZeroPlayerButton)mmOwnerZeroPlayerButton.textContent='صفرکردن موجودی';
+}
+async function runMmOwnerZeroPlayer(){
+ if(onlineUserId!==MM_OWNER_USER_ID||mmOwnerZeroBusy||!mmOwnerZeroPlayerButton)return;
+ const playerId=(mmOwnerZeroPlayerId?.value||'').trim().toUpperCase();
+ if(!/^MM_[A-Z0-9_]{4,60}$/.test(playerId)){
+  mmOwnerZeroPlayerStatus.textContent='شناسه بازیکن معتبر نیست.';
+  mmOwnerZeroPlayerStatus.className='mm-store-status error';
+  resetMmOwnerZeroConfirmation();
+  return;
+ }
+ if(Date.now()>mmOwnerZeroConfirmUntil){
+  resetMmOwnerZeroConfirmation();
+  mmOwnerZeroConfirmUntil=Date.now()+6000;
+  mmOwnerZeroPlayerButton.textContent='برای تأیید، دوباره بزن';
+  mmOwnerZeroPlayerStatus.textContent='شناسه '+playerId+' را بررسی کن؛ برای صفرکردن موجودی همین بازیکن دوباره بزن.';
+  mmOwnerZeroPlayerStatus.className='mm-store-status';
+  mmOwnerZeroConfirmTimer=window.setTimeout(resetMmOwnerZeroConfirmation,6000);
+  return;
+ }
+ resetMmOwnerZeroConfirmation();
+ mmOwnerZeroBusy=true;
+ mmOwnerZeroPlayerButton.disabled=true;
+ mmOwnerZeroPlayerButton.textContent='در حال ثبت...';
+ mmOwnerZeroPlayerStatus.textContent='';
+ mmOwnerZeroPlayerStatus.className='mm-store-status';
+ try{
+  const {data,error}=await authenticatedRpc('mm_owner_zero_player_coins',{
+   p_player_id:playerId,
+   p_request_id:crypto.randomUUID()
+  });
+  if(error)throw error;
+  if(data?.success!==true||String(data.player_id||'')!==playerId||
+     !Number.isSafeInteger(Number(data.amount_removed))||
+     Number(data.balance_after)!==0)throw new Error('invalid_server_response');
+  mmOwnerZeroPlayerStatus.textContent='موجودی '+playerId+' صفر شد؛ '+Number(data.amount_removed).toLocaleString('en-US')+' سکه کسر شد.';
+  mmOwnerZeroPlayerStatus.className='mm-store-status success';
+  if(mmOwnerZeroPlayerId)mmOwnerZeroPlayerId.value='';
+ }catch(error){
+  console.error('Owner player wallet zero failed',error);
+  const message=String(error?.message||error);
+  mmOwnerZeroPlayerStatus.textContent=/player_not_found|P0002/i.test(message)?'بازیکن یا کیف پول او پیدا نشد.':/owner_access_denied|42501/i.test(message)?'دسترسی مجاز نیست.':/owner_target_not_allowed/i.test(message)?'صفرکردن موجودی مالک مجاز نیست.':'عملیات ثبت نشد؛ نتیجه را بررسی کن و قبل از تلاش دوباره موجودی را کنترل کن.';
+  mmOwnerZeroPlayerStatus.className='mm-store-status error';
+ }finally{
+  mmOwnerZeroBusy=false;
+  mmOwnerZeroPlayerButton.disabled=false;
+  mmOwnerZeroPlayerButton.textContent='صفرکردن موجودی';
+ }
+}
+mmOwnerZeroPlayerButton?.addEventListener('click',runMmOwnerZeroPlayer);
+mmOwnerZeroPlayerId?.addEventListener('input',resetMmOwnerZeroConfirmation);
 
 const mmStoreText=(fa,en)=>mmSettings.language==='en'?en:fa;
 const mmValidityOverlay=document.getElementById('mmValidityOverlay'),mmValidityOptions=document.getElementById('mmValidityOptions'),mmValidityValue=document.getElementById('mmGiftDaysValue');
