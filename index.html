@@ -457,6 +457,7 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
 .mm-owner-player-zero button{background:#e58a16!important;border:1px solid #e58a16!important;color:#fff!important}
 .mm-owner-player-zero button.mm-zero-valid{background:#159447!important;border-color:#159447!important;color:#fff!important}
 .mm-owner-player-zero button.mm-zero-invalid,.mm-owner-player-zero button.mm-zero-checking{background:#e58a16!important;border-color:#e58a16!important;color:#fff!important}
+.mm-owner-player-zero button.mm-zero-not-found{background:#c62828!important;border-color:#c62828!important;color:#fff!important}
 .mm-owner-player-zero button:disabled{opacity:1!important;color:#fff!important}
 </style>
 </head>
@@ -2070,9 +2071,9 @@ const mmOwnerZeroPlayerStatus=document.getElementById('mmOwnerZeroPlayerStatus')
 let mmOwnerZeroBusy=false,mmOwnerZeroConfirmUntil=0,mmOwnerZeroConfirmTimer=null,mmOwnerZeroLookupTimer=null,mmOwnerZeroLookupSeq=0,mmOwnerZeroIsValid=false;
 function setMmOwnerZeroButtonState(state,label){
  if(!mmOwnerZeroPlayerButton)return;
- mmOwnerZeroPlayerButton.classList.remove('mm-zero-valid','mm-zero-invalid','mm-zero-checking');
+ mmOwnerZeroPlayerButton.classList.remove('mm-zero-valid','mm-zero-invalid','mm-zero-checking','mm-zero-not-found');
  if(state==='valid'){mmOwnerZeroPlayerButton.classList.add('mm-zero-valid');mmOwnerZeroIsValid=true;}
- else{mmOwnerZeroPlayerButton.classList.add(state==='checking'?'mm-zero-checking':'mm-zero-invalid');mmOwnerZeroIsValid=false;}
+ else{mmOwnerZeroPlayerButton.classList.add(state==='not-found'?'mm-zero-not-found':state==='checking'?'mm-zero-checking':'mm-zero-invalid');mmOwnerZeroIsValid=false;}
  mmOwnerZeroPlayerButton.textContent=label;
  mmOwnerZeroPlayerButton.disabled=state==='checking'||mmOwnerZeroBusy;
 }
@@ -2100,7 +2101,7 @@ async function validateMmOwnerZeroPlayer(){
   }catch(error){
    if(seq!==mmOwnerZeroLookupSeq)return;
    const message=String(error?.message||error);
-   if(/player_not_found|P0002|not found/i.test(message))setMmOwnerZeroButtonState('invalid','چنین شناسه‌ای وجود ندارد');
+   if(/player_not_found|P0002|not found/i.test(message))setMmOwnerZeroButtonState('not-found','چنین شناسه‌ای وجود ندارد');
    else setMmOwnerZeroButtonState('invalid','بررسی شناسه ناموفق بود');
    console.warn('Owner player ID validation failed',error);
   }
@@ -2127,15 +2128,14 @@ async function runMmOwnerZeroPlayer(){
   const {data,error}=await authenticatedRpc('mm_owner_zero_player_coins',{p_player_id:playerId,p_request_id:crypto.randomUUID()});
   if(error)throw error;
   if(data?.success!==true||String(data.player_id||'')!==playerId||!Number.isSafeInteger(Number(data.amount_removed))||Number(data.balance_after)!==0)throw new Error('invalid_server_response');
-  mmOwnerZeroPlayerStatus.textContent='موجودی '+playerId+' صفر شد؛ '+Number(data.amount_removed).toLocaleString('en-US')+' سکه کسر شد.';
-  mmOwnerZeroPlayerStatus.className='mm-store-status success';
+  setMmOwnerZeroButtonState('valid','موجودی صفر شد ✓');
   if(mmOwnerZeroPlayerId)mmOwnerZeroPlayerId.value='';
   setMmOwnerZeroButtonState('invalid','شناسه را وارد کنید');
  }catch(error){
   console.error('Owner player wallet zero failed',error);
   const message=String(error?.message||error);
-  mmOwnerZeroPlayerStatus.textContent=/player_not_found|P0002/i.test(message)?'بازیکن یا کیف پول او پیدا نشد.':/owner_access_denied|42501/i.test(message)?'دسترسی مجاز نیست.':/owner_target_not_allowed/i.test(message)?'صفرکردن موجودی مالک مجاز نیست.':'عملیات ثبت نشد؛ نتیجه را بررسی کن و قبل از تلاش دوباره موجودی را کنترل کن.';
-  mmOwnerZeroPlayerStatus.className='mm-store-status error';
+  const notice=/player_not_found|P0002/i.test(message)?'چنین شناسه‌ای وجود ندارد':/owner_access_denied|42501/i.test(message)?'دسترسی مجاز نیست':/owner_target_not_allowed/i.test(message)?'صفرکردن موجودی مالک مجاز نیست':'عملیات ناموفق بود؛ موجودی را بررسی کن';
+  setMmOwnerZeroButtonState(/player_not_found|P0002/i.test(message)?'not-found':'invalid',notice);
  }finally{
   mmOwnerZeroBusy=false;
   if(mmOwnerZeroPlayerId?.value.trim())await validateMmOwnerZeroPlayer();
