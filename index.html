@@ -2856,7 +2856,7 @@ async function flushClickBatch(){
    const blockedBalance=Number(data?.balance);
    if(!Number.isSafeInteger(blockedBalance)||blockedBalance<0)throw new Error('Invalid blocked response from server.');
    serverBalance=blockedBalance;
-   clickReward=Number(data?.reward_per_click)||clickReward;
+   // The blocked response uses a placeholder reward of 1; preserve the real upgrade-derived clickReward.
    await clearPendingClicksForPenalty();
    applyMmClickPenaltyState(data);
    render();renderUpgradeShop();
