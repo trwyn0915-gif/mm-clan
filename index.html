@@ -469,6 +469,9 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
 .mm-public-risk-review button.mm-credibility-0{background:#087b36;border-color:#087b36}.mm-public-risk-review button.mm-credibility-1{background:#159447;border-color:#159447}.mm-public-risk-review button.mm-credibility-2{background:#36a853;border-color:#36a853}.mm-public-risk-review button.mm-credibility-3{background:#80a936;border-color:#80a936}.mm-public-risk-review button.mm-credibility-4{background:#a9a52a;border-color:#a9a52a}.mm-public-risk-review button.mm-credibility-5{background:#bd8a20;border-color:#bd8a20}.mm-public-risk-review button.mm-credibility-6{background:#d7771c;border-color:#d7771c}.mm-public-risk-review button.mm-credibility-7{background:#df5526;border-color:#df5526}.mm-public-risk-review button.mm-credibility-8{background:#d9362b;border-color:#d9362b}.mm-public-risk-review button.mm-credibility-9{background:#bd2028;border-color:#bd2028}.mm-public-risk-review button.mm-credibility-10{background:#8f101c;border-color:#8f101c}.mm-public-risk-review button.mm-credibility-error{background:#c62828!important;border-color:#c62828!important;color:#fff!important}.mm-public-risk-review button.mm-credibility-wait{background:#e58a16!important;border-color:#e58a16!important;color:#fff!important}.mm-public-risk-review button.mm-credibility-valid{background:#159447!important;border-color:#159447!important;color:#fff!important}
 .mm-public-risk-button-result{color:#fff;font-size:16px;font-weight:900;font-variant-numeric:tabular-nums}
 .mm-public-risk-note{font-size:10px!important;opacity:.92}
+
+/* Community page: keep the final cards scrollable above the fixed bottom navigation. */
+#mmLeaderboardPage .mm-leaderboard-shell{padding-bottom:calc(136px + env(safe-area-inset-bottom));}
 </style>
 </head>
 <body><audio id="mmBackgroundMusic" loop preload="auto" playsinline><source src="https://d2ol7oe51mr4n9.cloudfront.net/user_3K50FCJs1msSTbBAWUvYyhaT9CO/4791f89d-7c5d-4413-aa3e-14dfe744b3df.mp3" type="audio/mpeg"></audio>
@@ -3172,6 +3175,3 @@ window.addEventListener('popstate',()=>{history.pushState({mmGameGuard:true},'',
 render();
 initializeOnlineGame();
 </script></body></html>
-
-/* Community page: keep the final cards scrollable above the fixed bottom navigation. */
-#mmLeaderboardPage .mm-leaderboard-shell{padding-bottom:calc(136px + env(safe-area-inset-bottom));}
