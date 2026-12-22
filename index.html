@@ -608,7 +608,7 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
    
   </header>
   <div id="mmLeaderboardStatus" class="mm-leaderboard-status" role="status" aria-live="polite">در حال دریافت رتبه‌بندی…</div>
-  <ol id="mmLeaderboardList" class="mm-leaderboard-list" aria-label="۱۰ بازیکن برتر"></ol>
+  <ol id="mmLeaderboardList" class="mm-leaderboard-list" aria-label="۵ بازیکن برتر"></ol>
  </div>
 </section>
 <section id="mmSettingsPage" class="mm-page" aria-label="تنظیمات">
@@ -1039,7 +1039,7 @@ async function loadMmLeaderboard(){
   const result=await authenticatedRpc('mm_get_leaderboard');
   if(result?.error)throw result.error;
   if(requestId!==mmLeaderboardRequest)return;
-  if(!Array.isArray(result?.data)||result.data.length>10)throw new Error('leaderboard_invalid_data');
+  if(!Array.isArray(result?.data)||result.data.length>5)throw new Error('leaderboard_invalid_data');
   if(!result.data.length){
    status.classList.remove('is-loading');status.textContent=english?'No ranked players yet.':'هنوز بازیکنی برای رتبه‌بندی وجود ندارد.';
    return;
@@ -1717,8 +1717,8 @@ const mmUpgradeEnglish={
  mm_core:{name:'MM Core',description:'Boosts click power and robot production.'}
 };
 const mmTranslations={
- fa:{settingsTitle:'تنظیمات',soundTitle:'صدا',musicVolume:'موسیقی پس‌زمینه',effectsVolume:'صدای افکت‌های بازی',appearanceTitle:'ظاهر بازی',themeColor:'رنگ تم بازی',language:'زبان بازی',accountTitle:'حساب بازیکن',playerId:'شناسه بازی',save:'ذخیره',cancel:'لغو',communityTitle:'ارتباط با کلیکر',channelButton:'چنل کلیکر در روبیکا',chatButton:'گپ کلیکر در روبیکا',navGift:'فروشگاه',navUpgrade:'ارتقا',navClicker:'کلیکر',navDeposit:'واریز سکه',navCommunity:'جامعه',navSettings:'تنظیمات',recipient:'شناسه بازیکن گیرنده',recipientPlaceholder:'شناسه بازیکن',amount:'مقدار سکه',amountPlaceholder:'مقدار سکه را وارد کن',tax:'10 درصد مالیات',send:'ارسال سکه',history:'تاریخچه تراکنش‌ها',giftTitle:'فروشگاه',giftText:'بخش کد هدیه در مرحله بعد تکمیل می‌شود.',leaderboardTitle:'۱۰ بازیکن برتر',leaderboardSubtitle:'برترین بازیکنان بر اساس موجودی سکه'},
- en:{settingsTitle:'Settings',soundTitle:'Sound',musicVolume:'Background music',effectsVolume:'Game sound effects',appearanceTitle:'Appearance',themeColor:'Game theme color',language:'Language',accountTitle:'Player account',playerId:'Player ID',save:'Save',cancel:'Cancel',communityTitle:'MM Clicker community',channelButton:'MM Clicker channel on Rubika',chatButton:'MM Clicker chat on Rubika',navGift:'Shop',navUpgrade:'Upgrades',navClicker:'Clicker',navDeposit:'Coin transfer',navCommunity:'Community',navSettings:'Settings',recipient:'Recipient player ID',recipientPlaceholder:'Player ID',amount:'Coin amount',amountPlaceholder:'Enter coin amount',tax:'10% tax',send:'Send coins',history:'Transaction history',giftTitle:'Shop',giftText:'Gift codes will be added in a future update.',leaderboardTitle:'Top 10 Players',leaderboardSubtitle:'Top players by current coin balance'}
+ fa:{settingsTitle:'تنظیمات',soundTitle:'صدا',musicVolume:'موسیقی پس‌زمینه',effectsVolume:'صدای افکت‌های بازی',appearanceTitle:'ظاهر بازی',themeColor:'رنگ تم بازی',language:'زبان بازی',accountTitle:'حساب بازیکن',playerId:'شناسه بازی',save:'ذخیره',cancel:'لغو',communityTitle:'ارتباط با کلیکر',channelButton:'چنل کلیکر در روبیکا',chatButton:'گپ کلیکر در روبیکا',navGift:'فروشگاه',navUpgrade:'ارتقا',navClicker:'کلیکر',navDeposit:'واریز سکه',navCommunity:'جامعه',navSettings:'تنظیمات',recipient:'شناسه بازیکن گیرنده',recipientPlaceholder:'شناسه بازیکن',amount:'مقدار سکه',amountPlaceholder:'مقدار سکه را وارد کن',tax:'10 درصد مالیات',send:'ارسال سکه',history:'تاریخچه تراکنش‌ها',giftTitle:'فروشگاه',giftText:'بخش کد هدیه در مرحله بعد تکمیل می‌شود.',leaderboardTitle:'۵ بازیکن برتر',leaderboardSubtitle:'برترین بازیکنان بر اساس موجودی سکه'},
+ en:{settingsTitle:'Settings',soundTitle:'Sound',musicVolume:'Background music',effectsVolume:'Game sound effects',appearanceTitle:'Appearance',themeColor:'Game theme color',language:'Language',accountTitle:'Player account',playerId:'Player ID',save:'Save',cancel:'Cancel',communityTitle:'MM Clicker community',channelButton:'MM Clicker channel on Rubika',chatButton:'MM Clicker chat on Rubika',navGift:'Shop',navUpgrade:'Upgrades',navClicker:'Clicker',navDeposit:'Coin transfer',navCommunity:'Community',navSettings:'Settings',recipient:'Recipient player ID',recipientPlaceholder:'Player ID',amount:'Coin amount',amountPlaceholder:'Enter coin amount',tax:'10% tax',send:'Send coins',history:'Transaction history',giftTitle:'Shop',giftText:'Gift codes will be added in a future update.',leaderboardTitle:'Top 5 Players',leaderboardSubtitle:'Top players by current coin balance'}
 };
 function applyMmLanguage(){
  const en=mmSettings.language==='en',t=mmTranslations[en?'en':'fa'];
