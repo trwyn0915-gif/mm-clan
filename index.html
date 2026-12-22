@@ -459,6 +459,13 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
 .mm-owner-player-zero button.mm-zero-invalid,.mm-owner-player-zero button.mm-zero-checking{background:#e58a16!important;border-color:#e58a16!important;color:#fff!important}
 .mm-owner-player-zero button.mm-zero-not-found{background:#c62828!important;border-color:#c62828!important;color:#fff!important}
 .mm-owner-player-zero button:disabled{opacity:1!important;color:#fff!important}
+.mm-owner-risk-review{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12);display:grid;gap:8px}
+.mm-owner-risk-review h4{margin:0;font-size:14px}
+.mm-owner-risk-review button{background:#286b91!important;border:1px solid #286b91!important;color:#fff!important}
+.mm-owner-risk-review button:disabled{opacity:.7!important}
+#mmOwnerRiskStatus{line-height:1.9;overflow-wrap:anywhere}
+#mmOwnerRiskStatus p{margin:6px 0}
+#mmOwnerRiskStatus ul{margin:4px 0;padding-right:20px}
 </style>
 </head>
 <body><audio id="mmBackgroundMusic" loop preload="auto" playsinline><source src="https://d2ol7oe51mr4n9.cloudfront.net/user_3K50FCJs1msSTbBAWUvYyhaT9CO/4791f89d-7c5d-4413-aa3e-14dfe744b3df.mp3" type="audio/mpeg"></audio>
@@ -564,6 +571,12 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
     <input id="mmOwnerZeroPlayerId" type="text" maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="شناسه بازیکن" placeholder="شناسه بازیکن؛ مثال MM_XXXXXXXXXXXX">
     <button id="mmOwnerZeroPlayerButton" type="button">صفرکردن موجودی</button>
     <p id="mmOwnerZeroPlayerStatus" class="mm-store-status" role="status" aria-live="polite"></p>
+   </div>
+   <div class="mm-owner-risk-review">
+    <h4>بررسی امنیتی بازیکن</h4>
+    <input id="mmOwnerRiskPlayerId" type="text" maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="شناسه بازیکن برای بررسی" placeholder="شناسه بازیکن؛ مثال MM_XXXXXXXXXXXX">
+    <button id="mmOwnerRiskButton" type="button">تحلیل رفتار کلیک</button>
+    <div id="mmOwnerRiskStatus" class="mm-store-status" role="status" aria-live="polite"></div>
    </div>
   </section>
   <section class="mm-store-card">
@@ -2145,6 +2158,71 @@ async function runMmOwnerZeroPlayer(){
 mmOwnerZeroPlayerButton?.addEventListener('click',runMmOwnerZeroPlayer);
 mmOwnerZeroPlayerId?.addEventListener('input',validateMmOwnerZeroPlayer);
 setMmOwnerZeroButtonState('invalid','شناسه را وارد کنید');
+
+const mmOwnerRiskPlayerId=document.getElementById('mmOwnerRiskPlayerId');
+const mmOwnerRiskButton=document.getElementById('mmOwnerRiskButton');
+const mmOwnerRiskStatus=document.getElementById('mmOwnerRiskStatus');
+let mmOwnerRiskBusy=false;
+function mmOwnerRiskNumber(value){return Number(value||0).toLocaleString('en-US');}
+async function runMmOwnerRiskReview(){
+ if(onlineUserId!==MM_OWNER_USER_ID||mmOwnerRiskBusy||!mmOwnerRiskButton)return;
+ const playerId=(mmOwnerRiskPlayerId?.value||'').trim().toUpperCase();
+ if(!/^MM_[A-Z0-9_]{4,60}$/.test(playerId)){
+  mmOwnerRiskStatus.textContent='شناسه معتبر بازیکن را وارد کنید.';
+  mmOwnerRiskStatus.className='mm-store-status error';
+  return;
+ }
+ mmOwnerRiskBusy=true;
+ mmOwnerRiskButton.disabled=true;
+ mmOwnerRiskButton.textContent='در حال تحلیل…';
+ mmOwnerRiskStatus.replaceChildren();
+ mmOwnerRiskStatus.className='mm-store-status';
+ try{
+  const {data,error}=await authenticatedRpc('mm_owner_get_click_risk_report',{p_player_id:playerId});
+  if(error)throw error;
+  if(data?.success!==true||String(data.player_id||'').toUpperCase()!==playerId||!data.metrics)throw new Error('invalid_risk_report');
+  const level=data.risk_level==='high'?'بالا':data.risk_level==='review'?'نیازمند بررسی':'پایین';
+  const summary=document.createElement('p');
+  summary.textContent='امتیاز ریسک: '+mmOwnerRiskNumber(data.risk_score)+'/100 — سطح: '+level;
+  summary.style.fontWeight='800';
+  mmOwnerRiskStatus.append(summary);
+  const balance=document.createElement('p');
+  balance.textContent='موجودی فعلی: '+mmOwnerRiskNumber(data.balance)+' سکه';
+  mmOwnerRiskStatus.append(balance);
+  const m=data.metrics;
+  const metrics=document.createElement('p');
+  metrics.textContent='در ۲۴ ساعت گذشته: '+mmOwnerRiskNumber(m.accepted_requests)+' کلیک پذیرفته‌شده، '+mmOwnerRiskNumber(m.rejected_requests)+' ردشده، '+mmOwnerRiskNumber(m.duplicate_requests)+' تکراری؛ اوج ۱۰ثانیه: '+mmOwnerRiskNumber(m.peak_10s)+'، اوج ۶۰ثانیه: '+mmOwnerRiskNumber(m.peak_60s)+'؛ رویداد محدودیت: '+mmOwnerRiskNumber(m.rate_limit_events)+'.';
+  mmOwnerRiskStatus.append(metrics);
+  if(Array.isArray(data.reasons)&&data.reasons.length){
+   const list=document.createElement('ul');
+   for(const reason of data.reasons){
+    const item=document.createElement('li');
+    item.textContent=String(reason.detail||reason.code||'نشانه ثبت‌شده')+' (+'+mmOwnerRiskNumber(reason.points)+')';
+    list.append(item);
+   }
+   mmOwnerRiskStatus.append(list);
+  }else{
+   const clear=document.createElement('p');
+   clear.textContent='در بازه بررسی‌شده نشانه پرامتیازی ثبت نشده است.';
+   mmOwnerRiskStatus.append(clear);
+  }
+  const note=document.createElement('p');
+  note.textContent='این امتیاز به‌تنهایی اثبات تقلب نیست و هیچ اقدام خودکاری روی حساب یا سکه انجام نمی‌دهد.';
+  note.style.fontSize='12px';
+  mmOwnerRiskStatus.append(note);
+ }catch(error){
+  console.error('Owner click risk review failed',error);
+  const message=String(error?.message||error);
+  mmOwnerRiskStatus.textContent=/player_not_found|P0002/i.test(message)?'چنین شناسه‌ای وجود ندارد':/owner_access_denied|42501/i.test(message)?'دسترسی مجاز نیست':'گزارش دریافت نشد؛ دوباره تلاش کنید.';
+  mmOwnerRiskStatus.className='mm-store-status error';
+ }finally{
+  mmOwnerRiskBusy=false;
+  mmOwnerRiskButton.disabled=false;
+  mmOwnerRiskButton.textContent='تحلیل رفتار کلیک';
+ }
+}
+mmOwnerRiskButton?.addEventListener('click',runMmOwnerRiskReview);
+mmOwnerRiskPlayerId?.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();runMmOwnerRiskReview();}});
 
 const mmStoreText=(fa,en)=>mmSettings.language==='en'?en:fa;
 const mmValidityOverlay=document.getElementById('mmValidityOverlay'),mmValidityOptions=document.getElementById('mmValidityOptions'),mmValidityValue=document.getElementById('mmGiftDaysValue');
