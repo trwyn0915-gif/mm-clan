@@ -1568,7 +1568,7 @@ const transferAmountInput=document.getElementById('mmTransferAmount');
 const transferSendButton=document.getElementById('mmTransferSend');
 const transferStatus=document.getElementById('mmTransferStatus');
 const transferHistory=document.getElementById('mmTransferHistory');
-let ownPlayerId=null,depositLoaded=false,transferSending=false,selectedRecipientId='',pendingTransferRequestId=null,pendingTransferRecipientId='',pendingTransferAmount=null,pendingTransferStorageKey=null,pendingTransferInvalid=false,transferButtonTimer=null,transferButtonLocked=false;
+let ownPlayerId=null,depositLoaded=false,ownPlayerIdPromise=null,depositLoadPromise=null,transferSending=false,selectedRecipientId='',pendingTransferRequestId=null,pendingTransferRecipientId='',pendingTransferAmount=null,pendingTransferStorageKey=null,pendingTransferInvalid=false,transferButtonTimer=null,transferButtonLocked=false;
 function resetTransferButton(){
  if(transferButtonTimer){clearTimeout(transferButtonTimer);transferButtonTimer=null;}
  transferButtonLocked=false;transferSendButton.disabled=transferSending;
@@ -1661,22 +1661,39 @@ async function refreshTransferHistory(){
  if(error)throw error;
  renderTransferHistory(data);
 }
-async function loadDepositPage(force=false){
- if(!onlineReady)return;
- if(depositLoaded&&!force)return;
- ownPlayerIdEl.textContent='در حال دریافت…';
- try{
+async function ensureOwnPlayerId(force=false){
+ if(!force&&ownPlayerId)return ownPlayerId;
+ if(ownPlayerIdPromise)return ownPlayerIdPromise;
+ const request=(async()=>{
   const {data,error}=await authenticatedRpc('mm_get_my_player_id');
   if(error)throw error;
   if(typeof data!=='string'||!data.trim())throw new Error('شناسه بازیکن معتبر دریافت نشد.');
   ownPlayerId=data;ownPlayerIdEl.textContent=data;updateSettingsPlayerId(data);
-  await refreshTransferHistory();
-  depositLoaded=true;
- }catch(error){
-  console.error('Could not load player transfer data',error);
-  ownPlayerIdEl.textContent='خطا در دریافت شناسه';
-  showTransferButtonMessage('دریافت اطلاعات ناموفق بود؛ دوباره تلاش کن.','error');
- }
+  return data;
+ })();
+ ownPlayerIdPromise=request;
+ try{return await request;}
+ finally{if(ownPlayerIdPromise===request)ownPlayerIdPromise=null;}
+}
+async function loadDepositPage(force=false){
+ if(!onlineReady)return;
+ if(depositLoaded&&!force)return;
+ if(depositLoadPromise)return depositLoadPromise;
+ const request=(async()=>{
+  ownPlayerIdEl.textContent=ownPlayerId?'': 'در حال دریافت…';
+  try{
+   await ensureOwnPlayerId(force);
+   await refreshTransferHistory();
+   depositLoaded=true;
+  }catch(error){
+   console.error('Could not load player transfer data',error);
+   if(!ownPlayerId)ownPlayerIdEl.textContent='خطا در دریافت شناسه';
+   showTransferButtonMessage('دریافت اطلاعات ناموفق بود؛ دوباره تلاش کن.','error');
+  }
+ })();
+ depositLoadPromise=request;
+ try{return await request;}
+ finally{if(depositLoadPromise===request)depositLoadPromise=null;}
 }
 const ownPlayerIdBox=document.querySelector('.mm-own-id-box');
 async function copyOwnPlayerId(){
@@ -2569,7 +2586,7 @@ const MM_AVATAR_COLOURS=[
  ['ball','آبی بنفش','#5964cf','hue-rotate(90deg) saturate(1.42) brightness(0.98)']
 ];;
 
-let mmAvatarState=null,mmAvatarBusy=false,mmAvatarCurrentColour='blue',mmAvatarRequest=0;
+let mmAvatarState=null,mmAvatarProfile=null,mmAvatarBusy=false,mmAvatarCurrentColour='blue',mmAvatarRequest=0,mmAvatarLoadPromise=null,mmAvatarLoadedUserId=null,mmAvatarLoadedAt=0;
 const mmAvatarEls={
  page:document.getElementById('mmAvatarPage'),grid:document.getElementById('mmAvatarGrid'),
  colours:document.getElementById('mmAvatarColours'),status:document.getElementById('mmAvatarStatus'),
@@ -2644,25 +2661,51 @@ async function mmAvatarSyncSettingsThumb(){
   if(thumb){thumb.src=mmAvatarAsset(id);thumb.alt='آواتار '+mmAvatarItem(id)[1];thumb.style.filter=mmAvatarFilter(mmAvatarDefaultColour(id));}
  }catch(error){console.warn('Settings avatar sync deferred; server profile remains unchanged.',error);}
 }
-async function mmAvatarLoad(){
+async function mmAvatarLoad(force=false){
  if(!onlineReady||mmAvatarBusy)return;
- const request=++mmAvatarRequest;mmAvatarSetStatus('در حال دریافت اطلاعات آواتار…');
- try{
-  const [stateResult,idResult,balanceResult]=await Promise.all([
-   authenticatedRpc('mm_get_my_avatar_state'),authenticatedRpc('mm_get_my_player_id'),authenticatedRpc('mm_get_upgrade_state')
-  ]);
-  if(request!==mmAvatarRequest)return;
-  if(stateResult.error)throw stateResult.error;if(idResult.error)throw idResult.error;if(balanceResult.error)throw balanceResult.error;
-  mmAvatarState=stateResult.data;mmAvatarCurrentColour='blue';
-  const initialBalance=Number(balanceResult.data?.balance);if(!Number.isSafeInteger(initialBalance)||initialBalance<0)throw new Error('Invalid wallet response');mmAvatarEls.balance.textContent=mmAvatarFormat(initialBalance)+' سکه';
-  mmAvatarEls.ownId.textContent=idResult.data;
-  const thumb=document.getElementById('mmSettingsAvatarThumb');if(thumb){const selectedId=mmAvatarState.selected_character_id||'robot';thumb.src=mmAvatarAsset(selectedId);thumb.alt='آواتار '+mmAvatarItem(selectedId)[1];thumb.style.filter=mmAvatarFilter(mmAvatarDefaultColour(selectedId));}
-  mmAvatarRenderColours();mmAvatarRenderGrid();
-  const profileResult=await authenticatedRpc('mm_get_player_profile',{p_player_id:idResult.data});
-  if(profileResult.error)throw profileResult.error;
-  mmAvatarRenderOwnProfile(profileResult.data);
-  mmAvatarSetStatus('');
- }catch(error){console.error('Avatar profile load failed',error);mmAvatarSetStatus('دریافت پروفایل ناموفق بود؛ دوباره تلاش کن.',true);}
+ const userId=onlineUserId;
+ const hasCachedProfile=mmAvatarLoadedUserId===userId&&Boolean(mmAvatarState&&mmAvatarProfile);
+ if(hasCachedProfile&&!force){
+  mmAvatarEls.balance.textContent=mmAvatarFormat(getProjectedUpgradeBalance())+' سکه';
+  mmAvatarEls.ownId.textContent=ownPlayerId||mmAvatarProfile.player_id||'';
+  mmAvatarRenderColours();mmAvatarRenderGrid();mmAvatarRenderOwnProfile(mmAvatarProfile);mmAvatarSetStatus('');
+  if(Date.now()-mmAvatarLoadedAt>60000)void mmAvatarLoad(true);
+  return;
+ }
+ if(mmAvatarLoadPromise)return mmAvatarLoadPromise;
+ const request=++mmAvatarRequest;
+ mmAvatarSetStatus(hasCachedProfile?'':'در حال دریافت اطلاعات آواتار…');
+ const task=(async()=>{
+  try{
+   const [stateResult,playerId]=await Promise.all([
+    authenticatedRpc('mm_get_my_avatar_state'),ensureOwnPlayerId()
+   ]);
+   if(request!==mmAvatarRequest||!onlineReady||onlineUserId!==userId)return;
+   if(stateResult.error)throw stateResult.error;
+   const nextState=stateResult.data;
+   if(!nextState||!Array.isArray(nextState.catalog)||!Array.isArray(nextState.owned_character_ids))throw new Error('Invalid avatar state response');
+   mmAvatarState=nextState;mmAvatarCurrentColour='blue';
+   mmAvatarEls.balance.textContent=mmAvatarFormat(getProjectedUpgradeBalance())+' سکه';
+   mmAvatarEls.ownId.textContent=playerId;
+   const thumb=document.getElementById('mmSettingsAvatarThumb');
+   if(thumb){const selectedId=mmAvatarState.selected_character_id||'robot';thumb.src=mmAvatarAsset(selectedId);thumb.alt='آواتار '+mmAvatarItem(selectedId)[1];thumb.style.filter=mmAvatarFilter(mmAvatarDefaultColour(selectedId));}
+   mmAvatarRenderColours();mmAvatarRenderGrid();
+   const profileResult=await authenticatedRpc('mm_get_player_profile',{p_player_id:playerId});
+   if(profileResult.error)throw profileResult.error;
+   if(request!==mmAvatarRequest||!onlineReady||onlineUserId!==userId)return;
+   mmAvatarProfile=profileResult.data;
+   mmAvatarLoadedUserId=userId;mmAvatarLoadedAt=Date.now();
+   mmAvatarRenderOwnProfile(mmAvatarProfile);
+   mmAvatarSetStatus('');
+  }catch(error){
+   console.error('Avatar profile load failed',error);
+   if(!hasCachedProfile)mmAvatarSetStatus('دریافت پروفایل ناموفق بود؛ دوباره تلاش کن.',true);
+   else console.warn('Cached avatar profile remains visible while refresh is retried.',error);
+  }
+ })();
+ mmAvatarLoadPromise=task;
+ try{return await task;}
+ finally{if(mmAvatarLoadPromise===task)mmAvatarLoadPromise=null;}
 }
 async function mmAvatarBuy(id,button){
  if(!onlineReady||mmAvatarBusy||buyingUpgrade||!mmAvatarState)return;
@@ -2734,7 +2777,7 @@ async function mmAvatarLookup(){
  }catch(error){console.error('Public player profile lookup failed',error);mmAvatarEls.publicResult.textContent=String(error?.message||'').includes('player_not_found')?'بازیکنی با این شناسه پیدا نشد.':'دریافت پروفایل ناموفق بود.';}
  finally{mmAvatarEls.lookupButton.disabled=false;}
 }
-document.getElementById('mmSettingsAvatarButton').addEventListener('click',()=>{playUiClickSound();mmAvatarEls.page.classList.add('page-active');document.body.style.overflow='hidden';if(onlineReady)mmAvatarLoad();});
+document.getElementById('mmSettingsAvatarButton').addEventListener('click',()=>{playUiClickSound();mmAvatarEls.page.classList.add('page-active');document.body.style.overflow='hidden';if(onlineReady)void mmAvatarLoad();});
 document.getElementById('mmAvatarClose').addEventListener('click',()=>{mmAvatarEls.page.classList.remove('page-active');document.body.style.overflow='';});
 mmAvatarEls.page.addEventListener('click',e=>{if(e.target===mmAvatarEls.page){mmAvatarEls.page.classList.remove('page-active');document.body.style.overflow='';}});
 mmAvatarEls.lookupButton.addEventListener('click',mmAvatarLookup);
@@ -3211,7 +3254,9 @@ async function runOnlineGameInitialization(){
   try{await syncMmServerClock()}catch(clockError){console.warn('Server clock sync deferred; core game data remains server-authoritative',clockError)}
   onlineReady=true;
   loadMmLeaderboard();
-  mmAvatarSyncSettingsThumb();
+  // Warm the settings and profile data while the player is already in the game.
+  // Both loaders share the same player-ID request and never block game startup.
+  void Promise.allSettled([loadDepositPage(),mmAvatarLoad()]);
   if(authStatusEl){authStatusEl.textContent='';authStatusEl.style.display='none'}
   ['mmAuthRetry','mmGoogleRecoveryRetry','mmStartFresh'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true});
   document.documentElement.dataset.mmGameReady='1';window.dispatchEvent(new Event('mm-game-ready'));countEl.style.visibility='visible';coin.classList.remove('loading');coin.disabled=false;syncUpgradeButtonVisibility();render();renderUpgradeShop();
