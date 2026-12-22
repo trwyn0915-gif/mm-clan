@@ -472,6 +472,10 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
 
 /* Community page: keep the final cards scrollable above the fixed bottom navigation. */
 #mmLeaderboardPage .mm-leaderboard-shell{padding-bottom:calc(136px + env(safe-area-inset-bottom));}
+
+/* Correct scroll viewport sizing only on the community page. */
+#mmLeaderboardPage{padding-bottom:0!important;}
+#mmLeaderboardPage .mm-leaderboard-shell{height:100%;min-height:0;box-sizing:border-box;padding-bottom:calc(136px + env(safe-area-inset-bottom));}
 </style>
 </head>
 <body><audio id="mmBackgroundMusic" loop preload="auto" playsinline><source src="https://d2ol7oe51mr4n9.cloudfront.net/user_3K50FCJs1msSTbBAWUvYyhaT9CO/4791f89d-7c5d-4413-aa3e-14dfe744b3df.mp3" type="audio/mpeg"></audio>
