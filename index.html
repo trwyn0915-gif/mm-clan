@@ -466,7 +466,7 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
 .mm-public-risk-review button{width:100%;min-height:43px;height:43px;max-height:43px;overflow:hidden;border:1px solid #176a8d;border-radius:10px;background:#176a8d;color:#fff;font:800 13px Tahoma,Arial,sans-serif;display:flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap}
 .mm-public-risk-review button:disabled{opacity:.82}
 .mm-public-risk-review button{border:2px solid #176a8d;transition:border-color .18s ease}
-.mm-public-risk-review button.mm-credibility-0{background:#087b36;border-color:#087b36}.mm-public-risk-review button.mm-credibility-1{background:#159447;border-color:#159447}.mm-public-risk-review button.mm-credibility-2{background:#36a853;border-color:#36a853}.mm-public-risk-review button.mm-credibility-3{background:#80a936;border-color:#80a936}.mm-public-risk-review button.mm-credibility-4{background:#a9a52a;border-color:#a9a52a}.mm-public-risk-review button.mm-credibility-5{background:#bd8a20;border-color:#bd8a20}.mm-public-risk-review button.mm-credibility-6{background:#d7771c;border-color:#d7771c}.mm-public-risk-review button.mm-credibility-7{background:#df5526;border-color:#df5526}.mm-public-risk-review button.mm-credibility-8{background:#d9362b;border-color:#d9362b}.mm-public-risk-review button.mm-credibility-9{background:#bd2028;border-color:#bd2028}.mm-public-risk-review button.mm-credibility-10{background:#8f101c;border-color:#8f101c}.mm-public-risk-review button.mm-credibility-error{background:#c62828;border-color:#c62828}.mm-public-risk-review button.mm-credibility-wait{background:#d39a20;border-color:#d39a20}.mm-public-risk-review button.mm-credibility-valid{background:#159447;border-color:#159447}
+.mm-public-risk-review button.mm-credibility-0{background:#087b36;border-color:#087b36}.mm-public-risk-review button.mm-credibility-1{background:#159447;border-color:#159447}.mm-public-risk-review button.mm-credibility-2{background:#36a853;border-color:#36a853}.mm-public-risk-review button.mm-credibility-3{background:#80a936;border-color:#80a936}.mm-public-risk-review button.mm-credibility-4{background:#a9a52a;border-color:#a9a52a}.mm-public-risk-review button.mm-credibility-5{background:#bd8a20;border-color:#bd8a20}.mm-public-risk-review button.mm-credibility-6{background:#d7771c;border-color:#d7771c}.mm-public-risk-review button.mm-credibility-7{background:#df5526;border-color:#df5526}.mm-public-risk-review button.mm-credibility-8{background:#d9362b;border-color:#d9362b}.mm-public-risk-review button.mm-credibility-9{background:#bd2028;border-color:#bd2028}.mm-public-risk-review button.mm-credibility-10{background:#8f101c;border-color:#8f101c}.mm-public-risk-review button.mm-credibility-error{background:#c62828!important;border-color:#c62828!important;color:#fff!important}.mm-public-risk-review button.mm-credibility-wait{background:#e58a16!important;border-color:#e58a16!important;color:#fff!important}.mm-public-risk-review button.mm-credibility-valid{background:#159447!important;border-color:#159447!important;color:#fff!important}
 .mm-public-risk-button-result{color:#fff;font-size:14px;font-weight:900;font-variant-numeric:tabular-nums}
 .mm-public-risk-note{font-size:10px!important;opacity:.92}
 </style>
@@ -2177,7 +2177,7 @@ function validateMmPublicRiskPlayer(){
  mmPublicRiskValidatedId='';
  const playerId=(mmPublicRiskPlayerId?.value||'').trim().toUpperCase();
  if(!playerId){setMmPublicRiskButtonState('wait','شناسه را وارد کنید');return;}
- if(!/^MM_[A-Z0-9_]{4,60}$/.test(playerId)){setMmPublicRiskButtonState('error','شناسه معتبر نیست');return;}
+ if(!/^MM_[A-Z0-9_]{4,60}$/.test(playerId)){setMmPublicRiskButtonState('wait','شناسه معتبر نیست');return;}
  setMmPublicRiskButtonState('wait','در حال بررسی شناسه…');
  mmPublicRiskLookupTimer=window.setTimeout(async()=>{
   try{
@@ -2192,7 +2192,8 @@ function validateMmPublicRiskPlayer(){
    if(seq!==mmPublicRiskLookupSeq)return;
    console.warn('Public player ID validation failed',error);
    const message=String(error?.message||error);
-   setMmPublicRiskButtonState('error',/player_not_found|P0002|not found/i.test(message)?'شناسه وجود ندارد':'اعتبارسنجی ناموفق');
+   if(/player_not_found|P0002|not found/i.test(message))setMmPublicRiskButtonState('error','چنین شناسه‌ای وجود ندارد');
+   else setMmPublicRiskButtonState('wait','بررسی شناسه ناموفق بود');
   }
  },350);
 }
