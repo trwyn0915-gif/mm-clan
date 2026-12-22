@@ -1322,7 +1322,47 @@ window.addEventListener('storage',event=>{
   render();renderUpgradeShop();
  }catch(error){console.warn('Could not synchronize click queue from another tab',error)}
 });
-let upgradeState=null,clickReward=1,buyingUpgrade=false,optimisticUpgradeSpend=0;
+let upgradeState=null,clickReward=1,buyingUpgrade=false,optimisticUpgradeSpend=0,pendingUpgradePurchase=null,pendingUpgradeStorageKey=null;
+const mmUpgradeRequestUuidPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+function readPendingUpgradePurchase(){
+ if(!pendingUpgradeStorageKey)return null;
+ try{
+  const raw=localStorage.getItem(pendingUpgradeStorageKey);
+  if(!raw){pendingUpgradePurchase=null;return null;}
+  const value=JSON.parse(raw);
+  if(!value||!mmUpgradeRequestUuidPattern.test(String(value.request_id||''))||typeof value.upgrade_key!=='string'||!/^[a-zA-Z0-9_-]{1,40}$/.test(value.upgrade_key)||!Array.isArray(value.request_ids)||value.request_ids.length>1000||value.request_ids.some(id=>typeof id!=='string'||!mmUpgradeRequestUuidPattern.test(id))||new Set(value.request_ids).size!==value.request_ids.length){
+   pendingUpgradePurchase={invalid:true};
+   return pendingUpgradePurchase;
+  }
+  pendingUpgradePurchase={request_id:value.request_id,upgrade_key:value.upgrade_key,request_ids:value.request_ids};
+  return pendingUpgradePurchase;
+ }catch(error){
+  console.warn('Pending upgrade purchase could not be read safely; new purchases are paused.',error);
+  pendingUpgradePurchase={invalid:true};
+  return pendingUpgradePurchase;
+ }
+}
+function restorePendingUpgradePurchase(userId){
+ pendingUpgradeStorageKey='mm_pending_upgrade_purchase_v1_'+userId;
+ return readPendingUpgradePurchase();
+}
+function persistPendingUpgradePurchase(value){
+ if(!pendingUpgradeStorageKey)return false;
+ try{
+  if(value)localStorage.setItem(pendingUpgradeStorageKey,JSON.stringify(value));
+  else localStorage.removeItem(pendingUpgradeStorageKey);
+  pendingUpgradePurchase=value;
+  return true;
+ }catch(error){
+  console.error('Could not persist the pending upgrade purchase; retry remains blocked for safety.',error);
+  return false;
+ }
+}
+window.addEventListener('storage',event=>{
+ if(!pendingUpgradeStorageKey||event.key!==pendingUpgradeStorageKey)return;
+ readPendingUpgradePurchase();
+ if(upgradeState)renderUpgradeShop();
+});
 let modelVisualReady=document.documentElement.dataset.mmModelReady==='1';
 function syncUpgradeButtonVisibility(){if(upgradeButton)upgradeButton.disabled=false;}
 window.addEventListener('mm-model-ready',()=>{modelVisualReady=true;syncUpgradeButtonVisibility();});
@@ -1366,10 +1406,11 @@ function renderUpgradeShop(){
   info.append(name,levelBar);
   const button=document.createElement('button');button.type='button';button.className='mm-upgrade-buy';
   const maxed=Number(item.level)>=10,serverAffordable=availableBalance>=Number(item.price);
-  button.textContent=maxed?(mmSettings?.language==='en'?'Maxed':'تکمیل شد'):fmt(Number(item.price));
-  button.disabled=maxed||!serverAffordable||buyingUpgrade;
-  if(maxed)button.classList.add('maxed');else if(serverAffordable)button.classList.add('affordable');else button.classList.add('unaffordable');
-  if(!maxed&&serverAffordable)button.addEventListener('click',()=>{button.blur();buyUpgrade(item.key,button)});
+  const pending=Boolean(pendingUpgradePurchase),pendingForItem=pending&&!pendingUpgradePurchase.invalid&&pendingUpgradePurchase.upgrade_key===item.key;
+  button.textContent=pendingForItem?(mmSettings?.language==='en'?'Verify previous purchase':'بررسی خرید قبلی'):maxed?(mmSettings?.language==='en'?'Maxed':'تکمیل شد'):fmt(Number(item.price));
+  button.disabled=buyingUpgrade||(pending?!pendingForItem:(maxed||!serverAffordable));
+  if(pendingForItem)button.classList.add('affordable');else if(maxed)button.classList.add('maxed');else if(serverAffordable)button.classList.add('affordable');else button.classList.add('unaffordable');
+  if(pendingForItem||(!pending&&!maxed&&serverAffordable))button.addEventListener('click',()=>{button.blur();void runUpgradePurchase(item.key,button)});
   card.append(info,button);upgradeList.append(card);
  }
  upgradeList.scrollTop=preservedScrollTop;
@@ -1392,48 +1433,72 @@ async function refreshUpgradeState(){
  try{return await upgradeStateRefreshPromise;}
  finally{upgradeStateRefreshPromise=null;}
 }
+async function runUpgradePurchase(key,button){
+ if(!navigator.locks?.request||!onlineUserId){await buyUpgrade(key,button);return;}
+ try{
+  await navigator.locks.request('mm-upgrade-purchase-v1-'+onlineUserId,{mode:'exclusive'},()=>buyUpgrade(key,button));
+ }catch(error){console.error('Could not coordinate upgrade purchase across tabs',error);}
+}
 async function buyUpgrade(key,button){
  if(!onlineReady||buyingUpgrade)return;
+ const pending=readPendingUpgradePurchase();
+ if(pending?.invalid)return;
+ if(pending&&pending.upgrade_key!==key)return;
  const item=upgradeState?.upgrades?.find(entry=>entry.key===key);
- const price=Number(item?.price);
- if(!item||!Number.isSafeInteger(price)||price<0||getProjectedUpgradeBalance()<price||Number(item.level)>=10)return;
- const requestIds=[...new Set([...inFlightRequestIds,...pendingRequestIds])];
+ if(!item)return;
+ const retrying=Boolean(pending);
+ const price=Number(item.price);
+ if(!retrying&&(!Number.isSafeInteger(price)||price<0||getProjectedUpgradeBalance()<price||Number(item.level)>=10))return;
+ const requestIds=retrying?[...pending.request_ids]:[...new Set([...inFlightRequestIds,...pendingRequestIds])];
  if(requestIds.length>1000){console.warn('Upgrade purchase deferred because the pending click queue exceeds the atomic transaction limit.');return;}
- playUiClickSound();
+ const purchase=retrying?pending:{request_id:crypto.randomUUID(),upgrade_key:key,request_ids:requestIds};
+ if(!retrying&&!persistPendingUpgradePurchase(purchase)){
+  console.error('Upgrade purchase stopped because its unique request could not be saved locally.');
+  return;
+ }
+ if(button)playUiClickSound();
  buyingUpgrade=true;
  const mutationVersion=++walletMutationVersion;
  const previousLevel=Number(item.level||0);
- optimisticUpgradeSpend=price;
- item.level=previousLevel+1;
- button.disabled=true;
+ optimisticUpgradeSpend=retrying?0:price;
+ if(!retrying)item.level=previousLevel+1;
+ if(button)button.disabled=true;
  render();
  renderUpgradeShop();
  try{
-  // Pending clicks and the purchase are validated and committed atomically by the database.
-  const {data,error}=await authenticatedRpc('mm_buy_upgrade_with_clicks',{p_upgrade_key:key,p_request_ids:requestIds});
+  // The same persisted request ID and exact click batch are reused after an uncertain response.
+  const {data,error}=await authenticatedRpc('mm_buy_upgrade_with_clicks_idempotent',{
+   p_purchase_request_id:purchase.request_id,
+   p_upgrade_key:key,
+   p_request_ids:requestIds
+  });
   if(error)throw error;
   const nextState=data?.upgrade_state;
   const nextBalance=Number(nextState?.balance);
-  if(!nextState||!Number.isSafeInteger(nextBalance)||nextBalance<0)throw new Error('Invalid atomic upgrade response.');
+  const acceptedCount=Number(data?.accepted_count),rejectedCount=Number(data?.rejected_count);
+  const rejectedIds=data?.rejected_request_ids;
+  if(!nextState||!Number.isSafeInteger(nextBalance)||nextBalance<0||!Number.isInteger(acceptedCount)||acceptedCount<0||acceptedCount>requestIds.length||!Number.isInteger(rejectedCount)||rejectedCount<0||rejectedCount>requestIds.length||!Array.isArray(rejectedIds)||rejectedIds.length!==rejectedCount||new Set(rejectedIds).size!==rejectedIds.length||rejectedIds.some(id=>typeof id!=='string'||!requestIds.includes(id))||acceptedCount+rejectedCount>requestIds.length){
+   throw new Error('Invalid idempotent upgrade response.');
+  }
   const capturedIds=new Set(requestIds);
   pendingRequestIds=pendingRequestIds.filter(id=>!capturedIds.has(id));
   inFlightRequestIds=inFlightRequestIds.filter(id=>!capturedIds.has(id));
-  const rejectedIds=Array.isArray(data?.rejected_request_ids)?data.rejected_request_ids:[];
-  for(const id of rejectedIds)if(typeof id==='string'&&!pendingRequestIds.includes(id)&&!inFlightRequestIds.includes(id))pendingRequestIds.push(id);
+  for(const id of rejectedIds)if(!pendingRequestIds.includes(id)&&!inFlightRequestIds.includes(id))pendingRequestIds.push(id);
   persistPendingClicks(requestIds.filter(id=>!rejectedIds.includes(id)));
   upgradeState=nextState;
   clickReward=Number(nextState.click_reward)||clickReward;
   serverBalance=nextBalance;
   optimisticUpgradeSpend=0;
+  if(!persistPendingUpgradePurchase(null))console.warn('Purchase was confirmed, but its local retry marker could not be cleared; replay remains safe.');
   coins=serverBalance+(inFlightRequestIds.length+pendingRequestIds.length)*clickReward;
   render();
   renderUpgradeShop();
  }catch(error){
-  if(/invalid_upgrade_key|unknown_upgrade|upgrade_max_level/.test(String(error?.message||''))){
-   void reportSecurityEvent('invalid_upgrade_request','mm_buy_upgrade_with_clicks',error);
+  const reason=String(error?.message||error?.details||'');
+  if(/invalid_upgrade_key|unknown_upgrade|upgrade_max_level/.test(reason)){
+   void reportSecurityEvent('invalid_upgrade_request','mm_buy_upgrade_with_clicks_idempotent',error);
   }
-  console.error('MM atomic upgrade purchase failed',error);
-  // Never leave a failed optimistic purchase displayed as an active upgrade.
+  console.error('MM idempotent upgrade purchase failed; its request ID is retained for safe retry.',error);
   item.level=previousLevel;
   optimisticUpgradeSpend=0;
   render();
@@ -1442,7 +1507,8 @@ async function buyUpgrade(key,button){
   inFlightRequestIds=inFlightRequestIds.filter(id=>!capturedIds.has(id));
   for(const id of capturedIds)if(!pendingRequestIds.includes(id))pendingRequestIds.push(id);
   persistPendingClicks();
-  optimisticUpgradeSpend=0;
+  const definitelyNotCommitted=/insufficient_coins|upgrade_max_level|unknown_upgrade|invalid_upgrade_key|purchase_click_queue_too_large|request_ids_required|request_id_required|anonymous_session_required|wallet_balance_overflow/.test(reason);
+  if(definitelyNotCommitted)persistPendingUpgradePurchase(null);
   try{await refreshUpgradeState()}catch(refreshError){console.error('Could not refresh upgrade state',refreshError)}
  }finally{
   optimisticUpgradeSpend=0;
@@ -3090,6 +3156,7 @@ async function runOnlineGameInitialization(){
    catch(creditError){console.warn('One-time Yalda credit claim deferred; it can safely retry on next startup.',creditError);}
   }
   restorePendingClicks(session.user.id);
+  restorePendingUpgradePurchase(session.user.id);
   restorePendingTransfer(session.user.id);
   try{
    await refreshUpgradeState();
@@ -3099,6 +3166,7 @@ async function runOnlineGameInitialization(){
    session=await createMmFallbackGuestSession(localStorage.getItem(AUTH_STORAGE_KEY)??storedAuthRaw);
    onlineUserId=session.user.id;
    restorePendingClicks(session.user.id);
+   restorePendingUpgradePurchase(session.user.id);
    restorePendingTransfer(session.user.id);
    await refreshUpgradeState();
   }
@@ -3113,6 +3181,8 @@ async function runOnlineGameInitialization(){
    console.warn('Click penalty state could not be refreshed; click input will remain paused until automatic verification succeeds.',penaltyStateError);
    scheduleMmClickPenaltyStateRetry();
   }
+  const restoredUpgradePurchase=readPendingUpgradePurchase();
+  if(restoredUpgradePurchase&&!restoredUpgradePurchase.invalid)window.setTimeout(()=>{if(onlineReady)void runUpgradePurchase(restoredUpgradePurchase.upgrade_key,null)},0);
   showMmAccountReviewNotice().catch(noticeError=>console.warn('Account review notice could not be displayed',noticeError));
   withMmTimeout(syncMmGoogleAccountVisibility(),10000,'').catch(error=>console.warn('Google account visibility check skipped without blocking game startup',error));
   if(pendingRequestIds.length)flushClickBatch().catch(error=>console.warn('Restored click queue will retry automatically',error));
