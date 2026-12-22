@@ -2259,27 +2259,27 @@ const MM_AVATAR_ITEMS=[
  ['bolt','صاعقه','bolt-3d-e4c518eb54fa.webp'],['ball','توپ','ball-3d-39752beba86c.webp']
 ];
 const MM_AVATAR_COLOURS=[
- ['robot','فیروزه‌ای','#20c9b0','hue-rotate(0deg) saturate(1.42) brightness(0.98)'],
- ['gift','مرجانی','#ff6f61','hue-rotate(18deg) saturate(1.42) brightness(0.98)'],
- ['heart','سرخابی','#e83e8c','hue-rotate(36deg) saturate(1.42) brightness(0.98)'],
- ['star','طلایی','#f4c542','hue-rotate(54deg) saturate(1.42) brightness(0.98)'],
- ['bubble','آبی آسمانی','#45b8e8','hue-rotate(72deg) saturate(1.42) brightness(0.98)'],
- ['calendar','نارنجی','#ff9638','hue-rotate(90deg) saturate(1.42) brightness(0.98)'],
- ['bulb','لیمویی','#c5d83d','hue-rotate(108deg) saturate(1.42) brightness(0.98)'],
- ['envelope','یاسی','#a78bfa','hue-rotate(126deg) saturate(1.42) brightness(0.98)'],
- ['gear','سبز زمردی','#20b879','hue-rotate(144deg) saturate(1.42) brightness(0.98)'],
- ['folder','صورتی چرک','#e879a9','hue-rotate(162deg) saturate(1.42) brightness(0.98)'],
- ['book','لاجوردی','#4169e1','hue-rotate(180deg) saturate(1.42) brightness(0.98)'],
- ['chart','کهربایی','#d99a24','hue-rotate(198deg) saturate(1.42) brightness(0.98)'],
- ['pin','بنفش','#8854d0','hue-rotate(216deg) saturate(1.42) brightness(0.98)'],
- ['padlock','قرمز','#e34b4b','hue-rotate(234deg) saturate(1.42) brightness(0.98)'],
- ['flame','نارنجی آتشین','#f06a24','hue-rotate(252deg) saturate(1.42) brightness(0.98)'],
- ['browser','سبز نعنایی','#42c98a','hue-rotate(270deg) saturate(1.42) brightness(0.98)'],
- ['briefcase','آبی نفتی','#238caa','hue-rotate(288deg) saturate(1.42) brightness(0.98)'],
- ['clipboard','ارغوانی','#c04acb','hue-rotate(306deg) saturate(1.42) brightness(0.98)'],
- ['bolt','زرد خردلی','#d7b52b','hue-rotate(324deg) saturate(1.42) brightness(0.98)'],
- ['ball','آبی بنفش','#5964cf','hue-rotate(342deg) saturate(1.42) brightness(0.98)']
-];
+ ['robot','فیروزه‌ای','#20c9b0','hue-rotate(30deg) saturate(1.42) brightness(0.98)'],
+ ['gift','مرجانی','#ff6f61','hue-rotate(220deg) saturate(1.42) brightness(0.98)'],
+ ['heart','سرخابی','#e83e8c','hue-rotate(205deg) saturate(1.42) brightness(0.98)'],
+ ['star','طلایی','#f4c542','hue-rotate(263deg) saturate(1.42) brightness(0.98)'],
+ ['bubble','آبی آسمانی','#45b8e8','hue-rotate(50deg) saturate(1.42) brightness(0.98)'],
+ ['calendar','نارنجی','#ff9638','hue-rotate(245deg) saturate(1.42) brightness(0.98)'],
+ ['bulb','لیمویی','#c5d83d','hue-rotate(283deg) saturate(1.42) brightness(0.98)'],
+ ['envelope','یاسی','#a78bfa','hue-rotate(125deg) saturate(1.42) brightness(0.98)'],
+ ['gear','سبز زمردی','#20b879','hue-rotate(5deg) saturate(1.42) brightness(0.98)'],
+ ['folder','صورتی چرک','#e879a9','hue-rotate(185deg) saturate(1.42) brightness(0.98)'],
+ ['book','لاجوردی','#4169e1','hue-rotate(80deg) saturate(1.42) brightness(0.98)'],
+ ['chart','کهربایی','#d99a24','hue-rotate(257deg) saturate(1.42) brightness(0.98)'],
+ ['pin','بنفش','#8854d0','hue-rotate(120deg) saturate(1.42) brightness(0.98)'],
+ ['padlock','قرمز','#e34b4b','hue-rotate(215deg) saturate(1.42) brightness(0.98)'],
+ ['flame','نارنجی آتشین','#f06a24','hue-rotate(237deg) saturate(1.42) brightness(0.98)'],
+ ['browser','سبز نعنایی','#42c98a','hue-rotate(0deg) saturate(1.42) brightness(0.98)'],
+ ['briefcase','آبی نفتی','#238caa','hue-rotate(45deg) saturate(1.42) brightness(0.98)'],
+ ['clipboard','ارغوانی','#c04acb','hue-rotate(145deg) saturate(1.42) brightness(0.98)'],
+ ['bolt','زرد خردلی','#d7b52b','hue-rotate(263deg) saturate(1.42) brightness(0.98)'],
+ ['ball','آبی بنفش','#5964cf','hue-rotate(90deg) saturate(1.42) brightness(0.98)']
+];;
 
 let mmAvatarState=null,mmAvatarBusy=false,mmAvatarCurrentColour='blue',mmAvatarRequest=0;
 const mmAvatarEls={
@@ -2294,7 +2294,7 @@ const mmAvatarEls={
 };
 function mmAvatarItem(id){return MM_AVATAR_ITEMS.find(x=>x[0]===id)||MM_AVATAR_ITEMS[0];}
 function mmAvatarDefaultColour(id){return MM_AVATAR_COLOURS.find(x=>x[0]===id)?.[0]||'robot';}
-function mmAvatarFilter(colour){return 'none';}
+function mmAvatarFilter(colour){return MM_AVATAR_COLOURS.find(x=>x[0]===colour)?.[3]||'none';}
 function mmAvatarAsset(id){return MM_AVATAR_ASSET_BASE+mmAvatarItem(id)[2];}
 function mmAvatarImage(id,colour,alt){const img=document.createElement('img');img.src=mmAvatarAsset(id);img.alt=alt||mmAvatarItem(id)[1];img.loading='lazy';img.decoding='async';img.style.filter=mmAvatarFilter(mmAvatarDefaultColour(id));img.onerror=()=>{img.removeAttribute('src');img.alt='تصویر آواتار بارگذاری نشد';};return img;}
 const mmSettingsAvatarThumb=document.getElementById('mmSettingsAvatarThumb');
