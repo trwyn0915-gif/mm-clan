@@ -2271,14 +2271,14 @@ const mmAvatarEls={
 };
 function mmAvatarItem(id){return MM_AVATAR_ITEMS.find(x=>x[0]===id)||MM_AVATAR_ITEMS[0];}
 function mmAvatarAsset(id){return MM_AVATAR_ASSET_BASE+mmAvatarItem(id)[2];}
-function mmAvatarImage(id,colour,alt){const img=document.createElement('img');img.src=mmAvatarAsset(id);img.alt=alt||mmAvatarItem(id)[1];img.loading='lazy';img.decoding='async';img.style.filter='none');img.onerror=()=>{img.removeAttribute('src');img.alt='تصویر آواتار بارگذاری نشد';};return img;}
+function mmAvatarImage(id,colour,alt){const img=document.createElement('img');img.src=mmAvatarAsset(id);img.alt=alt||mmAvatarItem(id)[1];img.loading='lazy';img.decoding='async';img.style.filter='none';img.onerror=()=>{img.removeAttribute('src');img.alt='تصویر آواتار بارگذاری نشد';};return img;}
 const mmSettingsAvatarThumb=document.getElementById('mmSettingsAvatarThumb');
 if(mmSettingsAvatarThumb){
  mmSettingsAvatarThumb.loading='eager';
  mmSettingsAvatarThumb.decoding='async';
  mmSettingsAvatarThumb.src=mmAvatarAsset('robot');
  mmSettingsAvatarThumb.alt='آواتار پیش‌فرض ربات';
- mmSettingsAvatarThumb.style.filter='none');
+ mmSettingsAvatarThumb.style.filter='none';
  mmSettingsAvatarThumb.onerror=()=>{mmSettingsAvatarThumb.removeAttribute('src');mmSettingsAvatarThumb.alt='آواتار پیش‌فرض';};
 }
 function mmAvatarFormat(n){return Number(n||0).toLocaleString('en-US');}
@@ -2343,7 +2343,7 @@ async function mmAvatarLoad(){
   mmAvatarState=stateResult.data;mmAvatarCurrentColour='blue';
   const initialBalance=Number(balanceResult.data?.balance);if(!Number.isSafeInteger(initialBalance)||initialBalance<0)throw new Error('Invalid wallet response');mmAvatarEls.balance.textContent=mmAvatarFormat(initialBalance)+' سکه';
   mmAvatarEls.ownId.textContent=idResult.data;
-  const thumb=document.getElementById('mmSettingsAvatarThumb');if(thumb){const selectedId=mmAvatarState.selected_character_id||'robot';thumb.src=mmAvatarAsset(selectedId);thumb.alt='آواتار '+mmAvatarItem(selectedId)[1];thumb.style.filter='none');}
+  const thumb=document.getElementById('mmSettingsAvatarThumb');if(thumb){const selectedId=mmAvatarState.selected_character_id||'robot';thumb.src=mmAvatarAsset(selectedId);thumb.alt='آواتار '+mmAvatarItem(selectedId)[1];thumb.style.filter='none';}
   mmAvatarRenderColours();mmAvatarRenderGrid();
   const profileResult=await authenticatedRpc('mm_get_player_profile',{p_player_id:idResult.data});
   if(profileResult.error)throw profileResult.error;
@@ -2383,8 +2383,8 @@ async function mmAvatarSelect(id,colour){
  mmAvatarState.selected_character_id=id;mmAvatarState.selected_colour=colour;mmAvatarCurrentColour=colour;
  const updateVisibleAvatar=(characterId,avatarColour)=>{
   const thumb=document.getElementById('mmSettingsAvatarThumb');
-  if(thumb){thumb.src=mmAvatarAsset(characterId);thumb.alt='آواتار '+mmAvatarItem(characterId)[1];thumb.style.filter='none');}
-  mmAvatarEls.ownImage.src=mmAvatarAsset(characterId);mmAvatarEls.ownImage.alt='آواتار '+mmAvatarItem(characterId)[1];mmAvatarEls.ownImage.style.filter='none');
+  if(thumb){thumb.src=mmAvatarAsset(characterId);thumb.alt='آواتار '+mmAvatarItem(characterId)[1];thumb.style.filter='none';}
+  mmAvatarEls.ownImage.src=mmAvatarAsset(characterId);mmAvatarEls.ownImage.alt='آواتار '+mmAvatarItem(characterId)[1];mmAvatarEls.ownImage.style.filter='none';
   mmAvatarEls.ownSubtitle.textContent='آواتار: '+mmAvatarItem(characterId)[1];
  };
  updateVisibleAvatar(id,colour);mmAvatarRenderColours();mmAvatarRenderGrid();
