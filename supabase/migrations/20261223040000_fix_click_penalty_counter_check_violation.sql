@@ -1,106 +1,20 @@
-create or replace function public.mm_register_coin_click_batch(p_request_ids uuid[])
-returns jsonb
-language plpgsql
-security definer
-set search_path = ''
-as $function$
+-- Keep the counter-check fix while preserving the global wallet -> penalty -> progress lock order.
+-- Earlier versions of this wrapper locked the penalty row before the wallet row,
+-- which could deadlock against upgrade purchases that already hold the wallet row.
+do $migration$
 declare
-  v_user_id uuid := auth.uid();
-  v_now timestamptz := pg_catalog.clock_timestamp();
-  v_blocked_until timestamptz;
-  v_violations smallint := 0;
-  v_recent_rejected_clicks integer := 0;
-  v_balance bigint := 0;
-  v_result jsonb;
-  v_remaining integer := 0;
+  v_definition text;
+  v_old_block text := E'  insert into private.mm_click_penalties(user_id)\n  values (v_user_id)\n  on conflict (user_id) do nothing;\n\n  select consecutive_violations, blocked_until\n    into v_violations, v_blocked_until\n  from private.mm_click_penalties\n  where user_id = v_user_id\n  for update;';
+  v_new_block text := E'  -- Global mutation lock order: wallet first, then penalty, then progress.\n  insert into private.mm_wallets(user_id)\n  values (v_user_id)\n  on conflict (user_id) do nothing;\n\n  perform 1\n  from private.mm_wallets\n  where user_id = v_user_id\n  for update;\n\n  insert into private.mm_click_penalties(user_id)\n  values (v_user_id)\n  on conflict (user_id) do nothing;\n\n  select consecutive_violations, blocked_until\n    into v_violations, v_blocked_until\n  from private.mm_click_penalties\n  where user_id = v_user_id\n  for update;';
 begin
-  if v_user_id is null then
-    raise exception 'anonymous_session_required' using errcode = '28000';
-  end if;
-  if p_request_ids is null or cardinality(p_request_ids) < 1 or cardinality(p_request_ids) > 100 then
-    raise exception 'invalid_click_batch_size' using errcode = '22023';
-  end if;
-  if array_position(p_request_ids, null) is not null then
-    raise exception 'request_id_required' using errcode = '22023';
-  end if;
-
-  insert into private.mm_click_penalties(user_id)
-  values (v_user_id)
-  on conflict (user_id) do nothing;
-
-  select consecutive_violations, blocked_until
-    into v_violations, v_blocked_until
-  from private.mm_click_penalties
-  where user_id = v_user_id
-  for update;
-
-  v_now := pg_catalog.clock_timestamp();
-
-  if v_blocked_until is not null and v_blocked_until > v_now then
-    select balance into v_balance
-    from private.mm_wallets
-    where user_id = v_user_id;
-
-    v_remaining := greatest(0, ceil(extract(epoch from (v_blocked_until - v_now)))::integer);
-    return jsonb_build_object(
-      'accepted_count', 0,
-      'rejected_count', cardinality(p_request_ids),
-      'rejected_request_ids', '[]'::jsonb,
-      'balance', coalesce(v_balance, 0),
-      'reward_per_click', 1,
-      'blocked', true,
-      'blocked_until', v_blocked_until,
-      'remaining_seconds', v_remaining,
-      'consecutive_violations', coalesce(v_violations, 0)
-    );
-  end if;
-
-  v_result := private.mm_register_coin_click_batch(p_request_ids);
-
-  select coalesce(sum(
-    case
-      when details->>'rejected_count' ~ '^[0-9]{1,6}$'
-        then (details->>'rejected_count')::integer
-      else 0
-    end
-  ), 0)::integer
-    into v_recent_rejected_clicks
-  from private.mm_security_events
-  where user_id = v_user_id
-    and event_type = 'click_rate_limited'
-    and created_at > v_now - interval '60 seconds';
-
-  -- Keep this display counter within the table's 0..3 constraint.
-  -- The full rolling rejected-click count still controls the actual block.
-  v_violations := least(3, greatest(0, v_recent_rejected_clicks))::smallint;
-
-  if v_recent_rejected_clicks >= 100 then
-    v_blocked_until := pg_catalog.clock_timestamp() + interval '5 hours';
-    v_violations := 3;
+  v_definition := pg_catalog.pg_get_functiondef('public.mm_register_coin_click_batch(uuid[])'::regprocedure);
+  if pg_catalog.strpos(v_definition, v_new_block) > 0 then
+    null; -- Already uses the safe global lock order.
+  elsif pg_catalog.strpos(v_definition, v_old_block) > 0 then
+    v_definition := pg_catalog.replace(v_definition, v_old_block, v_new_block);
+    execute v_definition;
   else
-    v_blocked_until := null;
+    raise exception 'Unexpected click wrapper definition; refusing unsafe replacement';
   end if;
-
-  update private.mm_click_penalties
-  set consecutive_violations = v_violations,
-      blocked_until = v_blocked_until,
-      updated_at = pg_catalog.clock_timestamp()
-  where user_id = v_user_id;
-
-  if v_blocked_until is not null then
-    v_remaining := greatest(0, ceil(extract(epoch from (v_blocked_until - pg_catalog.clock_timestamp())))::integer);
-  else
-    v_remaining := 0;
-  end if;
-
-  return v_result || jsonb_build_object(
-    'blocked', v_remaining > 0,
-    'blocked_until', v_blocked_until,
-    'remaining_seconds', v_remaining,
-    'consecutive_violations', v_violations
-  );
 end;
-$function$;
-
-revoke all on function public.mm_register_coin_click_batch(uuid[]) from public, anon;
-grant execute on function public.mm_register_coin_click_batch(uuid[]) to authenticated;
+$migration$;
