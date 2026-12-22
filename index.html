@@ -428,13 +428,20 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
 @media(max-width:360px){.mm-avatar-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.mm-avatar-stats{gap:5px}}
 @media(prefers-reduced-motion:reduce){.mm-avatar-art img{transition:none}}
 
-/* Avatar picker: show only the avatar profile cards; each character keeps its own preset colour. */
-#mmAvatarPage .mm-avatar-shell{gap:10px;padding-top:12px}
-#mmAvatarPage .mm-avatar-modal-head span{display:none!important}
+/* Full-screen avatar shop: 3 columns, 4 balanced rows, and a visible page title. */
+#mmAvatarPage{padding:0!important;align-items:stretch!important;justify-content:stretch!important;background:var(--mm-theme-color,#00B7E0)!important;backdrop-filter:none!important}
+#mmAvatarPage .mm-avatar-shell{width:100%!important;max-width:none!important;height:100%!important;min-height:100dvh!important;max-height:none!important;margin:0!important;padding:calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom))!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important;gap:10px!important}
+#mmAvatarPage .mm-avatar-modal-head{display:flex!important;flex:0 0 42px;min-height:42px}
+#mmAvatarPage .mm-avatar-modal-head span{display:block!important;color:#fff;font-size:17px;font-weight:900}
 #mmAvatarPage .mm-avatar-shell>:not(.mm-avatar-modal-head):not(#mmAvatarGrid){display:none!important}
-#mmAvatarPage #mmAvatarGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0;padding:0}
+#mmAvatarPage #mmAvatarGrid{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));align-content:stretch;gap:10px;margin:0;padding:0}
+#mmAvatarPage .mm-avatar-tile{width:100%;height:100%;min-height:0;padding:7px 6px;border-radius:15px;justify-content:space-evenly;gap:5px}
+#mmAvatarPage .mm-avatar-art{width:100%;max-height:none;aspect-ratio:1/1;background:transparent!important;border-radius:0!important}
+#mmAvatarPage .mm-avatar-art img{width:88%;height:88%;object-fit:contain}
+#mmAvatarPage .mm-avatar-name{font-size:clamp(11px,3vw,14px);min-height:17px}
+#mmAvatarPage .mm-avatar-action{min-height:38px;font-size:clamp(10px,2.8vw,13px);padding:6px 3px}
+@media(max-height:700px){#mmAvatarPage .mm-avatar-shell{gap:6px!important;padding-top:calc(6px + env(safe-area-inset-top))!important;padding-bottom:calc(6px + env(safe-area-inset-bottom))!important}#mmAvatarPage #mmAvatarGrid{gap:6px}#mmAvatarPage .mm-avatar-tile{padding:4px;gap:3px}#mmAvatarPage .mm-avatar-action{min-height:30px}}
 /* Remove the extra square frame behind each avatar image in the shop. */
-#mmAvatarPage .mm-avatar-art{background:transparent!important;border-radius:0!important}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <style>
@@ -689,7 +696,7 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
 
 <section id="mmAvatarPage" class="mm-page" aria-label="پروفایل بازیکن">
  <div class="mm-avatar-shell">
-  <div class="mm-avatar-modal-head"><span>پروفایل و انتخاب آواتار</span><button id="mmAvatarClose" class="mm-avatar-close" type="button" aria-label="بستن">×</button></div>
+  <div class="mm-avatar-modal-head"><span>بخش پروفایل</span><button id="mmAvatarClose" class="mm-avatar-close" type="button" aria-label="بستن">×</button></div>
   <div class="mm-avatar-head"><span>پروفایل بازیکن</span><span id="mmAvatarOwnId">در حال دریافت…</span></div>
   <section class="mm-avatar-card">
    <div class="mm-avatar-profile">
@@ -2296,7 +2303,7 @@ function mmAvatarRenderGrid(){
   const name=document.createElement('div');name.className='mm-avatar-name';name.textContent=label;
   const button=document.createElement('button');button.type='button';button.className='mm-avatar-action'+(isSelected?' selected':isOwned?' select':'');
   button.disabled=mmAvatarBusy||isSelected;
-  button.textContent=isSelected?'انتخاب‌شده':isOwned?'انتخاب':price===0?'رایگان':mmAvatarFormat(price)+' سکه';
+  button.textContent=isSelected?'انتخاب‌شده':isOwned?'انتخاب':price===0?'رایگان':mmAvatarFormat(price);
   button.addEventListener('click',()=>{playUiClickSound();isOwned?mmAvatarSelect(id,mmAvatarDefaultColour(id)):mmAvatarBuy(id,button)});
   tile.append(art,name,button);mmAvatarEls.grid.append(tile);
  }
