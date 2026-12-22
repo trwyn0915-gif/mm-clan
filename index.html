@@ -2287,12 +2287,12 @@ async function mmAvatarLoad(){
  const request=++mmAvatarRequest;mmAvatarSetStatus('در حال دریافت اطلاعات آواتار…');
  try{
   const [stateResult,idResult,balanceResult]=await Promise.all([
-   authenticatedRpc('mm_get_my_avatar_state'),authenticatedRpc('mm_get_my_player_id'),authenticatedRpc('mm_get_my_wallet')
+   authenticatedRpc('mm_get_my_avatar_state'),authenticatedRpc('mm_get_my_player_id'),authenticatedRpc('mm_get_upgrade_state')
   ]);
   if(request!==mmAvatarRequest)return;
   if(stateResult.error)throw stateResult.error;if(idResult.error)throw idResult.error;if(balanceResult.error)throw balanceResult.error;
   mmAvatarState=stateResult.data;mmAvatarCurrentColour=mmAvatarState.selected_colour||'blue';
-  mmAvatarEls.balance.textContent=mmAvatarFormat(balanceResult.data)+' سکه';
+  const initialBalance=Number(balanceResult.data?.balance);if(!Number.isSafeInteger(initialBalance)||initialBalance<0)throw new Error('Invalid wallet response');mmAvatarEls.balance.textContent=mmAvatarFormat(initialBalance)+' سکه';
   mmAvatarEls.ownId.textContent=idResult.data;
   mmAvatarRenderColours();mmAvatarRenderGrid();
   const profileResult=await authenticatedRpc('mm_get_player_profile',{p_player_id:idResult.data});
@@ -2307,9 +2307,9 @@ async function mmAvatarBuy(id,button){
  try{
   const {data,error}=await authenticatedRpc('mm_buy_avatar',{p_character_id:id});
   if(error)throw error;if(data?.success!==true)throw new Error('avatar_purchase_failed');
-  const [stateResult,balanceResult]=await Promise.all([authenticatedRpc('mm_get_my_avatar_state'),authenticatedRpc('mm_get_my_wallet')]);
+  const [stateResult,balanceResult]=await Promise.all([authenticatedRpc('mm_get_my_avatar_state'),authenticatedRpc('mm_get_upgrade_state')]);
   if(stateResult.error)throw stateResult.error;if(balanceResult.error)throw balanceResult.error;
-  mmAvatarState=stateResult.data;mmAvatarEls.balance.textContent=mmAvatarFormat(balanceResult.data)+' سکه';
+  mmAvatarState=stateResult.data;const updatedBalance=Number(balanceResult.data?.balance);if(!Number.isSafeInteger(updatedBalance)||updatedBalance<0)throw new Error('Invalid wallet response');mmAvatarEls.balance.textContent=mmAvatarFormat(updatedBalance)+' سکه';
   mmAvatarRenderGrid();mmAvatarSetStatus(data.already_owned?'این آواتار قبلاً خریداری شده است.':'آواتار با موفقیت خریداری شد؛ حالا می‌توانی انتخابش کنی.');
   try{await refreshUpgradeState();}catch(e){console.warn('Wallet display refresh deferred after avatar purchase',e);}
  }catch(error){console.error('Avatar purchase failed',error);mmAvatarSetStatus(String(error?.message||'').includes('insufficient_coins')?'موجودی سکه کافی نیست.':'خرید انجام نشد؛ اتصال را بررسی کن و دوباره تلاش کن.',true);}
