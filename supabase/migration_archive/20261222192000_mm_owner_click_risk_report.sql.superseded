@@ -1,3 +1,4 @@
+-- Archived migration: superseded by later applied owner risk-report migrations.
 -- Owner-only, read-only click risk report.
 -- This migration does not alter wallets, player progress, click acceptance,
 -- rate limits, or automatic penalties.

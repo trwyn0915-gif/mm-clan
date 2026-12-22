@@ -68,7 +68,7 @@ begin
     coalesce(sum(a.rate_limited_batches),0),
     coalesce(max(a.max_clicks_in_10s),0),
     coalesce(max(a.max_clicks_in_60s),0),
-    count(*) filter(where a.max_clicks_in_10s >= 360)
+    count(*) filter(where a.max_clicks_in_10s >= 1350)
   into v_incoming,v_rejected,v_duplicates,v_rate_limited_batches,
        v_max_10s,v_max_60s,v_peak_minutes
   from private.mm_click_activity_minute a
@@ -90,11 +90,11 @@ begin
 
   -- Preserve the previously working scoring sensitivity; each signal contributes
   -- independently, and a single weak signal cannot create a severe risk result.
-  if v_max_10s >= 390 then v_raw_score:=v_raw_score+25;
-  elsif v_max_10s >= 360 then v_raw_score:=v_raw_score+15; end if;
+  if v_max_10s >= 1460 then v_raw_score:=v_raw_score+25;
+  elsif v_max_10s >= 1350 then v_raw_score:=v_raw_score+15; end if;
 
-  if v_max_60s >= 2300 then v_raw_score:=v_raw_score+25;
-  elsif v_max_60s >= 2100 then v_raw_score:=v_raw_score+15; end if;
+  if v_max_60s >= 8625 then v_raw_score:=v_raw_score+25;
+  elsif v_max_60s >= 7875 then v_raw_score:=v_raw_score+15; end if;
 
   if v_rejected >= 50 and v_reject_ratio >= 0.25 then v_raw_score:=v_raw_score+25;
   elsif v_rejected >= 50 and v_reject_ratio >= 0.10 then v_raw_score:=v_raw_score+15; end if;

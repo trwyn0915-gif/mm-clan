@@ -3001,7 +3001,7 @@ async function flushClickBatch(){
    if(rejectedIds.length)pendingRequestIds=[...new Set([...rejectedIds,...pendingRequestIds])];
    inFlightRequestIds=[];
    persistPendingClicks(batch.filter(id=>!rejectedIds.includes(id)));
-   nextClickBatchAt=performance.now()+250;
+   nextClickBatchAt=performance.now()+168;
    coins=serverBalance+pendingRequestIds.length*clickReward;
    if(upgradeState)upgradeState.balance=serverBalance;
    render();renderUpgradeShop();
@@ -3038,7 +3038,7 @@ async function flushClickBatch(){
   if(!buyingUpgrade&&pendingRequestIds.length)window.setTimeout(flushClickBatch,Math.max(0,nextClickBatchAt-performance.now()));
  }
 }
-window.setInterval(flushClickBatch,100);
+window.setInterval(flushClickBatch,50);
 let upgradePageRefreshInFlight=false;
 window.setInterval(async()=>{
  if(!onlineReady||!upgradeOverlay.classList.contains('page-active')||upgradePageRefreshInFlight||buyingUpgrade||batchInFlight||pendingRequestIds.length||inFlightRequestIds.length)return;

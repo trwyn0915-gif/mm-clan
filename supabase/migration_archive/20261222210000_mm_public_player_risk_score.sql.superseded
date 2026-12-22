@@ -1,3 +1,4 @@
+-- Archived migration: superseded by later applied public risk-score migrations.
 -- Public-safe player risk score. Internal signals and thresholds remain server-side.
 create table if not exists private.mm_public_risk_review_limits (
   actor_user_id uuid primary key,
