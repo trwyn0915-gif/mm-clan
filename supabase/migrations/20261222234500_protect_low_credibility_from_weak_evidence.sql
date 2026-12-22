@@ -72,7 +72,7 @@ begin
     coalesce(sum(a.rate_limited_batches),0),
     coalesce(max(a.max_clicks_in_10s),0),
     coalesce(max(a.max_clicks_in_60s),0),
-    count(*) filter(where a.max_clicks_in_10s >= 360)
+    count(*) filter(where a.max_clicks_in_10s >= 1350)
   into v_incoming,v_rejected,v_duplicates,v_rate_limited_batches,
        v_max_10s,v_max_60s,v_peak_minutes
   from private.mm_click_activity_minute a
@@ -86,9 +86,9 @@ begin
   v_reject_ratio := case when v_incoming > 0 then v_rejected::numeric/v_incoming else 0 end;
   v_duplicate_ratio := case when v_incoming > 0 then v_duplicates::numeric/v_incoming else 0 end;
 
-  if v_max_10s >= 390 or v_max_60s >= 2300 then
+  if v_max_10s >= 1460 or v_max_60s >= 8625 then
     v_speed_points := 25;
-  elsif v_max_10s >= 360 or v_max_60s >= 2100 then
+  elsif v_max_10s >= 1350 or v_max_60s >= 7875 then
     v_speed_points := 12;
   end if;
 
