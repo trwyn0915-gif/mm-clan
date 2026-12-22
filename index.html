@@ -2294,7 +2294,7 @@ const mmAvatarEls={
 };
 function mmAvatarItem(id){return MM_AVATAR_ITEMS.find(x=>x[0]===id)||MM_AVATAR_ITEMS[0];}
 function mmAvatarDefaultColour(id){return MM_AVATAR_COLOURS.find(x=>x[0]===id)?.[0]||'robot';}
-function mmAvatarFilter(colour){return MM_AVATAR_COLOURS.find(x=>x[0]===colour)?.[3]||'none';}
+function mmAvatarFilter(colour){return 'none';}
 function mmAvatarAsset(id){return MM_AVATAR_ASSET_BASE+mmAvatarItem(id)[2];}
 function mmAvatarImage(id,colour,alt){const img=document.createElement('img');img.src=mmAvatarAsset(id);img.alt=alt||mmAvatarItem(id)[1];img.loading='lazy';img.decoding='async';img.style.filter=mmAvatarFilter(mmAvatarDefaultColour(id));img.onerror=()=>{img.removeAttribute('src');img.alt='تصویر آواتار بارگذاری نشد';};return img;}
 const mmSettingsAvatarThumb=document.getElementById('mmSettingsAvatarThumb');
@@ -2398,7 +2398,7 @@ async function mmAvatarBuy(id,button){
   mmAvatarSetStatus(String(error?.message||'').includes('insufficient_coins')?'موجودی سکه کافی نیست.':'خرید انجام نشد؛ اتصال را بررسی کن و دوباره تلاش کن.',true);
  }finally{mmAvatarBusy=false;mmAvatarRenderGrid();}
 }
-async async function mmAvatarSelect(id,colour){
+async function mmAvatarSelect(id,colour){
  if(!onlineReady||mmAvatarBusy||!mmAvatarState)return;
  colour='blue';
  if(!mmAvatarState.owned_character_ids?.includes(id)){mmAvatarSetStatus('ابتدا باید این آواتار را خریداری کنی.',true);return;}
