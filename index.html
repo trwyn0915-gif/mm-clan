@@ -459,17 +459,15 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
 .mm-owner-player-zero button.mm-zero-invalid,.mm-owner-player-zero button.mm-zero-checking{background:#e58a16!important;border-color:#e58a16!important;color:#fff!important}
 .mm-owner-player-zero button.mm-zero-not-found{background:#c62828!important;border-color:#c62828!important;color:#fff!important}
 .mm-owner-player-zero button:disabled{opacity:1!important;color:#fff!important}
-.mm-public-risk-review{width:100%;margin:12px 0 18px;padding:14px;border:1px solid rgba(255,255,255,.42);border-radius:16px;background:rgba(5,48,69,.16);display:grid;gap:9px;box-sizing:border-box;color:#fff}
-.mm-public-risk-review h3{margin:0;font-size:16px;font-weight:900}
-.mm-public-risk-review>p{margin:0;color:#f0fbff;font-size:11px;line-height:1.8}
-.mm-public-risk-review input{width:100%;min-width:0;box-sizing:border-box;padding:11px 12px;border:1px solid rgba(255,255,255,.55);border-radius:10px;background:#fff;color:#172b35;font:700 13px Tahoma,Arial,sans-serif;direction:ltr;text-align:left}
-.mm-public-risk-review button{min-height:43px;border:1px solid #176a8d;border-radius:10px;background:#176a8d;color:#fff;font:800 13px Tahoma,Arial,sans-serif}
-.mm-public-risk-review button:disabled{opacity:.7}
-#mmPublicRiskStatus{min-height:0;text-align:center;line-height:1.8;overflow-wrap:anywhere}
-.mm-public-risk-result{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0}
-.mm-public-risk-result strong{font-size:13px;color:#fff}
-.mm-public-risk-score{font-size:38px;font-weight:900;line-height:1.25;font-variant-numeric:tabular-nums}
-.mm-public-risk-score.score-0{color:#087b36}.mm-public-risk-score.score-1{color:#159447}.mm-public-risk-score.score-2{color:#36a853}.mm-public-risk-score.score-3{color:#80bd42}.mm-public-risk-score.score-4{color:#c3b52a}.mm-public-risk-score.score-5{color:#d39a20}.mm-public-risk-score.score-6{color:#e47b1c}.mm-public-risk-score.score-7{color:#e65324}.mm-public-risk-score.score-8{color:#d9362b}.mm-public-risk-score.score-9{color:#bd2028}.mm-public-risk-score.score-10{color:#8f101c}
+.mm-public-risk-review{width:100%;margin:12px 0 18px;padding:14px;border:1px solid #d5e8ef;border-radius:16px;background:#EBFAFE;display:grid;gap:9px;box-sizing:border-box;color:#164257}
+.mm-public-risk-review h3{margin:0;font-size:16px;font-weight:900;color:#164257}
+.mm-public-risk-review>p{margin:0;color:#28566b;font-size:11px;line-height:1.8}
+.mm-public-risk-review input{width:100%;min-width:0;box-sizing:border-box;padding:11px 12px;border:1px solid #c5e1eb;border-radius:10px;background:#fff;color:#172b35;font:700 13px Tahoma,Arial,sans-serif;direction:ltr;text-align:left}
+.mm-public-risk-review button{width:100%;min-height:43px;height:43px;max-height:43px;overflow:hidden;border:1px solid #176a8d;border-radius:10px;background:#176a8d;color:#fff;font:800 13px Tahoma,Arial,sans-serif;display:flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap}
+.mm-public-risk-review button:disabled{opacity:.82}
+.mm-public-risk-button-title{flex:0 0 auto}
+.mm-public-risk-button-result{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:12px;font-weight:900;font-variant-numeric:tabular-nums}
+#mmPublicRiskStatus{min-height:0;text-align:center;line-height:1.8;overflow-wrap:anywhere;color:#a52a2a;font-size:11px}
 .mm-public-risk-note{font-size:10px!important;opacity:.92}
 </style>
 </head>
@@ -636,11 +634,11 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
   <ol id="mmLeaderboardList" class="mm-leaderboard-list" aria-label="۵ بازیکن برتر"></ol>
   <section class="mm-public-risk-review" aria-label="تحلیل عمومی رفتار بازیکن">
    <h3>بررسی امنیتی بازیکن</h3>
-   <p>شناسه بازیکن را وارد کن تا امتیاز ریسک او از ۰ تا ۱۰ بررسی شود.</p>
+   <p>شناسه بازیکن را وارد کن تا اعتبار او از ۰ تا ۱۰ بررسی شود؛ عدد بالاتر یعنی اعتبار بیشتر.</p>
    <input id="mmPublicRiskPlayerId" type="text" maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="شناسه بازیکن برای تحلیل" placeholder="شناسه بازیکن؛ مثال MM_XXXXXXXXXXXX">
-   <button id="mmPublicRiskButton" type="button">تحلیل تقلب</button>
+   <button id="mmPublicRiskButton" type="button"><span class="mm-public-risk-button-title">اعتبار بازیکن</span></button>
    <div id="mmPublicRiskStatus" role="status" aria-live="polite"></div>
-   <p class="mm-public-risk-note">امتیاز بالا فقط نشانه احتمال رفتار غیرعادی است و به‌تنهایی اثبات تقلب نیست.</p>
+   <p class="mm-public-risk-note">این امتیاز بر اساس نشانه‌های کلی فعالیت محاسبه می‌شود و به‌تنهایی اثبات‌کننده تخلف یا سلامت قطعی نیست.</p>
   </section>
  </div>
 </section>
@@ -2185,18 +2183,14 @@ async function runMmPublicRiskReview(){
   const {data,error}=await authenticatedRpc('mm_get_public_player_risk_score',{p_player_id:playerId});
   if(error)throw error;
   if(data?.success!==true||String(data.player_id||'').toUpperCase()!==playerId||!Number.isInteger(data.score)||data.score<0||data.score>10)throw new Error('invalid_public_risk_result');
-  const result=document.createElement('div');
-  result.className='mm-public-risk-result';
-  const heading=document.createElement('strong');
-  heading.textContent='امتیاز ریسک بازیکن';
-  const score=document.createElement('span');
-  score.className='mm-public-risk-score score-'+data.score;
-  score.textContent=String(data.score)+' / 10';
-  const label=document.createElement('span');
-  label.textContent=data.score>=8?'ریسک بالا':data.score>=4?'ریسک متوسط':'ریسک پایین';
-  label.style.fontWeight='800';
-  result.append(heading,score,label);
-  mmPublicRiskStatus.replaceChildren(result);
+  const credibilityScore=10-data.score;
+  const title=document.createElement('span');
+  title.className='mm-public-risk-button-title';
+  title.textContent='اعتبار بازیکن';
+  const result=document.createElement('span');
+  result.className='mm-public-risk-button-result score-'+(10-credibilityScore);
+  result.textContent=String(credibilityScore)+' / 10 · '+(credibilityScore>=8?'معتبر':credibilityScore>=4?'متوسط':'نیازمند بررسی');
+  mmPublicRiskButton.replaceChildren(title,result);
  }catch(error){
   console.error('Public player risk review failed',error);
   const message=String(error?.message||error);
@@ -2204,7 +2198,7 @@ async function runMmPublicRiskReview(){
  }finally{
   mmPublicRiskBusy=false;
   mmPublicRiskButton.disabled=false;
-  mmPublicRiskButton.textContent='تحلیل تقلب';
+  if(!mmPublicRiskButton.querySelector('.mm-public-risk-button-result'))mmPublicRiskButton.textContent='اعتبار بازیکن';
  }
 }
 mmPublicRiskButton?.addEventListener('click',runMmPublicRiskReview);
