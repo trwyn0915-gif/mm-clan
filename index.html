@@ -1059,8 +1059,10 @@ async function authenticatedRpc(name,args){
  }
  return {data:payload,error:null};
 }
-let mmLeaderboardRequest=0;
+let mmLeaderboardRequest=0,mmLeaderboardLoading=false;
 async function loadMmLeaderboard(){
+ if(mmLeaderboardLoading)return;
+ mmLeaderboardLoading=true;
  const list=document.getElementById('mmLeaderboardList');
  const status=document.getElementById('mmLeaderboardStatus');
  if(!list||!status)return;
@@ -1154,8 +1156,18 @@ async function loadMmLeaderboard(){
   retry.textContent=english?'Try again':'تلاش مجدد';
   retry.addEventListener('click',loadMmLeaderboard,{once:true});
   status.append(retry);
+ }finally{
+  mmLeaderboardLoading=false;
  }
 }
+const mmLeaderboardAutoRefreshTimer=window.setInterval(()=>{
+ const page=document.getElementById('mmLeaderboardPage');
+ if(onlineReady&&page?.classList.contains('page-active')&&document.visibilityState==='visible')loadMmLeaderboard();
+},300000);
+document.addEventListener('visibilitychange',()=>{
+ const page=document.getElementById('mmLeaderboardPage');
+ if(document.visibilityState==='visible'&&onlineReady&&page?.classList.contains('page-active'))loadMmLeaderboard();
+});
 async function reportSecurityEvent(eventType,rpcName,error){
  try{
   const allowed=new Set(['invalid_click_batch','invalid_upgrade_request','transfer_rate_limited','transfer_request_id_conflict']);
