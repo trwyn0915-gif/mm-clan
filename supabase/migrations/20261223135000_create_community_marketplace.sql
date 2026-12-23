@@ -223,7 +223,7 @@ begin
       coalesce(v.net_votes,0)::integer as net_votes,
       coalesce(mv.vote,0)::integer as my_vote,
       (a.owner_user_id=v_uid) as is_mine,
-      a.bumped_at + pg_catalog.make_interval(mins => greatest(-360,least(360,coalesce(v.net_votes,0)*15))) as rank_time
+      a.bumped_at + pg_catalog.make_interval(mins => greatest(-360,least(360,coalesce(v.net_votes,0)*15))::integer) as rank_time
     from private.mm_market_ads a
     left join private.mm_player_ids p on p.user_id=a.owner_user_id
     left join lateral (
