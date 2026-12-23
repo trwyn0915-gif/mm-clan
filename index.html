@@ -2392,7 +2392,7 @@ function getMmBugReportErrorMessage(error){
 mmBugReportForm?.addEventListener('submit',async event=>{
  event.preventDefault();
  if(mmBugReportBusy||!mmBugReportForm||!mmBugReportMessage||!mmBugReportSubmit)return;
- const message=mmBugReportMessage.value.trim();
+ const message=mmBugReportMessage.value.replace(/[\u200B\uFEFF\u2060\u00AD]/g,'').trim();
  const length=Array.from(message).length;
  if(length<10){setMmBugReportStatus('error',mmBugReportText('bugReportTooShort'));mmBugReportMessage.focus();return;}
  if(length>1500){setMmBugReportStatus('error',mmBugReportText('bugReportTooLong'));mmBugReportMessage.focus();return;}
