@@ -820,7 +820,6 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { initMmMarketplace } from './marketplace.js';
 const canvas=document.getElementById('coinCanvas'),coin=document.getElementById('coin'),backgroundMusic=document.getElementById('mmBackgroundMusic');
 if(backgroundMusic){backgroundMusic.volume=0.23;backgroundMusic.loop=true;}
 const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
@@ -897,6 +896,7 @@ window.addEventListener('mm-stage-change',e=>showModel(e.detail));
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm';
+import { initMmMarketplace } from './marketplace.js';
 // Preserve the Auth server's retry metadata while making refresh throttling
 // transient for supabase-js instead of allowing a 429 to look like bad credentials.
 const mmAuthFetch=async(input,init={})=>{
