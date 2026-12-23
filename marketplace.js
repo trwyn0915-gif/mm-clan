@@ -125,6 +125,7 @@ export function initMmMarketplace(deps){
   if(!onlineReady()||sequence!==loadSequence||requestedTab!==tab)return;
   if(!append)els.list.replaceChildren();
   const oldMore=els.list.querySelector('[data-market-load-more]');if(oldMore)oldMore.remove();
+  const oldRetry=els.list.querySelector('[data-market-retry]');if(oldRetry)oldRetry.remove();
   const pageOffset=offset;
   setStatus(append?t('در حال دریافت ادامه آگهی‌ها…','Loading more ads…'):t('در حال دریافت آگهی‌ها…','Loading ads…'));
   try{
@@ -142,7 +143,7 @@ export function initMmMarketplace(deps){
   }catch(error){
    if(sequence!==loadSequence||requestedTab!==tab)return;
    console.error('Marketplace load failed',error);setStatus(t('دریافت آگهی‌ها ناموفق بود. اتصال را بررسی کن.','Could not load ads. Check your connection.'),true);
-   const retry=document.createElement('button');retry.type='button';retry.className='mm-market-action primary';retry.textContent=t('تلاش مجدد','Retry');
+   const retry=document.createElement('button');retry.type='button';retry.className='mm-market-action primary';retry.dataset.marketRetry='1';retry.textContent=t('تلاش مجدد','Retry');
    retry.addEventListener('click',()=>append?loadPage(true,runCleanup,sequence,requestedTab):load(requestedTab));els.list.append(retry);
   }
  }
