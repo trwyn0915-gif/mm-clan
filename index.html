@@ -1866,7 +1866,6 @@ function applyMmLanguage(){
  document.documentElement.lang=en?'en':'fa';document.documentElement.dir=en?'ltr':'rtl';document.querySelectorAll('#mmUpgradeOverlay,#mmGiftPage,#mmDepositPage,#mmLeaderboardPage,#mmSettingsPage').forEach(el=>el.style.direction=en?'ltr':'rtl');
  document.querySelectorAll('#mmSettingsPage [data-i18n],#mmLeaderboardPage [data-i18n]').forEach(el=>{const key=el.dataset.i18n;if(t[key])el.textContent=t[key]});
  document.querySelectorAll('#mmLeaderboardPage [data-i18n-placeholder]').forEach(el=>{const key=el.dataset.i18nPlaceholder;if(t[key])el.placeholder=t[key]});
- renderMmBugReportButton();
  const navKeys={gift:'navGift',upgrade:'navUpgrade',clicker:'navClicker',deposit:'navDeposit',leaderboard:'navCommunity',settings:'navSettings'};
  document.querySelectorAll('.mm-nav-item').forEach(b=>{const span=b.querySelector('span'),key=navKeys[b.dataset.page];if(span&&key)span.textContent=t[key]});
  const recipientLabel=document.querySelector('label[for="mmRecipientPlayerId"]');if(recipientLabel)recipientLabel.textContent=t.recipient;
@@ -1897,7 +1896,7 @@ function initMmSettings(){
 mmMusicSlider?.addEventListener('input',()=>{mmSettings.music=Number(mmMusicSlider.value);backgroundMusic.volume=mmSettings.music;mmMusicOutput.textContent=Math.round(mmSettings.music*100)+'%';saveMmSettings()});
 mmEffectsSlider?.addEventListener('input',()=>{mmSfxVolume=Number(mmEffectsSlider.value);mmSettings.effects=mmSfxVolume;mmEffectsOutput.textContent=Math.round(mmSfxVolume*100)+'%';saveMmSettings()});
 document.querySelectorAll('.mm-theme-swatch').forEach(b=>b.addEventListener('click',()=>{mmSettings.theme=b.dataset.theme;applyMmTheme();saveMmSettings()}));
-document.querySelectorAll('.mm-language-button').forEach(b=>b.addEventListener('click',()=>{mmSettings.language=b.dataset.language;applyMmLanguage();saveMmSettings();if(onlineReady&&depositLoaded)refreshTransferHistory().catch(e=>console.error('Transfer history language refresh failed',e))}));
+document.querySelectorAll('.mm-language-button').forEach(b=>b.addEventListener('click',()=>{mmSettings.language=b.dataset.language;applyMmLanguage();renderMmBugReportButton();saveMmSettings();if(onlineReady&&depositLoaded)refreshTransferHistory().catch(e=>console.error('Transfer history language refresh failed',e))}));
 document.getElementById('mmSettingsCopyId')?.addEventListener('click',copySettingsPlayerId);
 document.getElementById('mmSettingsEditId')?.addEventListener('click',()=>{if(!ownPlayerId)return;mmSettingsIdInput.value=ownPlayerId;mmSettingsIdEditor.hidden=false;updateMmIdFeeButton();mmSettingsIdInput.focus()});
 document.getElementById('mmSettingsCancelId')?.addEventListener('click',()=>{mmSettingsIdEditor.hidden=true;updateMmIdFeeButton()});
