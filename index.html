@@ -56,8 +56,8 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 .mm-page{display:none}
 .mm-page.page-active{display:flex}
 #mmClickerPage{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
-#mmUpgradeOverlay,#mmGiftPage,#mmDepositPage,#mmLeaderboardPage,#mmSettingsPage{position:fixed;inset:0;z-index:20;display:none;align-items:flex-start;justify-content:center;overflow:hidden;padding:0 0 calc(112px + env(safe-area-inset-bottom));background:var(--mm-theme-color, #00B7E0);direction:rtl}
-#mmUpgradeOverlay.page-active,#mmGiftPage.page-active,#mmDepositPage.page-active,#mmLeaderboardPage.page-active,#mmSettingsPage.page-active{display:flex}
+#mmUpgradeOverlay,#mmGiftPage,#mmDepositPage,#mmLeaderboardPage,#mmMarketplacePage,#mmSettingsPage{position:fixed;inset:0;z-index:20;display:none;align-items:flex-start;justify-content:center;overflow:hidden;padding:0 0 calc(112px + env(safe-area-inset-bottom));background:var(--mm-theme-color, #00B7E0);direction:rtl}
+#mmUpgradeOverlay.page-active,#mmGiftPage.page-active,#mmDepositPage.page-active,#mmLeaderboardPage.page-active,#mmMarketplacePage.page-active,#mmSettingsPage.page-active{display:flex}
 #mmUpgradeOverlay .mm-upgrade-panel{width:100%;max-width:none;max-height:none;min-height:100%;margin:0;border:0;border-radius:0;background:var(--mm-theme-color, #00B7E0);color:#fff;box-shadow:none}#mmUpgradeOverlay .mm-upgrade-head{background:var(--mm-theme-color, #00B7E0);color:#fff;padding:22px 18px 14px}#mmUpgradeOverlay #mmUpgradeSummary{color:#e8faff}#mmUpgradeOverlay #mmUpgradeNotice{color:#fff}#mmUpgradeOverlay .mm-upgrade-panel{height:100%;min-height:0}#mmUpgradeOverlay #mmUpgradeSummary{display:none}#mmUpgradeOverlay #mmUpgradeNotice{min-height:0;padding:0;font-size:10px}#mmUpgradeOverlay #mmUpgradeList{flex:1;min-height:0;overflow:visible;align-content:start;background:var(--mm-theme-color, #00B7E0);padding:5px 9px 8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5, minmax(84px,104px));gap:6px}#mmUpgradeOverlay .mm-upgrade-item{min-width:0;min-height:0;padding:5px;border:1px solid rgba(255,255,255,.55);border-radius:12px;background:#eafaff;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:5px;color:#31515d}#mmUpgradeOverlay .mm-upgrade-symbol{display:none}#mmUpgradeOverlay .mm-upgrade-info{flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;gap:4px}#mmUpgradeOverlay .mm-upgrade-info strong{margin:0;text-align:center;font-size:clamp(10px,2.8vw,13px);line-height:1.25;color:#31515d}#mmUpgradeOverlay .mm-upgrade-info span{display:none}#mmUpgradeOverlay .mm-upgrade-levelbar{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;width:100%;height:6px}#mmUpgradeOverlay .mm-upgrade-levelbar span{display:block;border-radius:5px;background:#aab9c0}#mmUpgradeOverlay .mm-upgrade-levelbar span.filled{background:#0799ed}#mmUpgradeOverlay .mm-upgrade-buy{width:100%;min-width:0;padding:6px 3px;border-radius:8px;background:#9aadb5;color:#fff;font-size:clamp(9px,2.5vw,11px);line-height:1.3}#mmUpgradeOverlay .mm-upgrade-buy.affordable{background:#0799ed}#mmUpgradeOverlay .mm-upgrade-buy:disabled{opacity:1;background:#9aadb5}#mmUpgradeOverlay .mm-upgrade-buy.maxed{background:#55717b}
 .mm-coming-panel{width:100%;min-height:210px;margin:auto 0;padding:28px 20px;border:0;border-radius:0;background:transparent;color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
 .mm-coming-panel h2{margin:0;font-size:22px}
@@ -467,6 +467,31 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
 /* Community page: keep the final cards scrollable above the fixed bottom navigation. */
 #mmLeaderboardPage .mm-leaderboard-shell{padding-bottom:calc(136px + env(safe-area-inset-bottom));}
 
+
+/* Community marketplace */
+#mmMarketplacePage{overflow:hidden!important;min-width:0;padding:0 0 calc(112px + env(safe-area-inset-bottom))!important}
+.mm-market-shell{width:100%;max-width:760px;height:100%;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;box-sizing:border-box;padding:calc(10px + env(safe-area-inset-top)) 12px calc(136px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;color:#183d50}
+.mm-market-head{display:flex;align-items:center;gap:9px;color:#fff}.mm-market-head h2{flex:1;margin:0;text-align:center;font-size:19px;font-weight:900}
+.mm-market-icon-button{width:42px;height:42px;flex:0 0 42px;border:0;border-radius:13px;background:#fff;color:#087fa5;font:900 25px Tahoma,Arial,sans-serif;display:grid;place-items:center}.mm-market-add-button{background:#159447;color:#fff;font-size:30px}
+.mm-market-community-button{width:100%;min-height:50px;border:0;border-radius:14px;background:#fff;color:#087fa5;font:900 15px Tahoma,Arial,sans-serif;display:flex;align-items:center;justify-content:center;gap:9px}
+.mm-market-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mm-market-tab{min-height:42px;border:1px solid rgba(255,255,255,.55);border-radius:11px;background:rgba(255,255,255,.18);color:#fff;font:800 13px Tahoma,Arial,sans-serif}.mm-market-tab.active{background:#fff;color:#087fa5}
+.mm-market-status{padding:18px 10px;text-align:center;color:#fff;font:700 13px/1.8 Tahoma,Arial,sans-serif}.mm-market-status:empty{display:none}.mm-market-list{display:grid;gap:12px}
+.mm-market-card{min-width:0;overflow:hidden;border:1px solid #c9e5ec;border-radius:16px;background:#effbfe;color:#183d50;box-shadow:0 3px 12px rgba(0,0,0,.08)}
+.mm-market-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 12px 8px}.mm-market-owner{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:900;direction:ltr;text-align:left}
+.mm-market-state{flex:0 0 auto;padding:4px 8px;border-radius:20px;background:#d7f4df;color:#146c36;font-size:10px;font-weight:800}.mm-market-state.expired{background:#ffe9cc;color:#8a4b08}
+.mm-market-image{display:block;width:100%;max-height:300px;aspect-ratio:16/10;object-fit:cover;background:#dcecf1}.mm-market-description{margin:0;padding:11px 12px 8px;font-size:13px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+.mm-market-links{display:flex;flex-wrap:wrap;gap:7px;padding:0 12px 10px}.mm-market-link{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:7px 12px;border-radius:9px;background:#078db8;color:#fff;text-decoration:none;font:800 11px Tahoma,Arial,sans-serif}
+.mm-market-meta{display:flex;justify-content:space-between;gap:8px;padding:0 12px 9px;color:#5a7784;font-size:10px}.mm-market-actions{display:flex;flex-wrap:wrap;gap:7px;padding:9px 12px 12px;border-top:1px solid #d5e8ed}
+.mm-market-action{min-height:36px;padding:7px 10px;border:0;border-radius:9px;background:#dceff5;color:#164257;font:800 11px Tahoma,Arial,sans-serif}.mm-market-action:disabled{opacity:.55}.mm-market-action.like.active{background:#d7f4df;color:#146c36}.mm-market-action.dislike.active{background:#ffe1e1;color:#a32222}.mm-market-action.primary{background:#078db8;color:#fff}.mm-market-action.danger{background:#c62828;color:#fff}
+.mm-market-empty{padding:28px 14px;border:1px dashed rgba(255,255,255,.65);border-radius:14px;color:#fff;text-align:center;font-size:13px;line-height:1.9}
+.mm-market-form-overlay,.mm-market-confirm-overlay{position:fixed;inset:0;z-index:9700;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:calc(14px + env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom));background:rgba(8,24,34,.76);backdrop-filter:blur(4px)}.mm-market-form-overlay.is-open,.mm-market-confirm-overlay.is-open{display:flex}
+.mm-market-dialog{width:min(100%,560px);margin:auto 0;padding:16px;border:1px solid rgba(255,255,255,.5);border-radius:18px;background:#f0fbfe;color:#183d50;display:grid;gap:10px;box-shadow:0 15px 48px rgba(0,0,0,.28)}.mm-market-dialog h3{margin:0;text-align:center;font-size:17px}.mm-market-dialog label{font-size:12px;font-weight:900}
+.mm-market-dialog input[type=text],.mm-market-dialog textarea{width:100%;min-width:0;box-sizing:border-box;padding:11px 12px;border:1px solid #c5e1eb;border-radius:10px;background:#fff;color:#172b35;font:500 13px/1.8 Tahoma,Arial,sans-serif}.mm-market-dialog textarea{min-height:112px;resize:vertical}
+.mm-market-file-button{min-height:42px;padding:9px;border:1px dashed #6ba8bb;border-radius:10px;background:#fff;color:#176a8d;font:800 12px Tahoma,Arial,sans-serif}.mm-market-preview{display:block;width:100%;max-height:220px;object-fit:contain;border-radius:10px;background:#dcecf1}
+.mm-market-form-actions,.mm-market-confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mm-market-submit{min-height:45px;border:0;border-radius:10px;background:#159447;color:#fff;font:900 13px Tahoma,Arial,sans-serif}.mm-market-cancel{min-height:45px;border:0;border-radius:10px;background:#dce8ed;color:#31515d;font:800 13px Tahoma,Arial,sans-serif}
+.mm-market-submit:disabled{background:#899ba3;opacity:1}.mm-market-cost{margin:0;text-align:center;color:#9a5a08;font-size:11px;font-weight:900}.mm-market-confirm-overlay{z-index:9800}.mm-market-confirm-overlay .mm-market-dialog p{margin:0;text-align:center;font-size:13px;line-height:1.9}.mm-market-error{color:#b42318!important}
+@media(max-width:360px){.mm-market-shell{padding-left:9px;padding-right:9px}.mm-market-action{font-size:10px;padding:6px 8px}}
+
 /* Correct scroll viewport sizing only on the community page. */
 #mmLeaderboardPage{padding-bottom:0!important;}
 #mmLeaderboardPage .mm-leaderboard-shell{height:100%;min-height:0;box-sizing:border-box;padding-bottom:calc(136px + env(safe-area-inset-bottom));}
@@ -627,6 +652,7 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
 </section>
 <section id="mmLeaderboardPage" class="mm-page" aria-label="لیدربورد">
  <div class="mm-leaderboard-shell">
+  <button id="mmOpenMarketplace" class="mm-market-community-button" type="button" data-i18n="marketplaceButton"><span aria-hidden="true">🪙</span><span>بازار آگهی‌ها</span></button>
   <div id="mmLeaderboardStatus" class="mm-leaderboard-status" role="status" aria-live="polite">در حال دریافت رتبه‌بندی…</div>
   <ol id="mmLeaderboardList" class="mm-leaderboard-list" aria-label="۵ بازیکن برتر"></ol>
   <section class="mm-public-risk-review" aria-label="تحلیل عمومی رفتار بازیکن">
@@ -643,6 +669,26 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
   </section>
  </div>
 </section>
+<section id="mmMarketplacePage" class="mm-page" aria-label="بازار آگهی‌ها">
+ <div class="mm-market-shell">
+  <header class="mm-market-head"><button id="mmMarketBack" class="mm-market-icon-button" type="button" aria-label="بازگشت">‹</button><h2 id="mmMarketTitle">بازار آگهی‌ها</h2><button id="mmMarketAdd" class="mm-market-icon-button mm-market-add-button" type="button" aria-label="افزودن آگهی">+</button></header>
+  <div class="mm-market-tabs"><button class="mm-market-tab active" id="mmMarketAllTab" type="button">همه آگهی‌ها</button><button class="mm-market-tab" id="mmMarketMineTab" type="button">آگهی‌های من</button></div>
+  <div id="mmMarketStatus" class="mm-market-status" role="status" aria-live="polite"></div><div id="mmMarketList" class="mm-market-list"></div>
+ </div>
+</section>
+<div id="mmMarketFormOverlay" class="mm-market-form-overlay" aria-hidden="true">
+ <form id="mmMarketForm" class="mm-market-dialog" novalidate>
+  <h3 id="mmMarketFormTitle">افزودن آگهی</h3><label for="mmMarketImage">تصویر آگهی</label>
+  <input id="mmMarketImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+  <button id="mmMarketChooseImage" class="mm-market-file-button" type="button">انتخاب تصویر از گالری</button><img id="mmMarketPreview" class="mm-market-preview" alt="پیش‌نمایش تصویر آگهی" hidden>
+  <label for="mmMarketDescription">توضیحات آگهی</label><textarea id="mmMarketDescription" maxlength="1500" required placeholder="توضیحات آگهی خود را بنویسید..."></textarea>
+  <label for="mmMarketChannel">لینک کانال روبیکا (اختیاری)</label><input id="mmMarketChannel" type="text" maxlength="500" autocomplete="off" placeholder="rubika.ir/channel">
+  <label for="mmMarketGroup">لینک یا آدرس گپ (اختیاری)</label><input id="mmMarketGroup" type="text" maxlength="1000" autocomplete="off" placeholder="لینک گپ روبیکا">
+  <p id="mmMarketFormStatus" class="mm-market-cost">هزینه انتشار: ۴۰٬۰۰۰٬۰۰۰ سکه</p>
+  <div class="mm-market-form-actions"><button id="mmMarketSubmit" class="mm-market-submit" type="submit">پرداخت ۴۰ میلیون و انتشار</button><button id="mmMarketCancel" class="mm-market-cancel" type="button">انصراف</button></div>
+ </form>
+</div>
+<div id="mmMarketConfirmOverlay" class="mm-market-confirm-overlay" aria-hidden="true"><div class="mm-market-dialog" role="dialog" aria-modal="true" aria-labelledby="mmMarketConfirmTitle"><h3 id="mmMarketConfirmTitle">تأیید عملیات</h3><p id="mmMarketConfirmMessage"></p><div class="mm-market-confirm-actions"><button id="mmMarketConfirmAccept" class="mm-market-submit" type="button">تأیید</button><button id="mmMarketConfirmCancel" class="mm-market-cancel" type="button">انصراف</button></div></div></div>
 <section id="mmSettingsPage" class="mm-page" aria-label="تنظیمات">
  <div class="mm-settings-shell">
 
@@ -774,6 +820,7 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { initMmMarketplace } from './marketplace.js';
 const canvas=document.getElementById('coinCanvas'),coin=document.getElementById('coin'),backgroundMusic=document.getElementById('mmBackgroundMusic');
 if(backgroundMusic){backgroundMusic.volume=0.23;backgroundMusic.loop=true;}
 const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
@@ -1854,12 +1901,12 @@ const mmUpgradeEnglish={
  mm_core:{name:'MM Core',description:'Boosts click power and robot production.'}
 };
 const mmTranslations={
- fa:{settingsTitle:'تنظیمات',soundTitle:'صدا',musicVolume:'موسیقی پس‌زمینه',effectsVolume:'صدای افکت‌های بازی',appearanceTitle:'ظاهر بازی',themeColor:'رنگ تم بازی',language:'زبان بازی',accountTitle:'حساب بازیکن',playerId:'شناسه بازی',save:'ذخیره',cancel:'لغو',communityTitle:'ارتباط با کلیکر',channelButton:'چنل کلیکر در روبیکا',chatButton:'گپ کلیکر در روبیکا',navGift:'فروشگاه',navUpgrade:'ارتقا',navClicker:'کلیکر',navDeposit:'واریز سکه',navCommunity:'جامعه',navSettings:'تنظیمات',recipient:'شناسه بازیکن گیرنده',recipientPlaceholder:'شناسه بازیکن',amount:'مقدار سکه',amountPlaceholder:'مقدار سکه را وارد کن',tax:'10 درصد مالیات',send:'ارسال سکه',history:'تاریخچه تراکنش‌ها',giftTitle:'فروشگاه',giftText:'بخش کد هدیه در مرحله بعد تکمیل می‌شود.',leaderboardTitle:'۵ بازیکن برتر',leaderboardSubtitle:'برترین بازیکنان بر اساس موجودی سکه',bugReportTitle:'گزارش باگ',bugReportWrite:'گزارش رو بنویس',bugReportSent:'گزارش ثبت شد',bugReportClose:'بستن فرم',bugReportPlaceholder:'مشکل بازی را اینجا توضیح بده...',bugReportSend:'ارسال گزارش',bugReportSending:'در حال ارسال…',bugReportSuccess:'گزارش شما با موفقیت ثبت شد.',bugReportTooShort:'گزارش باید حداقل ۱۰ نویسه داشته باشد.',bugReportTooLong:'گزارش نمی‌تواند بیشتر از ۱۵۰۰ نویسه باشد.',bugReportAuth:'برای ارسال گزارش ابتدا وارد بازی شو.',bugReportIdentity:'شناسه بازیکن حساب پیدا نشد؛ گزارش ثبت نشد.',bugReportRate:'حداکثر ۳ گزارش در هر ۱۰ دقیقه مجاز است.',bugReportInvalidLength:'گزارش باید بین ۱۰ تا ۱۵۰۰ نویسه باشد.',bugReportError:'ارسال گزارش ناموفق بود. دوباره تلاش کن.'},
- en:{settingsTitle:'Settings',soundTitle:'Sound',musicVolume:'Background music',effectsVolume:'Game sound effects',appearanceTitle:'Appearance',themeColor:'Game theme color',language:'Language',accountTitle:'Player account',playerId:'Player ID',save:'Save',cancel:'Cancel',communityTitle:'MM Clicker community',channelButton:'MM Clicker channel on Rubika',chatButton:'MM Clicker chat on Rubika',navGift:'Shop',navUpgrade:'Upgrades',navClicker:'Clicker',navDeposit:'Coin transfer',navCommunity:'Community',navSettings:'Settings',recipient:'Recipient player ID',recipientPlaceholder:'Player ID',amount:'Coin amount',amountPlaceholder:'Enter coin amount',tax:'10% tax',send:'Send coins',history:'Transaction history',giftTitle:'Shop',giftText:'Gift codes will be added in a future update.',leaderboardTitle:'Top 5 Players',leaderboardSubtitle:'Top players by current coin balance',bugReportTitle:'Report a bug',bugReportWrite:'Write your report',bugReportSent:'Report submitted',bugReportClose:'Close form',bugReportPlaceholder:'Describe the game issue here...',bugReportSend:'Send report',bugReportSending:'Sending…',bugReportSuccess:'Your report was submitted successfully.',bugReportTooShort:'The report must contain at least 10 characters.',bugReportTooLong:'The report cannot exceed 1,500 characters.',bugReportAuth:'Sign in to the game before sending a report.',bugReportIdentity:'The account player ID was not found; no report was saved.',bugReportRate:'You can submit up to 3 reports every 10 minutes.',bugReportInvalidLength:'The report must contain between 10 and 1,500 characters.',bugReportError:'Could not submit the report. Please try again.'}
+ fa:{settingsTitle:'تنظیمات',soundTitle:'صدا',musicVolume:'موسیقی پس‌زمینه',effectsVolume:'صدای افکت‌های بازی',appearanceTitle:'ظاهر بازی',themeColor:'رنگ تم بازی',language:'زبان بازی',accountTitle:'حساب بازیکن',playerId:'شناسه بازی',save:'ذخیره',cancel:'لغو',communityTitle:'ارتباط با کلیکر',channelButton:'چنل کلیکر در روبیکا',chatButton:'گپ کلیکر در روبیکا',navGift:'فروشگاه',navUpgrade:'ارتقا',navClicker:'کلیکر',navDeposit:'واریز سکه',navCommunity:'جامعه',navSettings:'تنظیمات',recipient:'شناسه بازیکن گیرنده',recipientPlaceholder:'شناسه بازیکن',amount:'مقدار سکه',amountPlaceholder:'مقدار سکه را وارد کن',tax:'10 درصد مالیات',send:'ارسال سکه',history:'تاریخچه تراکنش‌ها',giftTitle:'فروشگاه',giftText:'بخش کد هدیه در مرحله بعد تکمیل می‌شود.',leaderboardTitle:'۵ بازیکن برتر',leaderboardSubtitle:'برترین بازیکنان بر اساس موجودی سکه',marketplaceButton:'بازار آگهی‌ها',bugReportTitle:'گزارش باگ',bugReportWrite:'گزارش رو بنویس',bugReportSent:'گزارش ثبت شد',bugReportClose:'بستن فرم',bugReportPlaceholder:'مشکل بازی را اینجا توضیح بده...',bugReportSend:'ارسال گزارش',bugReportSending:'در حال ارسال…',bugReportSuccess:'گزارش شما با موفقیت ثبت شد.',bugReportTooShort:'گزارش باید حداقل ۱۰ نویسه داشته باشد.',bugReportTooLong:'گزارش نمی‌تواند بیشتر از ۱۵۰۰ نویسه باشد.',bugReportAuth:'برای ارسال گزارش ابتدا وارد بازی شو.',bugReportIdentity:'شناسه بازیکن حساب پیدا نشد؛ گزارش ثبت نشد.',bugReportRate:'حداکثر ۳ گزارش در هر ۱۰ دقیقه مجاز است.',bugReportInvalidLength:'گزارش باید بین ۱۰ تا ۱۵۰۰ نویسه باشد.',bugReportError:'ارسال گزارش ناموفق بود. دوباره تلاش کن.'},
+ en:{settingsTitle:'Settings',soundTitle:'Sound',musicVolume:'Background music',effectsVolume:'Game sound effects',appearanceTitle:'Appearance',themeColor:'Game theme color',language:'Language',accountTitle:'Player account',playerId:'Player ID',save:'Save',cancel:'Cancel',communityTitle:'MM Clicker community',channelButton:'MM Clicker channel on Rubika',chatButton:'MM Clicker chat on Rubika',navGift:'Shop',navUpgrade:'Upgrades',navClicker:'Clicker',navDeposit:'Coin transfer',navCommunity:'Community',navSettings:'Settings',recipient:'Recipient player ID',recipientPlaceholder:'Player ID',amount:'Coin amount',amountPlaceholder:'Enter coin amount',tax:'10% tax',send:'Send coins',history:'Transaction history',giftTitle:'Shop',giftText:'Gift codes will be added in a future update.',leaderboardTitle:'Top 5 Players',leaderboardSubtitle:'Top players by current coin balance',marketplaceButton:'Marketplace ads',bugReportTitle:'Report a bug',bugReportWrite:'Write your report',bugReportSent:'Report submitted',bugReportClose:'Close form',bugReportPlaceholder:'Describe the game issue here...',bugReportSend:'Send report',bugReportSending:'Sending…',bugReportSuccess:'Your report was submitted successfully.',bugReportTooShort:'The report must contain at least 10 characters.',bugReportTooLong:'The report cannot exceed 1,500 characters.',bugReportAuth:'Sign in to the game before sending a report.',bugReportIdentity:'The account player ID was not found; no report was saved.',bugReportRate:'You can submit up to 3 reports every 10 minutes.',bugReportInvalidLength:'The report must contain between 10 and 1,500 characters.',bugReportError:'Could not submit the report. Please try again.'}
 };
 function applyMmLanguage(){
  const en=mmSettings.language==='en',t=mmTranslations[en?'en':'fa'];
- document.documentElement.lang=en?'en':'fa';document.documentElement.dir=en?'ltr':'rtl';document.querySelectorAll('#mmUpgradeOverlay,#mmGiftPage,#mmDepositPage,#mmLeaderboardPage,#mmSettingsPage').forEach(el=>el.style.direction=en?'ltr':'rtl');
+ document.documentElement.lang=en?'en':'fa';document.documentElement.dir=en?'ltr':'rtl';document.querySelectorAll('#mmUpgradeOverlay,#mmGiftPage,#mmDepositPage,#mmLeaderboardPage,#mmMarketplacePage,#mmSettingsPage').forEach(el=>el.style.direction=en?'ltr':'rtl');
  document.querySelectorAll('#mmSettingsPage [data-i18n],#mmLeaderboardPage [data-i18n]').forEach(el=>{const key=el.dataset.i18n;if(t[key])el.textContent=t[key]});
  document.querySelectorAll('#mmLeaderboardPage [data-i18n-placeholder]').forEach(el=>{const key=el.dataset.i18nPlaceholder;if(t[key])el.placeholder=t[key]});
  const navKeys={gift:'navGift',upgrade:'navUpgrade',clicker:'navClicker',deposit:'navDeposit',leaderboard:'navCommunity',settings:'navSettings'};
@@ -2843,18 +2890,21 @@ document.getElementById('mmAvatarClose').addEventListener('click',()=>{mmAvatarE
 mmAvatarEls.page.addEventListener('click',e=>{if(e.target===mmAvatarEls.page){mmAvatarEls.page.classList.remove('page-active');document.body.style.overflow='';}});
 mmAvatarEls.lookupButton.addEventListener('click',mmAvatarLookup);
 mmAvatarEls.lookup.addEventListener('keydown',e=>{if(e.key==='Enter')mmAvatarLookup();});
-const pageElements={clicker:document.getElementById('mmClickerPage'),upgrade:upgradeOverlay,gift:document.getElementById('mmGiftPage'),deposit:document.getElementById('mmDepositPage'),leaderboard:document.getElementById('mmLeaderboardPage'),settings:document.getElementById('mmSettingsPage')};
+let mmMarketplace=null;
+const pageElements={clicker:document.getElementById('mmClickerPage'),upgrade:upgradeOverlay,gift:document.getElementById('mmGiftPage'),deposit:document.getElementById('mmDepositPage'),leaderboard:document.getElementById('mmLeaderboardPage'),marketplace:document.getElementById('mmMarketplacePage'),settings:document.getElementById('mmSettingsPage')};
 function activatePage(page){
  document.body.classList.toggle('mm-store-open',page==='gift');
  document.body.classList.toggle('mm-upgrade-open',page==='upgrade');
  for(const [key,element] of Object.entries(pageElements))element.classList.toggle('page-active',key===page);
- document.querySelectorAll('.mm-nav-item').forEach(button=>button.classList.toggle('active',button.dataset.page===page));
+ document.querySelectorAll('.mm-nav-item').forEach(button=>button.classList.toggle('active',button.dataset.page===(page==='marketplace'?'leaderboard':page)));
  if(page==='upgrade'){renderUpgradeShop();}
  if(page==='gift'&&onlineReady){renderMmStore();}
+ if(page==='marketplace'&&onlineReady&&mmMarketplace){void mmMarketplace.load('all');}
  
  if(page==='deposit'||page==='settings'){loadDepositPage();}
  if(typeof mmUpdateFullscreenToggleVisibility==='function')mmUpdateFullscreenToggleVisibility();
 }
+mmMarketplace=initMmMarketplace({supabaseClient,authenticatedRpc,mmSettings,activatePage,playUiClickSound,refreshUpgradeState,render,renderUpgradeShop,getOnlineReady:()=>onlineReady,getOnlineUserId:()=>onlineUserId});
 document.querySelectorAll('.mm-nav-item').forEach(button=>button.addEventListener('click',()=>{playUiClickSound();activatePage(button.dataset.page)}));
 const mmFullscreenToggle=document.getElementById('mmFullscreenToggle');
 function mmIsFullscreen(){return Boolean(document.fullscreenElement||document.webkitFullscreenElement);}
