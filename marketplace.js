@@ -98,10 +98,46 @@ export function initMmMarketplace(deps){
  function closeAdMenu(){if(openAdMenu){openAdMenu.remove();openAdMenu=null;}document.removeEventListener('pointerdown',onMenuOutside,true);document.removeEventListener('keydown',onMenuKey,true);}
  function onMenuOutside(e){if(openAdMenu&&!openAdMenu.contains(e.target)&&!e.target.closest?.('.mm-market-owner-menu-button'))closeAdMenu();}
  function onMenuKey(e){if(e.key==='Escape')closeAdMenu();}
+ function formatMarketCoins(value){
+  const n=Math.max(0,Number(value)||0);
+  if(n>=1000000)return englishDigits((n/1000000).toFixed(1).replace(/\\.0$/,'')+'M');
+  if(n>=1000)return englishDigits((n/1000).toFixed(1).replace(/\\.0$/,'')+'K');
+  return englishDigits(Math.floor(n).toLocaleString('en-US'));
+ }
+ function updateIncomeBadge(wrap,ad){
+  let node=wrap.querySelector('.mm-market-income-badge');
+  const total=Math.max(0,Number(ad.income_total)||0);
+  if(!ad.is_mine&&total<=0){node?.remove();return;}
+  if(!node){node=document.createElement('span');node.className='mm-market-income-badge';wrap.append(node);}
+  node.textContent=t('درآمد پست: '+formatMarketCoins(total)+' سکه','Post income: '+formatMarketCoins(total)+' coins');
+ }
+ async function claimPostIncome(ad){
+  if(busy||!onlineReady())return;
+  const req=pendingRequest('post_income_'+ad.id,String(ad.id));
+  busy=true;
+  try{
+   const result=await rpc('mm_market_claim_post_income',{p_ad_id:Number(ad.id),p_request_id:req.id});
+   if(!result?.success||Number(result.amount)<=0)throw new Error('market_post_income_empty');
+   req.clear();
+   ad.income_total=Number(result.income_total??ad.income_total??0);
+   ad.income_claimable=Number(result.income_claimable??0);
+   let refreshFailed=false;
+   try{await refreshUpgradeState();render();renderUpgradeShop();}
+   catch(refreshError){console.warn('Marketplace income wallet refresh failed after successful claim',refreshError);refreshFailed=true;}
+   await load(tab);
+   setStatus(t('درآمد '+formatMarketCoins(result.amount)+' سکه به حسابت واریز شد.','Claimed '+formatMarketCoins(result.amount)+' coins.'),refreshFailed);
+  }catch(error){console.error('Marketplace post income claim failed',error);setStatus(errorText(error),true);}
+  finally{busy=false;}
+ }
  function showAdMenu(button,ad){
   closeAdMenu();const menu=document.createElement('div');menu.className='mm-market-owner-menu';menu.setAttribute('role','menu');
-  const item=(label,fn,danger=false)=>{const b=document.createElement('button');b.type='button';b.className='mm-market-owner-menu-item'+(danger?' danger':'');b.setAttribute('role','menuitem');b.textContent=label;b.addEventListener('click',()=>{closeAdMenu();fn();});menu.append(b);};
-  if(ad.is_mine){item(t('ویرایش','Edit'),()=>openForm(ad));item(t('بالا بردن','Promote'),()=>askConfirm('bump',ad));}
+  const item=(label,fn,danger=false,disabled=false)=>{const b=document.createElement('button');b.type='button';b.className='mm-market-owner-menu-item'+(danger?' danger':'');b.setAttribute('role','menuitem');b.textContent=label;b.disabled=disabled;b.addEventListener('click',()=>{if(b.disabled)return;closeAdMenu();fn();});menu.append(b);return b;};
+  if(ad.is_mine){
+   item(t('ویرایش','Edit'),()=>openForm(ad));
+   item(t('بالا بردن','Promote'),()=>askConfirm('bump',ad));
+   const claimable=Math.max(0,Number(ad.income_claimable)||0);
+   item(claimable>0?t('دریافت درآمد پست ('+formatMarketCoins(claimable)+')','Claim post income ('+formatMarketCoins(claimable)+')'):t('درآمدی برای دریافت نیست','No income to claim'),()=>claimPostIncome(ad),false,claimable<=0);
+  }
   if(ad.is_mine||ad.is_admin)item(t('حذف','Delete'),()=>askConfirm(ad.is_admin&&!ad.is_mine?'admin_delete':'delete',ad),true);
   if(!menu.childElementCount)return;document.body.append(menu);openAdMenu=menu;const r=button.getBoundingClientRect();
   menu.style.top=Math.max(8,Math.min(window.innerHeight-menu.offsetHeight-8,r.bottom+6))+'px';menu.style.right=Math.max(10,window.innerWidth-r.right)+'px';
@@ -123,12 +159,13 @@ export function initMmMarketplace(deps){
   const wrap=document.createElement('div');wrap.className='mm-market-image-wrap';const img=document.createElement('img');img.className='mm-market-image';img.loading='lazy';img.alt=t('تصویر پست','Post image');img.src=publicImage(ad.image_path);wrap.append(img);
   const badge=document.createElement('span');badge.className='mm-market-view-badge';badge.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>';
   const count=document.createElement('span');count.className='mm-market-view-count';count.textContent=englishDigits(Number(ad.views||0).toLocaleString('en-US'));badge.append(count);wrap.append(badge);
+  updateIncomeBadge(wrap,ad);
   const votes=document.createElement('div');votes.className='mm-market-image-votes';votes.setAttribute('aria-label',t('رأی کاربران','Community votes'));
   const like=document.createElement('button');like.type='button';like.className='mm-market-image-vote like'+(Number(ad.my_vote)===1?' active':'');like.setAttribute('aria-label',t('پسندیدن پست','Like post'));like.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5998 8.00033H21C22.1046 8.00033 23 8.89576 23 10.0003V12.1047C23 12.3659 22.9488 12.6246 22.8494 12.8662L19.755 20.3811C19.6007 20.7558 19.2355 21.0003 18.8303 21.0003H2C1.44772 21.0003 1 20.5526 1 20.0003V10.0003C1 9.44804 1.44772 9.00033 2 9.00033H5.48184C5.80677 9.00033 6.11143 8.84246 6.29881 8.57701L11.7522 0.851355C11.8947 0.649486 12.1633 0.581978 12.3843 0.692483L14.1984 1.59951C15.25 2.12534 15.7931 3.31292 15.5031 4.45235L14.5998 8.00033ZM7 10.5878V19.0003H18.1606L21 12.1047V10.0003H14.5998C13.2951 10.0003 12.3398 8.77128 12.6616 7.50691L13.5649 3.95894C13.6229 3.73105 13.5143 3.49353 13.3039 3.38837L12.6428 3.0578L7.93275 9.73038C7.68285 10.0844 7.36341 10.3746 7 10.5878ZM5 11.0003H3V19.0003H5V11.0003Z"/></svg>';
   const likeCount=document.createElement('span');likeCount.textContent=englishDigits(Number(ad.likes||0).toLocaleString('en-US'));like.append(likeCount);
   const dislike=document.createElement('button');dislike.type='button';dislike.className='mm-market-image-vote dislike'+(Number(ad.my_vote)===-1?' active':'');dislike.setAttribute('aria-label',t('نپسندیدن پست','Dislike post'));dislike.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.40017 16H3C1.89543 16 1 15.1046 1 14V11.8957C1 11.6344 1.05118 11.3757 1.15064 11.1342L4.24501 3.61925C4.3993 3.24455 4.76447 3 5.16969 3H22C22.5523 3 23 3.44772 23 4V14C23 14.5523 22.5523 15 22 15H18.5182C18.1932 15 17.8886 15.1579 17.7012 15.4233L12.2478 23.149C12.1053 23.3508 11.8367 23.4184 11.6157 23.3078L9.80163 22.4008C8.74998 21.875 8.20687 20.6874 8.49694 19.548L9.40017 16ZM17 13.4125V5H5.83939L3 11.8957V14H9.40017C10.7049 14 11.6602 15.229 11.3384 16.4934L10.4351 20.0414C10.3771 20.2693 10.4857 20.5068 10.6961 20.612L11.3572 20.9425L16.0673 14.27C16.3172 13.9159 16.6366 13.6257 17 13.4125ZM19 13H21V5H19V13Z"/></svg>';
   const dislikeCount=document.createElement('span');dislikeCount.textContent=englishDigits(Number(ad.dislikes||0).toLocaleString('en-US'));dislike.append(dislikeCount);
-  const vote=async value=>{if(busy||like.disabled||dislike.disabled)return;like.disabled=true;dislike.disabled=true;try{const req=pendingRequest('vote_'+ad.id,String(value));const result=await rpc('mm_market_vote_ad',{p_ad_id:Number(ad.id),p_vote:value,p_request_id:req.id});const nextVote=Number(result?.my_vote);if(![-1,0,1].includes(nextVote))throw new Error('invalid_market_vote_response');req.clear();const previousVote=Number(ad.my_vote)||0;ad.likes=Math.max(0,Number(ad.likes||0)+(nextVote===1?1:0)-(previousVote===1?1:0));ad.dislikes=Math.max(0,Number(ad.dislikes||0)+(nextVote===-1?1:0)-(previousVote===-1?1:0));ad.my_vote=nextVote;like.classList.toggle('active',nextVote===1);dislike.classList.toggle('active',nextVote===-1);likeCount.textContent=englishDigits(Number(ad.likes).toLocaleString('en-US'));dislikeCount.textContent=englishDigits(Number(ad.dislikes).toLocaleString('en-US'));}catch(error){console.warn('Marketplace vote failed',error);setStatus(t('ثبت رأی ناموفق بود. دوباره تلاش کن.','Vote failed. Please try again.'),true);}finally{like.disabled=false;dislike.disabled=false;}};
+  const vote=async value=>{if(busy||like.disabled||dislike.disabled)return;like.disabled=true;dislike.disabled=true;try{const req=pendingRequest('vote_'+ad.id,String(value));const result=await rpc('mm_market_vote_ad',{p_ad_id:Number(ad.id),p_vote:value,p_request_id:req.id});const nextVote=Number(result?.my_vote);if(![-1,0,1].includes(nextVote))throw new Error('invalid_market_vote_response');req.clear();const previousVote=Number(ad.my_vote)||0;ad.likes=Math.max(0,Number(ad.likes||0)+(nextVote===1?1:0)-(previousVote===1?1:0));ad.dislikes=Math.max(0,Number(ad.dislikes||0)+(nextVote===-1?1:0)-(previousVote===-1?1:0));ad.my_vote=nextVote;if(result&&Object.prototype.hasOwnProperty.call(result,'income_total'))ad.income_total=Number(result.income_total)||0;if(result&&Object.prototype.hasOwnProperty.call(result,'income_claimable'))ad.income_claimable=Number(result.income_claimable)||0;updateIncomeBadge(wrap,ad);like.classList.toggle('active',nextVote===1);dislike.classList.toggle('active',nextVote===-1);likeCount.textContent=englishDigits(Number(ad.likes).toLocaleString('en-US'));dislikeCount.textContent=englishDigits(Number(ad.dislikes).toLocaleString('en-US'));}catch(error){console.warn('Marketplace vote failed',error);setStatus(t('ثبت رأی ناموفق بود. دوباره تلاش کن.','Vote failed. Please try again.'),true);}finally{like.disabled=false;dislike.disabled=false;}};
   like.addEventListener('click',e=>{e.stopPropagation();vote(1);});dislike.addEventListener('click',e=>{e.stopPropagation();vote(-1);});votes.append(like,dislike);wrap.append(votes);card.append(wrap);
   const desc=document.createElement('p');desc.className='mm-market-description';desc.textContent=ad.description||'';card.append(desc);
   const links=document.createElement('div');links.className='mm-market-links';const ch=buildLink(t('مشاهده کانال','Open channel'),ad.channel_url),gr=buildGroupAction(ad.group_url);if(ch)links.append(ch);if(gr)links.append(gr);if(links.childElementCount)card.append(links);
@@ -182,6 +219,8 @@ export function initMmMarketplace(deps){
   if(m.includes('invalid_market_image'))return t('تصویر معتبر نیست؛ دوباره انتخاب کن.','Invalid image; choose another.');
   if(m.includes('market_ad_restore_expired'))return t('مهلت بازگردانی این پست تمام شده است.','The post restoration period has ended.');
   if(m.includes('market_ad_not_found'))return t('پست پیدا نشد یا دیگر در دسترس نیست.','Post not found or no longer available.');
+  if(m.includes('market_post_income_pending'))return t('ابتدا درآمد این پست را دریافت کن؛ سپس می‌توانی آن را حذف کنی.','Claim this post income before deleting it.');
+  if(m.includes('market_post_income_empty'))return t('درآمد قابل دریافتی برای این پست وجود ندارد.','There is no post income available to claim.');
   if(m.includes('invalid_market_description'))return t('توضیحات پست را وارد کن؛ حداکثر ۱۵۰۰ نویسه.','Enter a post description (max 1,500 characters).');
   return t('عملیات انجام نشد. دوباره تلاش کن.','The operation failed. Please try again.');
  }
