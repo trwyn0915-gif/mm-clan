@@ -3295,7 +3295,18 @@ async function runOnlineGameInitialization(){
   // performs one SDK-serialized recovery attempt when a stored session is expired.
   const storedAuthRaw=localStorage.getItem(AUTH_STORAGE_KEY);
   const hadStoredAuth=storedAuthRaw!==null;
-  hadGuestAccount=localStorage.getItem(GUEST_ACCOUNT_MARKER)==='1'||hadStoredAuth;
+  // A stored Supabase session can belong to Google or another permanent account.
+  // The guest marker alone is not proof: older startup code set it for every session.
+  let storedAuthIsAnonymous=false;
+  if(storedAuthRaw){
+   try{
+    const storedAuth=JSON.parse(storedAuthRaw);
+    storedAuthIsAnonymous=storedAuth?.user?.is_anonymous===true;
+   }catch(parseStoredAuthError){
+    console.warn('Stored auth data could not be classified; preserving it without guest fallback.',parseStoredAuthError);
+   }
+  }
+  hadGuestAccount=localStorage.getItem(GUEST_ACCOUNT_MARKER)==='1'&&storedAuthIsAnonymous;
   let session=null;
   try{
    session=await getManagedAuthSession();
@@ -3326,7 +3337,13 @@ async function runOnlineGameInitialization(){
     throw new Error('نشست حساب قبلی فعلاً بازیابی نشد. اطلاعات حساب قبلی حذف نشده؛ اتصال را بررسی کن و دوباره تلاش کن.');
    }
   }else if(usableSession){
-   localStorage.setItem(GUEST_ACCOUNT_MARKER,'1');
+   if(session.user.is_anonymous===true){
+    localStorage.setItem(GUEST_ACCOUNT_MARKER,'1');
+   }else{
+    // Do not label Google/permanent accounts as guests; that could trigger
+    // automatic guest creation if their stored session later needs recovery.
+    localStorage.removeItem(GUEST_ACCOUNT_MARKER);
+   }
   }else{
    const captchaToken=await getTurnstileToken();
    const {data,error}=await withMmTimeout(supabaseClient.auth.signInAnonymously({options:{captchaToken}}),22000,'ورود مهمان بیش از حد طول کشید؛ اتصال را بررسی و دوباره تلاش کن.');
