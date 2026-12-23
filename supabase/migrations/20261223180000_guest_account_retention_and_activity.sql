@@ -139,8 +139,10 @@ begin
       where gc.creator_user_id = v_user_id
     );
 
-    -- Remove every private row tied to this user, including both sides of
-    -- transfers and actor/target references in owner audit requests.
+    -- Remove unfinished Auth handoff state and every private row tied to this user.
+    delete from auth.flow_state where user_id = v_user_id;
+
+    -- This includes both sides of transfers and actor/target references in owner audit requests.
     for v_table in
       select
         c.relname as table_name,
