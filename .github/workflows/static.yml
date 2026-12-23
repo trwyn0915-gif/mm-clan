@@ -73,6 +73,7 @@ jobs:
             [ -f "$file" ] || continue
             node --check "$file"
           done
+          node --input-type=module --check < marketplace.js
       - name: Add original 3D GLB asset to repository
         env:
           GH_TOKEN: ${{ github.token }}
