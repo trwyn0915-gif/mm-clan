@@ -1292,9 +1292,18 @@ async function getTurnstileToken(){
    if(settled)return;
    settled=true;
    window.clearTimeout(tokenTimer);
-   captchaGate.classList.remove('show');
-   if(error){captchaMessage.textContent=error.message||'تأیید امنیتی ناموفق بود.';reject(error)}
-   else{captchaMessage.textContent='';resolve(token)}
+   if(error){
+    // Keep the gate visible so the actual Turnstile failure is not hidden
+    // behind the generic startup connection screen.
+    captchaGate.classList.add('show');
+    captchaMessage.textContent=error.message||'تأیید امنیتی ناموفق بود.';
+    console.error('MM Turnstile verification failed:',error);
+    reject(error);
+   }else{
+    captchaGate.classList.remove('show');
+    captchaMessage.textContent='';
+    resolve(token);
+   }
   };
   const options={
    sitekey:TURNSTILE_SITE_KEY,
@@ -1303,7 +1312,11 @@ async function getTurnstileToken(){
    callback:token=>finish(null,token),
    'expired-callback':()=>{captchaMessage.textContent='زمان تأیید تمام شد؛ لطفاً دوباره تأیید کن.';try{if(turnstileWidgetId!==null)window.turnstile.reset(turnstileWidgetId)}catch(error){finish(error instanceof Error?error:new Error(String(error)))}},
    'timeout-callback':()=>finish(new Error('زمان تأیید امنیتی تمام شد؛ دوباره تلاش کن.')),
-   'error-callback':()=>finish(new Error('تأیید امنیتی با خطا روبه‌رو شد. اتصال را بررسی و دوباره تلاش کن.'))
+   'error-callback':errorCode=>{
+    const code=String(errorCode??'unknown');
+    console.error('Cloudflare Turnstile error code:',code);
+    finish(new Error('Cloudflare نتوانست چالش را بارگذاری کند. کد خطا: '+code));
+   }
   };
   try{
    if(turnstileWidgetId===null)turnstileWidgetId=window.turnstile.render('#mmCaptchaWidget',options);
