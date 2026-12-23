@@ -47,7 +47,7 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 @media(min-width:520px){#mmUpgradeList{grid-template-columns:1fr 1fr}.mm-upgrade-item{align-items:flex-start}.mm-upgrade-buy{min-width:78px}}
 @media(prefers-reduced-motion:reduce){#mmUpgradeButton,.mm-upgrade-panel{transition:none}}
 .mm-bottom-nav{opacity:1;visibility:visible;pointer-events:auto}
-.mm-bottom-nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9500;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;gap:2px;min-height:86px;padding:7px;border:2px solid #626b72;border-radius:30px;background:#343a40;box-shadow:0 5px 22px rgba(0,0,0,.18);direction:rtl;-webkit-transform:translateZ(0);transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.mm-bottom-nav{position:fixed!important;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9500;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;gap:2px;min-height:86px;padding:7px;border:2px solid #626b72;border-radius:30px;background:#343a40;box-shadow:0 5px 22px rgba(0,0,0,.18);direction:rtl;opacity:1!important;visibility:visible!important}
 .mm-nav-item{min-width:0;height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:0;border-radius:22px;background:transparent;color:#d8dadd;font:500 clamp(10px,2.8vw,15px) Tahoma,Arial,sans-serif;white-space:nowrap;cursor:pointer}
 .mm-nav-item svg{width:30px;height:30px;display:block;fill:currentColor;stroke:none}
 .mm-nav-item.active{background:#159B15;color:#fff}
@@ -471,8 +471,8 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
 
 
 /* Community marketplace */
-#mmMarketplacePage{overflow:hidden!important;min-width:0;padding:0 0 calc(112px + env(safe-area-inset-bottom))!important}
-.mm-market-shell{width:100%;max-width:760px;height:100%;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;box-sizing:border-box;padding:calc(10px + env(safe-area-inset-top)) 12px calc(136px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;color:#183d50}
+#mmMarketplacePage{overflow:hidden!important;min-width:0;padding:0!important}
+.mm-market-shell{width:100%;max-width:760px;height:100%;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;box-sizing:border-box;padding:calc(10px + env(safe-area-inset-top)) 12px calc(150px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;color:#183d50;scrollbar-gutter:stable}
 .mm-market-head{display:flex;align-items:center;gap:9px;color:#fff}.mm-market-head h2{flex:1;margin:0;text-align:center;font-size:19px;font-weight:900}
 .mm-market-icon-button{width:42px;height:42px;flex:0 0 42px;border:0;border-radius:13px;background:#fff;color:#087fa5;font:900 25px Tahoma,Arial,sans-serif;display:grid;place-items:center}.mm-market-add-button{background:#159447;color:#fff;font-size:30px}
 .mm-market-community-button{width:100%;min-height:50px;border:0;border-radius:14px;background:#fff;color:#087fa5;font:900 15px Tahoma,Arial,sans-serif;display:flex;align-items:center;justify-content:center;gap:9px}
