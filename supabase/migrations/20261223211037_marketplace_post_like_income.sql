@@ -35,6 +35,14 @@ join private.mm_market_ads a on a.id=v.ad_id
 where v.vote=1 and v.user_id<>a.owner_user_id
 on conflict(ad_id,liker_user_id) do nothing;
 
+-- Also grandfather any earlier positive like recorded in the idempotency log.
+insert into private.mm_market_post_like_rewards(ad_id,owner_user_id,liker_user_id,reward_amount,eligible)
+select distinct r.ad_id,a.owner_user_id,r.user_id,0,false
+from private.mm_market_vote_requests r
+join private.mm_market_ads a on a.id=r.ad_id
+where r.result_vote=1 and r.ad_id is not null and r.user_id<>a.owner_user_id
+on conflict(ad_id,liker_user_id) do nothing;
+
 alter table private.mm_store_coin_ledger drop constraint mm_store_coin_ledger_entry_type_check;
 alter table private.mm_store_coin_ledger add constraint mm_store_coin_ledger_entry_type_check
 check(entry_type=any(array[
