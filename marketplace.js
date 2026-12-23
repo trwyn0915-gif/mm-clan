@@ -37,7 +37,11 @@ export function initMmMarketplace(deps){
   const safe=safeUrl(value,false);if(!safe)return '';
   try{const u=new URL(safe);if(u.hostname.toLowerCase().replace(/^www\./,'')!=='rubika.ir'||/\/(joing|joinc)\//i.test(u.pathname))return '';return 'https://rubika.ir'+u.pathname;}catch{return '';}
  }
- function normalizeGroup(raw){const value=String(raw||'').trim();return value?safeUrl(value,true):'';}
+ function normalizeGroup(raw){
+  const value=String(raw||'').trim();if(!value)return '';
+  if(/^https?:\/\//i.test(value)||/^www\./i.test(value)||/^[A-Za-z0-9.-]+\.[A-Za-z]{2,}\//.test(value))return safeUrl(value,true);
+  return /^@?[A-Za-z0-9_.-]{2,128}$/.test(value)?value:'';
+ }
  function formatDate(value){const d=new Date(value);if(!Number.isFinite(d.getTime()))return '—';return new Intl.DateTimeFormat(mmSettings.language==='en'?'en-US':'fa-IR',{dateStyle:'short',timeStyle:'short'}).format(d);}
  function pendingRequest(action,fingerprint){
   const key='mm_market_pending_'+String(onlineUserId()||'')+'_'+action;let saved=null;try{saved=JSON.parse(localStorage.getItem(key)||'null')}catch{}
@@ -69,6 +73,14 @@ export function initMmMarketplace(deps){
  }
  function closeForm(){els.overlay.classList.remove('is-open');els.overlay.setAttribute('aria-hidden','true');els.form.reset();selectedFile=null;editingAd=null;setPreview('');}
  function buildLink(label,url){if(!url)return null;const href=safeUrl(url,true);if(!href)return null;const a=document.createElement('a');a.className='mm-market-link';a.href=href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;return a;}
+ function buildGroupAction(value){
+  if(!value)return null;
+  const href=safeUrl(value,true);
+  if(href)return buildLink(t('ورود به گپ','Open group'),href);
+  const button=document.createElement('button');button.type='button';button.className='mm-market-link';button.textContent=t('کپی آیدی گپ','Copy group ID');
+  button.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(value);button.textContent=t('آیدی کپی شد ✓','ID copied ✓');}catch{setStatus(t('کپی آیدی ممکن نشد.','Could not copy the ID.'),true);}});
+  return button;
+ }
  function buildCard(ad){
   const card=document.createElement('article');card.className='mm-market-card';
   const head=document.createElement('div');head.className='mm-market-card-head';
@@ -77,7 +89,7 @@ export function initMmMarketplace(deps){
   const image=document.createElement('img');image.className='mm-market-image';image.loading='lazy';image.alt=t('تصویر آگهی','Ad image');image.src=publicImage(ad.image_path);card.append(image);
   const description=document.createElement('p');description.className='mm-market-description';description.textContent=ad.description||'';card.append(description);
   const links=document.createElement('div');links.className='mm-market-links';
-  const channel=buildLink(t('مشاهده کانال','Open channel'),ad.channel_url),group=buildLink(t('ورود به گپ','Open group'),ad.group_url);
+  const channel=buildLink(t('مشاهده کانال','Open channel'),ad.channel_url),group=buildGroupAction(ad.group_url);
   if(channel)links.append(channel);if(group)links.append(group);if(links.childElementCount)card.append(links);
   const meta=document.createElement('div');meta.className='mm-market-meta';
   const posted=document.createElement('span');posted.textContent=t('انتشار: ','Posted: ')+formatDate(ad.created_at);
