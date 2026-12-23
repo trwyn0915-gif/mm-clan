@@ -62,7 +62,7 @@ export function initMmMarketplace(deps){
    }
   }catch(error){console.warn('Marketplace image cleanup will retry later',error);}
  }
- function setPreview(url){if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl='';}if(url){els.preview.src=url;els.preview.hidden=false;}else{els.preview.removeAttribute('src');els.preview.hidden=true;}}
+ function setPreview(url){if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl='';}if(url){if(String(url).startsWith('blob:'))previewUrl=url;els.preview.src=url;els.preview.hidden=false;}else{els.preview.removeAttribute('src');els.preview.hidden=true;}}
  function openForm(ad=null){
   if(!onlineReady()||busy)return;editingAd=ad;selectedFile=null;els.form.reset();els.image.value='';setPreview('');
   els.formTitle.textContent=ad?t('ویرایش آگهی','Edit ad'):t('افزودن آگهی','Create an ad');
@@ -217,11 +217,17 @@ export function initMmMarketplace(deps){
  els.confirmCancel?.addEventListener('click',closeConfirm);
  els.confirmOverlay?.addEventListener('click',e=>{if(e.target===els.confirmOverlay)closeConfirm();});
  els.confirmAccept?.addEventListener('click',async()=>{
-  const pending=pendingConfirm;if(!pending||busy)return;busy=true;els.confirmAccept.disabled=true;els.confirmCancel.disabled=true;els.confirmAccept.textContent=t('در حال انجام…','Processing…');
+  const pending=pendingConfirm;if(!pending||busy)return;let refreshFailed=false;busy=true;els.confirmAccept.disabled=true;els.confirmCancel.disabled=true;els.confirmAccept.textContent=t('در حال انجام…','Processing…');
   try{
    if(pending.type==='delete'){await rpc('mm_market_delete_ad',{p_ad_id:Number(pending.ad.id)});await cleanupImages();}
-   else{const req=pendingRequest('bump_'+pending.ad.id,String(pending.ad.id));await rpc('mm_market_bump_ad',{p_ad_id:Number(pending.ad.id),p_request_id:req.id});req.clear();await refreshUpgradeState();render();renderUpgradeShop();}
+   else{
+    const req=pendingRequest('bump_'+pending.ad.id,String(pending.ad.id));
+    await rpc('mm_market_bump_ad',{p_ad_id:Number(pending.ad.id),p_request_id:req.id});req.clear();
+    try{await refreshUpgradeState();render();renderUpgradeShop();}
+    catch(refreshError){console.warn('Marketplace wallet display refresh failed after successful bump/restore',refreshError);refreshFailed=true;}
+   }
    closeConfirm();busy=false;await load(tab);
+   if(refreshFailed)setStatus(t('عملیات با موفقیت ثبت شد؛ نمایش موجودی به‌روزرسانی نشد. یک‌بار بازی را تازه‌سازی کن.','The operation succeeded, but the balance display did not refresh. Reload the game once.'),true);
   }catch(error){console.error('Marketplace action failed',error);els.confirmMessage.textContent=errorText(error);els.confirmMessage.classList.add('mm-market-error');}
   finally{busy=false;els.confirmAccept.disabled=false;els.confirmCancel.disabled=false;els.confirmAccept.textContent=t('تأیید','Confirm');}
  });
