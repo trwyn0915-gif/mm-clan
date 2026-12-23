@@ -75,7 +75,8 @@ export function initMmMarketplace(deps){
  function buildLink(label,url){if(!url)return null;const href=safeUrl(url,true);if(!href)return null;const a=document.createElement('a');a.className='mm-market-link';a.href=href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;return a;}
  function buildGroupAction(value){
   if(!value)return null;
-  const href=safeUrl(value,true);
+  const isLink=/^https?:\/\//i.test(value)||/^www\./i.test(value)||value.includes('/')||value.includes('.');
+  const href=isLink?safeUrl(value,true):'';
   if(href)return buildLink(t('ورود به گپ','Open group'),href);
   const button=document.createElement('button');button.type='button';button.className='mm-market-link';button.textContent=t('کپی آیدی گپ','Copy group ID');
   button.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(value);button.textContent=t('آیدی کپی شد ✓','ID copied ✓');}catch{setStatus(t('کپی آیدی ممکن نشد.','Could not copy the ID.'),true);}});
