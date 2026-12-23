@@ -5,7 +5,7 @@ Let a player submit a plain-text bug report from the bottom of the Community pag
 
 ## User experience
 - Add a compact report card after the existing public player security-review section inside the Community page.
-- Show a labeled multiline text box and a single `ارسال گزارش` button.
+- Show a compact `گزارش باگ` toggle button. Tapping it expands a labeled multiline text box and a single `ارسال گزارش` button; tapping again closes the form. The form starts collapsed.
 - Keep the form inside the existing Community page scroll area and respect the current Persian/English language setting.
 - Disable repeat submission while a request is pending; show an in-game success or error status.
 - Accept text only; no screenshots, files, or extra profile fields.
