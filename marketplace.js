@@ -40,7 +40,10 @@ export function initMmMarketplace(deps){
  }
  function normalizeGroup(raw){
   const value=String(raw||'').trim();if(!value)return '';
-  if(/^https?:\/\//i.test(value)||/^www\./i.test(value)||/^[A-Za-z0-9.-]+\.[A-Za-z]{2,}\//.test(value))return safeUrl(value,true);
+  if(/^https?:\/\//i.test(value)||/^www\./i.test(value)||/^[A-Za-z0-9.-]+\.[A-Za-z]{2,}\//.test(value)){
+   const href=safeUrl(value,true);if(!href)return '';
+   try{return ['rubika.ir','www.rubika.ir'].includes(new URL(href).hostname.toLowerCase())?href:'';}catch{return '';}
+  }
   return /^@?[A-Za-z0-9_.-]{2,128}$/.test(value)?value:'';
  }
  function formatDate(value){const d=new Date(value);if(!Number.isFinite(d.getTime()))return '—';return new Intl.DateTimeFormat(mmSettings.language==='en'?'en-US':'fa-IR',{dateStyle:'short',timeStyle:'short'}).format(d);}
@@ -78,7 +81,10 @@ export function initMmMarketplace(deps){
   if(!value)return null;
   const isLink=/^https?:\/\//i.test(value)||/^www\./i.test(value)||value.includes('/');
   const href=isLink?safeUrl(value,true):'';
-  if(href)return buildLink(t('ورود به گپ','Open group'),href);
+  if(href){
+   try{if(['rubika.ir','www.rubika.ir'].includes(new URL(href).hostname.toLowerCase()))return buildLink(t('ورود به گپ','Open group'),href);}catch{}
+   return null;
+  }
   const button=document.createElement('button');button.type='button';button.className='mm-market-link';button.textContent=t('کپی آیدی گپ','Copy group ID');
   button.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(value);button.textContent=t('آیدی کپی شد ✓','ID copied ✓');}catch{setStatus(t('کپی آیدی ممکن نشد.','Could not copy the ID.'),true);}});
   return button;
