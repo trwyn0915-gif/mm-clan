@@ -99,7 +99,7 @@ export function initMmMarketplace(deps){
   const actions=document.createElement('div');actions.className='mm-market-actions';
   const like=document.createElement('button');like.type='button';like.className='mm-market-action like'+(Number(ad.my_vote)===1?' active':'');like.textContent='👍 '+Number(ad.likes||0);
   const dislike=document.createElement('button');dislike.type='button';dislike.className='mm-market-action dislike'+(Number(ad.my_vote)===-1?' active':'');dislike.textContent='👎 '+Number(ad.dislikes||0);
-  const vote=async value=>{if(busy)return;like.disabled=true;dislike.disabled=true;try{await rpc('mm_market_vote_ad',{p_ad_id:Number(ad.id),p_vote:value});await load(tab);}catch(error){console.warn('Marketplace vote failed',error);setStatus(t('ثبت رأی ناموفق بود. دوباره تلاش کن.','Vote failed. Please try again.'),true);like.disabled=false;dislike.disabled=false;}};
+  const vote=async value=>{if(busy)return;like.disabled=true;dislike.disabled=true;try{const request=pendingRequest('vote_'+ad.id,String(value));await rpc('mm_market_vote_ad',{p_ad_id:Number(ad.id),p_vote:value,p_request_id:request.id});request.clear();await load(tab);}catch(error){console.warn('Marketplace vote failed',error);setStatus(t('ثبت رأی ناموفق بود. دوباره تلاش کن.','Vote failed. Please try again.'),true);like.disabled=false;dislike.disabled=false;}};
   like.addEventListener('click',()=>vote(1));dislike.addEventListener('click',()=>vote(-1));actions.append(like,dislike);
   if(ad.is_mine){
    const edit=document.createElement('button');edit.type='button';edit.className='mm-market-action';edit.textContent=t('ویرایش · ۵ میلیون','Edit · 5M');edit.addEventListener('click',()=>openForm(ad));actions.append(edit);
