@@ -1287,7 +1287,14 @@ async function getTurnstileToken(){
  captchaGate.classList.add('show');captchaMessage.textContent='';
  return new Promise((resolve,reject)=>{
   let settled=false;
-  const tokenTimer=window.setTimeout(()=>finish(new Error('تأیید امنیتی بیش از ۴۵ ثانیه طول کشید؛ دوباره تلاش کن.')),45000);
+  let lastTurnstileErrorCode=null;
+  let turnstileErrorCount=0;
+  const tokenTimer=window.setTimeout(()=>{
+   const message=lastTurnstileErrorCode
+    ?'Cloudflare پس از چند تلاش خودکار نتوانست چالش را کامل کند. کد خطا: '+lastTurnstileErrorCode
+    :'تأیید امنیتی بیش از ۴۵ ثانیه طول کشید؛ دوباره تلاش کن.';
+   finish(new Error(message));
+  },45000);
   const finish=(error,token)=>{
    if(settled)return;
    settled=true;
@@ -1312,10 +1319,20 @@ async function getTurnstileToken(){
    callback:token=>finish(null,token),
    'expired-callback':()=>{captchaMessage.textContent='زمان تأیید تمام شد؛ لطفاً دوباره تأیید کن.';try{if(turnstileWidgetId!==null)window.turnstile.reset(turnstileWidgetId)}catch(error){finish(error instanceof Error?error:new Error(String(error)))}},
    'timeout-callback':()=>finish(new Error('زمان تأیید امنیتی تمام شد؛ دوباره تلاش کن.')),
+   retry:'auto',
+   'retry-interval':8000,
    'error-callback':errorCode=>{
-    const code=String(errorCode??'unknown');
-    console.error('Cloudflare Turnstile error code:',code);
-    finish(new Error('Cloudflare نتوانست چالش را بارگذاری کند. کد خطا: '+code));
+    lastTurnstileErrorCode=String(errorCode??'unknown');
+    turnstileErrorCount++;
+    console.warn('Cloudflare Turnstile challenge attempt failed; automatic retry remains enabled:',{
+     code:lastTurnstileErrorCode,
+     attempt:turnstileErrorCount
+    });
+    captchaGate.classList.add('show');
+    captchaMessage.textContent='ارتباط با تأیید امنیتی موقتاً ناموفق بود؛ Cloudflare در حال تلاش مجدد است. کد: '+lastTurnstileErrorCode;
+    // Return a falsy value so Turnstile performs its documented automatic retry.
+    // Do not reject startup on the first transient challenge error.
+    return false;
    }
   };
   try{
