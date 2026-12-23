@@ -454,6 +454,20 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
 .mm-public-risk-review button{border:2px solid #176a8d;transition:border-color .18s ease}
 .mm-public-risk-review button.mm-credibility-0{background:#8f101c;border-color:#8f101c}.mm-public-risk-review button.mm-credibility-1{background:#bd2028;border-color:#bd2028}.mm-public-risk-review button.mm-credibility-2{background:#d9362b;border-color:#d9362b}.mm-public-risk-review button.mm-credibility-3{background:#df5526;border-color:#df5526}.mm-public-risk-review button.mm-credibility-4{background:#d7771c;border-color:#d7771c}.mm-public-risk-review button.mm-credibility-5{background:#bd8a20;border-color:#bd8a20}.mm-public-risk-review button.mm-credibility-6{background:#a9a52a;border-color:#a9a52a}.mm-public-risk-review button.mm-credibility-7{background:#80a936;border-color:#80a936}.mm-public-risk-review button.mm-credibility-8{background:#36a853;border-color:#36a853}.mm-public-risk-review button.mm-credibility-9{background:#159447;border-color:#159447}.mm-public-risk-review button.mm-credibility-10{background:#087b36;border-color:#087b36}.mm-public-risk-review button.mm-credibility-error{background:#c62828!important;border-color:#c62828!important;color:#fff!important}.mm-public-risk-review button.mm-credibility-wait{background:#e58a16!important;border-color:#e58a16!important;color:#fff!important}.mm-public-risk-review button.mm-credibility-valid{background:#159447!important;border-color:#159447!important;color:#fff!important}
 .mm-public-risk-note{font-size:10px!important;opacity:.92}
+.mm-bug-report{width:100%;margin:0 0 18px;padding:14px;border:1px solid #d5e8ef;border-radius:16px;background:#EBFAFE;display:grid;gap:9px;box-sizing:border-box;color:#164257}
+.mm-bug-report>button{width:100%;min-height:46px;padding:9px 12px;border:0;border-radius:10px;background:#176a8d;color:#fff;font:800 14px Tahoma,Arial,sans-serif}
+.mm-bug-report p{margin:0;color:#28566b;font-size:11px;line-height:1.8}
+.mm-bug-report form{display:grid;gap:8px}
+.mm-bug-report form[hidden]{display:none!important}
+.mm-bug-report label{font-size:12px;font-weight:800;color:#164257}
+.mm-bug-report textarea{width:100%;min-width:0;min-height:104px;resize:vertical;box-sizing:border-box;padding:11px 12px;border:1px solid #c5e1eb;border-radius:10px;background:#fff;color:#172b35;font:500 13px/1.8 Tahoma,Arial,sans-serif;direction:inherit;text-align:start;white-space:pre-wrap;user-select:text;-webkit-user-select:text;touch-action:pan-y}
+.mm-bug-report textarea:focus{outline:2px solid #176a8d;outline-offset:1px}
+.mm-bug-report button{width:100%;min-height:46px;padding:9px 12px;border:0;border-radius:10px;background:#176a8d;color:#fff;font:800 14px Tahoma,Arial,sans-serif}
+.mm-bug-report button:disabled{background:#899ba3;opacity:1}
+.mm-bug-report-status{min-height:0;color:#176a8d;font-size:12px;line-height:1.7;font-weight:700}
+.mm-bug-report-status:empty{display:none}
+.mm-bug-report-status.is-error{color:#c62828}
+.mm-bug-report-status.is-success{color:#159447}
 
 /* Community page: keep the final cards scrollable above the fixed bottom navigation. */
 #mmLeaderboardPage .mm-leaderboard-shell{padding-bottom:calc(136px + env(safe-area-inset-bottom));}
@@ -624,6 +638,16 @@ body:has(#mmLeaderboardPage.page-active) .stage-track{display:none!important}
    <h3>بررسی امنیتی بازیکن</h3>
    <input id="mmPublicRiskPlayerId" type="text" maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="شناسه بازیکن برای تحلیل" placeholder="شناسه بازیکن">
    <button id="mmPublicRiskButton" type="button" aria-live="polite">شناسه را وارد کنید</button>
+  </section>
+  <section class="mm-bug-report" aria-labelledby="mmBugReportToggle">
+   <button id="mmBugReportToggle" type="button" aria-expanded="false" aria-controls="mmBugReportForm" data-i18n="bugReportTitle">گزارش باگ</button>
+   <p data-i18n="bugReportHint">مشکل بازی را توضیح بده. اطلاعات حساس حساب یا رمز عبور را ننویس.</p>
+   <form id="mmBugReportForm" hidden novalidate>
+    <label for="mmBugReportMessage" data-i18n="bugReportMessage">توضیح مشکل</label>
+    <textarea id="mmBugReportMessage" name="message" rows="4" minlength="10" maxlength="3000" required data-i18n-placeholder="bugReportPlaceholder" placeholder="مشکل را با جزئیات لازم توضیح بده..." spellcheck="true"></textarea>
+    <button id="mmBugReportSubmit" type="submit" data-i18n="bugReportSend">ارسال گزارش</button>
+   </form>
+   <div id="mmBugReportStatus" class="mm-bug-report-status" role="status" aria-live="polite"></div>
   </section>
  </div>
 </section>
@@ -1838,13 +1862,15 @@ const mmUpgradeEnglish={
  mm_core:{name:'MM Core',description:'Boosts click power and robot production.'}
 };
 const mmTranslations={
- fa:{settingsTitle:'تنظیمات',soundTitle:'صدا',musicVolume:'موسیقی پس‌زمینه',effectsVolume:'صدای افکت‌های بازی',appearanceTitle:'ظاهر بازی',themeColor:'رنگ تم بازی',language:'زبان بازی',accountTitle:'حساب بازیکن',playerId:'شناسه بازی',save:'ذخیره',cancel:'لغو',communityTitle:'ارتباط با کلیکر',channelButton:'چنل کلیکر در روبیکا',chatButton:'گپ کلیکر در روبیکا',navGift:'فروشگاه',navUpgrade:'ارتقا',navClicker:'کلیکر',navDeposit:'واریز سکه',navCommunity:'جامعه',navSettings:'تنظیمات',recipient:'شناسه بازیکن گیرنده',recipientPlaceholder:'شناسه بازیکن',amount:'مقدار سکه',amountPlaceholder:'مقدار سکه را وارد کن',tax:'10 درصد مالیات',send:'ارسال سکه',history:'تاریخچه تراکنش‌ها',giftTitle:'فروشگاه',giftText:'بخش کد هدیه در مرحله بعد تکمیل می‌شود.',leaderboardTitle:'۵ بازیکن برتر',leaderboardSubtitle:'برترین بازیکنان بر اساس موجودی سکه'},
- en:{settingsTitle:'Settings',soundTitle:'Sound',musicVolume:'Background music',effectsVolume:'Game sound effects',appearanceTitle:'Appearance',themeColor:'Game theme color',language:'Language',accountTitle:'Player account',playerId:'Player ID',save:'Save',cancel:'Cancel',communityTitle:'MM Clicker community',channelButton:'MM Clicker channel on Rubika',chatButton:'MM Clicker chat on Rubika',navGift:'Shop',navUpgrade:'Upgrades',navClicker:'Clicker',navDeposit:'Coin transfer',navCommunity:'Community',navSettings:'Settings',recipient:'Recipient player ID',recipientPlaceholder:'Player ID',amount:'Coin amount',amountPlaceholder:'Enter coin amount',tax:'10% tax',send:'Send coins',history:'Transaction history',giftTitle:'Shop',giftText:'Gift codes will be added in a future update.',leaderboardTitle:'Top 5 Players',leaderboardSubtitle:'Top players by current coin balance'}
+ fa:{settingsTitle:'تنظیمات',soundTitle:'صدا',musicVolume:'موسیقی پس‌زمینه',effectsVolume:'صدای افکت‌های بازی',appearanceTitle:'ظاهر بازی',themeColor:'رنگ تم بازی',language:'زبان بازی',accountTitle:'حساب بازیکن',playerId:'شناسه بازی',save:'ذخیره',cancel:'لغو',communityTitle:'ارتباط با کلیکر',channelButton:'چنل کلیکر در روبیکا',chatButton:'گپ کلیکر در روبیکا',navGift:'فروشگاه',navUpgrade:'ارتقا',navClicker:'کلیکر',navDeposit:'واریز سکه',navCommunity:'جامعه',navSettings:'تنظیمات',recipient:'شناسه بازیکن گیرنده',recipientPlaceholder:'شناسه بازیکن',amount:'مقدار سکه',amountPlaceholder:'مقدار سکه را وارد کن',tax:'10 درصد مالیات',send:'ارسال سکه',history:'تاریخچه تراکنش‌ها',giftTitle:'فروشگاه',giftText:'بخش کد هدیه در مرحله بعد تکمیل می‌شود.',leaderboardTitle:'۵ بازیکن برتر',leaderboardSubtitle:'برترین بازیکنان بر اساس موجودی سکه',bugReportTitle:'گزارش باگ',bugReportClose:'بستن فرم',bugReportHint:'مشکل بازی را توضیح بده. اطلاعات حساس حساب یا رمز عبور را ننویس.',bugReportMessage:'توضیح مشکل',bugReportPlaceholder:'مشکل را با جزئیات لازم توضیح بده...',bugReportSend:'ارسال گزارش',bugReportSending:'در حال ارسال…',bugReportSuccess:'گزارش شما با موفقیت ثبت شد.',bugReportTooShort:'گزارش باید حداقل ۱۰ نویسه داشته باشد.',bugReportTooLong:'گزارش نمی‌تواند بیشتر از ۱۵۰۰ نویسه باشد.',bugReportAuth:'برای ارسال گزارش ابتدا وارد بازی شو.',bugReportIdentity:'شناسه بازیکن حساب پیدا نشد؛ گزارش ثبت نشد.',bugReportRate:'حداکثر ۳ گزارش در هر ۱۰ دقیقه مجاز است.',bugReportInvalidLength:'گزارش باید بین ۱۰ تا ۱۵۰۰ نویسه باشد.',bugReportError:'ارسال گزارش ناموفق بود. دوباره تلاش کن.'},
+ en:{settingsTitle:'Settings',soundTitle:'Sound',musicVolume:'Background music',effectsVolume:'Game sound effects',appearanceTitle:'Appearance',themeColor:'Game theme color',language:'Language',accountTitle:'Player account',playerId:'Player ID',save:'Save',cancel:'Cancel',communityTitle:'MM Clicker community',channelButton:'MM Clicker channel on Rubika',chatButton:'MM Clicker chat on Rubika',navGift:'Shop',navUpgrade:'Upgrades',navClicker:'Clicker',navDeposit:'Coin transfer',navCommunity:'Community',navSettings:'Settings',recipient:'Recipient player ID',recipientPlaceholder:'Player ID',amount:'Coin amount',amountPlaceholder:'Enter coin amount',tax:'10% tax',send:'Send coins',history:'Transaction history',giftTitle:'Shop',giftText:'Gift codes will be added in a future update.',leaderboardTitle:'Top 5 Players',leaderboardSubtitle:'Top players by current coin balance',bugReportTitle:'Report a bug',bugReportClose:'Close form',bugReportHint:'Describe the game issue. Do not include passwords or sensitive account information.',bugReportMessage:'Describe the issue',bugReportPlaceholder:'Explain the issue with the relevant details...',bugReportSend:'Send report',bugReportSending:'Sending…',bugReportSuccess:'Your report was submitted successfully.',bugReportTooShort:'The report must contain at least 10 characters.',bugReportTooLong:'The report cannot exceed 1,500 characters.',bugReportAuth:'Sign in to the game before sending a report.',bugReportIdentity:'The account player ID was not found; no report was saved.',bugReportRate:'You can submit up to 3 reports every 10 minutes.',bugReportInvalidLength:'The report must contain between 10 and 1,500 characters.',bugReportError:'Could not submit the report. Please try again.'}
 };
 function applyMmLanguage(){
  const en=mmSettings.language==='en',t=mmTranslations[en?'en':'fa'];
  document.documentElement.lang=en?'en':'fa';document.documentElement.dir=en?'ltr':'rtl';document.querySelectorAll('#mmUpgradeOverlay,#mmGiftPage,#mmDepositPage,#mmLeaderboardPage,#mmSettingsPage').forEach(el=>el.style.direction=en?'ltr':'rtl');
  document.querySelectorAll('#mmSettingsPage [data-i18n],#mmLeaderboardPage [data-i18n]').forEach(el=>{const key=el.dataset.i18n;if(t[key])el.textContent=t[key]});
+ document.querySelectorAll('#mmLeaderboardPage [data-i18n-placeholder]').forEach(el=>{const key=el.dataset.i18nPlaceholder;if(t[key])el.placeholder=t[key]});
+ const bugReportToggle=document.getElementById('mmBugReportToggle'),bugReportForm=document.getElementById('mmBugReportForm');if(bugReportToggle)bugReportToggle.textContent=t[bugReportForm&&!bugReportForm.hidden?'bugReportClose':'bugReportTitle'];
  const navKeys={gift:'navGift',upgrade:'navUpgrade',clicker:'navClicker',deposit:'navDeposit',leaderboard:'navCommunity',settings:'navSettings'};
  document.querySelectorAll('.mm-nav-item').forEach(b=>{const span=b.querySelector('span'),key=navKeys[b.dataset.page];if(span&&key)span.textContent=t[key]});
  const recipientLabel=document.querySelector('label[for="mmRecipientPlayerId"]');if(recipientLabel)recipientLabel.textContent=t.recipient;
@@ -2330,6 +2356,67 @@ mmPublicRiskPlayerId?.addEventListener('input',validateMmPublicRiskPlayer);
 mmPublicRiskButton?.addEventListener('click',runMmPublicRiskReview);
 mmPublicRiskPlayerId?.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();if(mmPublicRiskValid)runMmPublicRiskReview();else validateMmPublicRiskPlayer();}});
 setMmPublicRiskButtonState('wait','شناسه را وارد کنید');
+
+const mmBugReportForm=document.getElementById('mmBugReportForm');
+const mmBugReportToggle=document.getElementById('mmBugReportToggle');
+const mmBugReportMessage=document.getElementById('mmBugReportMessage');
+const mmBugReportSubmit=document.getElementById('mmBugReportSubmit');
+const mmBugReportStatus=document.getElementById('mmBugReportStatus');
+let mmBugReportBusy=false;
+function setMmBugReportFormOpen(open){
+ if(!mmBugReportForm||!mmBugReportToggle)return;
+ mmBugReportForm.hidden=!open;
+ mmBugReportToggle.setAttribute('aria-expanded',String(open));
+ mmBugReportToggle.textContent=mmBugReportText(open?'bugReportClose':'bugReportTitle');
+ if(open)mmBugReportMessage?.focus();
+}
+mmBugReportToggle?.addEventListener('click',()=>setMmBugReportFormOpen(mmBugReportForm?.hidden===true));
+function setMmBugReportStatus(state,message){
+ if(!mmBugReportStatus)return;
+ mmBugReportStatus.classList.remove('is-error','is-success');
+ if(state)mmBugReportStatus.classList.add('is-'+state);
+ mmBugReportStatus.textContent=message||'';
+}
+function mmBugReportText(key){
+ const lang=mmSettings?.language==='en'?'en':'fa';
+ return mmTranslations[lang]?.[key]||mmTranslations.fa[key]||'';
+}
+function getMmBugReportErrorMessage(error){
+ const message=String(error?.message||error||'');
+ if(/authentication_required|28000|Authenticated game session unavailable/i.test(message))return mmBugReportText('bugReportAuth');
+ if(/player_identity_unavailable|P0002/i.test(message))return mmBugReportText('bugReportIdentity');
+ if(/report_rate_limited/i.test(message))return mmBugReportText('bugReportRate');
+ if(/invalid_report_length|22023/i.test(message))return mmBugReportText('bugReportInvalidLength');
+ return mmBugReportText('bugReportError');
+}
+mmBugReportForm?.addEventListener('submit',async event=>{
+ event.preventDefault();
+ if(mmBugReportBusy||!mmBugReportForm||!mmBugReportMessage||!mmBugReportSubmit)return;
+ const message=mmBugReportMessage.value.replace(/[\u200B\uFEFF\u2060\u00AD]/g,'').trim();
+ const length=Array.from(message).length;
+ if(length<10){setMmBugReportStatus('error',mmBugReportText('bugReportTooShort'));mmBugReportMessage.focus();return;}
+ if(length>1500){setMmBugReportStatus('error',mmBugReportText('bugReportTooLong'));mmBugReportMessage.focus();return;}
+ mmBugReportBusy=true;
+ mmBugReportSubmit.disabled=true;
+ mmBugReportMessage.disabled=true;
+ mmBugReportSubmit.textContent=mmBugReportText('bugReportSending');
+ setMmBugReportStatus('', '');
+ try{
+  const result=await authenticatedRpc('mm_submit_bug_report',{p_message:message});
+  if(result?.error)throw result.error;
+  if(result?.data?.success!==true||typeof result?.data?.report_id!=='string')throw new Error('invalid_bug_report_response');
+  mmBugReportMessage.value='';
+  setMmBugReportStatus('success',mmBugReportText('bugReportSuccess'));
+ }catch(error){
+  console.warn('Community bug report submission failed',error);
+  setMmBugReportStatus('error',getMmBugReportErrorMessage(error));
+ }finally{
+  mmBugReportBusy=false;
+  mmBugReportSubmit.disabled=false;
+  mmBugReportMessage.disabled=false;
+  mmBugReportSubmit.textContent=mmBugReportText('bugReportSend');
+ }
+});
 
 const mmStoreText=(fa,en)=>mmSettings.language==='en'?en:fa;
 const mmValidityOverlay=document.getElementById('mmValidityOverlay'),mmValidityOptions=document.getElementById('mmValidityOptions'),mmValidityValue=document.getElementById('mmGiftDaysValue');
