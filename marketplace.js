@@ -214,6 +214,11 @@ export function initMmMarketplace(deps){
    if(!ads.length&&!append){setStatus('');const empty=document.createElement('div');empty.className='mm-market-empty';empty.textContent=requestedTab==='mine'?t('هنوز پست ثبت نکرده‌ای. با دکمه + اولین پست خودت را منتشر کن.','You have not posted an ad yet. Use + to create one.'):t('هنوز پست فعالی وجود ندارد. اولین پست را منتشر کن.','No active ads yet. Be the first to post.');els.list.append(empty);return;}
    setStatus('');
    for(const ad of ads)els.list.append(buildCard(ad));
+   const sharedPostId=new URLSearchParams(window.location.search).get('market_post');
+   if(requestedTab==='all'&&sharedPostId&&/^\\d+$/.test(sharedPostId)){
+    const sharedCard=els.list.querySelector('[data-market-ad-id="'+sharedPostId+'"]');
+    if(sharedCard)requestAnimationFrame(()=>sharedCard.scrollIntoView({behavior:'smooth',block:'center'}));
+   }
    if(requestedTab==='all'&&ads.length===50&&pageOffset<950){
     offset=pageOffset+ads.length;
     const more=document.createElement('button');more.type='button';more.className='mm-market-action primary';more.dataset.marketLoadMore='1';more.textContent=t('نمایش پست‌های بیشتر','Load more posts');more.addEventListener('click',()=>loadPage(true,false,sequence,requestedTab));els.list.append(more);
