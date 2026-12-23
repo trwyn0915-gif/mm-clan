@@ -95,6 +95,24 @@ export function initMmMarketplace(deps){
   button.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(value);button.textContent=t('آیدی کپی شد ✓','ID copied ✓');}catch{setStatus(t('کپی آیدی ممکن نشد.','Could not copy the ID.'),true);}});
   return button;
  }
+ async function copyMarketShareLink(value){
+  if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(value);return;}
+  const field=document.createElement('textarea');field.value=value;field.setAttribute('readonly','');field.style.position='fixed';field.style.opacity='0';document.body.append(field);field.select();
+  const copied=document.execCommand('copy');field.remove();if(!copied)throw new Error('market_share_copy_failed');
+ }
+ async function sharePost(ad){
+  const url=new URL(window.location.href);url.searchParams.set('market_post',String(ad.id));
+  const shareUrl=url.toString();
+  const payload={title:'POST MARKET',text:t('مشاهده پست '+(ad.player_id||'')+' در بازار MM','View '+(ad.player_id||'')+' post on MM POST MARKET'),url:shareUrl};
+  try{
+   if(typeof navigator.share==='function'){await navigator.share(payload);return;}
+   await copyMarketShareLink(shareUrl);setStatus(t('لینک پست کپی شد.','Post link copied.'));
+  }catch(error){
+   if(error?.name==='AbortError')return;
+   try{await copyMarketShareLink(shareUrl);setStatus(t('لینک پست کپی شد.','Post link copied.'));}
+   catch(copyError){console.warn('Marketplace share failed',error,copyError);setStatus(t('اشتراک‌گذاری یا کپی لینک ممکن نشد.','Sharing or copying the link failed.'),true);}
+  }
+ }
  function closeAdMenu(){if(openAdMenu){openAdMenu.remove();openAdMenu=null;}document.removeEventListener('pointerdown',onMenuOutside,true);document.removeEventListener('keydown',onMenuKey,true);}
  function onMenuOutside(e){if(openAdMenu&&!openAdMenu.contains(e.target)&&!e.target.closest?.('.mm-market-owner-menu-button'))closeAdMenu();}
  function onMenuKey(e){if(e.key==='Escape')closeAdMenu();}
@@ -149,7 +167,7 @@ export function initMmMarketplace(deps){
   card.dataset.viewObserved='1';card.dataset.marketAdId=String(ad.id);viewObserver.observe(card);
  }
  function buildCard(ad){
-  const card=document.createElement('article');card.className='mm-market-card';
+  const card=document.createElement('article');card.className='mm-market-card';card.id='mm-market-post-'+String(ad.id);card.dataset.marketAdId=String(ad.id);
   const head=document.createElement('div');head.className='mm-market-card-head';
   const identity=document.createElement('div');identity.className='mm-market-identity';
   const avatar=document.createElement('img');avatar.className='mm-market-avatar';avatar.alt=t('آواتار بازیکن','Player avatar');avatar.loading='lazy';avatar.decoding='async';avatar.src=AVATAR_BASE+(AVATAR_FILES[ad.avatar_character_id]||AVATAR_FILES.robot);avatar.style.filter=AVATAR_FILTERS[ad.avatar_character_id]||AVATAR_FILTERS.robot;avatar.onerror=()=>{avatar.removeAttribute('src');avatar.hidden=true;};
@@ -160,6 +178,9 @@ export function initMmMarketplace(deps){
   const badge=document.createElement('span');badge.className='mm-market-view-badge';badge.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>';
   const count=document.createElement('span');count.className='mm-market-view-count';count.textContent=englishDigits(Number(ad.views||0).toLocaleString('en-US'));badge.append(count);wrap.append(badge);
   updateIncomeBadge(wrap,ad);
+  const share=document.createElement('button');share.type='button';share.className='mm-market-share-button';share.setAttribute('aria-label',t('اشتراک‌گذاری پست','Share post'));share.title=t('اشتراک‌گذاری','Share');
+  share.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98m-.01-10.98-6.82 3.98"/></svg>';
+  share.addEventListener('click',event=>{event.stopPropagation();void sharePost(ad);});wrap.append(share);
   const votes=document.createElement('div');votes.className='mm-market-image-votes';votes.setAttribute('aria-label',t('رأی کاربران','Community votes'));
   const like=document.createElement('button');like.type='button';like.className='mm-market-image-vote like'+(Number(ad.my_vote)===1?' active':'');like.setAttribute('aria-label',t('پسندیدن پست','Like post'));like.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5998 8.00033H21C22.1046 8.00033 23 8.89576 23 10.0003V12.1047C23 12.3659 22.9488 12.6246 22.8494 12.8662L19.755 20.3811C19.6007 20.7558 19.2355 21.0003 18.8303 21.0003H2C1.44772 21.0003 1 20.5526 1 20.0003V10.0003C1 9.44804 1.44772 9.00033 2 9.00033H5.48184C5.80677 9.00033 6.11143 8.84246 6.29881 8.57701L11.7522 0.851355C11.8947 0.649486 12.1633 0.581978 12.3843 0.692483L14.1984 1.59951C15.25 2.12534 15.7931 3.31292 15.5031 4.45235L14.5998 8.00033ZM7 10.5878V19.0003H18.1606L21 12.1047V10.0003H14.5998C13.2951 10.0003 12.3398 8.77128 12.6616 7.50691L13.5649 3.95894C13.6229 3.73105 13.5143 3.49353 13.3039 3.38837L12.6428 3.0578L7.93275 9.73038C7.68285 10.0844 7.36341 10.3746 7 10.5878ZM5 11.0003H3V19.0003H5V11.0003Z"/></svg>';
   const likeCount=document.createElement('span');likeCount.textContent=englishDigits(Number(ad.likes||0).toLocaleString('en-US'));like.append(likeCount);
