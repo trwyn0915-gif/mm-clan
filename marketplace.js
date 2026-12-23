@@ -215,7 +215,7 @@ export function initMmMarketplace(deps){
    setStatus('');
    for(const ad of ads)els.list.append(buildCard(ad));
    const sharedPostId=new URLSearchParams(window.location.search).get('market_post');
-   if(requestedTab==='all'&&sharedPostId&&/^\\d+$/.test(sharedPostId)){
+   if(requestedTab==='all'&&sharedPostId&&/^\d+$/.test(sharedPostId)){
     const sharedCard=els.list.querySelector('[data-market-ad-id="'+sharedPostId+'"]');
     if(sharedCard)requestAnimationFrame(()=>sharedCard.scrollIntoView({behavior:'smooth',block:'center'}));
    }
