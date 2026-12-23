@@ -16,7 +16,7 @@ export function initMmMarketplace(deps){
   confirmTitle:document.getElementById('mmMarketConfirmTitle'),confirmMessage:document.getElementById('mmMarketConfirmMessage'),
   confirmAccept:document.getElementById('mmMarketConfirmAccept'),confirmCancel:document.getElementById('mmMarketConfirmCancel')
  };
- let tab='all',editingAd=null,busy=false,selectedFile=null,previewUrl='',pendingConfirm=null;
+ let tab='all',editingAd=null,busy=false,selectedFile=null,previewUrl='',pendingConfirm=null,offset=0,hasMore=false;
  const bucket='mm-market-images';
  const t=(fa,en)=>mmSettings.language==='en'?en:fa;
  const setStatus=(message,isError=false)=>{els.status.textContent=message||'';els.status.classList.toggle('mm-market-error',Boolean(isError));};
@@ -95,15 +95,28 @@ export function initMmMarketplace(deps){
   card.append(actions);return card;
  }
  async function load(nextTab=tab){
-  if(!onlineReady())return;tab=nextTab==='mine'?'mine':'all';els.allTab.classList.toggle('active',tab==='all');els.mineTab.classList.toggle('active',tab==='mine');
-  els.list.replaceChildren();setStatus(t('در حال دریافت آگهی‌ها…','Loading ads…'));
+  if(!onlineReady())return;tab=nextTab==='mine'?'mine':'all';offset=0;hasMore=false;
+  els.allTab.classList.toggle('active',tab==='all');els.mineTab.classList.toggle('active',tab==='mine');
+  els.list.replaceChildren();await loadPage(false,true);
+ }
+ async function loadPage(append=false,runCleanup=false){
+  if(!onlineReady())return;
+  if(!append){els.list.replaceChildren();}
+  const oldMore=els.list.querySelector('[data-market-load-more]');if(oldMore)oldMore.remove();
+  setStatus(append?t('در حال دریافت ادامه آگهی‌ها…','Loading more ads…'):t('در حال دریافت آگهی‌ها…','Loading ads…'));
   try{
-   await cleanupImages();
-   const ads=await rpc(tab==='mine'?'mm_market_get_my_ads':'mm_market_get_ads',tab==='all'?{p_limit:50,p_offset:0}:{});
+   if(runCleanup)await cleanupImages();
+   const ads=await rpc(tab==='mine'?'mm_market_get_my_ads':'mm_market_get_ads',tab==='all'?{p_limit:50,p_offset:offset}:{});
    if(!Array.isArray(ads))throw new Error('invalid_market_response');
-   if(!ads.length){setStatus('');const empty=document.createElement('div');empty.className='mm-market-empty';empty.textContent=tab==='mine'?t('هنوز آگهی ثبت نکرده‌ای. با دکمه + اولین آگهی خودت را منتشر کن.','You have not posted an ad yet. Use + to create one.'):t('هنوز آگهی فعالی وجود ندارد. اولین آگهی را منتشر کن.','No active ads yet. Be the first to post.');els.list.append(empty);return;}
-   setStatus('');for(const ad of ads)els.list.append(buildCard(ad));
-  }catch(error){console.error('Marketplace load failed',error);setStatus(t('دریافت آگهی‌ها ناموفق بود. اتصال را بررسی کن.','Could not load ads. Check your connection.'),true);const retry=document.createElement('button');retry.type='button';retry.className='mm-market-action primary';retry.textContent=t('تلاش مجدد','Retry');retry.addEventListener('click',()=>load(tab));els.list.append(retry);}
+   if(!ads.length&&!append){setStatus('');const empty=document.createElement('div');empty.className='mm-market-empty';empty.textContent=tab==='mine'?t('هنوز آگهی ثبت نکرده‌ای. با دکمه + اولین آگهی خودت را منتشر کن.','You have not posted an ad yet. Use + to create one.'):t('هنوز آگهی فعالی وجود ندارد. اولین آگهی را منتشر کن.','No active ads yet. Be the first to post.');els.list.append(empty);return;}
+   setStatus('');
+   for(const ad of ads)els.list.append(buildCard(ad));
+   if(tab==='all'&&ads.length===50){offset+=ads.length;hasMore=true;const more=document.createElement('button');more.type='button';more.className='mm-market-action primary';more.dataset.marketLoadMore='1';more.textContent=t('نمایش آگهی‌های بیشتر','Load more ads');more.addEventListener('click',()=>loadPage(true,false));els.list.append(more);}
+   else hasMore=false;
+  }catch(error){
+   console.error('Marketplace load failed',error);setStatus(t('دریافت آگهی‌ها ناموفق بود. اتصال را بررسی کن.','Could not load ads. Check your connection.'),true);
+   const retry=document.createElement('button');retry.type='button';retry.className='mm-market-action primary';retry.textContent=t('تلاش مجدد','Retry');retry.addEventListener('click',()=>loadPage(append,runCleanup));els.list.append(retry);
+  }
  }
  async function uploadImage(file){
   if(!file)throw new Error('market_image_required');const types={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'};
