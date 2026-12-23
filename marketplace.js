@@ -100,8 +100,8 @@ export function initMmMarketplace(deps){
  function onMenuKey(e){if(e.key==='Escape')closeAdMenu();}
  function formatMarketCoins(value){
   const n=Math.max(0,Number(value)||0);
-  if(n>=1000000)return englishDigits((n/1000000).toFixed(1).replace(/\\.0$/,'')+'M');
-  if(n>=1000)return englishDigits((n/1000).toFixed(1).replace(/\\.0$/,'')+'K');
+  if(n>=1000000)return englishDigits((n/1000000).toFixed(1).replace(/\.0$/,'')+'M');
+  if(n>=1000)return englishDigits((n/1000).toFixed(1).replace(/\.0$/,'')+'K');
   return englishDigits(Math.floor(n).toLocaleString('en-US'));
  }
  function updateIncomeBadge(wrap,ad){
