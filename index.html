@@ -3344,6 +3344,11 @@ async function runOnlineGameInitialization(){
     // automatic guest creation if their stored session later needs recovery.
     localStorage.removeItem(GUEST_ACCOUNT_MARKER);
    }
+  }else if(hadStoredAuth){
+   // A stored session belongs to an existing account until proven otherwise.
+   // Never silently replace it with a new anonymous account just because SDK
+   // hydration/recovery did not return a usable session on this attempt.
+   throw new Error('نشست حساب قبلی بازیابی نشد؛ حساب قبلی حفظ شده است. اتصال را بررسی کن و دوباره تلاش کن.');
   }else{
    const captchaToken=await getTurnstileToken();
    const {data,error}=await withMmTimeout(supabaseClient.auth.signInAnonymously({options:{captchaToken}}),22000,'ورود مهمان بیش از حد طول کشید؛ اتصال را بررسی و دوباره تلاش کن.');
