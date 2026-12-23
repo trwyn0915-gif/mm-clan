@@ -1,0 +1,1 @@
+create unique index if not exists mm_market_ads_image_path_uidx on private.mm_market_ads(image_path);
