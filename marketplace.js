@@ -166,7 +166,7 @@ export function initMmMarketplace(deps){
   return t('عملیات انجام نشد. دوباره تلاش کن.','The operation failed. Please try again.');
  }
  els.open?.addEventListener('click',()=>{playUiClickSound();activatePage('marketplace');});
- els.back?.addEventListener('click',()=>{playUiClickSound();activatePage('clicker');});
+ els.back?.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();playUiClickSound();activatePage('clicker');document.getElementById('mmLeaderboardPage')?.classList.remove('page-active');document.getElementById('mmMarketplacePage')?.classList.remove('page-active');document.getElementById('mmClickerPage')?.classList.add('page-active');document.querySelector('.mm-nav-item[data-page="leaderboard"]')?.classList.remove('active');document.querySelector('.mm-nav-item[data-page="clicker"]')?.classList.add('active');});
  els.add?.addEventListener('click',()=>openForm());
  els.allTab?.addEventListener('click',()=>load('all'));els.mineTab?.addEventListener('click',()=>load('mine'));
  els.chooseImage?.addEventListener('click',()=>els.image.click());
