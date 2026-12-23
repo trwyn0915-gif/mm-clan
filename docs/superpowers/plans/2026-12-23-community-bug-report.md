@@ -54,7 +54,7 @@
 
 **Interface:**
 - Add the report card after `#mmPublicRiskButton` inside `#mmLeaderboardPage`.
-- Add textarea `#mmBugReportMessage`, button `#mmBugReportSubmit`, and live status `#mmBugReportStatus`.
+- Add collapsed toggle `#mmBugReportToggle`, textarea `#mmBugReportMessage`, button `#mmBugReportSubmit`, and live status `#mmBugReportStatus`.
 - Add Persian and English labels to `mmTranslations`.
 - Submit through `authenticatedRpc('mm_submit_bug_report', {p_message: message})`.
 
