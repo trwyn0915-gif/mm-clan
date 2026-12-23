@@ -131,7 +131,7 @@ export function initMmMarketplace(deps){
   like.addEventListener('click',e=>{e.stopPropagation();vote(1);});dislike.addEventListener('click',e=>{e.stopPropagation();vote(-1);});votes.append(like,dislike);wrap.append(votes);card.append(wrap);
   const desc=document.createElement('p');desc.className='mm-market-description';desc.textContent=ad.description||'';card.append(desc);
   const links=document.createElement('div');links.className='mm-market-links';const ch=buildLink(t('مشاهده کانال','Open channel'),ad.channel_url),gr=buildGroupAction(ad.group_url);if(ch)links.append(ch);if(gr)links.append(gr);if(links.childElementCount)card.append(links);
-  const meta=document.createElement('div');meta.className='mm-market-meta';const posted=document.createElement('span');posted.textContent=englishDigits(t('انتشار: ','Posted: '))+formatDate(ad.created_at);const exp=document.createElement('span');exp.textContent=englishDigits(t('انقضا: ','Expires: '))+formatDate(ad.expires_at);meta.append(posted,exp);card.append(meta);observeAdView(card,ad);return card;
+  observeAdView(card,ad);return card;
  }
  async function load(nextTab=tab){
   if(!onlineReady())return;
