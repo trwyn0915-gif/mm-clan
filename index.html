@@ -474,7 +474,7 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
 #mmMarketplacePage{overflow:hidden!important;min-width:0;padding:0!important}
 .mm-market-shell{width:100%;max-width:760px;height:100%;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;box-sizing:border-box;padding:calc(10px + env(safe-area-inset-top)) 12px calc(150px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;color:#183d50;scrollbar-gutter:stable}
 .mm-market-top-panel{position:sticky;top:calc(1px + env(safe-area-inset-top));z-index:15;flex:0 0 auto;display:flex;flex-direction:column;gap:8px;padding:8px;border:2px solid #626b72;border-radius:11px;background:#343a40;box-shadow:0 5px 22px rgba(0,0,0,.18)}.mm-market-head{display:flex;align-items:center;gap:9px;color:#fff}.mm-market-head h2{flex:1;margin:0;text-align:center;font-size:19px;font-weight:900}
-.mm-market-icon-button{width:42px;height:42px;flex:0 0 42px;border:0;border-radius:13px;background:#fff;color:#087fa5;font:900 25px Tahoma,Arial,sans-serif;display:grid;place-items:center}.mm-market-add-button,.mm-market-back-button{background:transparent;color:#fff}.mm-market-add-button svg{display:block;width:32px;height:32px}.mm-market-back-button svg{display:block;width:50px;height:50px}
+.mm-market-icon-button{width:42px;height:42px;flex:0 0 42px;border:0;border-radius:13px;background:#fff;color:#087fa5;font:900 25px Tahoma,Arial,sans-serif;display:grid;place-items:center}.mm-market-add-button,.mm-market-back-button{background:transparent;color:#fff}.mm-market-add-button svg{display:block;width:32px;height:32px}.mm-market-back-button svg{display:block;width:45px;height:45px}
 .mm-market-community-button{width:100%;min-height:50px;border:0;border-radius:14px;background:#fff;color:#087fa5;font:900 15px Tahoma,Arial,sans-serif;display:flex;align-items:center;justify-content:center;gap:9px}
 .mm-market-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mm-market-tab{min-height:42px;border:1px solid rgba(255,255,255,.55);border-radius:11px;background:rgba(255,255,255,.18);color:#fff;font:800 13px Tahoma,Arial,sans-serif}.mm-market-tab.active{background:#fff;color:#087fa5}
 .mm-market-status{padding:18px 10px;text-align:center;color:#fff;font:700 13px/1.8 Tahoma,Arial,sans-serif}.mm-market-status:empty{display:none}.mm-market-list{display:grid;gap:12px}
@@ -901,7 +901,7 @@ window.addEventListener('mm-stage-change',e=>showModel(e.detail));
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm';
-import { initMmMarketplace } from './marketplace.js?v=marketplace-back-icon-50px-20261223';
+import { initMmMarketplace } from './marketplace.js?v=marketplace-back-icon-45px-20261223';
 // Preserve the Auth server's retry metadata while making refresh throttling
 // transient for supabase-js instead of allowing a 429 to look like bad credentials.
 const mmAuthFetch=async(input,init={})=>{
