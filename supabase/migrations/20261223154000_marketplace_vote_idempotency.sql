@@ -40,9 +40,13 @@ begin
   if p_request_id is null then
     raise exception 'request_id_required' using errcode = '22023';
   end if;
-  if p_vote not in (-1, 1) then
+  if p_vote is null or p_vote not in (-1, 1) then
     raise exception 'invalid_market_vote' using errcode = '22023';
   end if;
+
+  perform pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended(v_uid::text || ':' || p_request_id::text, 0)
+  );
 
   v_fingerprint := pg_catalog.md5(
     pg_catalog.jsonb_build_array('vote', p_ad_id, p_vote)::text
