@@ -308,6 +308,8 @@ body:has(#mmSettingsPage.page-active) .stage-track{display:none!important}
 .mm-animal-convert-copy-row{display:flex;align-items:center;gap:7px;min-width:0}
 .mm-animal-convert-copy-row bdi{direction:ltr;overflow-wrap:anywhere;font-weight:900}
 .mm-animal-convert-copy{flex:0 0 auto;min-height:32px!important;padding:5px 10px!important;background:#59636b!important;font-size:12px!important}
+.mm-animal-convert-dismiss-row{display:flex;justify-content:flex-end}
+.mm-animal-convert-dismiss{min-height:34px!important;padding:5px 13px!important;background:#59636b!important;color:#fff!important;font-size:12px!important}
 .mm-animal-convert-admin-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .mm-animal-convert-admin-actions button{min-height:39px;padding:7px 5px;font-size:12px!important}
 .mm-animal-convert-admin-actions .is-paid-action{background:#159447!important}
@@ -2547,6 +2549,27 @@ const mmAnimalConvAdminList=document.getElementById('mmAnimalRushAdminRequests')
 const mmAnimalConvAdminStatus=document.getElementById('mmAnimalRushAdminStatus');
 const MM_ANIMAL_CONVERSION_MINIMUM=25000000;
 let mmAnimalConvBusy=false,mmAnimalConvListBusy=false,mmAnimalConvButtonFeedback=null;
+function mmAnimalConvDismissed(role){
+ try{return new Set(JSON.parse(localStorage.getItem('mm_animal_conv_hidden_'+role)||'[]').map(String));}
+ catch{return new Set();}
+}
+function mmAnimalConvDismiss(role,requestId){
+ if(!requestId)return false;
+ try{
+  const ids=mmAnimalConvDismissed(role);
+  ids.add(String(requestId));
+  localStorage.setItem('mm_animal_conv_hidden_'+role,JSON.stringify([...ids]));
+  return true;
+ }catch(error){console.warn('Animal conversion card hide failed',error);return false;}
+}
+function mmAnimalConvIsFinal(status){
+ return ['cancelled','paid','partial'].includes(String(status||'').trim().toLowerCase());
+}
+function mmAnimalConvDismissButton(row,role){
+ return mmAnimalConvIsFinal(row.status)&&row.request_id
+  ?'<div class="mm-animal-convert-dismiss-row"><button type="button" class="mm-animal-convert-dismiss" data-dismiss-conversion="'+mmAnimalConvEscape(row.request_id)+'" data-dismiss-role="'+role+'">حذف</button></div>'
+  :'';
+}
 function mmAnimalConvShowButtonFeedback(message,type){
  mmAnimalConvButtonFeedback={message,type};
  mmAnimalConvRenderButton();
@@ -2591,7 +2614,8 @@ function mmAnimalConvRenderButton(){
 }
 function mmAnimalConvRenderOwn(rows){
  if(!mmAnimalConvOwnList)return;
- const visibleRows=rows;
+ const dismissed=mmAnimalConvDismissed('player');
+ const visibleRows=rows.filter(row=>!dismissed.has(String(row.request_id||'')));
  if(!visibleRows.length){mmAnimalConvOwnList.innerHTML='';return;}
  mmAnimalConvOwnList.innerHTML=visibleRows.map(row=>{
   const [label,cls]=mmAnimalConvStatus(row.status);
@@ -2600,6 +2624,7 @@ function mmAnimalConvRenderOwn(rows){
    '<div class="mm-animal-convert-line"><span>شناسه Animal Rush</span><strong><bdi dir="ltr">'+mmAnimalConvEscape(row.animal_player_id)+'</bdi></strong></div>'+
    '<div class="mm-animal-convert-line"><span>تاریخ درخواست</span><strong>'+mmAnimalConvEscape(mmAnimalConvDate(row.created_at))+'</strong></div>'+
    (row.admin_action_at?'<div class="mm-animal-convert-line"><span>آخرین تغییر وضعیت</span><strong>'+mmAnimalConvEscape(mmAnimalConvDate(row.admin_action_at))+'</strong></div>':'')+
+   mmAnimalConvDismissButton(row,'player')+
   '</article>';
  }).join('');
 }
@@ -2607,7 +2632,9 @@ function mmAnimalConvRenderAdmin(rows){
  if(!mmAnimalConvAdminList)return;
  const adminNow=Date.now();
  const threeDaysMs=3*24*60*60*1000;
+ const dismissed=mmAnimalConvDismissed('owner');
  const visibleRows=rows.filter(row=>{
+  if(dismissed.has(String(row.request_id||'')))return false;
   const status=String(row.status||'').trim().toLowerCase();
   if(['pending','paid','partial'].includes(status))return true;
   if(status!=='cancelled')return false;
@@ -2633,6 +2660,7 @@ function mmAnimalConvRenderAdmin(rows){
    '<div class="mm-animal-convert-line"><span>تاریخ درخواست</span><strong>'+mmAnimalConvEscape(mmAnimalConvDate(row.created_at))+'</strong></div>'+
    (row.admin_action_at?'<div class="mm-animal-convert-line"><span>تاریخ اقدام</span><strong>'+mmAnimalConvEscape(mmAnimalConvDate(row.admin_action_at))+'</strong></div>':'')+
    (pending?'<div class="mm-animal-convert-admin-actions"><button type="button" class="is-paid-action" data-conversion-action="paid" data-request-id="'+mmAnimalConvEscape(row.request_id)+'">واریز کردم</button><button type="button" class="is-partial-action" data-conversion-action="partial" data-request-id="'+mmAnimalConvEscape(row.request_id)+'">۵۰٪ واریز کردم</button><button type="button" class="is-cancel-action" data-conversion-action="cancelled" data-request-id="'+mmAnimalConvEscape(row.request_id)+'">لغو واریز کردن</button></div>':'')+
+   mmAnimalConvDismissButton(row,'owner')+
   '</article>';
  }).join('');
 }
@@ -2704,7 +2732,21 @@ async function renderMmAnimalConvLoadAndRefresh(){
 }
 mmAnimalConvInput?.addEventListener('input',()=>{mmAnimalConvButtonFeedback=null;mmAnimalConvRenderButton();});
 mmAnimalConvButton?.addEventListener('click',mmAnimalConvSubmit);
+mmAnimalConvOwnList?.addEventListener('click',event=>{
+ const dismissButton=event.target.closest('[data-dismiss-conversion][data-dismiss-role="player"]');
+ if(!dismissButton)return;
+ const card=dismissButton.closest('.mm-animal-convert-request-card');
+ mmAnimalConvDismiss('player',dismissButton.dataset.dismissConversion);
+ card?.remove();
+});
 mmAnimalConvAdminList?.addEventListener('click',async event=>{
+ const dismissButton=event.target.closest('[data-dismiss-conversion][data-dismiss-role="owner"]');
+ if(dismissButton){
+  const card=dismissButton.closest('.mm-animal-convert-request-card');
+  mmAnimalConvDismiss('owner',dismissButton.dataset.dismissConversion);
+  card?.remove();
+  return;
+ }
  const copyButton=event.target.closest('[data-copy-animal-id]');
  if(copyButton){
   const value=copyButton.getAttribute('data-copy-animal-id')||'';
