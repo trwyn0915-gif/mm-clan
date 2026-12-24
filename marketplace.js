@@ -1,5 +1,5 @@
 export function initMmMarketplace(deps){
- const {supabaseClient,authenticatedRpc,mmSettings,activatePage,playUiClickSound,refreshUpgradeState,render,renderUpgradeShop}=deps;
+ const {supabaseClient,authenticatedRpc,getManagedAuthSession,mmSettings,activatePage,playUiClickSound,refreshUpgradeState,render,renderUpgradeShop}=deps;
  const onlineReady=()=>Boolean(deps.getOnlineReady());
  const onlineUserId=()=>deps.getOnlineUserId();
  const els={
