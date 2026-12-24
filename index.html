@@ -2600,8 +2600,8 @@ function mmAnimalConvEscape(value){
  return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 }
 function mmAnimalConvNumber(value){
- const n=Number(value||0);
- return Number.isFinite(n)?Math.max(0,Math.trunc(n)).toLocaleString('en-US'):'0';
+ try{return BigInt(String(value??'0')).toLocaleString('en-US');}
+ catch{return '0';}
 }
 function mmAnimalConvDate(value){
  const date=new Date(value);
@@ -2638,8 +2638,8 @@ function mmAnimalConvRenderAdmin(rows){
  mmAnimalConvAdminList.innerHTML=rows.map(row=>{
   const [label,cls]=mmAnimalConvStatus(row.status);
   const pending=row.status==='pending';
-  const halfRefund=Math.floor(Number(row.balance_reserved||0)/2);
-  const halfAnimal=Math.floor(Number(row.animal_coins_due||0)/2);
+  const halfRefund=BigInt(String(row.balance_reserved||'0'))/2n;
+  const halfAnimal=BigInt(String(row.animal_coins_due||'0'))/2n;
   return '<article class="mm-animal-convert-request-card">'+
    '<div class="mm-animal-convert-request-head"><strong>درخواست تبدیل</strong><span class="mm-animal-convert-status '+cls+'">'+label+'</span></div>'+
    '<div class="mm-animal-convert-line"><span>شناسه کلیکر</span><strong><bdi dir="ltr">'+mmAnimalConvEscape(row.mm_player_id)+'</bdi></strong></div>'+
