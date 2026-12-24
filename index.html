@@ -478,6 +478,7 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
 .mm-market-form-head{display:flex;align-items:center;gap:12px;min-height:44px;margin-bottom:4px}
 .mm-market-form-head h3{flex:1;text-align:center}
 .mm-market-form-head .mm-market-cancel{min-width:82px;min-height:40px;padding:8px 12px}
+.mm-market-form-head .mm-market-cancel{min-width:0;min-height:40px;width:40px;height:40px;flex:0 0 40px;padding:0;border:0;border-radius:0;background:transparent;color:#fff;display:grid;place-items:center;box-shadow:none}.mm-market-form-head .mm-market-cancel svg{display:block;width:25px;height:25px}
 #mmMarketForm .mm-market-form-actions{grid-template-columns:1fr}
 #mmMarketForm .mm-market-submit{width:100%}
 </style>
@@ -738,7 +739,7 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
   </div>
   <div id="mmMarketFormOverlay" class="mm-market-form-overlay" aria-hidden="true">
  <form id="mmMarketForm" class="mm-market-dialog" novalidate>
-  <header class="mm-market-form-head"><button id="mmMarketCancel" class="mm-market-cancel" type="button" aria-label="بازگشت" title="بازگشت"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" focusable="false"><path d="M5 12h14M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h3 id="mmMarketFormTitle">افزودن پست</h3></header>
+  <header class="mm-market-form-head"><button id="mmMarketCancel" class="mm-market-cancel" type="button" aria-label="بازگشت" title="بازگشت"><svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true" focusable="false"><path d="M5 12h14M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h3 id="mmMarketFormTitle">افزودن پست</h3></header>
   <label for="mmMarketImage">تصویر پست</label>
   <input id="mmMarketImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
   <button id="mmMarketChooseImage" class="mm-market-file-button" type="button">انتخاب تصویر از گالری</button><img id="mmMarketPreview" class="mm-market-preview" alt="پیش‌نمایش تصویر پست" hidden>
