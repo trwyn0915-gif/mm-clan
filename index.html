@@ -311,6 +311,8 @@ body:has(#mmSettingsPage.page-active) .stage-track{display:none!important}
 .mm-animal-convert-admin-actions .is-partial-action{background:#e58a16!important}
 .mm-animal-convert-admin-actions .is-cancel-action{grid-column:1/-1;background:#c62828!important}
 .mm-animal-convert-empty{padding:12px;border:1px dashed #b9d8e3;border-radius:12px;color:#557382;text-align:center;font-size:12px;line-height:1.8}
+.mm-animal-convert-admin{margin-top:4px;padding-top:13px;border-top:1px solid #c7dce3;display:flex;flex-direction:column;gap:9px}
+.mm-animal-convert-admin h3{margin:0;color:#164257;font-size:17px}
 .mm-animal-convert-admin[hidden]{display:none!important}
 #mmRedeemButton{background:#20ad62!important;color:#fff!important;font-family:"Vazirmatn",Tahoma,Arial,sans-serif!important;width:94px!important;min-width:94px!important;max-width:94px!important;flex:0 0 94px!important;height:43px!important;min-height:43px!important;max-height:43px!important;padding:6px 2px!important;font-size:12px!important;line-height:1!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important}
 #mmRedeemButton.mm-redeem-checking{background:#8b949e!important;color:#fff!important;opacity:1!important;font-size:10px!important}
@@ -655,11 +657,11 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
     <p id="mmAnimalRushRequestStatus" class="mm-store-status" role="status" aria-live="polite"></p>
     <div id="mmAnimalRushOwnRequests" class="mm-animal-convert-request-list" aria-live="polite"></div>
    </div>
-  </section>
-  <section id="mmAnimalRushAdminCard" class="mm-store-card mm-animal-convert-admin" hidden>
-   <h3>درخواست‌های تبدیل سکه</h3>
-   <p id="mmAnimalRushAdminStatus" class="mm-store-status" role="status" aria-live="polite"></p>
-   <div id="mmAnimalRushAdminRequests" class="mm-animal-convert-request-list" aria-live="polite"></div>
+   <div id="mmAnimalRushAdminCard" class="mm-animal-convert-admin" hidden>
+    <h3>درخواست‌های تبدیل سکه</h3>
+    <p id="mmAnimalRushAdminStatus" class="mm-store-status" role="status" aria-live="polite"></p>
+    <div id="mmAnimalRushAdminRequests" class="mm-animal-convert-request-list" aria-live="polite"></div>
+   </div>
   </section>
  </div>
 </section>
