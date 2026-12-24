@@ -238,7 +238,32 @@ export function initMmMarketplace(deps){
   if(!types[file.type]||file.size<=0||file.size>5242880)throw new Error('market_image_invalid');
   const userId=String(onlineUserId()||'');
   if(!userId)throw new Error('Authenticated game session unavailable.');
-  const path=userId+'/'+crypto.randomUUID()+'.'+types[file.type];
+  const upload=async token=>{
+   const form=new FormData();
+   form.append('access_token',token);
+   form.append('image',file,file.name||('market-image.'+types[file.type]));
+   const url='https://nnvcwtwmmhmaivkmunkv.supabase.co/functions/v1/mm-market-image-upload?apikey='+encodeURIComponent('sb_publishable_D-OsVMVlwlmNIo4aNkyyAA_XEGhJ9mP');
+   return fetch(url,{method:'POST',mode:'cors',credentials:'omit',body:form});
+  };
+  let session=await getManagedAuthSession();
+  if(!session?.access_token||session.user?.id!==userId)throw new Error('Game account changed; reload to protect account data.');
+  let response=await upload(session.access_token);
+  if(response.status===401){
+   const refreshed=await authenticatedRpc('mm_get_server_time');
+   if(refreshed?.error)throw refreshed.error;
+   session=await getManagedAuthSession();
+   if(!session?.access_token||session.user?.id!==userId)throw new Error('Game account changed during upload; reload to protect account data.');
+   response=await upload(session.access_token);
+  }
+  const bodyText=await response.text();
+  let payload=null;
+  if(bodyText){try{payload=JSON.parse(bodyText)}catch{payload={message:bodyText}}}
+  if(!response.ok){
+   const error=new Error(payload?.error||payload?.message||('Image upload failed ('+response.status+').'));
+   error.status=response.status;error.code=payload?.error||payload?.code||String(response.status);throw error;
+  }
+  const path=payload?.path;
+  if(typeof path!=='string'||!path.startsWith(userId+'/')||!new RegExp('^'+userId.replace(/[.*+?^${}()|[\]\\]/g,'\\  const path=userId+'/'+crypto.randomUUID()+'.'+types[file.type];
   const upload=async token=>fetch('https://nnvcwtwmmhmaivkmunkv.supabase.co/storage/v1/object/'+bucket+'/'+path.split('/').map(encodeURIComponent).join('/'),{
    method:'POST',
    headers:{apikey:'sb_publishable_D-OsVMVlwlmNIo4aNkyyAA_XEGhJ9mP',Authorization:'Bearer '+token,'Content-Type':file.type},
@@ -261,6 +286,111 @@ export function initMmMarketplace(deps){
    const error=new Error(payload?.message||payload?.error||('Storage upload failed ('+response.status+').'));
    error.status=response.status;error.code=payload?.error||payload?.code||String(response.status);throw error;
   }
+  return path;')+'/[0-9a-f-]{36}\\.(jpg|png|webp|gif)
+ }
+ function errorText(error){
+  const m=String(error?.message||error||'');
+  if(m.includes('insufficient_coins'))return t('موجودی سکه برای این عملیات کافی نیست.','Not enough coins for this action.');
+  if(m.includes('invalid_market_channel_url'))return t('لینک کانال روبیکا معتبر نیست.','Invalid Rubika channel link.');
+  if(m.includes('invalid_market_group_url'))return t('آیدی یا لینک گپ معتبر نیست.','Invalid group ID or link.');
+  if(m.includes('market_idempotency_storage_unavailable'))return t('ذخیره امن درخواست ممکن نشد؛ فضای ذخیره‌سازی مرورگر را بررسی کن و دوباره تلاش کن.','Could not save the secure request token. Check browser storage and retry.');
+  if(m.includes('invalid_market_image'))return t('تصویر معتبر نیست؛ دوباره انتخاب کن.','Invalid image; choose another.');
+  if(m.includes('market_upload_too_large'))return t('حجم تصویر بیش از ۵ مگابایت است.','Image exceeds the 5 MB limit.');
+  if(m.includes('market_upload_invalid_image'))return t('محتوای تصویر معتبر نیست؛ دوباره انتخاب کن.','The image content is invalid; choose another.');
+  if(m.includes('market_upload_session_invalid'))return t('نشست حساب معتبر نیست؛ بازی را تازه‌سازی کن.','The account session is invalid; refresh the game.');
+  if(m.includes('market_upload_storage_failed'))return t('ذخیره تصویر در سرور انجام نشد؛ دوباره تلاش کن.','The server could not store the image; try again.');
+  if(m.includes('market_upload_origin_denied')||m.includes('market_upload_api_key_invalid'))return t('درخواست بارگذاری از مبدأ معتبر ارسال نشد.','The upload request did not come from an authorized origin.');
+  if(m.includes('market_upload_invalid_response'))return t('پاسخ سرور بارگذاری تصویر معتبر نبود.','The image upload server returned an invalid response.');
+  if(m.includes('market_ad_restore_expired'))return t('مهلت بازگردانی این پست تمام شده است.','The post restoration period has ended.');
+  if(m.includes('market_ad_not_found'))return t('پست پیدا نشد یا دیگر در دسترس نیست.','Post not found or no longer available.');
+  if(m.includes('market_post_income_pending'))return t('ابتدا درآمد این پست را دریافت کن؛ سپس می‌توانی آن را حذف کنی.','Claim this post income before deleting it.');
+  if(m.includes('market_post_income_empty'))return t('درآمد قابل دریافتی برای این پست وجود ندارد.','There is no post income available to claim.');
+  if(m.includes('invalid_market_description'))return t('توضیحات پست را وارد کن؛ حداکثر ۱۵۰۰ نویسه.','Enter a post description (max 1,500 characters).');
+  if(error instanceof TypeError||m==='Failed to fetch'||m.toLowerCase().includes('networkerror'))return t('ارتباط با سرور بارگذاری تصویر برقرار نشد؛ اتصال یا محدودیت مرورگر را بررسی کن.','Could not connect to the image upload server. Check the connection or browser restrictions.');
+  if(Number(error?.status)===401||Number(error?.status)===403)return t('نشست حساب برای بارگذاری تصویر معتبر نیست؛ بازی را تازه‌سازی و دوباره وارد شو.','The account session is not authorized to upload this image. Refresh the game and sign in again.');
+  if(Number(error?.status)===413)return t('حجم تصویر بیش از حد مجاز است.','The image is larger than the allowed limit.');
+  if(Number(error?.status)>=500)return t('سرور بارگذاری تصویر موقتاً پاسخ‌گو نیست؛ کمی بعد دوباره تلاش کن.','The image upload server is temporarily unavailable. Try again shortly.');
+  return t('عملیات انجام نشد. دوباره تلاش کن.','The operation failed. Please try again.');
+ }
+ document.addEventListener('click',event=>{if(event.target?.closest?.('#mmMarketplacePage button,#mmMarketplacePage a,#mmMarketFormOverlay button,#mmMarketFormOverlay a,#mmMarketConfirmOverlay button,#mmMarketConfirmOverlay a,.mm-market-owner-menu button'))playUiClickSound();},true);
+ els.open?.addEventListener('click',()=>{playUiClickSound();activatePage('marketplace');});
+ els.back?.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();activatePage('clicker');document.getElementById('mmLeaderboardPage')?.classList.remove('page-active');document.getElementById('mmMarketplacePage')?.classList.remove('page-active');document.getElementById('mmClickerPage')?.classList.add('page-active');document.querySelector('.mm-nav-item[data-page="leaderboard"]')?.classList.remove('active');document.querySelector('.mm-nav-item[data-page="clicker"]')?.classList.add('active');});
+ els.add?.addEventListener('click',()=>openForm());
+ els.allTab?.addEventListener('click',()=>load('all'));els.mineTab?.addEventListener('click',()=>load('mine'));
+ els.chooseImage?.addEventListener('click',()=>els.image.click());
+ els.image?.addEventListener('change',()=>{
+  const f=els.image.files?.[0]||null;selectedFile=f;if(!f)return;
+  if(f.size>5242880||!['image/jpeg','image/png','image/webp','image/gif'].includes(f.type)){selectedFile=null;els.image.value='';setPreview('');setFormStatus(t('فرمت تصویر باید JPG، PNG، WEBP یا GIF و حداکثر ۵ مگابایت باشد.','Image must be JPG, PNG, WEBP or GIF and at most 5 MB.'),true);return;}
+  setPreview(URL.createObjectURL(f));
+ });
+ els.cancel?.addEventListener('click',closeForm);
+ els.overlay?.addEventListener('click',e=>{if(e.target===els.overlay&&!busy)closeForm();});
+ els.form?.addEventListener('submit',async e=>{
+  e.preventDefault();if(busy||!onlineReady())return;
+  const description=els.description.value.trim(),channelRaw=els.channel.value.trim(),groupRaw=els.group.value.trim();
+  if(!description){setFormStatus(t('توضیحات پست را وارد کن.','Enter a post description.'),true);return;}
+  if(description.length>1500){setFormStatus(t('توضیحات حداکثر ۱۵۰۰ نویسه است.','Description is limited to 1,500 characters.'),true);return;}
+  const channelUrl=normalizeChannel(channelRaw),groupUrl=normalizeGroup(groupRaw);
+  if(channelRaw&&!channelUrl){setFormStatus(t('لینک کانال روبیکا معتبر نیست. شناسه یا لینک کانال را بررسی کن.','Invalid Rubika channel. Check the link or username.'),true);return;}
+  if(groupRaw&&!groupUrl){setFormStatus(t('آیدی گپ یا لینک HTTPS معتبر وارد کن.','Enter a valid group ID or HTTPS link.'),true);return;}
+  if(!editingAd&&!selectedFile){setFormStatus(t('انتخاب تصویر پست ضروری است.','A post image is required.'),true);return;}
+  const wasEditing=Boolean(editingAd);busy=true;els.submit.disabled=true;els.cancel.disabled=true;els.chooseImage.disabled=true;els.submit.textContent=t('در حال ثبت…','Submitting…');
+  let refreshFailed=false;
+  try{
+   let imagePath=editingAd?.image_path||'';
+   if(wasEditing){
+    const fileSig=selectedFile?[selectedFile.name,selectedFile.size,selectedFile.lastModified,selectedFile.type].join(':'):imagePath;
+    const fingerprint=JSON.stringify(['edit',Number(editingAd.id),description,imagePath,channelUrl,groupUrl,fileSig]);
+    const request=pendingRequest('edit_'+editingAd.id,fingerprint);
+    imagePath=request.imagePath||imagePath;
+    if(selectedFile&&!request.imagePath){imagePath=await uploadImage(selectedFile);request.setImagePath(imagePath);}
+    await rpc('mm_market_update_ad',{p_ad_id:Number(editingAd.id),p_description:description,p_image_path:imagePath,p_channel_url:channelUrl||null,p_group_url:groupUrl||null,p_request_id:request.id});
+    request.clear();
+   }else{
+    const f=selectedFile,fileSig=[f.name,f.size,f.lastModified,f.type].join(':');
+    const fingerprint=JSON.stringify(['publish',description,channelUrl,groupUrl,fileSig]);
+    const request=pendingRequest('publish',fingerprint);
+    imagePath=request.imagePath;
+    if(!imagePath){imagePath=await uploadImage(f);request.setImagePath(imagePath);}
+    await rpc('mm_market_create_ad',{p_description:description,p_image_path:imagePath,p_channel_url:channelUrl||null,p_group_url:groupUrl||null,p_request_id:request.id});
+    request.clear();
+   }
+   closeForm();await cleanupImages();
+   try{await refreshUpgradeState();render();renderUpgradeShop();}
+   catch(refreshError){console.warn('Marketplace wallet display refresh failed after successful charge',refreshError);refreshFailed=true;}
+   busy=false;await load(tab);
+   if(refreshFailed)setStatus(t('عملیات با موفقیت ثبت شد؛ نمایش موجودی به‌روزرسانی نشد. یک‌بار بازی را تازه‌سازی کن.','The operation succeeded, but the balance display did not refresh. Reload the game once.'),true);
+  }catch(error){console.error('Marketplace ad submit failed',error);setFormStatus(errorText(error),true);}
+  finally{busy=false;els.submit.disabled=false;els.cancel.disabled=false;els.chooseImage.disabled=false;if(els.overlay.classList.contains('is-open'))els.submit.textContent=editingAd?t('پرداخت ۵ میلیون و ذخیره','Pay 5M and save'):t('پرداخت ۴۰ میلیون و انتشار','Pay 40M and publish');}
+ });
+ function askConfirm(type,ad){
+  pendingConfirm={type,ad};els.confirmTitle.textContent=type==='admin_delete'?t('حذف مدیریتی پست','Moderation delete'):type==='delete'?t('حذف پست','Delete post'):ad.status==='expired'?t('بازگردانی پست','Restore post'):t('بالا بردن پست','Bump post');
+  const msg=type==='admin_delete'?t('این پست از بازار حذف می‌شود و دیگر برای بازیکنان نمایش داده نخواهد شد. ادامه می‌دهی؟','This post will be removed from the marketplace and no longer shown to players. Continue?'):type==='delete'?t('پست حذف می‌شود و هزینه انتشار ۴۰ میلیون سکه به شما برنمی‌گردد. ادامه می‌دهی؟','The ad will be deleted. Its 40M publishing fee will not be refunded. Continue?'):ad.status==='expired'?t('با پرداخت ۲۰ میلیون سکه، پست دوباره فعال می‌شود و ۷ روز اعتبار تازه می‌گیرد.','Pay 20M coins to reactivate the ad for a new 7-day period.'):t('با پرداخت ۲۰ میلیون سکه، پست به بالای فهرست منتقل می‌شود. تاریخ انقضا تغییر نمی‌کند.','Pay 20M coins to move the ad to the top. Expiry date will not change.');
+  els.confirmMessage.textContent=englishDigits(msg);els.confirmMessage.classList.remove('mm-market-error');els.confirmOverlay.classList.add('is-open');els.confirmOverlay.setAttribute('aria-hidden','false');
+ }
+ function closeConfirm(){els.confirmOverlay.classList.remove('is-open');els.confirmOverlay.setAttribute('aria-hidden','true');pendingConfirm=null;}
+ els.confirmCancel?.addEventListener('click',closeConfirm);
+ els.confirmOverlay?.addEventListener('click',e=>{if(e.target===els.confirmOverlay)closeConfirm();});
+ els.confirmAccept?.addEventListener('click',async()=>{
+  const pending=pendingConfirm;if(!pending||busy)return;let refreshFailed=false;busy=true;els.confirmAccept.disabled=true;els.confirmCancel.disabled=true;els.confirmAccept.textContent=t('در حال انجام…','Processing…');
+  try{
+   if(pending.type==='delete'){await rpc('mm_market_delete_ad',{p_ad_id:Number(pending.ad.id)});await cleanupImages();}
+   else if(pending.type==='admin_delete'){await rpc('mm_market_admin_delete_ad',{p_ad_id:Number(pending.ad.id)});await cleanupImages();}
+   else{
+    const req=pendingRequest('bump_'+pending.ad.id,String(pending.ad.id));
+    await rpc('mm_market_bump_ad',{p_ad_id:Number(pending.ad.id),p_request_id:req.id});req.clear();
+    try{await refreshUpgradeState();render();renderUpgradeShop();}
+    catch(refreshError){console.warn('Marketplace wallet display refresh failed after successful bump/restore',refreshError);refreshFailed=true;}
+   }
+   closeConfirm();busy=false;await load(tab);
+   if(refreshFailed)setStatus(t('عملیات با موفقیت ثبت شد؛ نمایش موجودی به‌روزرسانی نشد. یک‌بار بازی را تازه‌سازی کن.','The operation succeeded, but the balance display did not refresh. Reload the game once.'),true);
+  }catch(error){console.error('Marketplace action failed',error);els.confirmMessage.textContent=errorText(error);els.confirmMessage.classList.add('mm-market-error');}
+  finally{busy=false;els.confirmAccept.disabled=false;els.confirmCancel.disabled=false;els.confirmAccept.textContent=t('تأیید','Confirm');}
+ });
+ return {load};
+}
+,'i').test(path))
+   throw new Error('market_upload_invalid_response');
   return path;
  }
  function errorText(error){
