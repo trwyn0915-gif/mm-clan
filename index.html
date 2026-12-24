@@ -2584,9 +2584,20 @@ function mmAnimalConvShowButtonFeedback(message,type){
 function mmAnimalConvEscape(value){
  return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 }
+function mmAnimalConvInteger(value){
+ try{
+  if(typeof value==='number'&&!Number.isSafeInteger(value))return null;
+  const parsed=BigInt(String(value??'0'));
+  return parsed>=0n?parsed:null;
+ }catch{return null;}
+}
 function mmAnimalConvNumber(value){
- try{return BigInt(String(value??'0')).toLocaleString('en-US');}
- catch{return '0';}
+ const parsed=mmAnimalConvInteger(value);
+ return parsed===null?'0':parsed.toLocaleString('en-US');
+}
+function mmAnimalConvHasMinimumBalance(){
+ const balance=mmAnimalConvInteger(mmStoreState?.balance);
+ return balance!==null&&balance>=BigInt(MM_ANIMAL_CONVERSION_MINIMUM);
 }
 function mmAnimalConvDate(value){
  const date=new Date(value);
@@ -2598,8 +2609,7 @@ function mmAnimalConvStatus(status){
 }
 function mmAnimalConvRenderButton(){
  if(!mmAnimalConvButton)return;
- const balance=Number(mmStoreState?.balance??0);
- const low=!!mmStoreState&&balance<MM_ANIMAL_CONVERSION_MINIMUM;
+ const low=!!mmStoreState&&!mmAnimalConvHasMinimumBalance();
  const ready=!!mmAnimalConvInput?.value.trim()&& !low;
  mmAnimalConvButton.classList.toggle('is-low-balance',low);
  mmAnimalConvButton.disabled=mmAnimalConvBusy||!onlineReady||!mmStoreState||low;
@@ -2647,13 +2657,15 @@ function mmAnimalConvRenderAdmin(rows){
  mmAnimalConvAdminList.innerHTML=visibleRows.map(row=>{
   const [label,cls]=mmAnimalConvStatus(row.status);
   const pending=row.status==='pending';
+  const payout=mmAnimalConvInteger(row.animal_coins_due);
+  const canPay=payout!==null&&payout>0n;
   const exactAmount=mmAnimalConvNumber(row.animal_coins_due).replace(/,/g,'.');
   return '<article class="mm-animal-convert-request-card">'+
    '<div class="mm-animal-convert-request-head"><strong>درخواست تبدیل</strong><span class="mm-animal-convert-status '+cls+'">'+label+'</span></div>'+
    '<div class="mm-animal-convert-line"><span>شناسه کلیکر</span><strong><bdi dir="ltr">'+mmAnimalConvEscape(row.mm_player_id)+'</bdi></strong></div>'+
    '<div class="mm-animal-convert-line"><span>شناسه Animal Rush</span><div class="mm-animal-convert-copy-row"><bdi dir="ltr">'+mmAnimalConvEscape(row.animal_player_id)+'</bdi><button type="button" class="mm-animal-convert-copy" data-copy-animal-id="'+mmAnimalConvEscape(row.animal_player_id)+'">کپی</button></div></div>'+
    '<div class="mm-animal-convert-line"><span>'+(pending?'مبلغ قابل واریز':'مبلغ درخواست')+'</span><strong>'+(pending?'باید ':'')+exactAmount+' سکه Animal Rush'+(pending?' واریز کنی!':'')+'</strong></div>'+
-   (pending?'<div class="mm-animal-convert-admin-actions"><button type="button" class="is-paid-action" data-conversion-action="paid" data-request-id="'+mmAnimalConvEscape(row.request_id)+'">واریز کردم</button><button type="button" class="is-partial-action" data-conversion-action="partial" data-request-id="'+mmAnimalConvEscape(row.request_id)+'">۵۰٪ واریز کردم</button><button type="button" class="is-cancel-action" data-conversion-action="cancelled" data-request-id="'+mmAnimalConvEscape(row.request_id)+'">لغو واریز کردن</button></div>':'')+
+   (pending?(canPay?'<div class="mm-animal-convert-admin-actions"><button type="button" class="is-paid-action" data-conversion-action="paid" data-request-id="'+mmAnimalConvEscape(row.request_id)+'">واریز کردم</button><button type="button" class="is-partial-action" data-conversion-action="partial" data-request-id="'+mmAnimalConvEscape(row.request_id)+'">۵۰٪ واریز کردم</button><button type="button" class="is-cancel-action" data-conversion-action="cancelled" data-request-id="'+mmAnimalConvEscape(row.request_id)+'">لغو واریز کردن</button></div>':'<div class="mm-animal-convert-empty">مبلغ تبدیل صفر است؛ فقط امکان لغو درخواست وجود دارد.</div>'):'')+
    mmAnimalConvDismissButton(row,'owner')+
   '</article>';
  }).join('');
@@ -2677,7 +2689,7 @@ async function mmAnimalConvLoadRequests(){
 }
 async function mmAnimalConvSubmit(){
  if(mmAnimalConvBusy||!mmAnimalConvButton)return;
- if(Number(mmStoreState?.balance??0)<MM_ANIMAL_CONVERSION_MINIMUM){mmAnimalConvRenderButton();return;}
+ if(!mmAnimalConvHasMinimumBalance()){mmAnimalConvRenderButton();return;}
  const animalId=(mmAnimalConvInput?.value||'').trim();
  if(animalId.length<2||animalId.length>64){
   mmAnimalConvShowButtonFeedback('شناسه Animal Rush را وارد کن','error');
