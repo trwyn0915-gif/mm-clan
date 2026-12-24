@@ -656,6 +656,7 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
   </section>
   <section id="mmAnimalRushAdminCard" class="mm-store-card mm-animal-convert-admin" hidden>
    <h3>درخواست‌های تبدیل سکه</h3>
+   <p id="mmAnimalRushAdminStatus" class="mm-store-status" role="status" aria-live="polite"></p>
    <div id="mmAnimalRushAdminRequests" class="mm-animal-convert-request-list" aria-live="polite"></div>
   </section>
  </div>
@@ -2592,6 +2593,7 @@ const mmAnimalConvStatus=document.getElementById('mmAnimalRushRequestStatus');
 const mmAnimalConvOwnList=document.getElementById('mmAnimalRushOwnRequests');
 const mmAnimalConvAdminCard=document.getElementById('mmAnimalRushAdminCard');
 const mmAnimalConvAdminList=document.getElementById('mmAnimalRushAdminRequests');
+const mmAnimalConvAdminStatus=document.getElementById('mmAnimalRushAdminStatus');
 const MM_ANIMAL_CONVERSION_MINIMUM=25000000;
 let mmAnimalConvBusy=false,mmAnimalConvListBusy=false;
 function mmAnimalConvEscape(value){
@@ -2708,13 +2710,11 @@ async function mmAnimalConvAdminAction(requestId,action,button){
   const {data,error}=await authenticatedRpc('mm_animal_conversion_admin_action',{p_request_id:requestId,p_action:action});
   if(error)throw error;
   if(data?.success!==true)throw new Error('invalid_admin_action_response');
-  if(action==='partial')alert('واریز ۵۰ درصد ثبت شد و نصف سکه‌های کلیکر به بازیکن برگشت.');
-  else if(action==='cancelled')alert('درخواست لغو شد و تمام سکه‌های رزروشده برگشت.');
-  else alert('واریز کامل ثبت شد؛ سکه‌های کلیکر صفر باقی ماند.');
+  if(mmAnimalConvAdminStatus)mmAnimalConvAdminStatus.textContent=action==='partial'?'۵۰٪ واریز ثبت شد؛ نصف سکه‌های کلیکر به بازیکن برگشت.':action==='cancelled'?'درخواست لغو شد؛ تمام سکه‌های رزروشده برگشت.':'واریز کامل ثبت شد؛ سکه‌های کلیکر برگشت داده نشدند.';
   await renderMmAnimalConvLoadAndRefresh();
  }catch(error){
   console.error('Animal Rush conversion admin action failed',error);
-  alert(/conversion_request_not_pending/i.test(String(error?.message||error))?'این درخواست قبلاً تعیین‌تکلیف شده است.':'ثبت عملیات ناموفق بود؛ وضعیت درخواست را دوباره بررسی کن.');
+  if(mmAnimalConvAdminStatus)mmAnimalConvAdminStatus.textContent=/conversion_request_not_pending/i.test(String(error?.message||error))?'این درخواست قبلاً تعیین‌تکلیف شده است.':'ثبت عملیات ناموفق بود؛ وضعیت درخواست را دوباره بررسی کن.';
   button.disabled=false;button.textContent=original;
  }
 }
