@@ -465,10 +465,13 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
 @media(max-height:700px){#mmAvatarPage .mm-avatar-shell{gap:6px!important;padding-top:calc(6px + env(safe-area-inset-top))!important;padding-bottom:calc(6px + env(safe-area-inset-bottom))!important}#mmAvatarPage #mmAvatarGrid{gap:6px}#mmAvatarPage .mm-avatar-tile{padding:4px;gap:3px}#mmAvatarPage .mm-avatar-action{min-height:30px}}
 /* Remove the extra square frame behind each avatar image in the shop. */
 
-/* Marketplace post editor is a full-screen page, not a floating dialog. */
-.mm-market-form-overlay{align-items:stretch;justify-content:stretch;overflow-y:auto;padding:0;background:#f0fbfe;backdrop-filter:none}
-.mm-market-form-overlay.is-open{display:flex}
-#mmMarketFormOverlay .mm-market-dialog{width:100%;max-width:none;min-height:100dvh;height:auto;margin:0;padding:calc(12px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));border:0;border-radius:0;box-shadow:none;align-content:start;gap:12px}
+/* Render the post editor inline inside the marketplace section, not as a modal or a full-screen page. */
+#mmMarketplacePage.mm-market-form-open .mm-market-top-panel,
+#mmMarketplacePage.mm-market-form-open #mmMarketStatus,
+#mmMarketplacePage.mm-market-form-open #mmMarketList{display:none!important}
+#mmMarketplacePage .mm-market-form-overlay{position:static;inset:auto;z-index:auto;width:100%;display:none;align-items:initial;justify-content:initial;overflow:visible;margin:0;padding:0;background:transparent;backdrop-filter:none}
+#mmMarketplacePage .mm-market-form-overlay.is-open{display:block}
+#mmMarketplacePage .mm-market-dialog{width:100%;max-width:none;min-height:0;height:auto;margin:0;padding:12px 0 18px;border:0;border-radius:0;background:transparent;color:inherit;box-shadow:none;align-content:start;gap:12px}
 .mm-market-form-head{display:flex;align-items:center;gap:12px;min-height:44px;margin-bottom:4px}
 .mm-market-form-head h3{flex:1;text-align:center}
 .mm-market-form-head .mm-market-cancel{min-width:82px;min-height:40px;padding:8px 12px}
@@ -730,10 +733,7 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
   <div class="mm-market-top-panel">
    <header class="mm-market-head"><button id="mmMarketBack" class="mm-market-icon-button mm-market-back-button" type="button" aria-label="بازگشت"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.172 11H4v2h12.172l-5.364 5.364 1.414 1.414L20 12l-7.778-7.778-1.414 1.414z"/></svg></button><div class="mm-market-tabs"><button class="mm-market-tab active" id="mmMarketAllTab" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 22H5C3.34315 22 2 20.6569 2 19V3C2 2.44772 2.44772 2 3 2H17C17.5523 2 18 2.44772 18 3V15H22V19C22 20.6569 20.6569 22 19 22ZM18 17V19C18 19.5523 18.4477 20 19 20C19.5523 20 20 19.5523 20 19V17H18ZM16 20V4H4V19C4 19.5523 4.44772 20 5 20H16ZM6 7H14V9H6V7ZM6 11H14V13H6V11ZM6 15H11V17H6V15Z"/></svg><span>همه پست‌ها</span></button><button class="mm-market-tab" id="mmMarketMineTab" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 22H18V20C18 18.3431 16.6569 17 15 17H9C7.34315 17 6 18.3431 6 20V22H4V20C4 17.2386 6.23858 15 9 15H15C17.7614 15 20 17.2386 20 20V22ZM12 13C8.68629 13 6 10.3137 6 7C6 3.68629 8.68629 1 12 1C15.3137 1 18 3.68629 18 7C18 10.3137 15.3137 13 12 13ZM12 11C14.2091 11 16 9.20914 16 7C16 4.79086 14.2091 3 12 3C9.79086 3 8 4.79086 8 7C8 9.20914 9.79086 11 12 11Z"/></svg><span>پست‌های من</span></button></div><button id="mmMarketAdd" class="mm-market-icon-button mm-market-add-button" type="button" aria-label="افزودن پست"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2V30M2 16H30" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg></button></header>
   </div>
-  <div id="mmMarketStatus" class="mm-market-status" role="status" aria-live="polite"></div><div id="mmMarketList" class="mm-market-list"></div>
- </div>
-</section>
-<div id="mmMarketFormOverlay" class="mm-market-form-overlay" aria-hidden="true">
+  <div id="mmMarketFormOverlay" class="mm-market-form-overlay" aria-hidden="true">
  <form id="mmMarketForm" class="mm-market-dialog" novalidate>
   <header class="mm-market-form-head"><button id="mmMarketCancel" class="mm-market-cancel" type="button">بازگشت</button><h3 id="mmMarketFormTitle">افزودن پست</h3></header>
   <label for="mmMarketImage">تصویر پست</label>
@@ -745,7 +745,10 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
   <p id="mmMarketFormStatus" class="mm-market-cost">هزینه انتشار: ۱۰٬۰۰۰٬۰۰۰ سکه</p>
   <div class="mm-market-form-actions"><button id="mmMarketSubmit" class="mm-market-submit" type="submit">پرداخت ۱۰ میلیون و انتشار</button></div>
  </form>
-</div>
+  </div>
+  <div id="mmMarketStatus" class="mm-market-status" role="status" aria-live="polite"></div><div id="mmMarketList" class="mm-market-list"></div>
+ </div>
+</section>
 <div id="mmMarketConfirmOverlay" class="mm-market-confirm-overlay" aria-hidden="true"><div class="mm-market-dialog" role="dialog" aria-modal="true" aria-labelledby="mmMarketConfirmTitle"><h3 id="mmMarketConfirmTitle">تأیید عملیات</h3><p id="mmMarketConfirmMessage"></p><div class="mm-market-confirm-actions"><button id="mmMarketConfirmAccept" class="mm-market-submit" type="button">تأیید</button><button id="mmMarketConfirmCancel" class="mm-market-cancel" type="button">انصراف</button></div></div></div>
 <section id="mmSettingsPage" class="mm-page" aria-label="تنظیمات">
  <div class="mm-settings-shell">
@@ -954,7 +957,7 @@ window.addEventListener('mm-stage-change',e=>showModel(e.detail));
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm';
-import { initMmMarketplace } from './marketplace.js?v=marketplace-fullscreen-publish-10m-20261224';
+import { initMmMarketplace } from './marketplace.js?v=marketplace-inline-publish-form-20261224';
 // Preserve the Auth server's retry metadata while making refresh throttling
 // transient for supabase-js instead of allowing a 429 to look like bad credentials.
 const mmAuthFetch=async(input,init={})=>{
