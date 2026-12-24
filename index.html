@@ -676,7 +676,7 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
    <label for="mmRecipientPlayerId">شناسه بازیکن گیرنده</label>
    <input id="mmRecipientPlayerId" type="text" inputmode="text" autocomplete="off" autocapitalize="off" placeholder="شناسه بازیکن">
    <label for="mmTransferAmount" class="mm-transfer-amount-label"><span>مقدار سکه</span><span>10 درصد مالیات</span></label>
-   <input id="mmTransferAmount" type="number" inputmode="numeric" min="1" step="1" placeholder="مقدار سکه را وارد کن">
+   <input id="mmTransferAmount" type="text" inputmode="numeric" pattern="[0-9,]*" autocomplete="off" placeholder="مقدار سکه را وارد کن">
    <button id="mmTransferSend" class="mm-transfer-primary" type="button">ارسال سکه</button>
   </section>
   <p id="mmTransferStatus" class="mm-transfer-status" role="status" aria-live="polite"></p>
@@ -1675,6 +1675,25 @@ const transferSendButton=document.getElementById('mmTransferSend');
 const transferStatus=document.getElementById('mmTransferStatus');
 const transferHistory=document.getElementById('mmTransferHistory');
 let ownPlayerId=null,depositLoaded=false,ownPlayerIdPromise=null,depositLoadPromise=null,transferSending=false,selectedRecipientId='',pendingTransferRequestId=null,pendingTransferRecipientId='',pendingTransferAmount=null,pendingTransferStorageKey=null,pendingTransferInvalid=false,transferButtonTimer=null,transferButtonLocked=false;
+function mmTransferDigits(value){
+ return String(value??'').replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[^0-9]/g,'');
+}
+function mmTransferAmountValue(){
+ const digits=mmTransferDigits(transferAmountInput.value);
+ const amount=Number(digits);
+ return Number.isSafeInteger(amount)?amount:NaN;
+}
+function mmFormatTransferAmount(){
+ const input=transferAmountInput;
+ const caret=input.selectionStart??input.value.length;
+ const digitsBefore=mmTransferDigits(input.value.slice(0,caret)).length;
+ const digits=mmTransferDigits(input.value);
+ const formatted=digits.replace(/\B(?=(\d{3})+(?!\d))/g,',');
+ input.value=formatted;
+ let nextCaret=0,seen=0;
+ while(nextCaret<formatted.length&&seen<digitsBefore){if(/[0-9]/.test(formatted[nextCaret]))seen++;nextCaret++;}
+ input.setSelectionRange(nextCaret,nextCaret);
+}
 function resetTransferButton(){
  if(transferButtonTimer){clearTimeout(transferButtonTimer);transferButtonTimer=null;}
  transferButtonLocked=false;transferSendButton.disabled=transferSending;
@@ -1730,7 +1749,7 @@ function restorePendingTransfer(userId){
   pendingTransferRecipientId=saved.recipient_player_id.trim();
   pendingTransferAmount=saved.amount;
   recipientPlayerIdInput.value=pendingTransferRecipientId;
-  transferAmountInput.value=String(pendingTransferAmount);
+  transferAmountInput.value=pendingTransferAmount.toLocaleString('en-US');
   setPendingTransferInputsLocked(true);
   showTransferButtonMessage('یک انتقال قبلی تعیین‌تکلیف نشده؛ برای بررسی همان درخواست دوباره ارسال را بزن.','warning');
  }catch(error){
@@ -1817,7 +1836,7 @@ ownPlayerIdBox.addEventListener('keydown',event=>{
 async function executeCoinTransfer(){
  if(!onlineReady||transferSending||transferButtonLocked||pendingTransferInvalid)return;
  const target=pendingTransferRequestId?pendingTransferRecipientId:recipientPlayerIdInput.value.trim();
- const amount=pendingTransferRequestId?pendingTransferAmount:Number(transferAmountInput.value);
+ const amount=pendingTransferRequestId?pendingTransferAmount:mmTransferAmountValue();
  if(!target){showTransferButtonMessage('شناسه گیرنده را وارد کن.','warning');return;}
  if(target.toLocaleLowerCase()===String(ownPlayerId||'').trim().toLocaleLowerCase()){showTransferButtonMessage('ارسال به شناسه خودت مجاز نیست.','error');return;}
  if(!Number.isSafeInteger(amount)||amount<=0){showTransferButtonMessage('مقدار سکه را درست وارد کن.','error');return;}
@@ -1898,7 +1917,7 @@ transferSendButton.addEventListener('click',async()=>{
    }
    if(!pendingTransferRequestId){
     const target=recipientPlayerIdInput.value.trim().toLowerCase();
-    const amount=Number(transferAmountInput.value);
+    const amount=mmTransferAmountValue();
     if(target&&Number.isSafeInteger(amount)&&amount>=1000){
      try{
       const recent=JSON.parse(localStorage.getItem('mm_recent_transfer_v1_'+onlineUserId)||'null');
@@ -1919,7 +1938,7 @@ transferSendButton.addEventListener('click',async()=>{
  }
 });
 recipientPlayerIdInput.addEventListener('input',()=>{if(!transferSending&&!transferButtonLocked&&(transferSendButton.classList.contains('is-error')||transferSendButton.classList.contains('is-warning')))resetTransferButton();});
-transferAmountInput.addEventListener('input',()=>{if(!transferSending&&!transferButtonLocked&&transferSendButton.classList.contains('is-error'))resetTransferButton();});
+transferAmountInput.addEventListener('input',()=>{mmFormatTransferAmount();if(!transferSending&&!transferButtonLocked&&(transferSendButton.classList.contains('is-error')||transferSendButton.classList.contains('is-warning')))resetTransferButton();});
 
 
 const mmSettingsDefaults={music:.23,effects:1,theme:'#00B7E0',language:'fa'};
