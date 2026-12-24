@@ -689,11 +689,6 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
  <div class="mm-leaderboard-shell">
   <div id="mmLeaderboardStatus" class="mm-leaderboard-status" role="status" aria-live="polite">در حال دریافت رتبه‌بندی…</div>
   <ol id="mmLeaderboardList" class="mm-leaderboard-list" aria-label="۵ بازیکن برتر"></ol>
-  <section class="mm-public-risk-review" aria-label="تحلیل عمومی رفتار بازیکن">
-   <h3>بررسی امنیتی بازیکن</h3>
-   <input id="mmPublicRiskPlayerId" type="text" maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="شناسه بازیکن برای تحلیل" placeholder="شناسه بازیکن">
-   <button id="mmPublicRiskButton" type="button" aria-live="polite">شناسه را وارد کنید</button>
-  </section>
   <section class="mm-bug-report" aria-labelledby="mmBugReportTitle">
    <h3 id="mmBugReportTitle" data-i18n="bugReportTitle">گزارش باگ</h3>
    <form id="mmBugReportForm" novalidate>
@@ -2391,75 +2386,6 @@ async function runMmOwnerZeroPlayer(){
 mmOwnerZeroPlayerButton?.addEventListener('click',runMmOwnerZeroPlayer);
 mmOwnerZeroPlayerId?.addEventListener('input',validateMmOwnerZeroPlayer);
 setMmOwnerZeroButtonState('invalid','شناسه را وارد کنید');
-
-const mmPublicRiskPlayerId=document.getElementById('mmPublicRiskPlayerId');
-const mmPublicRiskButton=document.getElementById('mmPublicRiskButton');
-let mmPublicRiskBusy=false,mmPublicRiskValid=false,mmPublicRiskValidatedId='',mmPublicRiskLookupSeq=0,mmPublicRiskLookupTimer=null;
-function setMmPublicRiskButtonState(state,label){
- if(!mmPublicRiskButton)return;
- for(const name of Array.from(mmPublicRiskButton.classList)){if(name.startsWith('mm-credibility-'))mmPublicRiskButton.classList.remove(name);}
- if(state)mmPublicRiskButton.classList.add('mm-credibility-'+state);
- mmPublicRiskButton.textContent=label;
-}
-function validateMmPublicRiskPlayer(){
- const seq=++mmPublicRiskLookupSeq;
- if(mmPublicRiskLookupTimer)window.clearTimeout(mmPublicRiskLookupTimer);
- mmPublicRiskValid=false;
- mmPublicRiskValidatedId='';
- const playerId=(mmPublicRiskPlayerId?.value||'').trim().toUpperCase();
- if(!playerId){setMmPublicRiskButtonState('wait','شناسه را وارد کنید');return;}
- if(!/^MM_[A-Z0-9_]{4,60}$/.test(playerId)){setMmPublicRiskButtonState('wait','شناسه معتبر نیست');return;}
- setMmPublicRiskButtonState('wait','در حال بررسی شناسه…');
- mmPublicRiskLookupTimer=window.setTimeout(async()=>{
-  try{
-   const {data,error}=await authenticatedRpc('mm_get_player_profile',{p_player_id:playerId});
-   if(seq!==mmPublicRiskLookupSeq)return;
-   if(error)throw error;
-   if(!data||String(data.player_id||'').toUpperCase()!==playerId)throw new Error('player_not_found');
-   mmPublicRiskValid=true;
-   mmPublicRiskValidatedId=playerId;
-   setMmPublicRiskButtonState('valid','اعتبارسنجی');
-  }catch(error){
-   if(seq!==mmPublicRiskLookupSeq)return;
-   console.warn('Public player ID validation failed',error);
-   const message=String(error?.message||error);
-   if(/player_not_found|P0002|not found/i.test(message))setMmPublicRiskButtonState('error','چنین شناسه‌ای وجود ندارد');
-   else setMmPublicRiskButtonState('wait','بررسی شناسه ناموفق بود');
-  }
- },350);
-}
-async function runMmPublicRiskReview(){
- if(mmPublicRiskBusy||!mmPublicRiskButton)return;
- const playerId=(mmPublicRiskPlayerId?.value||'').trim().toUpperCase();
- if(!mmPublicRiskValid||mmPublicRiskValidatedId!==playerId){validateMmPublicRiskPlayer();return;}
- mmPublicRiskBusy=true;
- mmPublicRiskButton.disabled=true;
- mmPublicRiskPlayerId.disabled=true;
- setMmPublicRiskButtonState('wait','در حال تحلیل…');
- try{
-  const {data,error}=await authenticatedRpc('mm_get_public_player_risk_score',{p_player_id:playerId});
-  if(error)throw error;
-  if(data?.success!==true||String(data.player_id||'').toUpperCase()!==playerId||!Number.isInteger(data.score)||data.score<0||data.score>10||!['available','insufficient'].includes(data.evidence_status)||typeof data.coins!=='string'||!/^\d+$/.test(data.coins))throw new Error('invalid_public_risk_result');
-  const credibilityScore=10-data.score;
-  const lowEvidence=data.evidence_status==='insufficient';
-  const scoreLabel=mmSettings.language==='en'?(lowEvidence?'8 / 10 · Limited data':String(credibilityScore)+' / 10'):(lowEvidence?'8 / 10 · اطلاعات کم':String(credibilityScore)+' / 10');
-  const coinLabel=BigInt(data.coins).toLocaleString('en-US');
-  setMmPublicRiskButtonState(String(credibilityScore),mmSettings.language==='en'?'Credibility: '+scoreLabel+' · Balance: '+coinLabel+' coins':'اعتبار: '+scoreLabel+' · موجودی: '+coinLabel+' سکه');
- }catch(error){
-  console.error('Public player risk review failed',error);
-  const message=String(error?.message||error);
-  const notice=/player_not_found|P0002/i.test(message)?'شناسه وجود ندارد':/review_rate_limited/i.test(message)?'کمی بعد دوباره تلاش کن':/authentication_required|28000/i.test(message)?'ابتدا وارد بازی شو':'تحلیل ناموفق بود';
-  setMmPublicRiskButtonState(/review_rate_limited/i.test(message)?'wait':'error',notice);
- }finally{
-  mmPublicRiskBusy=false;
-  mmPublicRiskButton.disabled=false;
-  mmPublicRiskPlayerId.disabled=false;
- }
-}
-mmPublicRiskPlayerId?.addEventListener('input',validateMmPublicRiskPlayer);
-mmPublicRiskButton?.addEventListener('click',runMmPublicRiskReview);
-mmPublicRiskPlayerId?.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();if(mmPublicRiskValid)runMmPublicRiskReview();else validateMmPublicRiskPlayer();}});
-setMmPublicRiskButtonState('wait','شناسه را وارد کنید');
 
 const mmBugReportForm=document.getElementById('mmBugReportForm');
 const mmBugReportMessage=document.getElementById('mmBugReportMessage');
