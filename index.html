@@ -2731,7 +2731,8 @@ async function mmAnimalConvSubmit(){
   const message=String(error?.message||error);
   const notice=/minimum_conversion_balance_required/i.test(message)?'حداقل موجودی لازم ۲۵ میلیون سکه است.':
    /active_conversion_exists/i.test(message)?'یک درخواست در انتظار بررسی داری.':
-   /player_not_found|mm_player_id_missing/i.test(message)?'شناسه بازیکن کلیکر پیدا نشد.':
+   /invalid_animal_player_id/i.test(message)?'شناسه Animal Rush واردشده معتبر نیست.':
+   /mm_player_id_missing|player_not_found/i.test(message)?'شناسه کلیکر حساب شما در بازی پیدا نشد؛ شناسه Animal Rush، شناسه مقصد واریز است.':
    /review_rate_limited/i.test(message)?'بررسی امنیتی شلوغ است؛ کمی بعد دوباره تلاش کن.':
    /authentication_required/i.test(message)?'ابتدا وارد بازی شو.':'ثبت درخواست انجام نشد؛ موجودی تغییر نکرد.';
   mmAnimalConvShowButtonFeedback(notice,'error');
