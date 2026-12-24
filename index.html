@@ -2685,13 +2685,13 @@ async function mmAnimalConvSubmit(){
   mmAnimalConvInput?.focus();return;
  }
  mmAnimalConvBusy=true;mmAnimalConvRenderButton();
- if(mmAnimalConvStatus)mmAnimalConvStatus.textContent='در حال بررسی اعتبار و ثبت درخواست…';
+ if(mmAnimalConvStatusMessage)mmAnimalConvStatusMessage.textContent='در حال بررسی اعتبار و ثبت درخواست…';
  try{
   const {data,error}=await authenticatedRpc('mm_animal_conversion_request',{p_animal_player_id:animalId,p_request_id:crypto.randomUUID()});
   if(error)throw error;
   if(data?.success!==true||!data.request_id||data.status!=='pending')throw new Error('invalid_conversion_response');
   if(mmAnimalConvInput)mmAnimalConvInput.value='';
-  if(mmAnimalConvStatus)mmAnimalConvStatus.textContent='درخواست ثبت شد؛ موجودی سکه کلیکر به‌صورت امن رزرو شد.';
+  if(mmAnimalConvStatusMessage)mmAnimalConvStatusMessage.textContent='درخواست ثبت شد؛ موجودی سکه کلیکر به‌صورت امن رزرو شد.';
   await refreshUpgradeState();
   await renderMmStore();
  }catch(error){
@@ -2702,7 +2702,7 @@ async function mmAnimalConvSubmit(){
    /player_not_found|mm_player_id_missing/i.test(message)?'شناسه بازیکن کلیکر پیدا نشد.':
    /review_rate_limited/i.test(message)?'بررسی امنیتی شلوغ است؛ کمی بعد دوباره تلاش کن.':
    /authentication_required/i.test(message)?'ابتدا وارد بازی شو.':'ثبت درخواست انجام نشد؛ موجودی تغییر نکرد.';
-  if(mmAnimalConvStatus)mmAnimalConvStatus.textContent=notice;
+  if(mmAnimalConvStatusMessage)mmAnimalConvStatusMessage.textContent=notice;
   try{await refreshUpgradeState();await renderMmStore();}catch(refreshError){console.warn('Wallet refresh deferred after conversion error',refreshError);}
  }finally{mmAnimalConvBusy=false;mmAnimalConvRenderButton();}
 }
