@@ -77,8 +77,8 @@ export function initMmMarketplace(deps){
   els.formTitle.textContent=ad?t('ویرایش پست','Edit post'):t('افزودن پست','Create a post');
   els.description.value=ad?.description||'';els.channel.value=ad?.channel_url||'';els.group.value=ad?.group_url||'';
   if(ad?.image_path)setPreview(publicImage(ad.image_path));
-  els.submit.textContent=ad?t('پرداخت ۵ میلیون و ذخیره','Pay 5M and save'):t('پرداخت ۴۰ میلیون و انتشار','Pay 40M and publish');
-  setFormStatus(ad?t('هزینه ویرایش: ۵٬۰۰۰٬۰۰۰ سکه. زمان انقضا و جایگاه تغییر نمی‌کند.','Editing fee: 5,000,000 coins. Expiry and position stay unchanged.'):t('هزینه انتشار: ۴۰٬۰۰۰٬۰۰۰ سکه','Publishing fee: 40,000,000 coins'));
+  els.submit.textContent=ad?t('پرداخت ۵ میلیون و ذخیره','Pay 5M and save'):t('پرداخت ۱۰ میلیون و انتشار','Pay 10M and publish');
+  setFormStatus(ad?t('هزینه ویرایش: ۵٬۰۰۰٬۰۰۰ سکه. زمان انقضا و جایگاه تغییر نمی‌کند.','Editing fee: 5,000,000 coins. Expiry and position stay unchanged.'):t('هزینه انتشار: ۱۰٬۰۰۰٬۰۰۰ سکه','Publishing fee: 40,000,000 coins'));
   els.overlay.classList.add('is-open');els.overlay.setAttribute('aria-hidden','false');
  }
  function closeForm(){els.overlay.classList.remove('is-open');els.overlay.setAttribute('aria-hidden','true');els.form.reset();selectedFile=null;editingAd=null;setPreview('');}
@@ -342,11 +342,11 @@ export function initMmMarketplace(deps){
    busy=false;await load(tab);
    if(refreshFailed)setStatus(t('عملیات با موفقیت ثبت شد؛ نمایش موجودی به‌روزرسانی نشد. یک‌بار بازی را تازه‌سازی کن.','The operation succeeded, but the balance display did not refresh. Reload the game once.'),true);
   }catch(error){console.error('Marketplace ad submit failed',error);setFormStatus(errorText(error),true);}
-  finally{busy=false;els.submit.disabled=false;els.cancel.disabled=false;els.chooseImage.disabled=false;if(els.overlay.classList.contains('is-open'))els.submit.textContent=editingAd?t('پرداخت ۵ میلیون و ذخیره','Pay 5M and save'):t('پرداخت ۴۰ میلیون و انتشار','Pay 40M and publish');}
+  finally{busy=false;els.submit.disabled=false;els.cancel.disabled=false;els.chooseImage.disabled=false;if(els.overlay.classList.contains('is-open'))els.submit.textContent=editingAd?t('پرداخت ۵ میلیون و ذخیره','Pay 5M and save'):t('پرداخت ۱۰ میلیون و انتشار','Pay 10M and publish');}
  });
  function askConfirm(type,ad){
   pendingConfirm={type,ad};els.confirmTitle.textContent=type==='admin_delete'?t('حذف مدیریتی پست','Moderation delete'):type==='delete'?t('حذف پست','Delete post'):ad.status==='expired'?t('بازگردانی پست','Restore post'):t('بالا بردن پست','Bump post');
-  const msg=type==='admin_delete'?t('این پست از بازار حذف می‌شود و دیگر برای بازیکنان نمایش داده نخواهد شد. ادامه می‌دهی؟','This post will be removed from the marketplace and no longer shown to players. Continue?'):type==='delete'?t('پست حذف می‌شود و هزینه انتشار ۴۰ میلیون سکه به شما برنمی‌گردد. ادامه می‌دهی؟','The ad will be deleted. Its 40M publishing fee will not be refunded. Continue?'):ad.status==='expired'?t('با پرداخت ۲۰ میلیون سکه، پست دوباره فعال می‌شود و ۷ روز اعتبار تازه می‌گیرد.','Pay 20M coins to reactivate the ad for a new 7-day period.'):t('با پرداخت ۲۰ میلیون سکه، پست به بالای فهرست منتقل می‌شود. تاریخ انقضا تغییر نمی‌کند.','Pay 20M coins to move the ad to the top. Expiry date will not change.');
+  const msg=type==='admin_delete'?t('این پست از بازار حذف می‌شود و دیگر برای بازیکنان نمایش داده نخواهد شد. ادامه می‌دهی؟','This post will be removed from the marketplace and no longer shown to players. Continue?'):type==='delete'?t('پست حذف می‌شود و هزینه انتشار هزینه انتشار به شما برنمی‌گردد. ادامه می‌دهی؟','The ad will be deleted. The publishing fee will not be refunded. Continue?'):ad.status==='expired'?t('با پرداخت ۲۰ میلیون سکه، پست دوباره فعال می‌شود و ۷ روز اعتبار تازه می‌گیرد.','Pay 20M coins to reactivate the ad for a new 7-day period.'):t('با پرداخت ۲۰ میلیون سکه، پست به بالای فهرست منتقل می‌شود. تاریخ انقضا تغییر نمی‌کند.','Pay 20M coins to move the ad to the top. Expiry date will not change.');
   els.confirmMessage.textContent=englishDigits(msg);els.confirmMessage.classList.remove('mm-market-error');els.confirmOverlay.classList.add('is-open');els.confirmOverlay.setAttribute('aria-hidden','false');
  }
  function closeConfirm(){els.confirmOverlay.classList.remove('is-open');els.confirmOverlay.setAttribute('aria-hidden','true');pendingConfirm=null;}
