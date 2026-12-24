@@ -3166,8 +3166,6 @@ function activatePage(page){
  if(typeof mmUpdateFullscreenToggleVisibility==='function')mmUpdateFullscreenToggleVisibility();
 }
 mmMarketplace=initMmMarketplace({supabaseClient,authenticatedRpc,mmSettings,activatePage,playUiClickSound,refreshUpgradeState,render,renderUpgradeShop,getOnlineReady:()=>onlineReady,getOnlineUserId:()=>onlineUserId});
-const mmSharedPostId=new URLSearchParams(window.location.search).get('market_post');
-if(mmSharedPostId&&/^\d+$/.test(mmSharedPostId))activatePage('marketplace');
 document.querySelectorAll('.mm-nav-item').forEach(button=>button.addEventListener('click',()=>{playUiClickSound();activatePage(button.dataset.page)}));
 const mmFullscreenToggle=document.getElementById('mmFullscreenToggle');
 function mmIsFullscreen(){return Boolean(document.fullscreenElement||document.webkitFullscreenElement);}
@@ -3206,6 +3204,12 @@ if(mmFullscreenToggle){
 }
 
 mmUpdateFullscreenToggleVisibility();
+
+// Activate shared-post links only after fullscreen controls are initialized.
+// activatePage() calls mmUpdateFullscreenToggleVisibility(), which reads
+// mmFullscreenToggle; doing this earlier hits the const temporal dead zone.
+const mmSharedPostId=new URLSearchParams(window.location.search).get('market_post');
+if(mmSharedPostId&&/^\d+$/.test(mmSharedPostId))activatePage('marketplace');
 
 let crystalAudioContext=null,lastCrystalSound=-1;
 const crystalSounds=[
