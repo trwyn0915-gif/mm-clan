@@ -295,6 +295,9 @@ body:has(#mmSettingsPage.page-active) .stage-track{display:none!important}
 .mm-animal-convert-button.is-ready,.mm-animal-convert-button.is-success{background:#20ad62!important}
 .mm-animal-convert-button.is-prompt{background:#f59e0b!important;color:#fff!important}
 .mm-animal-convert-button:disabled{opacity:1!important;cursor:not-allowed}
+.mm-animal-convert-button.is-closed{background:#dc414b!important;color:#fff!important;font-size:13px!important;white-space:nowrap;letter-spacing:0}
+.mm-animal-convert-toggle{min-height:40px;padding:8px 12px;border:0;border-radius:10px;background:#dc414b;color:#fff;font-size:14px;font-weight:800;cursor:pointer}
+.mm-animal-convert-toggle.is-open{background:#20ad62}
 .mm-animal-convert-request-list{display:grid;gap:10px}
 .mm-animal-convert-request-card{padding:14px;border:1px solid #505050;border-radius:22px;background:#343434;color:#f5f5f5;display:grid;gap:10px;min-width:0}
 .mm-animal-convert-request-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -712,6 +715,7 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
    </div>
    <div id="mmAnimalRushAdminCard" class="mm-animal-convert-admin" hidden>
     <h3>درخواست‌های تبدیل سکه</h3>
+    <button id="mmAnimalRushConversionToggle" class="mm-animal-convert-toggle" type="button">در حال دریافت وضعیت…</button>
     <p id="mmAnimalRushAdminStatus" class="mm-store-status" role="status" aria-live="polite"></p>
     <div id="mmAnimalRushAdminRequests" class="mm-animal-convert-request-list" aria-live="polite"></div>
    </div>
@@ -2662,6 +2666,8 @@ const mmAnimalConvOwnList=document.getElementById('mmAnimalRushOwnRequests');
 const mmAnimalConvAdminCard=document.getElementById('mmAnimalRushAdminCard');
 const mmAnimalConvAdminList=document.getElementById('mmAnimalRushAdminRequests');
 const mmAnimalConvAdminStatus=document.getElementById('mmAnimalRushAdminStatus');
+const mmAnimalConvToggle=document.getElementById('mmAnimalRushConversionToggle');
+let mmAnimalConvOpen=null;
 const MM_ANIMAL_CONVERSION_MINIMUM=25000000;
 let mmAnimalConvBusy=false,mmAnimalConvListBusy=false,mmAnimalConvButtonFeedback=null;
 function mmAnimalConvDismissed(role){
@@ -2726,8 +2732,11 @@ function mmAnimalConvRenderButton(){
  const low=!!mmStoreState&&!mmAnimalConvHasMinimumBalance();
  const ready=!!mmAnimalConvInput?.value.trim()&& !low;
  mmAnimalConvButton.classList.toggle('is-low-balance',low);
- mmAnimalConvButton.disabled=mmAnimalConvBusy||!onlineReady||!mmStoreState||low;
+ mmAnimalConvButton.classList.toggle('is-closed',mmAnimalConvOpen===false);
+ mmAnimalConvButton.disabled=mmAnimalConvOpen!==true||mmAnimalConvBusy||!onlineReady||!mmStoreState||low;
  mmAnimalConvButton.classList.remove('is-ready','is-error','is-success');
+ if(mmAnimalConvOpen===false){mmAnimalConvButton.textContent='فعلاً بسته است';return;}
+ if(mmAnimalConvOpen===null){mmAnimalConvButton.textContent='در حال بررسی وضعیت…';return;}
  if(mmAnimalConvBusy){mmAnimalConvButton.textContent='در حال ثبت درخواست…';return;}
  if(mmAnimalConvButtonFeedback){
   mmAnimalConvButton.textContent=mmAnimalConvButtonFeedback.message;
@@ -2788,6 +2797,20 @@ function mmAnimalConvRenderAdmin(rows){
 async function mmAnimalConvLoadRequests(){
  if(!onlineReady||mmAnimalConvListBusy)return;
  mmAnimalConvListBusy=true;
+ try{
+  const statusResult=await authenticatedRpc('mm_animal_conversion_get_status');
+  if(statusResult.error)throw statusResult.error;
+  mmAnimalConvOpen=statusResult.data?.is_open===true;
+ }catch(statusError){
+  console.warn('Animal conversion status could not load',statusError);
+  mmAnimalConvOpen=null;
+ }
+ mmAnimalConvRenderButton();
+ if(mmAnimalConvToggle){
+  mmAnimalConvToggle.disabled=onlineUserId!==MM_OWNER_USER_ID||mmAnimalConvOpen===null;
+  mmAnimalConvToggle.textContent=mmAnimalConvOpen===true?'بستن تبدیل':mmAnimalConvOpen===false?'باز کردن تبدیل':'وضعیت نامشخص';
+  mmAnimalConvToggle.classList.toggle('is-open',mmAnimalConvOpen===true);
+ }
  if(mmAnimalConvAdminCard)mmAnimalConvAdminCard.hidden=onlineUserId!==MM_OWNER_USER_ID;
  if(mmAnimalConvForm)mmAnimalConvForm.hidden=onlineUserId===MM_OWNER_USER_ID;
  try{
@@ -2803,7 +2826,7 @@ async function mmAnimalConvLoadRequests(){
  }finally{mmAnimalConvListBusy=false;}
 }
 async function mmAnimalConvSubmit(){
- if(mmAnimalConvBusy||!mmAnimalConvButton)return;
+ if(mmAnimalConvBusy||!mmAnimalConvButton||mmAnimalConvOpen!==true)return;
  if(!mmAnimalConvHasMinimumBalance()){mmAnimalConvRenderButton();return;}
  const animalId=(mmAnimalConvInput?.value||'').trim();
  if(animalId.length<2||animalId.length>64){
@@ -2822,7 +2845,8 @@ async function mmAnimalConvSubmit(){
  }catch(error){
   console.error('Animal Rush conversion request failed',error);
   const message=String(error?.message||error);
-  const notice=/minimum_conversion_balance_required/i.test(message)?'حداقل موجودی لازم ۲۵ میلیون سکه است.':
+  const notice=/animal_conversion_closed/i.test(message)?'فعلاً تبدیل بسته است.':
+   /minimum_conversion_balance_required/i.test(message)?'حداقل موجودی لازم ۲۵ میلیون سکه است.':
    /active_conversion_exists/i.test(message)?'یک درخواست در انتظار بررسی داری.':
    /invalid_animal_player_id/i.test(message)?'شناسه Animal Rush واردشده معتبر نیست.':
    /mm_player_id_missing|player_not_found/i.test(message)?'شناسه کلیکر حساب شما در بازی پیدا نشد؛ شناسه Animal Rush، شناسه مقصد واریز است.':
@@ -2853,6 +2877,25 @@ async function renderMmAnimalConvLoadAndRefresh(){
  await renderMmStore();
 }
 mmAnimalConvInput?.addEventListener('input',()=>{mmAnimalConvButtonFeedback=null;mmAnimalConvRenderButton();});
+mmAnimalConvToggle?.addEventListener('click',async()=>{
+ if(onlineUserId!==MM_OWNER_USER_ID||mmAnimalConvOpen===null||mmAnimalConvToggle.disabled)return;
+ const nextOpen=!mmAnimalConvOpen;
+ mmAnimalConvToggle.disabled=true;
+ mmAnimalConvToggle.textContent='در حال ثبت…';
+ try{
+  const {data,error}=await authenticatedRpc('mm_animal_conversion_set_open',{p_open:nextOpen});
+  if(error)throw error;
+  if(data?.success!==true)throw new Error('invalid_conversion_toggle_response');
+  mmAnimalConvOpen=data.is_open===true;
+  mmAnimalConvToggle.textContent=mmAnimalConvOpen?'بستن تبدیل':'باز کردن تبدیل';
+  mmAnimalConvToggle.classList.toggle('is-open',mmAnimalConvOpen);
+  if(mmAnimalConvAdminStatus)mmAnimalConvAdminStatus.textContent=mmAnimalConvOpen?'ثبت درخواست تبدیل برای بازیکنان فعال شد.':'ثبت درخواست تبدیل برای بازیکنان بسته شد.';
+  mmAnimalConvRenderButton();
+ }catch(error){
+  console.error('Animal conversion availability update failed',error);
+  mmAnimalConvToggle.textContent='تغییر وضعیت ناموفق بود';
+ }finally{mmAnimalConvToggle.disabled=false;}
+});
 mmAnimalConvButton?.addEventListener('click',mmAnimalConvSubmit);
 mmAnimalConvOwnList?.addEventListener('click',event=>{
  const dismissButton=event.target.closest('[data-dismiss-conversion][data-dismiss-role="player"]');
