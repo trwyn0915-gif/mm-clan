@@ -90,7 +90,7 @@ export function initMmMarketplace(deps){
    }
   }catch(error){console.warn('Marketplace image cleanup will retry later',error);}
  }
- function setPreview(url,removable=false){if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl='';}const wrap=document.getElementById('mmMarketPreviewWrap'),remove=document.getElementById('mmMarketRemoveImage');if(url){if(String(url).startsWith('blob:'))previewUrl=url;els.preview.src=url;els.preview.hidden=false;if(wrap)wrap.hidden=false;if(remove)remove.hidden=!removable;}else{els.preview.removeAttribute('src');els.preview.hidden=true;if(wrap)wrap.hidden=true;if(remove)remove.hidden=true;}}
+ function setPreview(url,removable=false){if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl='';}const wrap=document.getElementById('mmMarketPreviewWrap'),remove=document.getElementById('mmMarketRemoveImage');if(wrap)wrap.hidden=false;if(url){if(String(url).startsWith('blob:'))previewUrl=url;els.preview.src=url;els.preview.hidden=false;if(remove)remove.hidden=!removable;}else{els.preview.removeAttribute('src');els.preview.hidden=true;if(remove)remove.hidden=true;}}
  function openForm(ad=null){
   if(!onlineReady()||busy)return;editingAd=ad;selectedFile=null;els.form.reset();els.image.value='';setPreview('');
   els.formTitle.textContent=ad?t('ویرایش پست','Edit post'):t('افزودن پست','Create a post');
