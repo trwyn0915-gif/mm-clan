@@ -2570,8 +2570,9 @@ function mmAnimalConvRenderButton(){
 }
 function mmAnimalConvRenderOwn(rows){
  if(!mmAnimalConvOwnList)return;
- if(!rows.length){mmAnimalConvOwnList.innerHTML='';return;}
- mmAnimalConvOwnList.innerHTML=rows.map(row=>{
+ const visibleRows=rows.filter(row=>row.status!=='cancelled');
+ if(!visibleRows.length){mmAnimalConvOwnList.innerHTML='';return;}
+ mmAnimalConvOwnList.innerHTML=visibleRows.map(row=>{
   const [label,cls]=mmAnimalConvStatus(row.status);
   return '<article class="mm-animal-convert-request-card">'+
    '<div class="mm-animal-convert-request-head"><strong>درخواست تبدیل سکه</strong><span class="mm-animal-convert-status '+cls+'">'+label+'</span></div>'+
