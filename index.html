@@ -293,6 +293,7 @@ body:has(#mmSettingsPage.page-active) .stage-track{display:none!important}
 .mm-animal-convert-button:focus-visible{outline:3px solid #164257;outline-offset:3px}
 .mm-animal-convert-button.is-low-balance,.mm-animal-convert-button.is-error{background:#dc414b!important}
 .mm-animal-convert-button.is-ready,.mm-animal-convert-button.is-success{background:#20ad62!important}
+.mm-animal-convert-button.is-prompt{background:#f59e0b!important;color:#fff!important}
 .mm-animal-convert-button:disabled{opacity:1!important;cursor:not-allowed}
 .mm-animal-convert-request-list{display:grid;gap:10px}
 .mm-animal-convert-request-card{padding:14px;border:1px solid #505050;border-radius:22px;background:#343434;color:#f5f5f5;display:grid;gap:10px;min-width:0}
@@ -2610,6 +2611,7 @@ function mmAnimalConvRenderButton(){
   return;
  }
  mmAnimalConvButton.classList.toggle('is-ready',ready);
+ mmAnimalConvButton.classList.toggle('is-prompt',!ready&&!low);
  mmAnimalConvButton.textContent=low?'حداقل 25M سکه':(ready?'ارسال درخواست':'شناسه خودت رو وارد کن');
 }
 function mmAnimalConvRenderOwn(rows){
