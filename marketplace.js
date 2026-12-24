@@ -79,9 +79,9 @@ export function initMmMarketplace(deps){
   if(ad?.image_path)setPreview(publicImage(ad.image_path));
   els.submit.textContent=ad?t('پرداخت ۵ میلیون و ذخیره','Pay 5M and save'):t('پرداخت ۱۰ میلیون و انتشار','Pay 10M and publish');
   setFormStatus(ad?t('هزینه ویرایش: ۵٬۰۰۰٬۰۰۰ سکه. زمان انقضا و جایگاه تغییر نمی‌کند.','Editing fee: 5,000,000 coins. Expiry and position stay unchanged.'):t('هزینه انتشار: ۱۰٬۰۰۰٬۰۰۰ سکه','Publishing fee: 40,000,000 coins'));
-  els.overlay.classList.add('is-open');els.overlay.setAttribute('aria-hidden','false');
+  document.getElementById('mmMarketplacePage')?.classList.add('mm-market-form-open');els.overlay.classList.add('is-open');els.overlay.setAttribute('aria-hidden','false');
  }
- function closeForm(){els.overlay.classList.remove('is-open');els.overlay.setAttribute('aria-hidden','true');els.form.reset();selectedFile=null;editingAd=null;setPreview('');}
+ function closeForm(){els.overlay.classList.remove('is-open');document.getElementById('mmMarketplacePage')?.classList.remove('mm-market-form-open');els.overlay.setAttribute('aria-hidden','true');els.form.reset();selectedFile=null;editingAd=null;setPreview('');}
  function buildLink(label,url){if(!url)return null;const href=safeUrl(url,true);if(!href)return null;const a=document.createElement('a');a.className='mm-market-link';a.href=href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;return a;}
  function buildGroupAction(value){
   if(!value)return null;
