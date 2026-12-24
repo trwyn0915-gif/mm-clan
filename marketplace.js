@@ -171,7 +171,11 @@ export function initMmMarketplace(deps){
   const head=document.createElement('div');head.className='mm-market-card-head';
   const identity=document.createElement('div');identity.className='mm-market-identity';
   const avatar=document.createElement('img');avatar.className='mm-market-avatar';avatar.alt=t('آواتار بازیکن','Player avatar');avatar.loading='lazy';avatar.decoding='async';avatar.src=AVATAR_BASE+(AVATAR_FILES[ad.avatar_character_id]||AVATAR_FILES.robot);avatar.style.filter=AVATAR_FILTERS[ad.avatar_character_id]||AVATAR_FILTERS.robot;avatar.onerror=()=>{avatar.removeAttribute('src');avatar.hidden=true;};
-  const owner=document.createElement('strong');owner.className='mm-market-owner';owner.textContent=ad.player_id||t('بازیکن','Player');identity.append(avatar,owner);head.append(identity);
+  const owner=document.createElement('strong');owner.className='mm-market-owner';owner.textContent=ad.player_id||t('بازیکن','Player');identity.append(avatar,owner);
+  if(ad.player_id==='MMTORFiN3'){
+   const verified=document.createElement('img');verified.className='mm-owner-verified-badge';verified.src='assets/mm-verified-blue.svg';verified.alt=t('مالک تأییدشده','Verified owner');verified.title=t('مالک تأییدشده','Verified owner');identity.append(verified);
+  }
+  head.append(identity);
   if(ad.is_mine||ad.is_admin){const mb=document.createElement('button');mb.type='button';mb.className='mm-market-owner-menu-button';mb.innerHTML='<span aria-hidden="true">⋮</span>'; mb.setAttribute('aria-label',t('مدیریت پست','Manage post'));mb.setAttribute('aria-haspopup','menu');mb.addEventListener('click',e=>{e.stopPropagation();if(openAdMenu){closeAdMenu();return;}showAdMenu(mb,ad);});head.append(mb);}
   card.append(head);
   const wrap=document.createElement('div');wrap.className='mm-market-image-wrap';const img=document.createElement('img');img.className='mm-market-image';img.loading='lazy';img.alt=t('تصویر پست','Post image');img.src=publicImage(ad.image_path);wrap.append(img);
