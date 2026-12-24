@@ -466,6 +466,20 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
 /* Remove the extra square frame behind each avatar image in the shop. */
 
 /* Render the post editor inline inside the marketplace section, not as a modal or a full-screen page. */
+
+/* Keep the publish form and selected image within one viewport without page scrolling. */
+#mmMarketplacePage.mm-market-form-open .mm-market-shell{height:100%;min-height:0;overflow:hidden!important;gap:6px;padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+#mmMarketplacePage.mm-market-form-open .mm-market-form-overlay{flex:1 1 auto;min-height:0;overflow:hidden!important}
+#mmMarketplacePage.mm-market-form-open .mm-market-dialog{height:100%;min-height:0;max-height:100%;overflow:hidden;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto auto;align-content:stretch;gap:6px;padding:4px 0}
+#mmMarketplacePage.mm-market-form-open .mm-market-form-head{min-height:38px;margin:0}
+#mmMarketplacePage.mm-market-form-open .mm-market-file-button{min-height:36px;padding:6px}
+#mmMarketplacePage.mm-market-form-open .mm-market-preview{max-height:clamp(64px,14dvh,112px);width:100%;object-fit:contain}
+#mmMarketplacePage.mm-market-form-open .mm-market-dialog textarea{height:100%;min-height:0;max-height:none;resize:none;padding:7px 10px;line-height:1.55}
+#mmMarketplacePage.mm-market-form-open .mm-market-dialog label{line-height:1.2}
+#mmMarketplacePage.mm-market-form-open .mm-market-dialog input[type=text]{height:38px;min-height:38px;padding:6px 10px;line-height:1.3}
+#mmMarketplacePage.mm-market-form-open .mm-market-form-actions{min-height:42px}
+#mmMarketplacePage.mm-market-form-open .mm-market-submit{min-height:42px;padding:7px 10px}
+
 #mmMarketplacePage.mm-market-form-open .mm-market-top-panel,
 #mmMarketplacePage.mm-market-form-open #mmMarketStatus,
 #mmMarketplacePage.mm-market-form-open #mmMarketList{display:none!important}
