@@ -2592,7 +2592,7 @@ async function applyMmStoreLanguage(){
 const mmAnimalConvForm=document.getElementById('mmAnimalRushPlayerForm');
 const mmAnimalConvInput=document.getElementById('mmAnimalRushPlayerId');
 const mmAnimalConvButton=document.getElementById('mmAnimalRushRequestButton');
-const mmAnimalConvStatus=document.getElementById('mmAnimalRushRequestStatus');
+const mmAnimalConvStatusMessage=document.getElementById('mmAnimalRushRequestStatus');
 const mmAnimalConvOwnList=document.getElementById('mmAnimalRushOwnRequests');
 const mmAnimalConvAdminCard=document.getElementById('mmAnimalRushAdminCard');
 const mmAnimalConvAdminList=document.getElementById('mmAnimalRushAdminRequests');
@@ -2681,7 +2681,7 @@ async function mmAnimalConvSubmit(){
  if(Number(mmStoreState?.balance??0)<MM_ANIMAL_CONVERSION_MINIMUM){mmAnimalConvRenderButton();return;}
  const animalId=(mmAnimalConvInput?.value||'').trim();
  if(animalId.length<2||animalId.length>64){
-  if(mmAnimalConvStatus)mmAnimalConvStatus.textContent='شناسه Animal Rush را وارد کن.';
+  if(mmAnimalConvStatusMessage)mmAnimalConvStatusMessage.textContent='شناسه Animal Rush را وارد کن.';
   mmAnimalConvInput?.focus();return;
  }
  mmAnimalConvBusy=true;mmAnimalConvRenderButton();
