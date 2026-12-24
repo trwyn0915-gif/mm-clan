@@ -3643,6 +3643,7 @@ async function runOnlineGameInitialization(){
   }
   try{await syncMmServerClock()}catch(clockError){console.warn('Server clock sync deferred; core game data remains server-authoritative',clockError)}
   onlineReady=true;
+  if(document.getElementById('mmMarketplacePage')?.classList.contains('page-active'))void mmMarketplace?.load('all');
   startMmGuestActivityHeartbeat();
   loadMmLeaderboard();
   // Warm the settings and profile data while the player is already in the game.
