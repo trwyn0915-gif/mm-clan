@@ -143,7 +143,7 @@ export function initMmMarketplace(deps){
    try{await refreshUpgradeState();render();renderUpgradeShop();}
    catch(refreshError){console.warn('Marketplace income wallet refresh failed after successful claim',refreshError);refreshFailed=true;}
    await load(tab);
-   setStatus(t('درآمد '+formatMarketCoins(result.amount)+' سکه به حسابت واریز شد.','Claimed '+formatMarketCoins(result.amount)+' coins.'),refreshFailed);
+   if(refreshFailed)setStatus(t('واریز انجام شد؛ نمایش موجودی به‌روزرسانی نشد. بازی را تازه‌سازی کن.','Coins were credited, but the balance display did not refresh. Reload the game.'),true);
   }catch(error){console.error('Marketplace post income claim failed',error);setStatus(errorText(error),true);}
   finally{busy=false;}
  }
