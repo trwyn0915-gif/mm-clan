@@ -2647,20 +2647,12 @@ function mmAnimalConvRenderAdmin(rows){
  mmAnimalConvAdminList.innerHTML=visibleRows.map(row=>{
   const [label,cls]=mmAnimalConvStatus(row.status);
   const pending=row.status==='pending';
-  const halfRefund=BigInt(String(row.balance_reserved||'0'))/2n;
-  const halfAnimal=BigInt(String(row.animal_coins_due||'0'))/2n;
+  const exactAmount=mmAnimalConvNumber(row.animal_coins_due).replace(/,/g,'.');
   return '<article class="mm-animal-convert-request-card">'+
    '<div class="mm-animal-convert-request-head"><strong>درخواست تبدیل</strong><span class="mm-animal-convert-status '+cls+'">'+label+'</span></div>'+
    '<div class="mm-animal-convert-line"><span>شناسه کلیکر</span><strong><bdi dir="ltr">'+mmAnimalConvEscape(row.mm_player_id)+'</bdi></strong></div>'+
    '<div class="mm-animal-convert-line"><span>شناسه Animal Rush</span><div class="mm-animal-convert-copy-row"><bdi dir="ltr">'+mmAnimalConvEscape(row.animal_player_id)+'</bdi><button type="button" class="mm-animal-convert-copy" data-copy-animal-id="'+mmAnimalConvEscape(row.animal_player_id)+'">کپی</button></div></div>'+
-   '<div class="mm-animal-convert-line"><span>موجودی کسرشده</span><strong>'+mmAnimalConvNumber(row.balance_reserved)+' سکه کلیکر</strong></div>'+
-   '<div class="mm-animal-convert-line"><span>اعتبار امنیتی</span><strong>'+mmAnimalConvNumber(row.credibility_score)+' / 10</strong></div>'+
-   '<div class="mm-animal-convert-line"><span>مبلغ دقیق واریز</span><strong>'+mmAnimalConvNumber(row.animal_coins_due)+' سکه Animal Rush</strong></div>'+
-   (pending?'<div class="mm-animal-convert-line"><span>در صورت واریز ۵۰٪</span><strong>'+mmAnimalConvNumber(halfAnimal)+' سکه و بازگشت '+mmAnimalConvNumber(halfRefund)+' سکه کلیکر</strong></div>':
-    '<div class="mm-animal-convert-line"><span>سکه کلیکر برگشتی</span><strong>'+mmAnimalConvNumber(row.coins_refunded)+' سکه</strong></div>'+
-    '<div class="mm-animal-convert-line"><span>سکه Animal Rush واریزشده</span><strong>'+mmAnimalConvNumber(row.animal_coins_paid)+' سکه</strong></div>')+
-   '<div class="mm-animal-convert-line"><span>تاریخ درخواست</span><strong>'+mmAnimalConvEscape(mmAnimalConvDate(row.created_at))+'</strong></div>'+
-   (row.admin_action_at?'<div class="mm-animal-convert-line"><span>تاریخ اقدام</span><strong>'+mmAnimalConvEscape(mmAnimalConvDate(row.admin_action_at))+'</strong></div>':'')+
+   '<div class="mm-animal-convert-line"><span>'+(pending?'مبلغ قابل واریز':'مبلغ درخواست')+'</span><strong>'+(pending?'باید ':'')+exactAmount+' سکه Animal Rush'+(pending?' واریز کنی!':'')+'</strong></div>'+
    (pending?'<div class="mm-animal-convert-admin-actions"><button type="button" class="is-paid-action" data-conversion-action="paid" data-request-id="'+mmAnimalConvEscape(row.request_id)+'">واریز کردم</button><button type="button" class="is-partial-action" data-conversion-action="partial" data-request-id="'+mmAnimalConvEscape(row.request_id)+'">۵۰٪ واریز کردم</button><button type="button" class="is-cancel-action" data-conversion-action="cancelled" data-request-id="'+mmAnimalConvEscape(row.request_id)+'">لغو واریز کردن</button></div>':'')+
    mmAnimalConvDismissButton(row,'owner')+
   '</article>';
