@@ -470,15 +470,15 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
 /* Keep the publish form and selected image within one viewport without page scrolling. */
 #mmMarketplacePage.mm-market-form-open .mm-market-shell{height:100%;min-height:0;overflow:hidden!important;gap:6px;padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:calc(6px + env(safe-area-inset-bottom))}
 #mmMarketplacePage.mm-market-form-open .mm-market-form-overlay{flex:1 1 auto;min-height:0;overflow:hidden!important}
-#mmMarketplacePage.mm-market-form-open .mm-market-dialog{height:100%;min-height:0;max-height:100%;overflow:hidden;display:flex;flex-direction:column;align-content:stretch;gap:10px;padding:8px 0}
+#mmMarketplacePage.mm-market-form-open .mm-market-dialog{height:100%;min-height:0;max-height:100%;overflow:hidden;display:flex;flex-direction:column;align-content:stretch;gap:16px;padding:10px 0}
 #mmMarketplacePage.mm-market-form-open .mm-market-form-head{min-height:38px;margin:0}
-#mmMarketplacePage.mm-market-form-open .mm-market-file-button{min-height:36px;padding:6px;border-radius:10px 10px 0 0}
+#mmMarketplacePage.mm-market-form-open .mm-market-file-button{min-height:44px;padding:9px 12px;border-radius:10px 10px 0 0;font-size:15px}
 #mmMarketplacePage.mm-market-form-open .mm-market-preview{display:block;width:100%;height:240px;max-height:240px;object-fit:contain}
 #mmMarketplacePage.mm-market-form-open .mm-market-dialog textarea{height:150px;min-height:150px;max-height:150px;flex:0 0 150px;resize:none;padding:7px 10px;line-height:1.55}
-#mmMarketplacePage.mm-market-form-open .mm-market-dialog label{line-height:1.45;margin-top:2px;font-size:13px}
-#mmMarketplacePage.mm-market-form-open .mm-market-dialog input[type=text]{height:44px;min-height:44px;padding:8px 12px;line-height:1.45;font-size:14px}
-#mmMarketplacePage.mm-market-form-open .mm-market-form-actions{min-height:50px;margin-top:2px}
-#mmMarketplacePage.mm-market-form-open .mm-market-submit{min-height:50px;padding:9px 12px;line-height:1.45;font-size:14px}
+#mmMarketplacePage.mm-market-form-open .mm-market-dialog label{line-height:1.5;margin-top:4px;font-size:14px}
+#mmMarketplacePage.mm-market-form-open .mm-market-dialog input[type=text]{height:52px;min-height:52px;padding:10px 14px;line-height:1.5;font-size:15px}
+#mmMarketplacePage.mm-market-form-open .mm-market-form-actions{min-height:60px;margin-top:4px}
+#mmMarketplacePage.mm-market-form-open .mm-market-submit{min-height:60px;padding:11px 14px;line-height:1.5;font-size:15px}
 
 #mmMarketplacePage.mm-market-form-open .mm-market-top-panel,
 #mmMarketplacePage.mm-market-form-open #mmMarketStatus,
@@ -980,7 +980,7 @@ window.addEventListener('mm-stage-change',e=>showModel(e.detail));
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm';
-import { initMmMarketplace } from './marketplace.js?v=marketplace-form-spacing-20261224';
+import { initMmMarketplace } from './marketplace.js?v=marketplace-form-spacing-v2-20261224';
 // Preserve the Auth server's retry metadata while making refresh throttling
 // transient for supabase-js instead of allowing a 429 to look like bad credentials.
 const mmAuthFetch=async(input,init={})=>{
