@@ -241,7 +241,7 @@ export function initMmMarketplace(deps){
   const path=userId+'/'+crypto.randomUUID()+'.'+types[file.type];
   const upload=async token=>fetch('https://nnvcwtwmmhmaivkmunkv.supabase.co/storage/v1/object/'+bucket+'/'+path.split('/').map(encodeURIComponent).join('/'),{
    method:'POST',
-   headers:{apikey:'sb_publishable_D-OsVMVlwlmNIo4aNkyyAA_XEGhJ9mP',Authorization:'Bearer '+token,'Content-Type':file.type,'Cache-Control':'3600','x-upsert':'false'},
+   headers:{apikey:'sb_publishable_D-OsVMVlwlmNIo4aNkyyAA_XEGhJ9mP',Authorization:'Bearer '+token,'Content-Type':file.type},
    body:file
   });
   let session=await getManagedAuthSession();
@@ -275,6 +275,10 @@ export function initMmMarketplace(deps){
   if(m.includes('market_post_income_pending'))return t('ابتدا درآمد این پست را دریافت کن؛ سپس می‌توانی آن را حذف کنی.','Claim this post income before deleting it.');
   if(m.includes('market_post_income_empty'))return t('درآمد قابل دریافتی برای این پست وجود ندارد.','There is no post income available to claim.');
   if(m.includes('invalid_market_description'))return t('توضیحات پست را وارد کن؛ حداکثر ۱۵۰۰ نویسه.','Enter a post description (max 1,500 characters).');
+  if(error instanceof TypeError||m==='Failed to fetch'||m.toLowerCase().includes('networkerror'))return t('ارتباط با سرور بارگذاری تصویر برقرار نشد؛ اتصال یا محدودیت مرورگر را بررسی کن.','Could not connect to the image upload server. Check the connection or browser restrictions.');
+  if(Number(error?.status)===401||Number(error?.status)===403)return t('نشست حساب برای بارگذاری تصویر معتبر نیست؛ بازی را تازه‌سازی و دوباره وارد شو.','The account session is not authorized to upload this image. Refresh the game and sign in again.');
+  if(Number(error?.status)===413)return t('حجم تصویر بیش از حد مجاز است.','The image is larger than the allowed limit.');
+  if(Number(error?.status)>=500)return t('سرور بارگذاری تصویر موقتاً پاسخ‌گو نیست؛ کمی بعد دوباره تلاش کن.','The image upload server is temporarily unavailable. Try again shortly.');
   return t('عملیات انجام نشد. دوباره تلاش کن.','The operation failed. Please try again.');
  }
  document.addEventListener('click',event=>{if(event.target?.closest?.('#mmMarketplacePage button,#mmMarketplacePage a,#mmMarketFormOverlay button,#mmMarketFormOverlay a,#mmMarketConfirmOverlay button,#mmMarketConfirmOverlay a,.mm-market-owner-menu button'))playUiClickSound();},true);
