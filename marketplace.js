@@ -90,7 +90,7 @@ export function initMmMarketplace(deps){
    }
   }catch(error){console.warn('Marketplace image cleanup will retry later',error);}
  }
- function setPreview(url){if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl='';}if(url){if(String(url).startsWith('blob:'))previewUrl=url;els.preview.src=url;els.preview.hidden=false;}else{els.preview.removeAttribute('src');els.preview.hidden=true;}}
+ function setPreview(url,removable=false){if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl='';}const wrap=document.getElementById('mmMarketPreviewWrap'),remove=document.getElementById('mmMarketRemoveImage');if(url){if(String(url).startsWith('blob:'))previewUrl=url;els.preview.src=url;els.preview.hidden=false;if(wrap)wrap.hidden=false;if(remove)remove.hidden=!removable;}else{els.preview.removeAttribute('src');els.preview.hidden=true;if(wrap)wrap.hidden=true;if(remove)remove.hidden=true;}}
  function openForm(ad=null){
   if(!onlineReady()||busy)return;editingAd=ad;selectedFile=null;els.form.reset();els.image.value='';setPreview('');
   els.formTitle.textContent=ad?t('ویرایش پست','Edit post'):t('افزودن پست','Create a post');
@@ -316,11 +316,12 @@ export function initMmMarketplace(deps){
  els.back?.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();activatePage('clicker');document.getElementById('mmLeaderboardPage')?.classList.remove('page-active');document.getElementById('mmMarketplacePage')?.classList.remove('page-active');document.getElementById('mmClickerPage')?.classList.add('page-active');document.querySelector('.mm-nav-item[data-page="leaderboard"]')?.classList.remove('active');document.querySelector('.mm-nav-item[data-page="clicker"]')?.classList.add('active');});
  els.add?.addEventListener('click',()=>openForm());
  els.allTab?.addEventListener('click',()=>load('all'));els.mineTab?.addEventListener('click',()=>load('mine'));
- els.chooseImage?.addEventListener('click',()=>els.image.click());
+ document.getElementById('mmMarketRemoveImage')?.addEventListener('click',()=>{selectedFile=null;els.image.value='';if(editingAd?.image_path)setPreview(publicImage(editingAd.image_path));else setPreview('');clearFormFeedback();updateSubmitState();});
+  els.chooseImage?.addEventListener('click',()=>els.image.click());
  els.image?.addEventListener('change',()=>{
   const f=els.image.files?.[0]||null;selectedFile=f;if(!f)return;
   if(f.size>5242880||!['image/jpeg','image/png','image/webp','image/gif'].includes(f.type)){selectedFile=null;els.image.value='';setPreview('');setFormStatus(t('فرمت تصویر باید JPG، PNG، WEBP یا GIF و حداکثر ۵ مگابایت باشد.','Image must be JPG, PNG, WEBP or GIF and at most 5 MB.'),true);return;}
-  setPreview(URL.createObjectURL(f));clearFormFeedback();
+  setPreview(URL.createObjectURL(f),true);clearFormFeedback();
  });
  [els.description,els.channel,els.group].forEach(field=>field?.addEventListener('input',clearFormFeedback));
  els.cancel?.addEventListener('click',closeForm);
