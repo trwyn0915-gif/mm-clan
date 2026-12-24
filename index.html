@@ -943,7 +943,7 @@ window.addEventListener('mm-stage-change',e=>showModel(e.detail));
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm';
-import { initMmMarketplace } from './marketplace.js?v=marketplace-server-upload-20261224';
+import { initMmMarketplace } from './marketplace.js?v=marketplace-server-clock-refresh-20261224';
 // Preserve the Auth server's retry metadata while making refresh throttling
 // transient for supabase-js instead of allowing a 429 to look like bad credentials.
 const mmAuthFetch=async(input,init={})=>{
@@ -1122,13 +1122,53 @@ async function authenticatedRpc(name,args){
   if(!mmExpiredSessionRecoveryPromise){
    mmExpiredSessionRecoveryPromise=(async()=>{
     try{
-     const {data,error}=await withMmTimeout(supabaseClient.auth.refreshSession(),20000,'تمدید نشست بازی بیش از حد طول کشید؛ دوباره تلاش کن.');
-     if(error)throw error;
-     if(!data?.session?.access_token||!data?.session?.user?.id)throw new Error('Supabase did not return a refreshed game session.');
+     // Refresh directly against Supabase Auth. The SDK refreshSession() path
+     // may compare token expiry with the device wall clock; the Auth server
+     // must be the only authority when a player's phone date is incorrect.
+     const refreshController=new AbortController();
+     const refreshTimeout=setTimeout(()=>refreshController.abort(),20000);
+     let refreshResponse;
+     try{
+      refreshResponse=await fetch('https://nnvcwtwmmhmaivkmunkv.supabase.co/auth/v1/token?grant_type=refresh_token',{
+       method:'POST',
+       headers:{apikey:'sb_publishable_D-OsVMVlwlmNIo4aNkyyAA_XEGhJ9mP','Content-Type':'application/json',Accept:'application/json'},
+       body:JSON.stringify({refresh_token:session.refresh_token}),
+       signal:refreshController.signal
+      });
+     }finally{clearTimeout(refreshTimeout)}
+     const refreshText=await refreshResponse.text();
+     let refreshedPayload=null;
+     if(refreshText){try{refreshedPayload=JSON.parse(refreshText)}catch{refreshedPayload={message:refreshText}}}
+     if(!refreshResponse.ok){
+      const refreshError=new Error(refreshedPayload?.msg||refreshedPayload?.message||refreshedPayload?.error_description||'Supabase session refresh failed ('+refreshResponse.status+').');
+      refreshError.status=refreshResponse.status;
+      refreshError.code=refreshedPayload?.error||refreshedPayload?.code||String(refreshResponse.status);
+      throw refreshError;
+     }
+     if(typeof refreshedPayload?.access_token!=='string'||!refreshedPayload.access_token
+      ||typeof refreshedPayload?.refresh_token!=='string'||!refreshedPayload.refresh_token
+      ||!refreshedPayload.user?.id||refreshedPayload.user.id!==session.user.id){
+      throw new Error('Supabase returned an invalid or mismatched refreshed game session.');
+     }
+     const currentStored=readStoredAuthSessionWithoutDeviceClock();
+     if(!currentStored||currentStored.user?.id!==session.user.id||currentStored.refresh_token!==session.refresh_token){
+      throw new Error('Game session changed during refresh; stored account data was not overwritten.');
+     }
+     const refreshedSession={
+      ...currentStored,
+      access_token:refreshedPayload.access_token,
+      refresh_token:refreshedPayload.refresh_token,
+      token_type:refreshedPayload.token_type||'bearer',
+      expires_in:Number(refreshedPayload.expires_in)||currentStored.expires_in,
+      user:refreshedPayload.user
+     };
+     if(Number.isFinite(Number(refreshedPayload.expires_at)))refreshedSession.expires_at=Number(refreshedPayload.expires_at);
+     else delete refreshedSession.expires_at;
+     localStorage.setItem(AUTH_STORAGE_KEY,JSON.stringify(refreshedSession));
      mmAuthRefreshFailureCount=0;
      mmAuthRefreshBlockedUntil=0;
      mmAuthRefreshBlockedUserId=session.user.id;
-     return data.session;
+     return refreshedSession;
     }catch(refreshError){
      const status=Number(refreshError?.status||refreshError?.statusCode||refreshError?.cause?.status||0);
      const retryable=status===429||status===503||(status>=500&&status<=599)||refreshError?.name==='AuthRetryableFetchError'||/network|fetch failed|load failed|timeout|unexpected eof/i.test(String(refreshError?.message||''));
