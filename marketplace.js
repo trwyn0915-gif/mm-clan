@@ -327,6 +327,7 @@ export function initMmMarketplace(deps){
  els.overlay?.addEventListener('click',e=>{if(e.target===els.overlay&&!busy)closeForm();});
  els.form?.addEventListener('submit',async e=>{
   e.preventDefault();if(busy||!onlineReady())return;
+  updateSubmitState();if(els.submit.disabled)return;
   const description=els.description.value.trim(),channelRaw=els.channel.value.trim(),groupRaw=els.group.value.trim();
   if(!description){setFormStatus(t('توضیحات پست را وارد کن.','Enter a post description.'),true);return;}
   if(description.length>1500){setFormStatus(t('توضیحات حداکثر ۱۵۰۰ نویسه است.','Description is limited to 1,500 characters.'),true);return;}
