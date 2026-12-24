@@ -2845,7 +2845,7 @@ async function mmAnimalConvSubmit(){
  }catch(error){
   console.error('Animal Rush conversion request failed',error);
   const message=String(error?.message||error);
-  const notice=/animal_conversion_closed/i.test(message)?'فعلاً تبدیل بسته است.':
+  const notice=/animal_conversion_closed/i.test(message)?(mmAnimalConvOpen=false,mmAnimalConvButtonFeedback=null,mmAnimalConvRenderButton(),'فعلاً تبدیل بسته است.'):
    /minimum_conversion_balance_required/i.test(message)?'حداقل موجودی لازم ۲۵ میلیون سکه است.':
    /active_conversion_exists/i.test(message)?'یک درخواست در انتظار بررسی داری.':
    /invalid_animal_player_id/i.test(message)?'شناسه Animal Rush واردشده معتبر نیست.':
@@ -2876,6 +2876,15 @@ async function renderMmAnimalConvLoadAndRefresh(){
  await refreshUpgradeState();
  await renderMmStore();
 }
+window.setInterval(async()=>{
+ if(!onlineReady||onlineUserId===MM_OWNER_USER_ID||document.visibilityState!=='visible')return;
+ try{
+  const {data,error}=await authenticatedRpc('mm_animal_conversion_get_status');
+  if(error)throw error;
+  const nextOpen=data?.is_open===true;
+  if(mmAnimalConvOpen!==nextOpen){mmAnimalConvOpen=nextOpen;mmAnimalConvButtonFeedback=null;mmAnimalConvRenderButton();}
+ }catch(error){console.warn('Animal conversion availability refresh failed',error);}
+},15000);
 mmAnimalConvInput?.addEventListener('input',()=>{mmAnimalConvButtonFeedback=null;mmAnimalConvRenderButton();});
 mmAnimalConvToggle?.addEventListener('click',async()=>{
  if(onlineUserId!==MM_OWNER_USER_ID||mmAnimalConvOpen===null||mmAnimalConvToggle.disabled)return;
