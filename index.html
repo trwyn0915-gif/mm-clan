@@ -2605,7 +2605,15 @@ function mmAnimalConvRenderOwn(rows){
 }
 function mmAnimalConvRenderAdmin(rows){
  if(!mmAnimalConvAdminList)return;
- const visibleRows=rows.filter(row=>['pending','paid','partial'].includes(String(row.status||'').trim().toLowerCase()));
+ const adminNow=Date.now();
+ const threeDaysMs=3*24*60*60*1000;
+ const visibleRows=rows.filter(row=>{
+  const status=String(row.status||'').trim().toLowerCase();
+  if(['pending','paid','partial'].includes(status))return true;
+  if(status!=='cancelled')return false;
+  const cancelledAt=Date.parse(row.admin_action_at||row.created_at||'');
+  return Number.isFinite(cancelledAt)&&adminNow-cancelledAt<threeDaysMs&&adminNow>=cancelledAt;
+ });
  if(!visibleRows.length){mmAnimalConvAdminList.innerHTML='<div class="mm-animal-convert-empty">هنوز درخواستی ثبت نشده است.</div>';return;}
  mmAnimalConvAdminList.innerHTML=visibleRows.map(row=>{
   const [label,cls]=mmAnimalConvStatus(row.status);
