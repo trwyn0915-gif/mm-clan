@@ -1015,10 +1015,24 @@ function withMmTimeout(promise,milliseconds,label){
  let timer;
  return Promise.race([Promise.resolve(promise),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label||'درخواست بیش از حد طول کشید؛ دوباره تلاش کن.')),milliseconds)})]).finally(()=>clearTimeout(timer));
 }
+function readStoredAuthSessionWithoutDeviceClock(){
+ // Read the exact persisted Supabase session without asking the SDK to compare
+ // expires_at with Date.now(). The API/Auth server remains the expiry authority.
+ const raw=localStorage.getItem(AUTH_STORAGE_KEY);
+ if(!raw)return null;
+ let saved;
+ try{saved=JSON.parse(raw)}catch{return null}
+ if(!saved||typeof saved.access_token!=='string'||!saved.access_token
+  ||typeof saved.refresh_token!=='string'||!saved.refresh_token
+  ||!saved.user?.id)return null;
+ return saved;
+}
 async function getManagedAuthSession(){
- // Do not judge JWT expiry with the device clock: an incorrect phone date can
- // make a valid session look expired (or an expired one look valid).
- // The Auth server is the authority; authenticatedRpc refreshes only after 401.
+ // Prefer the persisted token pair. Supabase SDK getSession()/setSession()
+ // may locally evaluate expires_at against the device clock, which is unsafe
+ // when a player's phone date is incorrect. RPC/Storage servers validate it.
+ const persistedSession=readStoredAuthSessionWithoutDeviceClock();
+ if(persistedSession)return persistedSession;
  const {data:{session:storedSession},error}=await withMmTimeout(supabaseClient.auth.getSession(),12000,'بررسی نشست حساب بیش از حد طول کشید؛ اتصال را بررسی و دوباره تلاش کن.');
  if(error){
   try{return await rehydrateStoredBrowserSession()}catch(recoveryError){throw recoveryError||error}
