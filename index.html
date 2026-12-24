@@ -943,7 +943,7 @@ window.addEventListener('mm-stage-change',e=>showModel(e.detail));
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm';
-import { initMmMarketplace } from './marketplace.js?v=marketplace-server-authoritative-session-20261224';
+import { initMmMarketplace } from './marketplace.js?v=marketplace-server-clock-refresh-20261224';
 // Preserve the Auth server's retry metadata while making refresh throttling
 // transient for supabase-js instead of allowing a 429 to look like bad credentials.
 const mmAuthFetch=async(input,init={})=>{
@@ -981,52 +981,32 @@ let mmStoredSessionRehydrationPromise=null;
 async function rehydrateStoredBrowserSession(){
  if(mmStoredSessionRehydrationPromise)return mmStoredSessionRehydrationPromise;
  mmStoredSessionRehydrationPromise=(async()=>{
-  const raw=localStorage.getItem(AUTH_STORAGE_KEY);
+  const raw=localStorage.getItem('sb-nnvcwtwmmhmaivkmunkv-auth-token');
   if(!raw)return null;
   let saved=null;
   try{saved=JSON.parse(raw)}catch(parseError){
    throw new Error('Stored game session data is unreadable; original browser data was preserved.');
   }
-  if(!saved||typeof saved.access_token!=='string'||!saved.access_token
-   ||typeof saved.refresh_token!=='string'||!saved.refresh_token||!saved.user?.id){
+  if(!saved||typeof saved.access_token!=='string'||typeof saved.refresh_token!=='string'){
    throw new Error('Stored game session has no recoverable token pair; original browser data was preserved.');
   }
-  const controller=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),20000);
   try{
-   // Recover only through the Auth server. Never let the SDK compare expires_at
-   // with the device clock during the fallback session-restoration path.
-   const response=await fetch('https://nnvcwtwmmhmaivkmunkv.supabase.co/auth/v1/token?grant_type=refresh_token',{
-    method:'POST',
-    headers:{apikey:'sb_publishable_D-OsVMVlwlmNIo4aNkyyAA_XEGhJ9mP','Content-Type':'application/json',Accept:'application/json'},
-    body:JSON.stringify({refresh_token:saved.refresh_token}),
-    signal:controller.signal
+   // Rehydrate the exact tokens already stored in this browser. Supabase will
+   // refresh an expired access token using its paired refresh token if needed.
+   const {data,error}=await supabaseClient.auth.setSession({
+    access_token:saved.access_token,
+    refresh_token:saved.refresh_token
    });
-   const body=await response.json().catch(()=>null);
-   if(!response.ok){
-    const error=new Error(body?.msg||body?.message||body?.error_description||body?.error||('Session recovery failed ('+response.status+').'));
-    error.status=response.status;error.code=body?.code||body?.error_code||null;throw error;
+   if(error)throw error;
+   if(!data?.session?.access_token||!data?.session?.user?.id)throw new Error('Supabase did not restore the stored browser session.');
+   return data.session;
+  }catch(recoveryError){
+   // setSession must never leave a failed recovery attempt having replaced the
+   // user's only locally stored copy of the previous session.
+   if(localStorage.getItem('sb-nnvcwtwmmhmaivkmunkv-auth-token')!==raw){
+    localStorage.setItem('sb-nnvcwtwmmhmaivkmunkv-auth-token',raw);
    }
-   if(!body?.access_token||!body?.refresh_token||body?.user?.id!==saved.user.id){
-    throw new Error('Auth server returned a session that did not match the stored game account.');
-   }
-   const currentRaw=localStorage.getItem(AUTH_STORAGE_KEY);
-   let current=null;try{current=JSON.parse(currentRaw||'null')}catch{}
-   if(currentRaw!==raw&&(!current||current.user?.id!==saved.user.id||current.refresh_token!==saved.refresh_token)){
-    throw new Error('Stored game session changed during recovery; no account data was overwritten.');
-   }
-   const refreshedSession={
-    access_token:body.access_token,
-    refresh_token:body.refresh_token,
-    token_type:body.token_type||'bearer',
-    expires_in:Number(body.expires_in)||saved.expires_in,
-    user:body.user
-   };
-   if(Number.isFinite(Number(body.expires_at)))refreshedSession.expires_at=Number(body.expires_at);
-   localStorage.setItem(AUTH_STORAGE_KEY,JSON.stringify(refreshedSession));
-   return refreshedSession;
-  }finally{
-   clearTimeout(timeout);
+   throw recoveryError;
   }
  })().finally(()=>{mmStoredSessionRehydrationPromise=null});
  return mmStoredSessionRehydrationPromise;
