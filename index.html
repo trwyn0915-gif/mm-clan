@@ -648,11 +648,13 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
   <section class="mm-store-card mm-animal-convert-card">
    <h3>تبدیل سکه کلیکر به سکه انیمال راش</h3>
    <p>هر ۱ میلیون سکه کلیکر = ۱۰۰۰ سکه Animal Rush</p>
-   <label for="mmAnimalRushPlayerId">شناسه Animal Rush</label>
-   <input id="mmAnimalRushPlayerId" type="text" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" placeholder="شناسه خودت را وارد کن">
-   <button id="mmAnimalRushRequestButton" class="mm-animal-convert-button" type="button">شناسه خودت رو وارد کن</button>
-   <p id="mmAnimalRushRequestStatus" class="mm-store-status" role="status" aria-live="polite"></p>
-   <div id="mmAnimalRushOwnRequests" class="mm-animal-convert-request-list" aria-live="polite"></div>
+   <div id="mmAnimalRushPlayerForm">
+    <label for="mmAnimalRushPlayerId">شناسه Animal Rush</label>
+    <input id="mmAnimalRushPlayerId" type="text" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" placeholder="شناسه خودت را وارد کن">
+    <button id="mmAnimalRushRequestButton" class="mm-animal-convert-button" type="button">شناسه خودت رو وارد کن</button>
+    <p id="mmAnimalRushRequestStatus" class="mm-store-status" role="status" aria-live="polite"></p>
+    <div id="mmAnimalRushOwnRequests" class="mm-animal-convert-request-list" aria-live="polite"></div>
+   </div>
   </section>
   <section id="mmAnimalRushAdminCard" class="mm-store-card mm-animal-convert-admin" hidden>
    <h3>درخواست‌های تبدیل سکه</h3>
@@ -2587,6 +2589,7 @@ async function applyMmStoreLanguage(){
  // Keep the live price/form state as the only source of truth for this button.
  mmStoreCost();
 }
+const mmAnimalConvForm=document.getElementById('mmAnimalRushPlayerForm');
 const mmAnimalConvInput=document.getElementById('mmAnimalRushPlayerId');
 const mmAnimalConvButton=document.getElementById('mmAnimalRushRequestButton');
 const mmAnimalConvStatus=document.getElementById('mmAnimalRushRequestStatus');
@@ -2660,6 +2663,7 @@ async function mmAnimalConvLoadRequests(){
  if(!onlineReady||mmAnimalConvListBusy)return;
  mmAnimalConvListBusy=true;
  if(mmAnimalConvAdminCard)mmAnimalConvAdminCard.hidden=onlineUserId!==MM_OWNER_USER_ID;
+ if(mmAnimalConvForm)mmAnimalConvForm.hidden=onlineUserId===MM_OWNER_USER_ID;
  try{
   const {data,error}=await authenticatedRpc('mm_animal_conversion_list_requests');
   if(error)throw error;
