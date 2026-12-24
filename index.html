@@ -291,7 +291,8 @@ body:has(#mmSettingsPage.page-active) .stage-track{display:none!important}
 /* MM_ANIMAL_CONVERT_BUTTON_CLEARANCE_V1: keep the request button clear of the request card below. */
 .mm-animal-convert-button{margin-bottom:12px}
 .mm-animal-convert-button:focus-visible{outline:3px solid #164257;outline-offset:3px}
-.mm-animal-convert-button.is-low-balance{background:#dc414b!important}
+.mm-animal-convert-button.is-low-balance,.mm-animal-convert-button.is-error{background:#dc414b!important}
+.mm-animal-convert-button.is-ready,.mm-animal-convert-button.is-success{background:#20ad62!important}
 .mm-animal-convert-button:disabled{opacity:1!important;cursor:not-allowed}
 .mm-animal-convert-request-list{display:grid;gap:10px}
 .mm-animal-convert-request-card{padding:14px;border:1px solid #505050;border-radius:22px;background:#343434;color:#f5f5f5;display:grid;gap:10px;min-width:0}
@@ -655,7 +656,6 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
    <div id="mmAnimalRushPlayerForm">
     <input id="mmAnimalRushPlayerId" type="text" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" aria-label="شناسه Animal Rush" placeholder="شناسه انیمال راش خودت رو وارد کن">
     <button id="mmAnimalRushRequestButton" class="mm-animal-convert-button" type="button">شناسه خودت رو وارد کن</button>
-    <p id="mmAnimalRushRequestStatus" class="mm-store-status" role="status" aria-live="polite"></p>
     <div id="mmAnimalRushOwnRequests" class="mm-animal-convert-request-list" aria-live="polite"></div>
    </div>
    <div id="mmAnimalRushAdminCard" class="mm-animal-convert-admin" hidden>
@@ -2540,7 +2540,7 @@ async function applyMmStoreLanguage(){
 const mmAnimalConvForm=document.getElementById('mmAnimalRushPlayerForm');
 const mmAnimalConvInput=document.getElementById('mmAnimalRushPlayerId');
 const mmAnimalConvButton=document.getElementById('mmAnimalRushRequestButton');
-const mmAnimalConvStatusMessage=document.getElementById('mmAnimalRushRequestStatus');
+const mmAnimalConvStatusMessage=null;
 const mmAnimalConvOwnList=document.getElementById('mmAnimalRushOwnRequests');
 const mmAnimalConvAdminCard=document.getElementById('mmAnimalRushAdminCard');
 const mmAnimalConvAdminList=document.getElementById('mmAnimalRushAdminRequests');
@@ -2566,13 +2566,16 @@ function mmAnimalConvRenderButton(){
  if(!mmAnimalConvButton)return;
  const balance=Number(mmStoreState?.balance??0);
  const low=!!mmStoreState&&balance<MM_ANIMAL_CONVERSION_MINIMUM;
+ const ready=!!mmAnimalConvInput?.value.trim()&& !low;
  mmAnimalConvButton.classList.toggle('is-low-balance',low);
+ mmAnimalConvButton.classList.toggle('is-ready',ready&&!mmAnimalConvBusy);
+ mmAnimalConvButton.classList.remove('is-error','is-success');
  mmAnimalConvButton.disabled=mmAnimalConvBusy||!onlineReady||!mmStoreState||low;
- mmAnimalConvButton.textContent=mmAnimalConvBusy?'در حال ثبت درخواست…':low?'حداقل 25M سکه':(mmAnimalConvInput?.value.trim()?'ارسال درخواست':'شناسه خودت رو وارد کن');
+ mmAnimalConvButton.textContent=mmAnimalConvBusy?'در حال ثبت درخواست…':low?'حداقل 25M سکه':(ready?'ارسال درخواست':'شناسه خودت رو وارد کن');
 }
 function mmAnimalConvRenderOwn(rows){
  if(!mmAnimalConvOwnList)return;
- const visibleRows=rows.filter(row=>row.status!=='cancelled');
+ const visibleRows=rows;
  if(!visibleRows.length){mmAnimalConvOwnList.innerHTML='';return;}
  mmAnimalConvOwnList.innerHTML=visibleRows.map(row=>{
   const [label,cls]=mmAnimalConvStatus(row.status);
@@ -2586,8 +2589,9 @@ function mmAnimalConvRenderOwn(rows){
 }
 function mmAnimalConvRenderAdmin(rows){
  if(!mmAnimalConvAdminList)return;
- if(!rows.length){mmAnimalConvAdminList.innerHTML='<div class="mm-animal-convert-empty">هنوز درخواستی ثبت نشده است.</div>';return;}
- mmAnimalConvAdminList.innerHTML=rows.map(row=>{
+ const visibleRows=rows.filter(row=>row.status!=='cancelled');
+ if(!visibleRows.length){mmAnimalConvAdminList.innerHTML='<div class="mm-animal-convert-empty">هنوز درخواستی ثبت نشده است.</div>';return;}
+ mmAnimalConvAdminList.innerHTML=visibleRows.map(row=>{
   const [label,cls]=mmAnimalConvStatus(row.status);
   const pending=row.status==='pending';
   const halfRefund=BigInt(String(row.balance_reserved||'0'))/2n;
@@ -2630,17 +2634,17 @@ async function mmAnimalConvSubmit(){
  if(Number(mmStoreState?.balance??0)<MM_ANIMAL_CONVERSION_MINIMUM){mmAnimalConvRenderButton();return;}
  const animalId=(mmAnimalConvInput?.value||'').trim();
  if(animalId.length<2||animalId.length>64){
-  if(mmAnimalConvStatusMessage)mmAnimalConvStatusMessage.textContent='شناسه Animal Rush را وارد کن.';
-  mmAnimalConvInput?.focus();return;
+  mmAnimalConvButton.textContent='شناسه Animal Rush را وارد کن';
+  mmAnimalConvButton.classList.remove('is-ready','is-success');mmAnimalConvButton.classList.add('is-error');
+  mmAnimalConvInput?.focus();window.setTimeout(mmAnimalConvRenderButton,2200);return;
  }
  mmAnimalConvBusy=true;mmAnimalConvRenderButton();
- if(mmAnimalConvStatusMessage)mmAnimalConvStatusMessage.textContent='در حال بررسی اعتبار و ثبت درخواست…';
  try{
   const {data,error}=await authenticatedRpc('mm_animal_conversion_request',{p_animal_player_id:animalId,p_request_id:crypto.randomUUID()});
   if(error)throw error;
   if(data?.success!==true||!data.request_id||data.status!=='pending')throw new Error('invalid_conversion_response');
   if(mmAnimalConvInput)mmAnimalConvInput.value='';
-  if(mmAnimalConvStatusMessage)mmAnimalConvStatusMessage.textContent='درخواست ثبت شد؛ موجودی سکه کلیکر به‌صورت امن رزرو شد.';
+  mmAnimalConvButton.textContent='درخواست با موفقیت ثبت شد';mmAnimalConvButton.classList.remove('is-ready','is-error');mmAnimalConvButton.classList.add('is-success');
   await refreshUpgradeState();
   await renderMmStore();
  }catch(error){
@@ -2651,9 +2655,9 @@ async function mmAnimalConvSubmit(){
    /player_not_found|mm_player_id_missing/i.test(message)?'شناسه بازیکن کلیکر پیدا نشد.':
    /review_rate_limited/i.test(message)?'بررسی امنیتی شلوغ است؛ کمی بعد دوباره تلاش کن.':
    /authentication_required/i.test(message)?'ابتدا وارد بازی شو.':'ثبت درخواست انجام نشد؛ موجودی تغییر نکرد.';
-  if(mmAnimalConvStatusMessage)mmAnimalConvStatusMessage.textContent=notice;
+  mmAnimalConvButton.textContent=notice;mmAnimalConvButton.classList.remove('is-ready','is-success');mmAnimalConvButton.classList.add('is-error');
   try{await refreshUpgradeState();await renderMmStore();}catch(refreshError){console.warn('Wallet refresh deferred after conversion error',refreshError);}
- }finally{mmAnimalConvBusy=false;mmAnimalConvRenderButton();}
+ }finally{mmAnimalConvBusy=false;if(!mmAnimalConvButton.classList.contains('is-error')&&!mmAnimalConvButton.classList.contains('is-success'))mmAnimalConvRenderButton();else window.setTimeout(mmAnimalConvRenderButton,2600);}
 }
 async function mmAnimalConvAdminAction(requestId,action,button){
  if(onlineUserId!==MM_OWNER_USER_ID||!requestId||button?.disabled)return;
