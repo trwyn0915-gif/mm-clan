@@ -2546,7 +2546,17 @@ const mmAnimalConvAdminCard=document.getElementById('mmAnimalRushAdminCard');
 const mmAnimalConvAdminList=document.getElementById('mmAnimalRushAdminRequests');
 const mmAnimalConvAdminStatus=document.getElementById('mmAnimalRushAdminStatus');
 const MM_ANIMAL_CONVERSION_MINIMUM=25000000;
-let mmAnimalConvBusy=false,mmAnimalConvListBusy=false;
+let mmAnimalConvBusy=false,mmAnimalConvListBusy=false,mmAnimalConvButtonFeedback=null;
+function mmAnimalConvShowButtonFeedback(message,type){
+ mmAnimalConvButtonFeedback={message,type};
+ mmAnimalConvRenderButton();
+ window.setTimeout(()=>{
+  if(mmAnimalConvButtonFeedback?.message===message){
+   mmAnimalConvButtonFeedback=null;
+   mmAnimalConvRenderButton();
+  }
+ },2600);
+}
 function mmAnimalConvEscape(value){
  return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 }
@@ -2568,10 +2578,16 @@ function mmAnimalConvRenderButton(){
  const low=!!mmStoreState&&balance<MM_ANIMAL_CONVERSION_MINIMUM;
  const ready=!!mmAnimalConvInput?.value.trim()&& !low;
  mmAnimalConvButton.classList.toggle('is-low-balance',low);
- mmAnimalConvButton.classList.toggle('is-ready',ready&&!mmAnimalConvBusy);
- mmAnimalConvButton.classList.remove('is-error','is-success');
  mmAnimalConvButton.disabled=mmAnimalConvBusy||!onlineReady||!mmStoreState||low;
- mmAnimalConvButton.textContent=mmAnimalConvBusy?'در حال ثبت درخواست…':low?'حداقل 25M سکه':(ready?'ارسال درخواست':'شناسه خودت رو وارد کن');
+ mmAnimalConvButton.classList.remove('is-ready','is-error','is-success');
+ if(mmAnimalConvBusy){mmAnimalConvButton.textContent='در حال ثبت درخواست…';return;}
+ if(mmAnimalConvButtonFeedback){
+  mmAnimalConvButton.textContent=mmAnimalConvButtonFeedback.message;
+  mmAnimalConvButton.classList.add(mmAnimalConvButtonFeedback.type==='success'?'is-success':'is-error');
+  return;
+ }
+ mmAnimalConvButton.classList.toggle('is-ready',ready);
+ mmAnimalConvButton.textContent=low?'حداقل 25M سکه':(ready?'ارسال درخواست':'شناسه خودت رو وارد کن');
 }
 function mmAnimalConvRenderOwn(rows){
  if(!mmAnimalConvOwnList)return;
@@ -2634,9 +2650,8 @@ async function mmAnimalConvSubmit(){
  if(Number(mmStoreState?.balance??0)<MM_ANIMAL_CONVERSION_MINIMUM){mmAnimalConvRenderButton();return;}
  const animalId=(mmAnimalConvInput?.value||'').trim();
  if(animalId.length<2||animalId.length>64){
-  mmAnimalConvButton.textContent='شناسه Animal Rush را وارد کن';
-  mmAnimalConvButton.classList.remove('is-ready','is-success');mmAnimalConvButton.classList.add('is-error');
-  mmAnimalConvInput?.focus();window.setTimeout(mmAnimalConvRenderButton,2200);return;
+  mmAnimalConvShowButtonFeedback('شناسه Animal Rush را وارد کن','error');
+  mmAnimalConvInput?.focus();return;
  }
  mmAnimalConvBusy=true;mmAnimalConvRenderButton();
  try{
@@ -2644,7 +2659,7 @@ async function mmAnimalConvSubmit(){
   if(error)throw error;
   if(data?.success!==true||!data.request_id||data.status!=='pending')throw new Error('invalid_conversion_response');
   if(mmAnimalConvInput)mmAnimalConvInput.value='';
-  mmAnimalConvButton.textContent='درخواست با موفقیت ثبت شد';mmAnimalConvButton.classList.remove('is-ready','is-error');mmAnimalConvButton.classList.add('is-success');
+  mmAnimalConvShowButtonFeedback('درخواست با موفقیت ثبت شد','success');
   await refreshUpgradeState();
   await renderMmStore();
  }catch(error){
@@ -2655,9 +2670,9 @@ async function mmAnimalConvSubmit(){
    /player_not_found|mm_player_id_missing/i.test(message)?'شناسه بازیکن کلیکر پیدا نشد.':
    /review_rate_limited/i.test(message)?'بررسی امنیتی شلوغ است؛ کمی بعد دوباره تلاش کن.':
    /authentication_required/i.test(message)?'ابتدا وارد بازی شو.':'ثبت درخواست انجام نشد؛ موجودی تغییر نکرد.';
-  mmAnimalConvButton.textContent=notice;mmAnimalConvButton.classList.remove('is-ready','is-success');mmAnimalConvButton.classList.add('is-error');
+  mmAnimalConvShowButtonFeedback(notice,'error');
   try{await refreshUpgradeState();await renderMmStore();}catch(refreshError){console.warn('Wallet refresh deferred after conversion error',refreshError);}
- }finally{mmAnimalConvBusy=false;if(!mmAnimalConvButton.classList.contains('is-error')&&!mmAnimalConvButton.classList.contains('is-success'))mmAnimalConvRenderButton();else window.setTimeout(mmAnimalConvRenderButton,2600);}
+ }finally{mmAnimalConvBusy=false;mmAnimalConvRenderButton();}
 }
 async function mmAnimalConvAdminAction(requestId,action,button){
  if(onlineUserId!==MM_OWNER_USER_ID||!requestId||button?.disabled)return;
@@ -2679,7 +2694,7 @@ async function renderMmAnimalConvLoadAndRefresh(){
  await refreshUpgradeState();
  await renderMmStore();
 }
-mmAnimalConvInput?.addEventListener('input',mmAnimalConvRenderButton);
+mmAnimalConvInput?.addEventListener('input',()=>{mmAnimalConvButtonFeedback=null;mmAnimalConvRenderButton();});
 mmAnimalConvButton?.addEventListener('click',mmAnimalConvSubmit);
 mmAnimalConvAdminList?.addEventListener('click',async event=>{
  const copyButton=event.target.closest('[data-copy-animal-id]');
