@@ -163,7 +163,7 @@ export function initMmMarketplace(deps){
  }
  function observeAdView(card,ad){
   if(!('IntersectionObserver' in window)||card.dataset.viewObserved==='1')return;
-  if(!viewObserver)viewObserver=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting||entry.intersectionRatio<0.6)continue;const el=entry.target;viewObserver.unobserve(el);const node=el.querySelector('.mm-market-view-count');void rpc('mm_market_record_ad_view',{p_ad_id:Number(el.dataset.marketAdId)}).then(v=>{if(node&&Number.isFinite(Number(v?.views)))node.textContent=englishDigits(Number(v.views).toLocaleString('en-US'));}).catch(e=>console.warn('Marketplace view count update failed',e));}},{root:els.list.closest('.mm-market-shell')||null,threshold:[0.6]});
+  if(!viewObserver)viewObserver=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting||entry.intersectionRatio<0.25)continue;const el=entry.target;viewObserver.unobserve(el);const node=el.querySelector('.mm-market-view-count');void rpc('mm_market_record_ad_view',{p_ad_id:Number(el.dataset.marketAdId)}).then(v=>{if(node&&Number.isFinite(Number(v?.views)))node.textContent=englishDigits(Number(v.views).toLocaleString('en-US'));}).catch(e=>console.warn('Marketplace view count update failed',e));}},{root:els.list.closest('.mm-market-shell')||null,threshold:[0.25]});
   card.dataset.viewObserved='1';card.dataset.marketAdId=String(ad.id);viewObserver.observe(card);
  }
  function buildCard(ad){
@@ -235,10 +235,35 @@ export function initMmMarketplace(deps){
   }
  }
  async function uploadImage(file){
-  if(!file)throw new Error('market_image_required');const types={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'};
+  if(!file)throw new Error('market_image_required');
+  const types={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'};
   if(!types[file.type]||file.size<=0||file.size>5242880)throw new Error('market_image_invalid');
-  const path=String(onlineUserId())+'/'+crypto.randomUUID()+'.'+types[file.type];
-  const {error}=await supabaseClient.storage.from(bucket).upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});if(error)throw error;return path;
+  const userId=String(onlineUserId()||'');
+  if(!userId)throw new Error('Authenticated game session unavailable.');
+  const path=userId+'/'+crypto.randomUUID()+'.'+types[file.type];
+  const upload=async token=>fetch('https://nnvcwtwmmhmaivkmunkv.supabase.co/storage/v1/object/'+bucket+'/'+path.split('/').map(encodeURIComponent).join('/'),{
+   method:'POST',
+   headers:{apikey:'sb_publishable_D-OsVMVlwlmNIo4aNkyyAA_XEGhJ9mP',Authorization:'Bearer '+token,'Content-Type':file.type,'Cache-Control':'3600','x-upsert':'false'},
+   body:file
+  });
+  let session=await getManagedAuthSession();
+  if(!session?.access_token||session.user?.id!==userId)throw new Error('Game account changed; reload to protect account data.');
+  let response=await upload(session.access_token);
+  if(response.status===401){
+   const refreshed=await authenticatedRpc('mm_get_server_time');
+   if(refreshed?.error)throw refreshed.error;
+   session=await getManagedAuthSession();
+   if(!session?.access_token||session.user?.id!==userId)throw new Error('Game account changed during upload; reload to protect account data.');
+   response=await upload(session.access_token);
+  }
+  const bodyText=await response.text();
+  let payload=null;
+  if(bodyText){try{payload=JSON.parse(bodyText)}catch{payload={message:bodyText}}}
+  if(!response.ok){
+   const error=new Error(payload?.message||payload?.error||('Storage upload failed ('+response.status+').'));
+   error.status=response.status;error.code=payload?.error||payload?.code||String(response.status);throw error;
+  }
+  return path;
  }
  function errorText(error){
   const m=String(error?.message||error||'');
