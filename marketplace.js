@@ -11,12 +11,12 @@ export function initMmMarketplace(deps){
   image:document.getElementById('mmMarketImage'),chooseImage:document.getElementById('mmMarketChooseImage'),
   preview:document.getElementById('mmMarketPreview'),description:document.getElementById('mmMarketDescription'),
   channel:document.getElementById('mmMarketChannel'),group:document.getElementById('mmMarketGroup'),
-  formStatus:document.getElementById('mmMarketFormStatus'),submit:document.getElementById('mmMarketSubmit'),
+  submit:document.getElementById('mmMarketSubmit'),
   cancel:document.getElementById('mmMarketCancel'),confirmOverlay:document.getElementById('mmMarketConfirmOverlay'),
   confirmTitle:document.getElementById('mmMarketConfirmTitle'),confirmMessage:document.getElementById('mmMarketConfirmMessage'),
   confirmAccept:document.getElementById('mmMarketConfirmAccept'),confirmCancel:document.getElementById('mmMarketConfirmCancel')
  };
- let tab='all',editingAd=null,busy=false,selectedFile=null,previewUrl='',pendingConfirm=null,offset=0,loadSequence=0;
+ let tab='all',editingAd=null,busy=false,selectedFile=null,previewUrl='',pendingConfirm=null,offset=0,loadSequence=0,formFeedback='';
  const bucket='mm-market-images';
  const t=(fa,en)=>mmSettings.language==='en'?en:fa;
  const englishDigits=value=>String(value??'').replace(/[۰-۹٠-٩]/g,d=>{const n='۰۱۲۳۴۵۶۷۸۹'.indexOf(d);return String(n>=0?n:'٠١٢٣٤٥٦٧٨٩'.indexOf(d));});
@@ -26,7 +26,26 @@ export function initMmMarketplace(deps){
  let viewObserver=null,openAdMenu=null;
  const setStatus=(message,isError=false)=>{els.status.classList.remove('is-loading');els.status.textContent=message||'';els.status.classList.toggle('mm-market-error',Boolean(isError));};
   const setLoadingStatus=()=>{els.status.classList.remove('mm-market-error');els.status.classList.add('is-loading');els.status.replaceChildren();const spinner=document.createElement('span');spinner.className='mm-market-spinner';spinner.setAttribute('role','status');spinner.setAttribute('aria-label',t('در حال دریافت پست‌ها','Loading posts'));els.status.append(spinner);};
- const setFormStatus=(message,isError=false)=>{els.formStatus.textContent=message;els.formStatus.classList.toggle('mm-market-error',Boolean(isError));};
+ const updateSubmitState=()=>{
+  if(!els.submit)return;
+  els.submit.classList.remove('is-insufficient','is-incomplete','is-ready','is-busy','is-error');
+  if(busy){els.submit.textContent=t('در حال انتشار…','Publishing…');els.submit.classList.add('is-busy');els.submit.disabled=true;return;}
+  if(formFeedback){els.submit.textContent=formFeedback;els.submit.classList.add('is-error');els.submit.disabled=true;return;}
+  const fee=editingAd?5000000:10000000;
+  const balance=Number(deps.getCoinBalance?.());
+  if(!Number.isFinite(balance)||balance<fee){
+   els.submit.textContent=editingAd?t('حداقل 5M سکه برای ویرایش لازم است','At least 5M coins required to edit'):t('برای انتشار حداقل 10M سکه لازم دارید','At least 10M coins required to publish');
+   els.submit.classList.add('is-insufficient');els.submit.disabled=true;return;
+  }
+  if(!els.description.value.trim()||(!editingAd&&!selectedFile)){
+   els.submit.textContent=t('تصویر و توضیحات پست را تکمیل کنید','Add a post image and description');
+   els.submit.classList.add('is-incomplete');els.submit.disabled=true;return;
+  }
+  els.submit.textContent=editingAd?t('پرداخت 5M سکه و ذخیره','Pay 5M coins and save'):t('پرداخت 10M سکه و انتشار','Pay 10M coins and publish');
+  els.submit.classList.add('is-ready');els.submit.disabled=false;
+ };
+ const setFormStatus=(message,isError=true)=>{formFeedback=isError?String(message||''):'';updateSubmitState();};
+ const clearFormFeedback=()=>{formFeedback='';updateSubmitState();};
  async function rpc(name,args={}){const response=await authenticatedRpc(name,args);if(response?.error)throw response.error;return response?.data;}
  function publicImage(path){return path?supabaseClient.storage.from(bucket).getPublicUrl(path)?.data?.publicUrl||'':'';}
  function safeUrl(raw,allowAny=true){
@@ -77,11 +96,10 @@ export function initMmMarketplace(deps){
   els.formTitle.textContent=ad?t('ویرایش پست','Edit post'):t('افزودن پست','Create a post');
   els.description.value=ad?.description||'';els.channel.value=ad?.channel_url||'';els.group.value=ad?.group_url||'';
   if(ad?.image_path)setPreview(publicImage(ad.image_path));
-  els.submit.textContent=ad?t('پرداخت ۵ میلیون و ذخیره','Pay 5M and save'):t('پرداخت ۱۰ میلیون و انتشار','Pay 10M and publish');
-  setFormStatus(ad?t('هزینه ویرایش: ۵٬۰۰۰٬۰۰۰ سکه. زمان انقضا و جایگاه تغییر نمی‌کند.','Editing fee: 5,000,000 coins. Expiry and position stay unchanged.'):t('هزینه انتشار: ۱۰٬۰۰۰٬۰۰۰ سکه','Publishing fee: 40,000,000 coins'));
+  formFeedback='';updateSubmitState();
   document.getElementById('mmMarketplacePage')?.classList.add('mm-market-form-open');els.overlay.classList.add('is-open');els.overlay.setAttribute('aria-hidden','false');
  }
- function closeForm(){els.overlay.classList.remove('is-open');document.getElementById('mmMarketplacePage')?.classList.remove('mm-market-form-open');els.overlay.setAttribute('aria-hidden','true');els.form.reset();selectedFile=null;editingAd=null;setPreview('');}
+ function closeForm(){els.overlay.classList.remove('is-open');document.getElementById('mmMarketplacePage')?.classList.remove('mm-market-form-open');els.overlay.setAttribute('aria-hidden','true');els.form.reset();selectedFile=null;editingAd=null;formFeedback='';setPreview('');}
  function buildLink(label,url){if(!url)return null;const href=safeUrl(url,true);if(!href)return null;const a=document.createElement('a');a.className='mm-market-link';a.href=href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;return a;}
  function buildGroupAction(value){
   if(!value)return null;
@@ -302,8 +320,9 @@ export function initMmMarketplace(deps){
  els.image?.addEventListener('change',()=>{
   const f=els.image.files?.[0]||null;selectedFile=f;if(!f)return;
   if(f.size>5242880||!['image/jpeg','image/png','image/webp','image/gif'].includes(f.type)){selectedFile=null;els.image.value='';setPreview('');setFormStatus(t('فرمت تصویر باید JPG، PNG، WEBP یا GIF و حداکثر ۵ مگابایت باشد.','Image must be JPG, PNG, WEBP or GIF and at most 5 MB.'),true);return;}
-  setPreview(URL.createObjectURL(f));
+  setPreview(URL.createObjectURL(f));clearFormFeedback();
  });
+ [els.description,els.channel,els.group].forEach(field=>field?.addEventListener('input',clearFormFeedback));
  els.cancel?.addEventListener('click',closeForm);
  els.overlay?.addEventListener('click',e=>{if(e.target===els.overlay&&!busy)closeForm();});
  els.form?.addEventListener('submit',async e=>{
@@ -315,7 +334,7 @@ export function initMmMarketplace(deps){
   if(channelRaw&&!channelUrl){setFormStatus(t('لینک کانال روبیکا معتبر نیست. شناسه یا لینک کانال را بررسی کن.','Invalid Rubika channel. Check the link or username.'),true);return;}
   if(groupRaw&&!groupUrl){setFormStatus(t('آیدی گپ یا لینک HTTPS معتبر وارد کن.','Enter a valid group ID or HTTPS link.'),true);return;}
   if(!editingAd&&!selectedFile){setFormStatus(t('انتخاب تصویر پست ضروری است.','A post image is required.'),true);return;}
-  const wasEditing=Boolean(editingAd);busy=true;els.submit.disabled=true;els.cancel.disabled=true;els.chooseImage.disabled=true;els.submit.textContent=t('در حال ثبت…','Submitting…');
+  const wasEditing=Boolean(editingAd);busy=true;updateSubmitState();els.cancel.disabled=true;els.chooseImage.disabled=true;
   let refreshFailed=false;
   try{
    let imagePath=editingAd?.image_path||'';
@@ -340,9 +359,9 @@ export function initMmMarketplace(deps){
    try{await refreshUpgradeState();render();renderUpgradeShop();}
    catch(refreshError){console.warn('Marketplace wallet display refresh failed after successful charge',refreshError);refreshFailed=true;}
    busy=false;await load(tab);
-   if(refreshFailed)setStatus(t('عملیات با موفقیت ثبت شد؛ نمایش موجودی به‌روزرسانی نشد. یک‌بار بازی را تازه‌سازی کن.','The operation succeeded, but the balance display did not refresh. Reload the game once.'),true);
+   if(refreshFailed)console.warn('Marketplace operation succeeded but wallet display refresh failed.');
   }catch(error){console.error('Marketplace ad submit failed',error);setFormStatus(errorText(error),true);}
-  finally{busy=false;els.submit.disabled=false;els.cancel.disabled=false;els.chooseImage.disabled=false;if(els.overlay.classList.contains('is-open'))els.submit.textContent=editingAd?t('پرداخت ۵ میلیون و ذخیره','Pay 5M and save'):t('پرداخت ۱۰ میلیون و انتشار','Pay 10M and publish');}
+  finally{busy=false;els.cancel.disabled=false;els.chooseImage.disabled=false;if(els.overlay.classList.contains('is-open'))updateSubmitState();}
  });
  function askConfirm(type,ad){
   pendingConfirm={type,ad};els.confirmTitle.textContent=type==='admin_delete'?t('حذف مدیریتی پست','Moderation delete'):type==='delete'?t('حذف پست','Delete post'):ad.status==='expired'?t('بازگردانی پست','Restore post'):t('بالا بردن پست','Bump post');
