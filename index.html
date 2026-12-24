@@ -2608,7 +2608,7 @@ function mmAnimalConvDate(value){
  return Number.isNaN(date.getTime())?'—':date.toLocaleString(mmSettings.language==='en'?'en-US':'fa-IR');
 }
 function mmAnimalConvStatus(status){
- const labels={pending:['در انتظار واریز',''],paid:['واریز شد','is-paid'],partial:['واریز ناقص','is-partial'],cancelled:['لغو شد و سکه‌ها برگشت','is-cancelled']};
+ const labels={pending:['در انتظار واریز',''],paid:['واریز شد','is-paid'],partial:['مدیر نصفه‌نیمه واریز کرد','is-partial'],cancelled:['ناموفق بود','is-cancelled']};
  return labels[status]||['وضعیت نامشخص',''];
 }
 function mmAnimalConvRenderButton(){
