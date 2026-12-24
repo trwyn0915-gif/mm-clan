@@ -2605,7 +2605,7 @@ function mmAnimalConvRenderOwn(rows){
 }
 function mmAnimalConvRenderAdmin(rows){
  if(!mmAnimalConvAdminList)return;
- const visibleRows=rows.filter(row=>row.status!=='cancelled');
+ const visibleRows=rows.filter(row=>['pending','paid','partial'].includes(String(row.status||'').trim().toLowerCase()));
  if(!visibleRows.length){mmAnimalConvAdminList.innerHTML='<div class="mm-animal-convert-empty">هنوز درخواستی ثبت نشده است.</div>';return;}
  mmAnimalConvAdminList.innerHTML=visibleRows.map(row=>{
   const [label,cls]=mmAnimalConvStatus(row.status);
