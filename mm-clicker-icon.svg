@@ -7,5 +7,5 @@
 <rect x="18" y="18" width="476" height="476" rx="98" fill="none" stroke="#8cecff" stroke-width="10"/>
 <circle cx="256" cy="256" r="180" fill="url(#coin)" stroke="#075b9c" stroke-width="16"/>
 <path d="M124 338V176h42l90 103 90-103h42v162h-48v-89l-84 93-84-93v89z" fill="#0875bd"/>
-<circle cx="386" cy="120" r="22" fill="#ffc54a"/>
+
 </svg>
