@@ -1,0 +1,1 @@
+JVM bytecode target is Java 17 for both Kotlin and Java.
