@@ -273,6 +273,18 @@ body:has(#mmSettingsPage.page-active) .stage-track{display:none!important}
 .mm-create-price:disabled,#mmGiftPage .mm-store-card button.mm-create-price:disabled{opacity:1!important;cursor:not-allowed;filter:none}
 .mm-store-head{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#fff}.mm-store-head h2{margin:0;font-size:23px}.mm-store-head p{margin:0;font-size:13px;font-weight:800}
 .mm-store-card{padding:14px;border:1px solid #d5e8ef;border-radius:17px;background:#eafaff;color:#164257;display:flex;flex-direction:column;gap:9px}
+/* MM_STORE_COIN_PACKS_V1: static previews only; no payment or wallet actions. */
+.mm-coin-packs{width:100%;padding:14px 11px 13px;border:2px solid #79e900;border-radius:18px;background:linear-gradient(155deg,#496500,#345000 58%,#253f00);box-shadow:inset 0 0 18px rgba(180,255,0,.13),0 0 12px rgba(104,224,0,.12);color:#fff;display:flex;flex-direction:column;gap:12px}
+.mm-coin-packs h3{margin:0;text-align:center;color:#fff;font-size:20px;font-weight:900}
+.mm-coin-packs-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;direction:rtl}
+.mm-coin-pack{min-width:0;padding:9px 6px 8px;border:1.5px solid rgba(238,255,220,.9);border-radius:13px;background:linear-gradient(160deg,rgba(86,105,42,.95),rgba(53,70,28,.98));box-shadow:inset 0 0 9px rgba(255,255,255,.09),0 2px 5px rgba(0,0,0,.3);display:flex;flex-direction:column;align-items:center;gap:5px}
+.mm-coin-pack h4{width:100%;min-height:34px;margin:0;color:#fff;text-align:center;font-size:clamp(10px,2.7vw,13px);line-height:1.55;font-weight:900;display:grid;place-items:center}
+.mm-coin-pack-art{width:100%;height:clamp(76px,23vw,126px);display:grid;place-items:center;overflow:visible}
+.mm-coin-pack-art svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 5px 3px rgba(0,0,0,.28))}
+.mm-coin-pack button{width:100%;min-height:39px;padding:6px 3px;border:1px solid #d8ef00;border-radius:9px;background:linear-gradient(180deg,#d9f500,#a7c900);box-shadow:0 3px 0 #536500;color:#344300;font:900 clamp(10px,2.7vw,13px)/1.35 Tahoma,Arial,sans-serif;white-space:normal;cursor:not-allowed;opacity:1}
+.mm-coin-pack button:disabled{opacity:1}
+@media(min-width:500px){.mm-coin-packs{padding:17px 15px}.mm-coin-packs-grid{gap:12px}.mm-coin-pack{padding:12px 9px 10px}.mm-coin-pack-art{height:132px}}
+
 .mm-store-card h3{margin:0;font-size:17px}.mm-store-card p{margin:0;line-height:1.8;font-size:13px}
 .mm-store-card label{font-size:13px;font-weight:800}
 .mm-store-card input,.mm-store-card select{width:100%;min-width:0;height:43px;padding:0 11px;border:1px solid #b9d8e3;border-radius:11px;background:#fff;color:#164257;font:14px Tahoma,Arial,sans-serif;user-select:text}
@@ -748,6 +760,75 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
 </section>
 <section id="mmGiftPage" class="mm-page mm-store-page">
  <div class="mm-store-shell">
+
+  <section class="mm-coin-packs" aria-labelledby="mmCoinPacksTitle">
+   <h3 id="mmCoinPacksTitle">بسته‌های سکه</h3>
+   <div class="mm-coin-packs-grid">
+    <article class="mm-coin-pack">
+     <h4>کیسه سکه</h4>
+     <div class="mm-coin-pack-art">
+      <svg viewBox="0 0 220 170" role="img" aria-label="کیسه طلایی پر از سکه" xmlns="http://www.w3.org/2000/svg">
+       <defs>
+        <linearGradient id="mmPouchBody" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffdf78"/><stop offset=".28" stop-color="#b96718"/><stop offset=".62" stop-color="#7c3510"/><stop offset="1" stop-color="#e79a28"/></linearGradient>
+        <linearGradient id="mmPouchGold" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#fff5a4"/><stop offset=".35" stop-color="#ffcb32"/><stop offset=".72" stop-color="#d98209"/><stop offset="1" stop-color="#8f4807"/></linearGradient>
+       </defs>
+       <ellipse cx="110" cy="151" rx="83" ry="10" fill="#152900" opacity=".35"/>
+       <g fill="url(#mmPouchGold)" stroke="#87440b" stroke-width="3"><ellipse cx="66" cy="55" rx="25" ry="12"/><ellipse cx="105" cy="42" rx="27" ry="13"/><ellipse cx="145" cy="55" rx="25" ry="12"/><ellipse cx="66" cy="50" rx="21" ry="10"/><ellipse cx="105" cy="37" rx="23" ry="11"/><ellipse cx="145" cy="50" rx="21" ry="10"/></g>
+       <path d="M48 54Q34 65 39 91L49 132Q109 161 171 132L181 91Q185 66 169 54Q145 70 110 67Q74 70 48 54Z" fill="url(#mmPouchBody)" stroke="#71330d" stroke-width="4"/>
+       <path d="M48 57Q75 76 110 72Q147 76 171 57" fill="none" stroke="#ffd36a" stroke-width="8" stroke-linecap="round"/>
+       <path d="M50 75Q64 91 61 119M170 76Q155 105 165 125" fill="none" stroke="#ffd78b" stroke-width="5" opacity=".45"/>
+       <path d="M70 66Q110 84 150 66L145 78Q111 91 76 78Z" fill="url(#mmPouchGold)" stroke="#8c4a0b" stroke-width="2"/>
+       <path d="M83 76Q71 91 87 101Q99 91 92 78M137 76Q150 91 134 101Q123 91 129 78" fill="none" stroke="#f4bd45" stroke-width="8" stroke-linecap="round"/>
+       <path d="M83 108L110 94L137 108L132 131Q110 142 88 131Z" fill="url(#mmPouchGold)" stroke="#87440b" stroke-width="3"/>
+       <path d="M96 115L110 105L124 115L110 129Z" fill="#fff0a0" opacity=".65"/>
+      </svg>
+     </div>
+     <button type="button" disabled>درحال اضافه شدن</button>
+    </article>
+    <article class="mm-coin-pack">
+     <h4>صندوق گنج</h4>
+     <div class="mm-coin-pack-art">
+      <svg viewBox="0 0 220 170" role="img" aria-label="صندوق گنج پر از سکه طلا" xmlns="http://www.w3.org/2000/svg">
+       <defs>
+        <linearGradient id="mmChestWood" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#ffd36b"/><stop offset=".25" stop-color="#a84f0c"/><stop offset=".7" stop-color="#65300d"/><stop offset="1" stop-color="#c77a19"/></linearGradient>
+        <linearGradient id="mmChestGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff5a5"/><stop offset=".3" stop-color="#ffdc3c"/><stop offset=".68" stop-color="#d88705"/><stop offset="1" stop-color="#8a4600"/></linearGradient>
+       </defs>
+       <ellipse cx="110" cy="151" rx="87" ry="10" fill="#152900" opacity=".35"/>
+       <path d="M43 69Q43 22 110 20Q177 22 177 69L164 91L56 91Z" fill="url(#mmChestWood)" stroke="#71340b" stroke-width="4"/>
+       <path d="M54 69Q56 34 110 32Q164 34 166 69L151 78L69 78Z" fill="#4a210e" stroke="url(#mmChestGold)" stroke-width="8"/>
+       <path d="M54 75L166 75L183 132Q110 158 37 132Z" fill="url(#mmChestWood)" stroke="#71340b" stroke-width="4"/>
+       <path d="M48 79L172 79L178 95L42 95Z" fill="url(#mmChestGold)" stroke="#8b4a07" stroke-width="3"/>
+       <path d="M43 127Q110 147 177 127L181 140Q110 163 39 140Z" fill="url(#mmChestGold)" stroke="#8b4a07" stroke-width="3"/>
+       <path d="M69 96L69 135M151 96L151 135" stroke="#f8c13b" stroke-width="7" opacity=".8"/>
+       <g fill="url(#mmChestGold)" stroke="#9b5b08" stroke-width="2"><ellipse cx="79" cy="72" rx="18" ry="8"/><ellipse cx="111" cy="62" rx="19" ry="9"/><ellipse cx="143" cy="72" rx="18" ry="8"/><ellipse cx="79" cy="67" rx="15" ry="7"/><ellipse cx="111" cy="57" rx="16" ry="7"/><ellipse cx="143" cy="67" rx="15" ry="7"/></g>
+       <path d="M97 86L123 86L126 113L110 124L94 113Z" fill="url(#mmChestGold)" stroke="#8b4a07" stroke-width="3"/>
+       <rect x="104" y="94" width="12" height="16" rx="5" fill="#71400a"/>
+       <path d="M58 103L58 128M162 103L162 128" stroke="#f6c43b" stroke-width="5"/>
+      </svg>
+     </div>
+     <button type="button" disabled>درحال اضافه شدن</button>
+    </article>
+    <article class="mm-coin-pack">
+     <h4>سکه و جواهر</h4>
+     <div class="mm-coin-pack-art">
+      <svg viewBox="0 0 220 170" role="img" aria-label="دسته سکه طلایی همراه با جواهرات رنگی" xmlns="http://www.w3.org/2000/svg">
+       <defs>
+        <linearGradient id="mmGemGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff5a6"/><stop offset=".35" stop-color="#ffce36"/><stop offset=".72" stop-color="#d77b04"/><stop offset="1" stop-color="#8b4500"/></linearGradient>
+        <linearGradient id="mmGemBlue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e4ffff"/><stop offset=".35" stop-color="#46d8ff"/><stop offset="1" stop-color="#0872d6"/></linearGradient>
+        <linearGradient id="mmGemPink" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe4ff"/><stop offset=".4" stop-color="#e78cff"/><stop offset="1" stop-color="#8d25bd"/></linearGradient>
+       </defs>
+       <ellipse cx="110" cy="151" rx="88" ry="10" fill="#152900" opacity=".35"/>
+       <g fill="url(#mmGemGold)" stroke="#965307" stroke-width="3"><ellipse cx="61" cy="112" rx="42" ry="18"/><ellipse cx="145" cy="112" rx="44" ry="18"/><ellipse cx="107" cy="132" rx="53" ry="17"/><ellipse cx="61" cy="103" rx="42" ry="18"/><ellipse cx="145" cy="103" rx="44" ry="18"/><ellipse cx="107" cy="123" rx="53" ry="17"/><ellipse cx="61" cy="98" rx="31" ry="13"/><ellipse cx="145" cy="98" rx="33" ry="13"/><ellipse cx="107" cy="118" rx="39" ry="13"/></g>
+       <g stroke="#8e4b06" stroke-width="2"><path d="M69 25L91 13L113 25L119 49L91 68L64 49Z" fill="url(#mmGemBlue)"/><path d="M69 25L91 13L91 68L64 49Z" fill="#a5f4ff" opacity=".55"/><path d="M132 45L151 34L170 45L174 66L151 83L128 66Z" fill="url(#mmGemPink)"/><path d="M132 45L151 34L151 83L128 66Z" fill="#ffe2ff" opacity=".45"/></g>
+       <path d="M80 21L91 17L102 25M139 47L151 39L163 47" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".85"/>
+       <path d="M32 90Q20 79 30 68" fill="none" stroke="#fff5a6" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+      </svg>
+     </div>
+     <button type="button" disabled>درحال اضافه شدن</button>
+    </article>
+   </div>
+  </section>
+
 
   <section class="mm-store-card">
    <h3 id="mmRedeemTitle">استفاده از کد هدیه</h3>
