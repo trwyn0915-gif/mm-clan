@@ -1,0 +1,1 @@
+APK build workflow uses Android SDK platform 35 and Gradle 8.9.
