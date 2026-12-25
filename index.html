@@ -3940,6 +3940,9 @@ initializeOnlineGame();
  const button=document.getElementById('mmInstallOpen');
  if(!button)return;
  const originalMarkup=button.innerHTML;
+ const installStateKey='mm-clicker-pwa-installed-v1';
+ const standaloneQuery=window.matchMedia('(display-mode: standalone)');
+ const isRunningAsInstalledApp=()=>standaloneQuery.matches||window.navigator.standalone===true;
  let deferredPrompt=null;
  let resetTimer=null;
  let installing=false;
@@ -3956,7 +3959,15 @@ initializeOnlineGame();
   installing=false;
   button.classList.remove('is-installing');
   button.classList.add('is-installed');
-  setButton('نصب شد',true);
+  setButton('نصب شده است',true);
+ };
+ const showInstallAvailable=()=>{
+  installCompleted=false;
+  installing=false;
+  button.classList.remove('is-installed','is-installing');
+  button.innerHTML=originalMarkup;
+  button.disabled=false;
+  button.removeAttribute('aria-busy');
  };
  const finishLoading=()=>{
   if(resetTimer){clearTimeout(resetTimer);resetTimer=null;}
@@ -3977,15 +3988,34 @@ initializeOnlineGame();
   setButton(label,true);
   resetTimer=window.setTimeout(finishLoading,27000);
  };
+ // Restore the installed state after every page reload or app launch.
+ if(isRunningAsInstalledApp()){
+  installCompleted=true;
+  try{localStorage.setItem(installStateKey,'1');}catch(error){}
+  showInstalled();
+ }else{
+  try{
+   if(localStorage.getItem(installStateKey)==='1'){
+    installCompleted=true;
+    showInstalled();
+   }
+  }catch(error){}
+ }
  window.addEventListener('beforeinstallprompt',event=>{
+  if(isRunningAsInstalledApp())return;
   event.preventDefault();
   deferredPrompt=event;
+  // The browser offering installation again means the previous app
+  // installation is no longer present on this device.
+  try{localStorage.removeItem(installStateKey);}catch(error){}
+  showInstallAvailable();
  });
  window.addEventListener('appinstalled',()=>{
   deferredPrompt=null;
   installCompleted=true;
+  try{localStorage.setItem(installStateKey,'1');}catch(error){}
   if(!installing&&!promptPending)showInstalled();
-  // During the 25-second animation, completion is shown only when it ends.
+  // During the 27-second animation, completion is shown only when it ends.
  });
  button.addEventListener('click',async()=>{
   if(installing||installCompleted||promptPending)return;
@@ -4003,8 +4033,7 @@ initializeOnlineGame();
    const choice=await promptEvent.userChoice;
    promptPending=false;
    if(choice&&choice.outcome==='accepted'){
-    // Start the 25-second bar only after the user confirms Install
-    // in the Android/browser installation prompt.
+    // Start the 27-second bar only after the user confirms installation.
     startInstallAnimation();
    }else{
     button.disabled=false;
