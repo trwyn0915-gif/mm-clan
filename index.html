@@ -3930,6 +3930,11 @@ window.addEventListener('popstate',()=>{history.pushState({mmGameGuard:true},'',
 render();
 initializeOnlineGame();
 
+(function placeMmInstallCardAtSettingsBottom(){
+ const card=document.getElementById('mmPwaInstallCard');
+ const shell=document.querySelector('#mmSettingsPage .mm-settings-shell');
+ if(card&&shell&&card.parentElement!==shell)shell.appendChild(card);
+})();
 (function initMmClickerInstall(){
  const button=document.getElementById('mmInstallOpen');
  if(!button)return;
