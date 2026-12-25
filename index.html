@@ -3961,6 +3961,13 @@ initializeOnlineGame();
   button.classList.add('is-installed');
   setButton('نصب شده است',true);
  };
+ const showJustInstalled=()=>{
+  if(resetTimer){clearTimeout(resetTimer);resetTimer=null;}
+  installing=false;
+  button.classList.remove('is-installing');
+  button.classList.add('is-installed');
+  setButton('نصب شد',true);
+ };
  const showInstallAvailable=()=>{
   installCompleted=false;
   installing=false;
@@ -3972,7 +3979,7 @@ initializeOnlineGame();
  const finishLoading=()=>{
   if(resetTimer){clearTimeout(resetTimer);resetTimer=null;}
   if(installCompleted){
-   showInstalled();
+   showJustInstalled();
    return;
   }
   installing=false;
@@ -4014,7 +4021,7 @@ initializeOnlineGame();
   deferredPrompt=null;
   installCompleted=true;
   try{localStorage.setItem(installStateKey,'1');}catch(error){}
-  if(!installing&&!promptPending)showInstalled();
+  if(!installing&&!promptPending)showJustInstalled();
   // During the 27-second animation, completion is shown only when it ends.
  });
  button.addEventListener('click',async()=>{
