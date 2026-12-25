@@ -580,18 +580,13 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
 #mmLeaderboardPage{padding-bottom:0!important;}
 #mmLeaderboardPage .mm-leaderboard-shell{height:100%;min-height:0;box-sizing:border-box;padding-bottom:calc(136px + env(safe-area-inset-bottom));}
 
-/* MM Clicker PWA install progress */
+/* MM Clicker PWA install button */
 #mmPwaInstallCard[hidden]{display:none!important}
 #mmPwaInstallCard .mm-install-card-copy{margin:0;color:#315b6d;font-size:12px;line-height:1.9}
 #mmPwaInstallCard .mm-install-open{width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:9px;padding:10px 14px;border:0;border-radius:999px;background:#159B15;color:#fff;font:900 14px Tahoma,Arial,sans-serif;cursor:pointer}
 #mmPwaInstallCard .mm-install-open svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#mmPwaInstallCard .mm-install-open[hidden]{display:none!important}
-#mmPwaInstallCard .mm-install-fake-progress{position:relative;width:100%;height:46px;overflow:hidden;border:0;border-radius:999px;background:#087cf0;display:flex;align-items:center;justify-content:center;color:#fff;font:900 14px Tahoma,Arial,sans-serif}
-#mmPwaInstallCard .mm-install-fake-progress[hidden]{display:none!important}
-#mmPwaInstallCard .mm-install-fake-progress-fill{position:absolute;inset:0 auto 0 0;width:0;border-radius:999px;background:#087cf0;animation:mmInstallFill20s 20s linear forwards}
-#mmPwaInstallCard .mm-install-fake-progress span{position:relative;z-index:1;pointer-events:none;color:#fff}
-@keyframes mmInstallFill20s{from{width:0}to{width:100%}}
-@media(prefers-reduced-motion:reduce){#mmPwaInstallCard .mm-install-fake-progress-fill{animation-duration:20s}}
+#mmPwaInstallCard .mm-install-open.is-installing{background:#087cf0;color:#fff;cursor:default}
+#mmPwaInstallCard .mm-install-open.is-installing svg{display:none}
 </style>
 </head>
 <body><audio id="mmBackgroundMusic" loop preload="auto" playsinline><source src="https://d2ol7oe51mr4n9.cloudfront.net/user_3K50FCJs1msSTbBAWUvYyhaT9CO/4791f89d-7c5d-4413-aa3e-14dfe744b3df.mp3" type="audio/mpeg"></audio>
@@ -796,9 +791,6 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
    <h3 data-i18n="installCardTitle">نصب کلیکر MM</h3>
    <p class="mm-install-card-copy" data-i18n="installCardDescription">بازی را مستقیم از صفحه اصلی گوشی باز کن.</p>
    <button id="mmInstallOpen" class="mm-install-open" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m-4-4 4 4 4-4M4 17v3h16v-3"/></svg><span data-i18n="installOpen">افزودن به صفحه اصلی</span></button>
-   <div id="mmInstallFakeProgress" class="mm-install-fake-progress" role="progressbar" aria-label="پیشرفت نمایشی" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
-    <div class="mm-install-fake-progress-fill"></div><span data-i18n="installProgressLabel">درحال نصب</span>
-   </div>
   </section>
   <section class="mm-settings-card">
    <label class="mm-setting-range"><span data-i18n="musicVolume">موسیقی پس‌زمینه</span><output id="mmMusicVolumeValue">23%</output></label>
@@ -3936,33 +3928,27 @@ render();
 initializeOnlineGame();
 
 (function initMmClickerInstall(){
- const card=document.getElementById('mmPwaInstallCard');
- const openButton=document.getElementById('mmInstallOpen');
- const progress=document.getElementById('mmInstallFakeProgress');
- if(!card||!openButton||!progress)return;
- let progressTimer=null;
+ const button=document.getElementById('mmInstallOpen');
+ if(!button)return;
+ const originalMarkup=button.innerHTML;
+ let timer=null;
  let isLoading=false;
- openButton.addEventListener('click',()=>{
+ button.addEventListener('click',()=>{
   if(isLoading)return;
   isLoading=true;
-  openButton.hidden=true;
-  progress.hidden=false;
-  progress.setAttribute('aria-valuenow','0');
-  const fill=progress.querySelector('.mm-install-fake-progress-fill');
-  if(fill){
-   fill.style.animation='none';
-   void fill.offsetWidth;
-   fill.style.animation='mmInstallFill20s 20s linear forwards';
-  }
-  progressTimer=window.setTimeout(()=>{
-   progressTimer=null;
+  button.classList.add('is-installing');
+  button.innerHTML='<span data-i18n="installProgressLabel">درحال نصب</span>';
+  button.setAttribute('aria-busy','true');
+  button.disabled=true;
+  timer=window.setTimeout(()=>{
+   timer=null;
    isLoading=false;
-   progress.hidden=true;
-   openButton.hidden=false;
-   progress.setAttribute('aria-valuenow','100');
-   if(fill)fill.style.animation='none';
+   button.disabled=false;
+   button.removeAttribute('aria-busy');
+   button.classList.remove('is-installing');
+   button.innerHTML=originalMarkup;
   },20000);
  });
-})();;
+})();;;
 </script>
 </body></html>
