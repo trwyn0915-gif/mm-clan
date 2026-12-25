@@ -23,7 +23,7 @@ export function initMmMarketplace(deps){
  const AVATAR_BASE='https://brunodelorence.com/experiments/character-picker/';
  const AVATAR_FILES={robot:'robot-3d-23d38062f340.webp',gift:'gift-3d-c582bec17c61.webp',heart:'heart-3d-6067f62af297.webp',star:'star-3d-3b6683298df7.webp',bubble:'bubble-3d-c0930c190908.webp',calendar:'calendar-3d-e99464209cbf.webp',bulb:'bulb-3d-d55f5fd4d1ea.webp',envelope:'envelope-3d-24b90a2a495f.webp',gear:'gear-3d-2d3e7cda2aa4.webp',folder:'folder-3d-449b82b9f073.webp',book:'book-3d-1f63dd5d23b9.webp',chart:'chart-3d-122015d97523.webp',pin:'pin-3d-ca69d6bcffe4.webp',padlock:'padlock-3d-0c76042a5ec9.webp',flame:'flame-3d-4e0b9be3b98e.webp',browser:'browser-3d-759d64556239.webp',briefcase:'briefcase-3d-38f9b8e338fd.webp',clipboard:'clipboard-3d-022a141e3fff.webp',bolt:'bolt-3d-e4c518eb54fa.webp',ball:'ball-3d-39752beba86c.webp'};
  const AVATAR_FILTERS={robot:'hue-rotate(30deg) saturate(1.42) brightness(0.98)',gift:'hue-rotate(220deg) saturate(1.42) brightness(0.98)',heart:'hue-rotate(205deg) saturate(1.42) brightness(0.98)',star:'hue-rotate(263deg) saturate(1.42) brightness(0.98)',bubble:'hue-rotate(50deg) saturate(1.42) brightness(0.98)',calendar:'hue-rotate(245deg) saturate(1.42) brightness(0.98)',bulb:'hue-rotate(283deg) saturate(1.42) brightness(0.98)',envelope:'hue-rotate(125deg) saturate(1.42) brightness(0.98)',gear:'hue-rotate(5deg) saturate(1.42) brightness(0.98)',folder:'hue-rotate(185deg) saturate(1.42) brightness(0.98)',book:'hue-rotate(80deg) saturate(1.42) brightness(0.98)',chart:'hue-rotate(257deg) saturate(1.42) brightness(0.98)',pin:'hue-rotate(120deg) saturate(1.42) brightness(0.98)',padlock:'hue-rotate(215deg) saturate(1.42) brightness(0.98)',flame:'hue-rotate(237deg) saturate(1.42) brightness(0.98)',browser:'hue-rotate(0deg) saturate(1.42) brightness(0.98)',briefcase:'hue-rotate(45deg) saturate(1.42) brightness(0.98)',clipboard:'hue-rotate(145deg) saturate(1.42) brightness(0.98)',bolt:'hue-rotate(263deg) saturate(1.42) brightness(0.98)',ball:'hue-rotate(90deg) saturate(1.42) brightness(0.98)'};
- let viewObserver=null,openAdMenu=null;
+ let viewObserver=null,openAdMenu=null,pageLoading=false;
  const setStatus=(message,isError=false)=>{els.status.classList.remove('is-loading');els.status.textContent=message||'';els.status.classList.toggle('mm-market-error',Boolean(isError));};
   const setLoadingStatus=()=>{els.status.classList.remove('mm-market-error');els.status.classList.add('is-loading');els.status.replaceChildren();const spinner=document.createElement('span');spinner.className='mm-market-spinner';spinner.setAttribute('role','status');spinner.setAttribute('aria-label',t('در حال دریافت پست‌ها','Loading posts'));els.status.append(spinner);};
  const updateSubmitState=()=>{
@@ -181,7 +181,7 @@ export function initMmMarketplace(deps){
  }
  function observeAdView(card,ad){
   if(!('IntersectionObserver' in window)||card.dataset.viewObserved==='1')return;
-  if(!viewObserver)viewObserver=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting||entry.intersectionRatio<0.25)continue;const el=entry.target;viewObserver.unobserve(el);const node=el.querySelector('.mm-market-view-count');void rpc('mm_market_record_ad_view',{p_ad_id:Number(el.dataset.marketAdId)}).then(v=>{if(node&&Number.isFinite(Number(v?.views)))node.textContent=englishDigits(Number(v.views).toLocaleString('en-US'));}).catch(e=>console.warn('Marketplace view count update failed',e));}},{root:els.list.closest('.mm-market-shell')||null,threshold:[0.25]});
+  if(!viewObserver)viewObserver=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting||entry.intersectionRatio<0.25)continue;const el=entry.target;viewObserver.unobserve(el);const node=el.querySelector('.mm-market-view-count');void rpc('mm_market_record_ad_view',{p_ad_id:Number(el.dataset.marketAdId)}).then(v=>{if(node&&Number.isFinite(Number(v?.views)))node.textContent=englishDigits(Number(v.views).toLocaleString('en-US'));}).catch(e=>console.warn('Marketplace view count update failed',e));}},{root:els.list,threshold:[0.25]});
   card.dataset.viewObserved='1';card.dataset.marketAdId=String(ad.id);viewObserver.observe(card);
  }
  function buildCard(ad){
@@ -214,7 +214,7 @@ export function initMmMarketplace(deps){
  }
  async function load(nextTab=tab){
   if(!onlineReady())return;
-  tab=nextTab==='mine'?'mine':'all';offset=0;
+  tab=nextTab==='mine'?'mine':'all';offset=0;pageLoading=false;
   const sequence=++loadSequence;
   els.allTab.classList.toggle('active',tab==='all');els.mineTab.classList.toggle('active',tab==='mine');
   els.list.replaceChildren();await loadPage(false,true,sequence,tab);
@@ -222,7 +222,7 @@ export function initMmMarketplace(deps){
  async function loadPage(append=false,runCleanup=false,sequence=loadSequence,requestedTab=tab){
   if(!onlineReady()||sequence!==loadSequence||requestedTab!==tab)return;
   if(!append)els.list.replaceChildren();
-  const oldMore=els.list.querySelector('[data-market-load-more]');if(oldMore)oldMore.remove();
+  const oldMore=els.list.querySelector('[data-market-page-sentinel]');if(oldMore)oldMore.remove();
   const oldRetry=els.list.querySelector('[data-market-retry]');if(oldRetry)oldRetry.remove();
   const pageOffset=offset;
   setLoadingStatus();
@@ -235,13 +235,13 @@ export function initMmMarketplace(deps){
    setStatus('');
    for(const ad of ads)els.list.append(buildCard(ad));
    const sharedPostId=new URLSearchParams(window.location.search).get('market_post');
-   if(requestedTab==='all'&&sharedPostId&&/^\d+$/.test(sharedPostId)){
+   if(requestedTab==='all'&&sharedPostId&&/^\\d+$/.test(sharedPostId)){
     const sharedCard=els.list.querySelector('[data-market-ad-id="'+sharedPostId+'"]');
-    if(sharedCard)requestAnimationFrame(()=>sharedCard.scrollIntoView({behavior:'smooth',block:'center'}));
+    if(sharedCard)requestAnimationFrame(()=>sharedCard.scrollIntoView({behavior:'smooth',block:'start'}));
    }
    if(requestedTab==='all'&&ads.length===50&&pageOffset<950){
     offset=pageOffset+ads.length;
-    const more=document.createElement('button');more.type='button';more.className='mm-market-action primary';more.dataset.marketLoadMore='1';more.textContent=t('نمایش پست‌های بیشتر','Load more posts');more.addEventListener('click',()=>loadPage(true,false,sequence,requestedTab));els.list.append(more);
+    const sentinel=document.createElement('div');sentinel.className='mm-market-page-sentinel';sentinel.dataset.marketPageSentinel='1';sentinel.setAttribute('aria-hidden','true');els.list.append(sentinel);
    }
   }catch(error){
    if(sequence!==loadSequence||requestedTab!==tab)return;
@@ -311,7 +311,8 @@ export function initMmMarketplace(deps){
   if(Number(error?.status)>=500)return t('سرور بارگذاری تصویر موقتاً پاسخ‌گو نیست؛ کمی بعد دوباره تلاش کن.','The image upload server is temporarily unavailable. Try again shortly.');
   return t('عملیات انجام نشد. دوباره تلاش کن.','The operation failed. Please try again.');
  }
- document.addEventListener('click',event=>{if(event.target?.closest?.('#mmMarketplacePage button,#mmMarketplacePage a,#mmMarketFormOverlay button,#mmMarketFormOverlay a,#mmMarketConfirmOverlay button,#mmMarketConfirmOverlay a,.mm-market-owner-menu button'))playUiClickSound();},true);
+ els.list?.addEventListener('scroll',()=>{if(pageLoading||!onlineReady())return;const sentinel=els.list.querySelector('[data-market-page-sentinel]');if(!sentinel)return;const remaining=els.list.scrollHeight-els.list.scrollTop-els.list.clientHeight;if(remaining>Math.max(els.list.clientHeight*1.2,500))return;pageLoading=true;void loadPage(true,false,loadSequence,tab).finally(()=>{pageLoading=false;});},{passive:true});
+  document.addEventListener('click',event=>{if(event.target?.closest?.('#mmMarketplacePage button,#mmMarketplacePage a,#mmMarketFormOverlay button,#mmMarketFormOverlay a,#mmMarketConfirmOverlay button,#mmMarketConfirmOverlay a,.mm-market-owner-menu button'))playUiClickSound();},true);
  els.open?.addEventListener('click',()=>{playUiClickSound();activatePage('marketplace');});
  els.back?.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();activatePage('clicker');document.getElementById('mmLeaderboardPage')?.classList.remove('page-active');document.getElementById('mmMarketplacePage')?.classList.remove('page-active');document.getElementById('mmClickerPage')?.classList.add('page-active');document.querySelector('.mm-nav-item[data-page="leaderboard"]')?.classList.remove('active');document.querySelector('.mm-nav-item[data-page="clicker"]')?.classList.add('active');});
  els.add?.addEventListener('click',()=>openForm());
