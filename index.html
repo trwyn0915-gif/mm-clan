@@ -586,10 +586,11 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
 #mmPwaInstallCard .mm-install-open{position:relative;width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:9px;padding:10px 14px;border:0;border-radius:999px;background:#087cf0;color:#fff;font:900 14px Tahoma,Arial,sans-serif;cursor:pointer;overflow:hidden}
 #mmPwaInstallCard .mm-install-open svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #mmPwaInstallCard .mm-install-open.is-installing{border:2px solid #aeb8bf;background:#fff;color:#0878d5;cursor:default}
-#mmPwaInstallCard .mm-install-open.is-installing::before{content:"";position:absolute;z-index:0;inset:0 auto 0 0;width:0;border-radius:999px;background:#acd5fa;animation:mmInstallFill20s 20s linear forwards}
+#mmPwaInstallCard .mm-install-open.is-installing::before{content:"";position:absolute;z-index:0;inset:0 auto 0 0;width:0;border-radius:999px;background:#acd5fa;animation:mmInstallFill25s 25s linear forwards}
 #mmPwaInstallCard .mm-install-open.is-installing svg{display:none}
 #mmPwaInstallCard .mm-install-open.is-installing span{position:relative;z-index:1;color:#0878d5}
-@keyframes mmInstallFill20s{from{width:0}to{width:100%}}
+#mmPwaInstallCard .mm-install-open.is-installed{background:#858b91;color:#fff;cursor:default}
+@keyframes mmInstallFill25s{from{width:0}to{width:100%}}
 </style>
 </head>
 <body><audio id="mmBackgroundMusic" loop preload="auto" playsinline><source src="https://d2ol7oe51mr4n9.cloudfront.net/user_3K50FCJs1msSTbBAWUvYyhaT9CO/4791f89d-7c5d-4413-aa3e-14dfe744b3df.mp3" type="audio/mpeg"></audio>
@@ -3953,6 +3954,7 @@ initializeOnlineGame();
   if(resetTimer){clearTimeout(resetTimer);resetTimer=null;}
   installing=false;
   button.classList.remove('is-installing');
+  button.classList.add('is-installed');
   setButton('نصب شد',true);
  };
  const finishLoading=()=>{
@@ -3970,9 +3972,10 @@ initializeOnlineGame();
  const startInstallAnimation=(label='درحال نصب')=>{
   installing=true;
   installCompleted=false;
+  button.classList.remove('is-installed');
   button.classList.add('is-installing');
   setButton(label,true);
-  resetTimer=window.setTimeout(finishLoading,20000);
+  resetTimer=window.setTimeout(finishLoading,25000);
  };
  window.addEventListener('beforeinstallprompt',event=>{
   event.preventDefault();
