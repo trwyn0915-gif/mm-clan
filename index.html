@@ -2539,7 +2539,25 @@ async function validateMmOwnerZeroPlayer(){
  if(mmOwnerZeroLookupTimer)window.clearTimeout(mmOwnerZeroLookupTimer);
  resetMmOwnerZeroConfirmation();
  const playerId=(mmOwnerZeroPlayerId?.value||'').trim().toUpperCase();
- if(!playerId){setMmOwnerZeroButtonState('invalid','شناسه را وارد کنید');
+ if(!playerId){setMmOwnerZeroButtonState('invalid','شناسه را وارد کنید');return;}
+ if(!/^MM_[A-Z0-9_]{4,60}$/.test(playerId)){setMmOwnerZeroButtonState('invalid','شناسه معتبر نیست');return;}
+ setMmOwnerZeroButtonState('checking','در حال بررسی شناسه…');
+ mmOwnerZeroLookupTimer=window.setTimeout(async()=>{
+  try{
+   const {data,error}=await authenticatedRpc('mm_get_player_profile',{p_player_id:playerId});
+   if(seq!==mmOwnerZeroLookupSeq)return;
+   if(error)throw error;
+   if(!data||String(data.player_id||'').toUpperCase()!==playerId)throw new Error('player_not_found');
+   setMmOwnerZeroButtonState('valid','صفرکردن موجودی');
+  }catch(error){
+   if(seq!==mmOwnerZeroLookupSeq)return;
+   const message=String(error?.message||error);
+   if(/player_not_found|P0002|not found/i.test(message))setMmOwnerZeroButtonState('not-found','چنین شناسه‌ای وجود ندارد');
+   else setMmOwnerZeroButtonState('invalid','بررسی شناسه ناموفق بود');
+   console.warn('Owner player ID validation failed',error);
+  }
+ },350);
+}
 
 const mmOwnerAdminPanel=document.getElementById('mmOwnerAdminPanel');
 document.getElementById('mmOwnerAdminToggle')?.addEventListener('click',()=>{
@@ -2555,13 +2573,13 @@ const mmOwnerModerationState=document.getElementById('mmOwnerModerationState');
 const mmOwnerModerationStatus=document.getElementById('mmOwnerModerationStatus');
 let mmOwnerModerationBusy=false,mmOwnerModerationLoadedId='';
 function renderMmOwnerModerationState(data){
- const until=value=>!value?'—':value==='infinity'?'دائمی':new Date(value).toLocaleString('fa-IR');
+ const until=value=>!value?'—':String(value).toLowerCase()==='infinity'?'دائمی':new Date(value).toLocaleString('fa-IR');
  mmOwnerModerationState.textContent=[
   'شناسه: '+data.player_id,
   'کلیک: '+(data.click_blocked?'محدود تا '+until(data.click_blocked_until):'آزاد'),
   'پست‌گذاری: '+(data.post_blocked?'محدود تا '+until(data.post_blocked_until):'آزاد'),
   'حساب: '+(data.account_banned?'مسدود تا '+until(data.account_banned_until):'فعال')
- ].join('\n');
+ ].join('\\n');
 }
 async function loadMmOwnerModeration(){
  if(onlineUserId!==MM_OWNER_USER_ID||mmOwnerModerationBusy)return;
@@ -2602,25 +2620,6 @@ document.getElementById('mmOwnerModerationLookup')?.addEventListener('click',loa
 document.getElementById('mmOwnerModerationApply')?.addEventListener('click',()=>saveMmOwnerModeration(Number(mmOwnerModerationDuration?.value||24)));
 document.getElementById('mmOwnerModerationRemove')?.addEventListener('click',()=>saveMmOwnerModeration(-1));
 mmOwnerModerationPlayerId?.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();loadMmOwnerModeration();}});
-return;}
- if(!/^MM_[A-Z0-9_]{4,60}$/.test(playerId)){setMmOwnerZeroButtonState('invalid','شناسه معتبر نیست');return;}
- setMmOwnerZeroButtonState('checking','در حال بررسی شناسه…');
- mmOwnerZeroLookupTimer=window.setTimeout(async()=>{
-  try{
-   const {data,error}=await authenticatedRpc('mm_get_player_profile',{p_player_id:playerId});
-   if(seq!==mmOwnerZeroLookupSeq)return;
-   if(error)throw error;
-   if(!data||String(data.player_id||'').toUpperCase()!==playerId)throw new Error('player_not_found');
-   setMmOwnerZeroButtonState('valid','صفرکردن موجودی');
-  }catch(error){
-   if(seq!==mmOwnerZeroLookupSeq)return;
-   const message=String(error?.message||error);
-   if(/player_not_found|P0002|not found/i.test(message))setMmOwnerZeroButtonState('not-found','چنین شناسه‌ای وجود ندارد');
-   else setMmOwnerZeroButtonState('invalid','بررسی شناسه ناموفق بود');
-   console.warn('Owner player ID validation failed',error);
-  }
- },350);
-}
 async function runMmOwnerZeroPlayer(){
  if(onlineUserId!==MM_OWNER_USER_ID||mmOwnerZeroBusy||!mmOwnerZeroPlayerButton||!mmOwnerZeroIsValid)return;
  const playerId=(mmOwnerZeroPlayerId?.value||'').trim().toUpperCase();
