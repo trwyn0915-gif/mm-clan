@@ -790,11 +790,6 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
 <div id="mmMarketConfirmOverlay" class="mm-market-confirm-overlay" aria-hidden="true"><div class="mm-market-dialog" role="dialog" aria-modal="true" aria-labelledby="mmMarketConfirmTitle"><h3 id="mmMarketConfirmTitle">تأیید عملیات</h3><p id="mmMarketConfirmMessage"></p><div class="mm-market-confirm-actions"><button id="mmMarketConfirmAccept" class="mm-market-submit" type="button">تأیید</button><button id="mmMarketConfirmCancel" class="mm-market-cancel" type="button">انصراف</button></div></div></div>
 <section id="mmSettingsPage" class="mm-page" aria-label="تنظیمات">
  <div class="mm-settings-shell">
-  <section class="mm-settings-card" id="mmPwaInstallCard">
-   <h3 data-i18n="installCardTitle">نصب کلیکر MM</h3>
-   
-   <button id="mmInstallOpen" class="mm-install-open" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m-4-4 4 4 4-4M4 17v3h16v-3"/></svg><span data-i18n="installOpen">افزودن به صفحه اصلی</span></button>
-  </section>
   <section class="mm-settings-card">
    <label class="mm-setting-range"><span data-i18n="musicVolume">موسیقی پس‌زمینه</span><output id="mmMusicVolumeValue">23%</output></label>
    <input id="mmMusicVolume" class="mm-range" type="range" min="0" max="1" step="0.01" value="0.23">
@@ -902,6 +897,11 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
    <div class="mm-avatar-head" style="color:#183d50"><span>مشاهده پروفایل عمومی</span></div>
    <div class="mm-avatar-lookup"><input id="mmAvatarLookupId" maxlength="80" autocomplete="off" placeholder="شناسه بازیکن (MM_...)" aria-label="شناسه بازیکن"><button id="mmAvatarLookupButton" type="button">مشاهده</button></div>
    <div id="mmAvatarPublicResult" style="margin-top:10px" aria-live="polite"></div>
+  </section>
+  <section class="mm-settings-card" id="mmPwaInstallCard">
+   <h3 data-i18n="installCardTitle">نصب کلیکر MM</h3>
+   
+   <button id="mmInstallOpen" class="mm-install-open" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m-4-4 4 4 4-4M4 17v3h16v-3"/></svg><span data-i18n="installOpen">افزودن به صفحه اصلی</span></button>
   </section>
  </div>
 </section>
