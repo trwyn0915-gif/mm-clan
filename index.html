@@ -3956,6 +3956,12 @@ initializeOnlineGame();
   button.disabled=false;
   button.removeAttribute('aria-busy');
  };
+ const startInstallAnimation=(label='درحال نصب')=>{
+  installing=true;
+  button.classList.add('is-installing');
+  setButton(label,true);
+  resetTimer=window.setTimeout(restoreButton,20000);
+ };
  window.addEventListener('beforeinstallprompt',event=>{
   event.preventDefault();
   deferredPrompt=event;
@@ -3969,29 +3975,20 @@ initializeOnlineGame();
  });
  button.addEventListener('click',async()=>{
   if(installing)return;
-  if(!deferredPrompt){
-   setButton('از منوی مرورگر «افزودن به صفحه اصلی» را بزن');
-   resetTimer=window.setTimeout(restoreButton,5000);
-   return;
-  }
-  installing=true;
-  button.classList.add('is-installing');
-  setButton('درحال نصب',true);
   const promptEvent=deferredPrompt;
   deferredPrompt=null;
+  if(!promptEvent){
+   startInstallAnimation('از منوی مرورگر «افزودن به صفحه اصلی» را بزن');
+   return;
+  }
+  startInstallAnimation();
   try{
    await promptEvent.prompt();
    const choice=await promptEvent.userChoice;
-   if(choice&&choice.outcome==='accepted'){
-    setButton('درحال نصب',true);
-    resetTimer=window.setTimeout(restoreButton,12000);
-   }else{
-    restoreButton();
-   }
+   if(!choice||choice.outcome!=='accepted')restoreButton();
   }catch(error){
    restoreButton();
-   setButton('از منوی مرورگر «افزودن به صفحه اصلی» را بزن');
-   resetTimer=window.setTimeout(restoreButton,5000);
+   startInstallAnimation('از منوی مرورگر «افزودن به صفحه اصلی» را بزن');
   }
  });
 })();;;;
