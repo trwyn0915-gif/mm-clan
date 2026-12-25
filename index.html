@@ -591,6 +591,25 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
 #mmPwaInstallCard .mm-install-open.is-installing span{position:relative;z-index:1;color:#0878d5}
 #mmPwaInstallCard .mm-install-open.is-installed{background:#858b91;color:#fff;cursor:default}
 @keyframes mmInstallFill27s{from{width:0}to{width:100%}}
+
+/* Reels-style vertical post feed: fixed top actions and one-post scroll snapping. */
+#mmMarketplacePage{padding-bottom:0!important}
+#mmMarketplacePage .mm-market-shell{height:100%;min-height:0;overflow:hidden!important;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom))}
+#mmMarketplacePage .mm-market-top-panel{position:relative;top:auto;z-index:15;flex:0 0 auto}
+#mmMarketplacePage #mmMarketStatus{flex:0 0 auto;padding:4px 8px;min-height:0}
+#mmMarketplacePage .mm-market-list{display:flex;flex:1 1 auto;flex-direction:column;gap:0;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scroll-snap-type:y mandatory;scroll-padding-block:0;scrollbar-width:none}
+#mmMarketplacePage .mm-market-list::-webkit-scrollbar{display:none}
+#mmMarketplacePage .mm-market-card{display:flex;flex:0 0 100%;flex-direction:column;width:100%;height:100%;min-height:100%;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always;border:0;border-radius:15px;box-shadow:none}
+#mmMarketplacePage .mm-market-card-head{flex:0 0 auto;min-height:52px;padding:7px 11px}
+#mmMarketplacePage .mm-market-image-wrap{flex:1 1 auto;width:100%;min-height:0;aspect-ratio:auto;overflow:hidden}
+#mmMarketplacePage .mm-market-image{width:100%;height:100%;max-height:none;object-fit:contain;object-position:center}
+#mmMarketplacePage .mm-market-description{flex:0 0 auto;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;padding:8px 12px 5px;font-size:15px;line-height:1.65}
+#mmMarketplacePage .mm-market-links{flex:0 0 auto;padding:0 12px 8px}
+#mmMarketplacePage .mm-market-page-sentinel{flex:0 0 1px;width:100%;height:1px;scroll-snap-align:none}
+#mmMarketplacePage .mm-market-empty{flex:0 0 100%;min-height:100%;display:grid;place-items:center}
+#mmMarketplacePage .mm-market-status.is-loading{transform:none;min-height:0}
+@media(prefers-reduced-motion:no-preference){#mmMarketplacePage .mm-market-list{scroll-behavior:smooth}}
+
 </style>
 </head>
 <body><audio id="mmBackgroundMusic" loop preload="auto" playsinline><source src="https://d2ol7oe51mr4n9.cloudfront.net/user_3K50FCJs1msSTbBAWUvYyhaT9CO/4791f89d-7c5d-4413-aa3e-14dfe744b3df.mp3" type="audio/mpeg"></audio>
