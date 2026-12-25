@@ -3939,27 +3939,61 @@ initializeOnlineGame();
  const button=document.getElementById('mmInstallOpen');
  if(!button)return;
  const originalMarkup=button.innerHTML;
- let timer=null;
- let isLoading=false;
- button.addEventListener('click',()=>{
-  if(isLoading)return;
-  isLoading=true;
-  button.classList.add('is-installing');
-  button.innerHTML='<span data-i18n="installProgressLabel">درحال نصب</span>';
-  button.setAttribute('aria-busy','true');
-  button.disabled=true;
-  button.style.animation='none';
-  void button.offsetWidth;
-  button.style.animation='';
-  timer=window.setTimeout(()=>{
-   timer=null;
-   isLoading=false;
-   button.disabled=false;
-   button.removeAttribute('aria-busy');
-   button.classList.remove('is-installing');
-   button.innerHTML=originalMarkup;
-  },20000);
+ let deferredPrompt=null;
+ let resetTimer=null;
+ let installing=false;
+ const setButton=(label,disabled=false)=>{
+  button.innerHTML='<span>'+label+'</span>';
+  button.disabled=disabled;
+  if(disabled)button.setAttribute('aria-busy','true');
+  else button.removeAttribute('aria-busy');
+ };
+ const restoreButton=()=>{
+  if(resetTimer){clearTimeout(resetTimer);resetTimer=null;}
+  installing=false;
+  button.classList.remove('is-installing');
+  button.innerHTML=originalMarkup;
+  button.disabled=false;
+  button.removeAttribute('aria-busy');
+ };
+ window.addEventListener('beforeinstallprompt',event=>{
+  event.preventDefault();
+  deferredPrompt=event;
  });
-})();;;
+ window.addEventListener('appinstalled',()=>{
+  deferredPrompt=null;
+  if(resetTimer){clearTimeout(resetTimer);resetTimer=null;}
+  installing=false;
+  button.classList.remove('is-installing');
+  setButton('نصب شد',true);
+ });
+ button.addEventListener('click',async()=>{
+  if(installing)return;
+  if(!deferredPrompt){
+   setButton('از منوی مرورگر «افزودن به صفحه اصلی» را بزن');
+   resetTimer=window.setTimeout(restoreButton,5000);
+   return;
+  }
+  installing=true;
+  button.classList.add('is-installing');
+  setButton('درحال نصب',true);
+  const promptEvent=deferredPrompt;
+  deferredPrompt=null;
+  try{
+   await promptEvent.prompt();
+   const choice=await promptEvent.userChoice;
+   if(choice&&choice.outcome==='accepted'){
+    setButton('درحال نصب',true);
+    resetTimer=window.setTimeout(restoreButton,12000);
+   }else{
+    restoreButton();
+   }
+  }catch(error){
+   restoreButton();
+   setButton('از منوی مرورگر «افزودن به صفحه اصلی» را بزن');
+   resetTimer=window.setTimeout(restoreButton,5000);
+  }
+ });
+})();;;;
 </script>
 </body></html>
