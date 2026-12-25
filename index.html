@@ -3942,14 +3942,25 @@ initializeOnlineGame();
  let deferredPrompt=null;
  let resetTimer=null;
  let installing=false;
+ let installCompleted=false;
  const setButton=(label,disabled=false)=>{
   button.innerHTML='<span>'+label+'</span>';
   button.disabled=disabled;
   if(disabled)button.setAttribute('aria-busy','true');
   else button.removeAttribute('aria-busy');
  };
- const restoreButton=()=>{
+ const showInstalled=()=>{
   if(resetTimer){clearTimeout(resetTimer);resetTimer=null;}
+  installing=false;
+  button.classList.remove('is-installing');
+  setButton('نصب شد',true);
+ };
+ const finishLoading=()=>{
+  if(resetTimer){clearTimeout(resetTimer);resetTimer=null;}
+  if(installCompleted){
+   showInstalled();
+   return;
+  }
   installing=false;
   button.classList.remove('is-installing');
   button.innerHTML=originalMarkup;
@@ -3958,9 +3969,10 @@ initializeOnlineGame();
  };
  const startInstallAnimation=(label='درحال نصب')=>{
   installing=true;
+  installCompleted=false;
   button.classList.add('is-installing');
   setButton(label,true);
-  resetTimer=window.setTimeout(restoreButton,20000);
+  resetTimer=window.setTimeout(finishLoading,20000);
  };
  window.addEventListener('beforeinstallprompt',event=>{
   event.preventDefault();
@@ -3968,13 +3980,13 @@ initializeOnlineGame();
  });
  window.addEventListener('appinstalled',()=>{
   deferredPrompt=null;
-  if(resetTimer){clearTimeout(resetTimer);resetTimer=null;}
-  installing=false;
-  button.classList.remove('is-installing');
-  setButton('نصب شد',true);
+  installCompleted=true;
+  if(!installing)showInstalled();
+  // If the 20-second loading animation is still running,
+  // its completion handler will show "نصب شد".
  });
  button.addEventListener('click',async()=>{
-  if(installing)return;
+  if(installing||installCompleted)return;
   const promptEvent=deferredPrompt;
   deferredPrompt=null;
   if(!promptEvent){
@@ -3985,10 +3997,11 @@ initializeOnlineGame();
   try{
    await promptEvent.prompt();
    const choice=await promptEvent.userChoice;
-   if(!choice||choice.outcome!=='accepted')restoreButton();
+   if(!choice||choice.outcome!=='accepted'){
+    finishLoading();
+   }
   }catch(error){
-   restoreButton();
-   startInstallAnimation('از منوی مرورگر «افزودن به صفحه اصلی» را بزن');
+   finishLoading();
   }
  });
 })();;;;
