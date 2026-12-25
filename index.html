@@ -580,41 +580,18 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
 #mmLeaderboardPage{padding-bottom:0!important;}
 #mmLeaderboardPage .mm-leaderboard-shell{height:100%;min-height:0;box-sizing:border-box;padding-bottom:calc(136px + env(safe-area-inset-bottom));}
 
-/* MM Clicker PWA install experience */
+/* MM Clicker PWA install progress */
 #mmPwaInstallCard[hidden]{display:none!important}
 #mmPwaInstallCard .mm-install-card-copy{margin:0;color:#315b6d;font-size:12px;line-height:1.9}
-#mmPwaInstallCard .mm-install-open{width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:9px;padding:10px 14px;border:0;border-radius:12px;background:#159B15;color:#fff;font:900 14px Tahoma,Arial,sans-serif;cursor:pointer}
+#mmPwaInstallCard .mm-install-open{width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:9px;padding:10px 14px;border:0;border-radius:999px;background:#159B15;color:#fff;font:900 14px Tahoma,Arial,sans-serif;cursor:pointer}
 #mmPwaInstallCard .mm-install-open svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#mmInstallDialog{position:fixed;inset:0;z-index:1000001;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(3,10,26,.8);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);direction:rtl}
-#mmInstallDialog.is-open{display:flex}
-#mmInstallDialog .mm-install-card{position:relative;width:min(100%,420px);padding:28px 24px 22px;border:1px solid rgba(150,200,255,.36);border-radius:26px;background:linear-gradient(170deg,#123b5b,#0b263e);box-shadow:0 28px 76px rgba(0,6,24,.55);text-align:center;color:#eef8ff;font-family:Tahoma,Arial,sans-serif;animation:mmPwaDialogIn .2s ease-out}
-@keyframes mmPwaDialogIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
-#mmInstallDialog .mm-install-close{position:absolute;top:11px;left:11px;width:38px;height:38px;min-height:38px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:23px;line-height:1;cursor:pointer}
-#mmInstallDialog .mm-install-logo{display:grid;place-items:center;width:100px;height:100px;overflow:hidden;border-radius:25px;margin:3px auto 16px;background:#fff;box-shadow:0 8px 26px rgba(0,82,180,.28)}
-#mmInstallDialog .mm-install-logo img{display:block;width:100%;height:100%;object-fit:cover}
-#mmInstallDialog h2{margin:0 0 9px;color:#fff;font-size:21px;line-height:1.6;font-weight:900}
-#mmInstallDialog p{margin:0 auto 18px;max-width:330px;color:#c5dced;font-size:13px;line-height:2;font-weight:600}
-#mmInstallDialog .mm-install-divider{height:1px;margin:0 0 17px;background:rgba(190,220,245,.2)}
-#mmInstallDialog .mm-install-progress{display:none;margin:0 0 17px}
-#mmInstallDialog.is-installing .mm-install-progress{display:block}
-#mmInstallDialog .mm-install-progress-track{position:relative;width:100%;height:42px;overflow:hidden;border:2px solid rgba(150,200,255,.36);border-radius:999px;background:rgba(255,255,255,.06)}
-#mmInstallDialog .mm-install-progress-bar{position:absolute;top:0;bottom:0;left:0;width:34%;border-radius:999px;background:linear-gradient(90deg,#3aa8ff,#58e0e6);animation:mmPwaIndeterminate 1.15s ease-in-out infinite}
-@keyframes mmPwaIndeterminate{0%{transform:translateX(-115%)}100%{transform:translateX(310%)}}
-#mmInstallDialog .mm-install-progress-label{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:900;pointer-events:none}
-#mmInstallDialog .mm-install-actions{display:flex;gap:10px;align-items:stretch;justify-content:center}
-#mmInstallDialog .mm-install-actions button{min-height:48px;border:0;border-radius:14px;padding:10px 18px;font-family:Tahoma,Arial,sans-serif;font-size:14px;font-weight:900;cursor:pointer}
-#mmInstallConfirm{min-width:132px;background:linear-gradient(135deg,#ffd877,#ff9f2e);color:#2a1a00;box-shadow:0 8px 20px rgba(255,166,43,.22)}
-#mmInstallCancel{min-width:92px;background:rgba(255,255,255,.12);color:#fff}
-#mmInstallDialog .mm-install-hint{display:none;margin-top:14px;padding:12px;border-radius:13px;background:rgba(58,168,255,.12);color:#d7eaff;font-size:12px;line-height:2;font-weight:600;text-align:right}
-#mmInstallDialog.show-help .mm-install-hint{display:block}
-#mmInstallDialog.show-help #mmInstallConfirm{display:none}
-#mmInstallDialog.is-installing #mmInstallConfirm{display:none}
-#mmInstallDialog .mm-install-success{display:none;color:#a8f0bf;font-weight:900}
-#mmInstallDialog.is-success .mm-install-success{display:block}
-#mmInstallDialog.is-success .mm-install-progress,#mmInstallDialog.is-success .mm-install-hint{display:none}
-#mmInstallDialog [hidden]{display:none!important}
-@media(max-width:360px){#mmInstallDialog .mm-install-card{padding:24px 16px 18px;border-radius:23px}#mmInstallDialog .mm-install-logo{width:90px;height:90px}}
-@media(prefers-reduced-motion:reduce){#mmInstallDialog .mm-install-card,#mmInstallDialog .mm-install-progress-bar{animation:none!important}}
+#mmPwaInstallCard .mm-install-open[hidden]{display:none!important}
+#mmPwaInstallCard .mm-install-fake-progress{position:relative;width:100%;height:46px;overflow:hidden;border:2px solid #aeb8bf;border-radius:999px;background:#fff;display:flex;align-items:center;justify-content:center;color:#0878d5;font:900 14px Tahoma,Arial,sans-serif}
+#mmPwaInstallCard .mm-install-fake-progress[hidden]{display:none!important}
+#mmPwaInstallCard .mm-install-fake-progress-fill{position:absolute;inset:0 auto 0 0;width:0;border-radius:999px;background:#acd5fa;animation:mmInstallFill20s 20s linear forwards}
+#mmPwaInstallCard .mm-install-fake-progress span{position:relative;z-index:1;pointer-events:none}
+@keyframes mmInstallFill20s{from{width:0}to{width:100%}}
+@media(prefers-reduced-motion:reduce){#mmPwaInstallCard .mm-install-fake-progress-fill{animation-duration:20s}}
 </style>
 </head>
 <body><audio id="mmBackgroundMusic" loop preload="auto" playsinline><source src="https://d2ol7oe51mr4n9.cloudfront.net/user_3K50FCJs1msSTbBAWUvYyhaT9CO/4791f89d-7c5d-4413-aa3e-14dfe744b3df.mp3" type="audio/mpeg"></audio>
@@ -819,6 +796,9 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
    <h3 data-i18n="installCardTitle">نصب کلیکر MM</h3>
    <p class="mm-install-card-copy" data-i18n="installCardDescription">بازی را مستقیم از صفحه اصلی گوشی باز کن.</p>
    <button id="mmInstallOpen" class="mm-install-open" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m-4-4 4 4 4-4M4 17v3h16v-3"/></svg><span data-i18n="installOpen">افزودن به صفحه اصلی</span></button>
+   <div id="mmInstallFakeProgress" class="mm-install-fake-progress" role="progressbar" aria-label="پیشرفت نمایشی" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
+    <div class="mm-install-fake-progress-fill"></div><span data-i18n="installStop">توقف</span>
+   </div>
   </section>
   <section class="mm-settings-card">
    <label class="mm-setting-range"><span data-i18n="musicVolume">موسیقی پس‌زمینه</span><output id="mmMusicVolumeValue">23%</output></label>
@@ -938,26 +918,6 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
  <button class="mm-nav-item" type="button" data-page="leaderboard"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 6.99999C16.4183 6.99999 20 10.5817 20 15C20 19.4183 16.4183 23 12 23C7.58172 23 4 19.4183 4 15C4 10.5817 7.58172 6.99999 12 6.99999ZM12 8.99999C8.68629 8.99999 6 11.6863 6 15C6 18.3137 8.68629 21 12 21C15.3137 21 18 18.3137 18 15C18 11.6863 15.3137 8.99999 12 8.99999ZM12 10.5L13.3225 13.1797L16.2798 13.6094L14.1399 15.6953L14.645 18.6406L12 17.25L9.35497 18.6406L9.86012 15.6953L7.72025 13.6094L10.6775 13.1797L12 10.5ZM18 1.99999V4.99999L16.6366 6.13755C15.5305 5.5577 14.3025 5.17884 13.0011 5.04948L13 1.99899L18 1.99999ZM11 1.99899L10.9997 5.04939C9.6984 5.17863 8.47046 5.55735 7.36441 6.13703L6 4.99999V1.99999L11 1.99899Z"/></svg><span>جامعه</span></button>
 <button class="mm-nav-item" type="button" data-page="settings"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M3.33946 17.0002C2.90721 16.2515 2.58277 15.4702 2.36133 14.6741C3.3338 14.1779 3.99972 13.1668 3.99972 12.0002C3.99972 10.8345 3.3348 9.824 2.36353 9.32741C2.81025 7.71651 3.65857 6.21627 4.86474 4.99001C5.7807 5.58416 6.98935 5.65534 7.99972 5.072C9.01009 4.48866 9.55277 3.40635 9.4962 2.31604C11.1613 1.8846 12.8847 1.90004 14.5031 2.31862C14.4475 3.40806 14.9901 4.48912 15.9997 5.072C17.0101 5.65532 18.2187 5.58416 19.1346 4.99007C19.7133 5.57986 20.2277 6.25151 20.66 7.00021C21.0922 7.7489 21.4167 8.53025 21.6381 9.32628C20.6656 9.82247 19.9997 10.8336 19.9997 12.0002C19.9997 13.166 20.6646 14.1764 21.6359 14.673C21.1892 16.2839 20.3409 17.7841 19.1347 19.0104C18.2187 18.4163 17.0101 18.3451 15.9997 18.9284C14.9893 19.5117 14.4467 20.5941 14.5032 21.6844C12.8382 22.1158 11.1148 22.1004 9.49633 21.6818C9.55191 20.5923 9.00929 19.5113 7.99972 18.9284C6.98938 18.3451 5.78079 18.4162 4.86484 19.0103C4.28617 18.4205 3.77172 17.7489 3.33946 17.0002ZM8.99972 17.1964C10.0911 17.8265 10.8749 18.8227 11.2503 19.9659C11.7486 20.0133 12.2502 20.014 12.7486 19.9675C13.1238 18.8237 13.9078 17.8268 14.9997 17.1964C16.0916 16.5659 17.347 16.3855 18.5252 16.6324C18.8146 16.224 19.0648 15.7892 19.2729 15.334C18.4706 14.4373 17.9997 13.2604 17.9997 12.0002C17.9997 10.74 18.4706 9.5632 19.2729 8.6665C19.1688 8.4405 19.0538 8.21822 18.9279 8.00021C18.802 7.78219 18.667 7.57148 18.5233 7.36842C17.3457 7.61476 16.0911 7.43414 14.9997 6.80405C13.9083 6.17395 13.1246 5.17768 12.7491 4.03455C12.2509 3.98714 11.7492 3.98646 11.2509 4.03292C10.8756 5.17671 10.0916 6.17364 8.99972 6.80405C7.9078 7.43447 6.65245 7.61494 5.47428 7.36803C5.18485 7.77641 4.93463 8.21117 4.72656 8.66637C5.52881 9.56311 5.99972 10.74 5.99972 12.0002C5.99972 13.2604 5.52883 14.4372 4.72656 15.3339C4.83067 15.5599 4.94564 15.7822 5.07152 16.0002C5.19739 16.2182 5.3324 16.4289 5.47612 16.632C6.65377 16.3857 7.90838 16.5663 8.99972 17.1964ZM11.9997 15.0002C10.3429 15.0002 8.99972 13.6571 8.99972 12.0002C8.99972 10.3434 10.3429 9.00021 11.9997 9.00021C13.6566 9.00021 14.9997 10.3434 14.9997 12.0002C14.9997 13.6571 13.6566 15.0002 11.9997 15.0002Z"/></svg><span>تنظیمات</span></button>
 </nav>
-<div id="mmInstallDialog" aria-hidden="true">
- <section class="mm-install-card" role="dialog" aria-modal="true" aria-labelledby="mmInstallTitle" aria-describedby="mmInstallDescription">
-  <button id="mmInstallClose" class="mm-install-close" type="button" aria-label="بستن">×</button>
-  <div class="mm-install-logo"><img src="/mm-clicker-icon.svg" alt="MM Clicker"></div>
-  <h2 id="mmInstallTitle" data-i18n="installTitle">نصب کلیکر MM</h2>
-  <p id="mmInstallDescription" data-i18n="installDescription">با افزودن کلیکر MM به صفحه اصلی، بازی را مثل یک برنامه مستقل اجرا کن.</p>
-  <div class="mm-install-divider" aria-hidden="true"></div>
-  <div class="mm-install-progress" id="mmInstallProgress" role="status" aria-live="polite">
-   <div class="mm-install-progress-track" role="progressbar" aria-label="در حال تکمیل نصب">
-    <div class="mm-install-progress-bar"></div><span class="mm-install-progress-label" id="mmInstallProgressLabel" data-i18n="installing">در حال تکمیل نصب…</span>
-   </div>
-  </div>
-  <div class="mm-install-success" id="mmInstallSuccess" data-i18n="installDone">نصب شد</div>
-  <div class="mm-install-actions">
-   <button id="mmInstallConfirm" type="button" data-i18n="installConfirm">نصب</button>
-   <button id="mmInstallCancel" type="button" data-i18n="installLater">بعداً</button>
-  </div>
-  <div class="mm-install-hint" id="mmInstallHint"></div>
- </section>
-</div>
 <div id="mmCaptchaGate" role="dialog" aria-modal="true" aria-label="تأیید امنیتی">
  <div class="mm-captcha-card">
   <p>برای ساخت حساب مهمان، تأیید امنیتی را انجام بده.</p>
@@ -3978,110 +3938,31 @@ initializeOnlineGame();
 (function initMmClickerInstall(){
  const card=document.getElementById('mmPwaInstallCard');
  const openButton=document.getElementById('mmInstallOpen');
- const dialog=document.getElementById('mmInstallDialog');
- const confirmButton=document.getElementById('mmInstallConfirm');
- const cancelButton=document.getElementById('mmInstallCancel');
- const closeButton=document.getElementById('mmInstallClose');
- const description=document.getElementById('mmInstallDescription');
- const hint=document.getElementById('mmInstallHint');
- const progress=document.getElementById('mmInstallProgress');
- const progressLabel=document.getElementById('mmInstallProgressLabel');
- const successLabel=document.getElementById('mmInstallSuccess');
- if(!card||!openButton||!dialog||!confirmButton||!cancelButton||!closeButton||!description||!hint||!progress||!progressLabel||!successLabel)return;
- let deferredPrompt=null;
- let installWatchdog=null;
- let installed=false;
- const standaloneQuery=window.matchMedia('(display-mode: standalone)');
- const isStandalone=()=>standaloneQuery.matches||window.navigator.standalone===true;
- const isEnglish=()=>document.documentElement.lang==='en';
- const message=(fa,en)=>isEnglish()?en:fa;
- const clearWatchdog=()=>{if(installWatchdog!==null){window.clearTimeout(installWatchdog);installWatchdog=null;}};
- function markInstalled(){
-  installed=true;deferredPrompt=null;clearWatchdog();
-  card.hidden=true;
-  dialog.classList.remove('is-installing','show-help');
-  dialog.classList.add('is-success');
-  progress.hidden=true;hint.hidden=true;confirmButton.hidden=true;
-  cancelButton.textContent=message('بستن','Close');
-  description.textContent=message('کلیکر MM با موفقیت به صفحه اصلی اضافه شد.','MM Clicker was successfully added to your home screen.');
-  successLabel.hidden=false;
- }
- function closeDialog(){
-  clearWatchdog();
-  dialog.classList.remove('is-open','show-help','is-installing','is-success');
-  dialog.setAttribute('aria-hidden','true');
-  progress.hidden=false;hint.hidden=false;confirmButton.hidden=false;confirmButton.disabled=false;
-  confirmButton.textContent=message('نصب','Install');
-  cancelButton.textContent=message('بعداً','Later');
-  successLabel.hidden=true;
- }
- function showManualHelp(errorState){
-  dialog.classList.remove('is-installing','is-success');
-  dialog.classList.add('show-help');
-  progress.hidden=true;confirmButton.hidden=true;
-  cancelButton.textContent=message('بستن','Close');
-  const ua=navigator.userAgent||'';
-  const ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-  const android=/android/i.test(ua);
-  hint.textContent=ios
-   ?message('در Safari، دکمه اشتراک‌گذاری را بزن و «افزودن به صفحه اصلی» را انتخاب کن.','In Safari, tap Share and choose “Add to Home Screen”.')
-   :android
-    ?message('در Chrome، منوی سه‌نقطه را باز کن و «نصب برنامه» یا «افزودن به صفحه اصلی» را انتخاب کن.','In Chrome, open the three-dot menu and choose “Install app” or “Add to Home screen”.')
-    :message('از منوی مرورگر گزینه «نصب برنامه» یا «افزودن به صفحه اصلی» را انتخاب کن.','Open your browser menu and choose “Install app” or “Add to Home screen”.');
-  if(errorState)description.textContent=message('شروع نصب از داخل بازی ممکن نشد. می‌توانی از راهنمای بالا استفاده کنی.','The in-game install prompt could not start. You can use the instructions above.');
- }
- function openDialog(){
-  if(installed||isStandalone()){markInstalled();return;}
-  dialog.classList.add('is-open');dialog.setAttribute('aria-hidden','false');
-  dialog.classList.remove('show-help','is-installing','is-success');
-  progress.hidden=false;hint.hidden=false;successLabel.hidden=true;
-  confirmButton.disabled=false;confirmButton.hidden=false;
-  confirmButton.textContent=message('نصب','Install');cancelButton.textContent=message('بعداً','Later');
-  description.textContent=message('با افزودن کلیکر MM به صفحه اصلی، بازی را مثل یک برنامه مستقل اجرا کن.','Add MM Clicker to your home screen and launch it like a standalone app.');
-  if(!deferredPrompt)showManualHelp(false);
- }
- window.addEventListener('beforeinstallprompt',event=>{
-  event.preventDefault();deferredPrompt=event;
-  if(dialog.classList.contains('is-open')&&!installed){
-   dialog.classList.remove('show-help');progress.hidden=true;hint.hidden=true;
-   confirmButton.hidden=false;confirmButton.disabled=false;
-   confirmButton.textContent=message('نصب','Install');cancelButton.textContent=message('بعداً','Later');
-   description.textContent=message('برای افزودن کلیکر MM به صفحه اصلی، دکمه نصب را بزن.','Tap Install to add MM Clicker to your home screen.');
+ const progress=document.getElementById('mmInstallFakeProgress');
+ if(!card||!openButton||!progress)return;
+ let progressTimer=null;
+ let isLoading=false;
+ openButton.addEventListener('click',()=>{
+  if(isLoading)return;
+  isLoading=true;
+  openButton.hidden=true;
+  progress.hidden=false;
+  progress.setAttribute('aria-valuenow','0');
+  const fill=progress.querySelector('.mm-install-fake-progress-fill');
+  if(fill){
+   fill.style.animation='none';
+   void fill.offsetWidth;
+   fill.style.animation='mmInstallFill20s 20s linear forwards';
   }
+  progressTimer=window.setTimeout(()=>{
+   progressTimer=null;
+   isLoading=false;
+   progress.hidden=true;
+   openButton.hidden=false;
+   progress.setAttribute('aria-valuenow','100');
+   if(fill)fill.style.animation='none';
+  },20000);
  });
- window.addEventListener('appinstalled',markInstalled);
- openButton.addEventListener('click',openDialog);
- confirmButton.addEventListener('click',async()=>{
-  if(installed)return;
-  if(!deferredPrompt){showManualHelp(false);return;}
-  const promptEvent=deferredPrompt;deferredPrompt=null;
-  dialog.classList.remove('show-help','is-success');dialog.classList.add('is-installing');
-  progress.hidden=false;confirmButton.disabled=true;
-  progressLabel.textContent=message('در حال تکمیل نصب…','Finishing installation…');
-  try{
-   const promptPromise=promptEvent.prompt();
-   await promptPromise;
-   const choice=await promptEvent.userChoice;
-   if(choice&&choice.outcome==='accepted'){
-    if(installed)return;
-    installWatchdog=window.setTimeout(()=>{
-     installWatchdog=null;if(installed)return;
-     showManualHelp(false);
-     description.textContent=message('درخواست نصب تأیید شد؛ اگر آیکون به صفحه اصلی اضافه نشده، راهنمای مرورگر را دنبال کن.','The install request was accepted. If the icon has not appeared on your home screen, follow your browser instructions.');
-    },12000);
-   }else closeDialog();
-  }catch(error){
-   console.warn('MM Clicker PWA install prompt failed',error);showManualHelp(true);
-  }finally{confirmButton.disabled=false;}
- });
- cancelButton.addEventListener('click',closeDialog);
- closeButton.addEventListener('click',closeDialog);
- dialog.addEventListener('click',event=>{if(event.target===dialog)closeDialog();});
- document.addEventListener('keydown',event=>{if(event.key==='Escape'&&dialog.classList.contains('is-open'))closeDialog();});
- const checkStandalone=()=>{if(isStandalone())markInstalled();};
- standaloneQuery.addEventListener?.('change',checkStandalone);
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkStandalone();});
- if(isStandalone())markInstalled();
-})();
+})();;
 </script>
 </body></html>
