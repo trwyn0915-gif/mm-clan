@@ -3944,6 +3944,7 @@ initializeOnlineGame();
  let resetTimer=null;
  let installing=false;
  let installCompleted=false;
+ let promptPending=false;
  const setButton=(label,disabled=false)=>{
   button.innerHTML='<span>'+label+'</span>';
   button.disabled=disabled;
@@ -3971,7 +3972,6 @@ initializeOnlineGame();
  };
  const startInstallAnimation=(label='درحال نصب')=>{
   installing=true;
-  installCompleted=false;
   button.classList.remove('is-installed');
   button.classList.add('is-installing');
   setButton(label,true);
@@ -3984,27 +3984,36 @@ initializeOnlineGame();
  window.addEventListener('appinstalled',()=>{
   deferredPrompt=null;
   installCompleted=true;
-  if(!installing)showInstalled();
-  // If the 20-second loading animation is still running,
-  // its completion handler will show "نصب شد".
+  if(!installing&&!promptPending)showInstalled();
+  // During the 25-second animation, completion is shown only when it ends.
  });
  button.addEventListener('click',async()=>{
-  if(installing||installCompleted)return;
+  if(installing||installCompleted||promptPending)return;
   const promptEvent=deferredPrompt;
   deferredPrompt=null;
   if(!promptEvent){
    startInstallAnimation('از منوی مرورگر «افزودن به صفحه اصلی» را بزن');
    return;
   }
-  startInstallAnimation();
+  promptPending=true;
+  button.disabled=true;
+  button.setAttribute('aria-busy','true');
   try{
    await promptEvent.prompt();
    const choice=await promptEvent.userChoice;
-   if(!choice||choice.outcome!=='accepted'){
-    finishLoading();
+   promptPending=false;
+   if(choice&&choice.outcome==='accepted'){
+    // Start the 25-second bar only after the user confirms Install
+    // in the Android/browser installation prompt.
+    startInstallAnimation();
+   }else{
+    button.disabled=false;
+    button.removeAttribute('aria-busy');
    }
   }catch(error){
-   finishLoading();
+   promptPending=false;
+   button.disabled=false;
+   button.removeAttribute('aria-busy');
   }
  });
 })();;;;
