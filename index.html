@@ -592,6 +592,28 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
 #mmPwaInstallCard .mm-install-open.is-installed{background:#858b91;color:#fff;cursor:default}
 @keyframes mmInstallFill27s{from{width:0}to{width:100%}}
 </style>
+<style>
+#mmOwnerAdminToggle{position:fixed;top:94px;left:12px;z-index:9601;width:42px;height:42px;padding:0;border:2px solid #626b72;border-radius:50%;background:#343a40;color:#fff;display:grid;place-items:center;box-shadow:0 2px 7px #0003}
+#mmOwnerAdminToggle[hidden],#mmOwnerAdminPanel[hidden],#mmOwnerCoinCard[hidden]{display:none!important}
+#mmOwnerAdminToggle svg{width:23px;height:23px}
+@media(max-width:380px){#mmOwnerAdminToggle{top:88px;left:9px;width:39px;height:39px}}
+#mmOwnerAdminPanel{position:fixed;inset:0;z-index:12000;display:flex;align-items:stretch;justify-content:center;background:rgba(5,17,24,.78);padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));box-sizing:border-box}
+#mmOwnerAdminPanel .mm-owner-admin-shell{width:100%;max-width:620px;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:16px;background:#062f42;color:#fff;box-sizing:border-box}
+.mm-owner-admin-head{display:flex;align-items:center;justify-content:space-between;flex:0 0 auto}
+.mm-owner-admin-head h2{margin:0;font-size:19px}
+#mmOwnerAdminClose{width:38px;height:38px;border:0;border-radius:50%;background:#d93636;color:#fff;font-size:27px}
+#mmOwnerAdminPanel .mm-store-card{width:100%;flex:0 0 auto;box-sizing:border-box}
+#mmOwnerAdminPanel .mm-owner-moderation-card{display:grid;gap:8px}
+#mmOwnerAdminPanel .mm-owner-moderation-card h3{margin:0}
+#mmOwnerAdminPanel .mm-owner-moderation-card input,#mmOwnerAdminPanel .mm-owner-moderation-card select{width:100%;min-width:0;box-sizing:border-box;min-height:42px;border:1px solid #c8dce6;border-radius:10px;padding:8px 10px;background:#fff;color:#173c50;font:700 13px Vazirmatn,Tahoma,sans-serif}
+#mmOwnerAdminPanel .mm-owner-moderation-card label{font-size:12px;font-weight:800;color:#fff}
+#mmOwnerAdminPanel .mm-owner-moderation-card button{min-height:42px;border:0;border-radius:10px;background:#087fa5;color:#fff;font-weight:900;padding:8px 10px}
+.mm-owner-moderation-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#mmOwnerModerationApply{background:#159447!important}
+#mmOwnerModerationRemove{background:#d97706!important}
+.mm-owner-moderation-state{padding:9px;border-radius:10px;background:#e8f4fa;color:#173c50;font-size:12px;line-height:1.8;white-space:pre-line}
+#mmOwnerModerationStatus{margin:0;min-height:18px;font-size:12px;color:#fff}
+</style>
 </head>
 <body><audio id="mmBackgroundMusic" loop preload="auto" playsinline><source src="https://d2ol7oe51mr4n9.cloudfront.net/user_3K50FCJs1msSTbBAWUvYyhaT9CO/4791f89d-7c5d-4413-aa3e-14dfe744b3df.mp3" type="audio/mpeg"></audio>
 <div id="mmSplash" aria-hidden="true">
@@ -671,6 +693,7 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
  <svg class="mm-fullscreen-enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h6v2H7v4H5V5zm8 0h6v6h-2V7h-4V5zM5 13h2v4h4v2H5v-6zm12 4v-4h2v6h-6v-2h4z"/></svg>
  <svg class="mm-fullscreen-exit" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9V5h4v2H7v2H5zm10-4h4v4h-2V7h-2V5zM5 15h2v2h2v2H5v-4zm12 2v-2h2v4h-4v-2h2z"/></svg>
 </button>
+<button id="mmOwnerAdminToggle" type="button" aria-label="پنل مدیریت" title="پنل مدیریت" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 3.5 5.5v5.7c0 5.2 3.6 9.4 8.5 10.8 4.9-1.4 8.5-5.6 8.5-10.8V5.5L12 2zm0 3.1 5.5 2.2v3.9c0 3.7-2.2 6.9-5.5 8.2-3.3-1.3-5.5-4.5-5.5-8.2V7.3L12 5.1zm-1 3.1v5h2v-5h-2zm0 6.3v2h2v-2h-2z"/></svg></button>
 <button id="mmOpenMarketplace" type="button" aria-label="بازار پست‌ها" title="بازار پست‌ها">
  <svg viewBox="0 0 24 24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M21 13.2422V20H22V22H2V20H3V13.2422C1.79401 12.435 1 11.0602 1 9.5C1 8.67286 1.22443 7.87621 1.63322 7.19746L4.3453 2.5C4.52393 2.1906 4.85406 2 5.21132 2H18.7887C19.1459 2 19.4761 2.1906 19.6547 2.5L22.3575 7.18172C22.7756 7.87621 23 8.67286 23 9.5C23 11.0602 22.206 12.435 21 13.2422ZM19 13.9725C18.8358 13.9907 18.669 14 18.5 14C17.2409 14 16.0789 13.478 15.25 12.6132C14.4211 13.478 13.2591 14 12 14C10.7409 14 9.5789 13.478 8.75 12.6132C7.9211 13.478 6.75911 14 5.5 14C5.331 14 5.16417 13.9907 5 13.9725V20H19V13.9725ZM5.78865 4L3.35598 8.21321C3.12409 8.59843 3 9.0389 3 9.5C3 10.8807 4.11929 12 5.5 12C6.53096 12 7.44467 11.3703 7.82179 10.4295C8.1574 9.59223 9.3426 9.59223 9.67821 10.4295C10.0553 11.3703 10.969 12 12 12C13.031 12 13.9447 11.3703 14.3218 10.4295C14.6574 9.59223 15.8426 9.59223 16.1782 10.4295C16.5553 11.3703 17.469 12 18.5 12C19.8807 12 21 10.8807 21 9.5C21 9.0389 20.8759 8.59843 20.6347 8.19746L18.2113 4H5.78865Z"/></svg>
 </button>
@@ -679,17 +702,10 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
 <div class="coin-wrap"><button class="coin loading" id="coin" aria-label="دریافت سکه" disabled><canvas id="coinCanvas"></canvas></button></div>
 
 </main>
-<section id="mmUpgradeOverlay" class="mm-page" aria-labelledby="mmUpgradeTitle">
- <section class="mm-upgrade-panel">
-  <header class="mm-upgrade-head"><h2 id="mmUpgradeTitle">ارتقا</h2></header>
-  <div id="mmUpgradeSummary"></div>
-  <div id="mmUpgradeNotice" aria-live="polite"></div>
-  <div id="mmUpgradeList"></div>
- </section>
-</section>
-<section id="mmGiftPage" class="mm-page mm-store-page">
- <div class="mm-store-shell">
-  <section id="mmOwnerCoinCard" class="mm-store-card" hidden>
+<section id="mmOwnerAdminPanel" hidden aria-label="پنل مدیریت مالک">
+ <div class="mm-owner-admin-shell">
+  <header class="mm-owner-admin-head"><h2>پنل مدیریت</h2><button id="mmOwnerAdminClose" type="button" aria-label="بستن">×</button></header>
+    <section id="mmOwnerCoinCard" class="mm-store-card" hidden>
    <h3>مدیریت سکه مالک</h3>
    <input id="mmOwnerCoinAmount" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" aria-label="مقدار سکه" placeholder="مقدار دلخواه">
    <div class="mm-store-row mm-owner-coin-actions"><button id="mmOwnerCoinAdd" type="button">افزایش</button><button id="mmOwnerCoinSubtract" type="button">کاهش</button></div>
@@ -701,6 +717,38 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
     <p id="mmOwnerZeroPlayerStatus" class="mm-store-status" role="status" aria-live="polite"></p>
    </div>
   </section>
+  <section class="mm-store-card mm-owner-moderation-card">
+   <h3>مدیریت محدودیت بازیکنان</h3>
+   <input id="mmOwnerModerationPlayerId" type="text" maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="شناسه بازیکن (MM_...)">
+   <button id="mmOwnerModerationLookup" type="button">بررسی بازیکن</button>
+   <div id="mmOwnerModerationState" class="mm-owner-moderation-state" aria-live="polite">ابتدا شناسه بازیکن را بررسی کن.</div>
+   <label for="mmOwnerModerationType">نوع محدودیت</label>
+   <select id="mmOwnerModerationType">
+    <option value="click">محرومیت از کلیک</option>
+    <option value="post">محرومیت از پست‌گذاری</option>
+    <option value="account">مسدودی کلی حساب (کلیک، ارتقا و پست)</option>
+   </select>
+   <label for="mmOwnerModerationDuration">مدت محدودیت</label>
+   <select id="mmOwnerModerationDuration">
+    <option value="1">۱ ساعت</option><option value="24" selected>۲۴ ساعت</option><option value="168">۷ روز</option><option value="720">۳۰ روز</option><option value="0">دائمی</option>
+   </select>
+   <input id="mmOwnerModerationReason" type="text" maxlength="300" placeholder="دلیل محدودیت">
+   <div class="mm-owner-moderation-actions"><button id="mmOwnerModerationApply" type="button">اعمال محدودیت</button><button id="mmOwnerModerationRemove" type="button">رفع محدودیت انتخاب‌شده</button></div>
+   <p id="mmOwnerModerationStatus" role="status" aria-live="polite"></p>
+  </section>
+ </div>
+</section>
+<section id="mmUpgradeOverlay" class="mm-page" aria-labelledby="mmUpgradeTitle">
+ <section class="mm-upgrade-panel">
+  <header class="mm-upgrade-head"><h2 id="mmUpgradeTitle">ارتقا</h2></header>
+  <div id="mmUpgradeSummary"></div>
+  <div id="mmUpgradeNotice" aria-live="polite"></div>
+  <div id="mmUpgradeList"></div>
+ </section>
+</section>
+<section id="mmGiftPage" class="mm-page mm-store-page">
+ <div class="mm-store-shell">
+
   <section class="mm-store-card">
    <h3 id="mmRedeemTitle">استفاده از کد هدیه</h3>
    <div class="mm-store-row"><input id="mmRedeemCode" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="کد هدیه را وارد کن"><button id="mmRedeemButton" type="button">ثبت کد</button></div>
@@ -2396,8 +2444,11 @@ mmOwnerCoinAmount?.addEventListener('input',()=>{
 });
 const MM_OWNER_USER_ID='c15a56c6-844f-4a3d-a667-7b13283a5856';
 function initMmOwnerCoinControls(){
- if(!mmOwnerCoinCard)return;
- mmOwnerCoinCard.hidden=onlineUserId!==MM_OWNER_USER_ID;
+ const isOwner=onlineUserId===MM_OWNER_USER_ID;
+ if(mmOwnerCoinCard)mmOwnerCoinCard.hidden=!isOwner;
+ const toggle=document.getElementById('mmOwnerAdminToggle');
+ if(toggle)toggle.hidden=!isOwner;
+ if(!isOwner){const panel=document.getElementById('mmOwnerAdminPanel');if(panel)panel.hidden=true;}
 }
 let mmOwnerCoinBusy=false;
 async function adjustMmOwnerCoins(direction,button){
@@ -2488,7 +2539,70 @@ async function validateMmOwnerZeroPlayer(){
  if(mmOwnerZeroLookupTimer)window.clearTimeout(mmOwnerZeroLookupTimer);
  resetMmOwnerZeroConfirmation();
  const playerId=(mmOwnerZeroPlayerId?.value||'').trim().toUpperCase();
- if(!playerId){setMmOwnerZeroButtonState('invalid','شناسه را وارد کنید');return;}
+ if(!playerId){setMmOwnerZeroButtonState('invalid','شناسه را وارد کنید');
+
+const mmOwnerAdminPanel=document.getElementById('mmOwnerAdminPanel');
+document.getElementById('mmOwnerAdminToggle')?.addEventListener('click',()=>{
+ if(onlineUserId!==MM_OWNER_USER_ID||!mmOwnerAdminPanel)return;
+ mmOwnerAdminPanel.hidden=false;
+});
+document.getElementById('mmOwnerAdminClose')?.addEventListener('click',()=>{if(mmOwnerAdminPanel)mmOwnerAdminPanel.hidden=true;});
+const mmOwnerModerationPlayerId=document.getElementById('mmOwnerModerationPlayerId');
+const mmOwnerModerationType=document.getElementById('mmOwnerModerationType');
+const mmOwnerModerationDuration=document.getElementById('mmOwnerModerationDuration');
+const mmOwnerModerationReason=document.getElementById('mmOwnerModerationReason');
+const mmOwnerModerationState=document.getElementById('mmOwnerModerationState');
+const mmOwnerModerationStatus=document.getElementById('mmOwnerModerationStatus');
+let mmOwnerModerationBusy=false,mmOwnerModerationLoadedId='';
+function renderMmOwnerModerationState(data){
+ const until=value=>!value?'—':value==='infinity'?'دائمی':new Date(value).toLocaleString('fa-IR');
+ mmOwnerModerationState.textContent=[
+  'شناسه: '+data.player_id,
+  'کلیک: '+(data.click_blocked?'محدود تا '+until(data.click_blocked_until):'آزاد'),
+  'پست‌گذاری: '+(data.post_blocked?'محدود تا '+until(data.post_blocked_until):'آزاد'),
+  'حساب: '+(data.account_banned?'مسدود تا '+until(data.account_banned_until):'فعال')
+ ].join('\n');
+}
+async function loadMmOwnerModeration(){
+ if(onlineUserId!==MM_OWNER_USER_ID||mmOwnerModerationBusy)return;
+ const playerId=(mmOwnerModerationPlayerId?.value||'').trim().toUpperCase();
+ if(!/^MM_[A-Z0-9_]{4,60}$/.test(playerId)){mmOwnerModerationStatus.textContent='شناسه بازیکن معتبر نیست.';return;}
+ mmOwnerModerationBusy=true;mmOwnerModerationStatus.textContent='در حال بررسی…';
+ try{
+  const {data,error}=await authenticatedRpc('mm_owner_moderation_get',{p_player_id:playerId});
+  if(error)throw error;
+  if(data?.success!==true||data.player_id!==playerId)throw new Error('invalid_moderation_response');
+  mmOwnerModerationLoadedId=playerId;renderMmOwnerModerationState(data);mmOwnerModerationStatus.textContent='';
+ }catch(error){
+  const message=String(error?.message||error);
+  mmOwnerModerationStatus.textContent=/player_not_found|P0002/i.test(message)?'بازیکن پیدا نشد.':/owner_access_denied|42501/i.test(message)?'دسترسی مالک تأیید نشد.':'بررسی بازیکن ناموفق بود.';
+ }finally{mmOwnerModerationBusy=false;}
+}
+async function saveMmOwnerModeration(duration){
+ if(onlineUserId!==MM_OWNER_USER_ID||mmOwnerModerationBusy)return;
+ const playerId=(mmOwnerModerationPlayerId?.value||'').trim().toUpperCase();
+ const reason=(mmOwnerModerationReason?.value||'').trim();
+ const restriction=mmOwnerModerationType?.value;
+ if(!/^MM_[A-Z0-9_]{4,60}$/.test(playerId)){mmOwnerModerationStatus.textContent='ابتدا شناسه معتبر بازیکن را وارد کن.';return;}
+ if(mmOwnerModerationLoadedId!==playerId){mmOwnerModerationStatus.textContent='ابتدا بازیکن را بررسی کن.';return;}
+ if(duration!==-1&&reason.length<3){mmOwnerModerationStatus.textContent='برای اعمال محدودیت، دلیل را وارد کن.';return;}
+ mmOwnerModerationBusy=true;mmOwnerModerationStatus.textContent='در حال ثبت…';
+ try{
+  const {data,error}=await authenticatedRpc('mm_owner_moderation_set',{p_player_id:playerId,p_restriction_type:restriction,p_duration_hours:duration,p_reason:reason});
+  if(error)throw error;
+  if(data?.success!==true||data.player_id!==playerId)throw new Error('invalid_moderation_response');
+  renderMmOwnerModerationState(data);
+  mmOwnerModerationStatus.textContent=duration===-1?'محدودیت انتخاب‌شده برداشته شد.':'محدودیت ثبت شد.';
+ }catch(error){
+  const message=String(error?.message||error);
+  mmOwnerModerationStatus.textContent=/owner_access_denied|42501/i.test(message)?'دسترسی مالک تأیید نشد.':/player_not_found|P0002/i.test(message)?'بازیکن پیدا نشد.':'ثبت محدودیت ناموفق بود.';
+ }finally{mmOwnerModerationBusy=false;}
+}
+document.getElementById('mmOwnerModerationLookup')?.addEventListener('click',loadMmOwnerModeration);
+document.getElementById('mmOwnerModerationApply')?.addEventListener('click',()=>saveMmOwnerModeration(Number(mmOwnerModerationDuration?.value||24)));
+document.getElementById('mmOwnerModerationRemove')?.addEventListener('click',()=>saveMmOwnerModeration(-1));
+mmOwnerModerationPlayerId?.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();loadMmOwnerModeration();}});
+return;}
  if(!/^MM_[A-Z0-9_]{4,60}$/.test(playerId)){setMmOwnerZeroButtonState('invalid','شناسه معتبر نیست');return;}
  setMmOwnerZeroButtonState('checking','در حال بررسی شناسه…');
  mmOwnerZeroLookupTimer=window.setTimeout(async()=>{
