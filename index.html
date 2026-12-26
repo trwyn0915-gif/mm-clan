@@ -989,7 +989,7 @@ body:has(#mmMobilePage.page-active) .stage-track{display:none!important}
   <button id="mmPhoneBack" class="mm-phone-back" type="button" aria-label="بازگشت به بازی" title="بازگشت"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m0 0-7-7m7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
  </div>
  <div class="mm-phone-app-grid">
-  <button class="mm-phone-app mm-phone-app-mininstagram" id="mmPhoneLalatgram" type="button" aria-label="باز کردن مینیستاگرام">
+  <button class="mm-phone-app mm-phone-app-mininstagram" id="mmPhoneInstagram" type="button" aria-label="باز کردن مینیستاگرام">
    <span class="mm-phone-app-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="12" cy="12" r="4.1" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="17.7" cy="6.5" r="1.35" fill="#fff"/></svg></span>
    <span class="mm-phone-app-label">مینیستاگرام</span>
   </button>
@@ -3704,6 +3704,7 @@ mmMarketplace=initMmMarketplace({supabaseClient,authenticatedRpc,getManagedAuthS
 mmMessages=initMmMessages({authenticatedRpc,activatePage,getOnlineReady:()=>onlineReady,getOnlineUserId:()=>onlineUserId,getOwnPlayerId:()=>ownPlayerId,avatarImage:mmAvatarImage,avatarItem:mmAvatarItem,avatarFormat:mmAvatarFormat,ownerUserId:MM_OWNER_USER_ID});
 document.querySelectorAll('.mm-nav-item').forEach(button=>button.addEventListener('click',()=>{playUiClickSound();activatePage(button.dataset.page)}));
 document.getElementById('mmPhoneBack')?.addEventListener('click',()=>{playUiClickSound();activatePage('clicker');});
+document.getElementById('mmPhoneInstagram')?.addEventListener('click',()=>{playUiClickSound();activatePage('marketplace');});
 document.getElementById('mmPhoneLalatgram')?.addEventListener('click',()=>{playUiClickSound();activatePage('lalatgram');});
 const mmPhoneClock=document.getElementById('mmPhoneClock');
 function mmUpdatePhoneClock(){if(mmPhoneClock)mmPhoneClock.textContent=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date());}
