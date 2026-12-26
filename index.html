@@ -56,8 +56,8 @@ body{position:fixed;inset:0;height:100%;min-height:0;display:block;overscroll-be
 .mm-page{display:none}
 .mm-page.page-active{display:flex}
 #mmClickerPage{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
-#mmUpgradeOverlay,#mmGiftPage,#mmDepositPage,#mmLeaderboardPage,#mmMarketplacePage,#mmSettingsPage{position:fixed;inset:0;z-index:20;display:none;align-items:flex-start;justify-content:center;overflow:hidden;padding:0 0 calc(112px + env(safe-area-inset-bottom));background:var(--mm-theme-color, #00B7E0);direction:rtl}
-#mmUpgradeOverlay.page-active,#mmGiftPage.page-active,#mmDepositPage.page-active,#mmLeaderboardPage.page-active,#mmMarketplacePage.page-active,#mmSettingsPage.page-active{display:flex}
+#mmUpgradeOverlay,#mmGiftPage,#mmDepositPage,#mmLeaderboardPage,#mmLalatgramPage,#mmMarketplacePage,#mmSettingsPage{position:fixed;inset:0;z-index:20;display:none;align-items:flex-start;justify-content:center;overflow:hidden;padding:0 0 calc(112px + env(safe-area-inset-bottom));background:var(--mm-theme-color, #00B7E0);direction:rtl}
+#mmUpgradeOverlay.page-active,#mmGiftPage.page-active,#mmDepositPage.page-active,#mmLeaderboardPage.page-active,#mmLalatgramPage.page-active,#mmMarketplacePage.page-active,#mmSettingsPage.page-active{display:flex}
 #mmUpgradeOverlay .mm-upgrade-panel{width:100%;max-width:none;max-height:none;min-height:100%;margin:0;border:0;border-radius:0;background:var(--mm-theme-color, #00B7E0);color:#fff;box-shadow:none}#mmUpgradeOverlay .mm-upgrade-head{background:var(--mm-theme-color, #00B7E0);color:#fff;padding:22px 18px 14px}#mmUpgradeOverlay #mmUpgradeSummary{color:#e8faff}#mmUpgradeOverlay #mmUpgradeNotice{color:#fff}#mmUpgradeOverlay .mm-upgrade-panel{height:100%;min-height:0}#mmUpgradeOverlay #mmUpgradeSummary{display:none}#mmUpgradeOverlay #mmUpgradeNotice{min-height:0;padding:0;font-size:10px}#mmUpgradeOverlay #mmUpgradeList{flex:1;min-height:0;overflow:visible;align-content:start;background:var(--mm-theme-color, #00B7E0);padding:5px 9px 8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5, minmax(84px,104px));gap:6px}#mmUpgradeOverlay .mm-upgrade-item{min-width:0;min-height:0;padding:5px;border:1px solid rgba(255,255,255,.55);border-radius:12px;background:#eafaff;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:5px;color:#31515d}#mmUpgradeOverlay .mm-upgrade-symbol{display:none}#mmUpgradeOverlay .mm-upgrade-info{flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;gap:4px}#mmUpgradeOverlay .mm-upgrade-info strong{margin:0;text-align:center;font-size:clamp(10px,2.8vw,13px);line-height:1.25;color:#31515d}#mmUpgradeOverlay .mm-upgrade-info span{display:none}#mmUpgradeOverlay .mm-upgrade-levelbar{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;width:100%;height:6px}#mmUpgradeOverlay .mm-upgrade-levelbar span{display:block;border-radius:5px;background:#aab9c0}#mmUpgradeOverlay .mm-upgrade-levelbar span.filled{background:#0799ed}#mmUpgradeOverlay .mm-upgrade-buy{width:100%;min-width:0;padding:6px 3px;border-radius:8px;background:#9aadb5;color:#fff;font-size:clamp(9px,2.5vw,11px);line-height:1.3}#mmUpgradeOverlay .mm-upgrade-buy.affordable{background:#0799ed}#mmUpgradeOverlay .mm-upgrade-buy:disabled{opacity:1;background:#9aadb5}#mmUpgradeOverlay .mm-upgrade-buy.maxed{background:#55717b}
 .mm-coming-panel{width:100%;min-height:210px;margin:auto 0;padding:28px 20px;border:0;border-radius:0;background:transparent;color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
 .mm-coming-panel h2{margin:0;font-size:22px}
@@ -993,10 +993,10 @@ body:has(#mmMobilePage.page-active) .stage-track{display:none!important}
    <span class="mm-phone-app-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="12" cy="12" r="4.1" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="17.7" cy="6.5" r="1.35" fill="#fff"/></svg></span>
    <span class="mm-phone-app-label">مینیستاگرام</span>
   </button>
-  <div class="mm-phone-app mm-phone-app-lalatgram" aria-label="لالاتگرام">
+  <button class="mm-phone-app mm-phone-app-lalatgram" id="mmPhoneLalatgram" type="button" aria-label="باز کردن لالاتگرام">
    <span class="mm-phone-app-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M21.6 3.2 18.3 20c-.25 1.18-.9 1.47-1.82.92l-5.05-3.72-2.44 2.35c-.27.27-.5.5-1.03.5l.37-5.17 9.4-8.5c.41-.37-.09-.57-.64-.2L5.48 13.42.5 11.86c-1.08-.34-1.1-1.08.23-1.6L20.2 2.7c.9-.33 1.69.22 1.4.5Z"/></svg></span>
    <span class="mm-phone-app-label">لالاتگرام</span>
-  </div>
+  </button>
  </div>
 </section>
 <section id="mmLeaderboardPage" class="mm-page" aria-label="لیدربورد">
@@ -1010,6 +1010,10 @@ body:has(#mmMobilePage.page-active) .stage-track{display:none!important}
     <button id="mmBugReportSubmit" class="is-idle" type="submit" aria-live="polite" data-i18n="bugReportWrite">گزارش رو بنویس</button>
    </form>
   </section>
+ </div>
+</section>
+<section id="mmLalatgramPage" class="mm-page" aria-label="لالاتگرام">
+ <div class="mm-leaderboard-shell mm-lalatgram-shell">
   <div class="mm-dm-shell">
   <header class="mm-dm-page-head">
    <div><h2>پیام‌های خصوصی</h2><p>با شناسه بازیکن‌ها را پیدا کن و گفت‌وگو بساز.</p></div>
@@ -1055,6 +1059,7 @@ body:has(#mmMobilePage.page-active) .stage-track{display:none!important}
    <div><button id="mmDmReportSubmit" type="button">ثبت گزارش</button><button id="mmDmReportCancel" type="button">انصراف</button></div>
   </div>
  </div>
+
  </div>
 </section>
 <section id="mmMarketplacePage" class="mm-page" aria-label="بازار پست‌ها">
@@ -3678,7 +3683,7 @@ mmAvatarEls.page.addEventListener('click',e=>{if(e.target===mmAvatarEls.page){mm
 mmAvatarEls.lookupButton.addEventListener('click',mmAvatarLookup);
 mmAvatarEls.lookup.addEventListener('keydown',e=>{if(e.key==='Enter')mmAvatarLookup();});
 let mmMarketplace=null,mmMessages=null;
-const pageElements={clicker:document.getElementById('mmClickerPage'),mobile:document.getElementById('mmMobilePage'),upgrade:upgradeOverlay,gift:document.getElementById('mmGiftPage'),deposit:document.getElementById('mmDepositPage'),leaderboard:document.getElementById('mmLeaderboardPage'),marketplace:document.getElementById('mmMarketplacePage'),settings:document.getElementById('mmSettingsPage')};
+const pageElements={clicker:document.getElementById('mmClickerPage'),mobile:document.getElementById('mmMobilePage'),upgrade:upgradeOverlay,gift:document.getElementById('mmGiftPage'),deposit:document.getElementById('mmDepositPage'),leaderboard:document.getElementById('mmLeaderboardPage'),lalatgram:document.getElementById('mmLalatgramPage'),marketplace:document.getElementById('mmMarketplacePage'),settings:document.getElementById('mmSettingsPage')};
 function activatePage(page){
  document.body.classList.toggle('mm-mobile-open',page==='mobile');
  document.body.classList.toggle('mm-store-open',page==='gift');
@@ -3689,7 +3694,7 @@ function activatePage(page){
  if(page==='upgrade'){renderUpgradeShop();}
  if(page==='gift'&&onlineReady){renderMmStore();}
  if(page==='marketplace'&&onlineReady&&mmMarketplace){void mmMarketplace.load('all');}
- if(page==='leaderboard'&&onlineReady&&mmMessages){mmMessages.refresh();}
+ if(page==='lalatgram'&&onlineReady&&mmMessages){mmMessages.refresh();}
  
  
  if(page==='deposit'||page==='settings'){loadDepositPage();}
@@ -3699,7 +3704,7 @@ mmMarketplace=initMmMarketplace({supabaseClient,authenticatedRpc,getManagedAuthS
 mmMessages=initMmMessages({authenticatedRpc,activatePage,getOnlineReady:()=>onlineReady,getOnlineUserId:()=>onlineUserId,getOwnPlayerId:()=>ownPlayerId,avatarImage:mmAvatarImage,avatarItem:mmAvatarItem,avatarFormat:mmAvatarFormat,ownerUserId:MM_OWNER_USER_ID});
 document.querySelectorAll('.mm-nav-item').forEach(button=>button.addEventListener('click',()=>{playUiClickSound();activatePage(button.dataset.page)}));
 document.getElementById('mmPhoneBack')?.addEventListener('click',()=>{playUiClickSound();activatePage('clicker');});
-document.getElementById('mmPhoneLalatgram')?.addEventListener('click',()=>{playUiClickSound();activatePage('marketplace');});
+document.getElementById('mmPhoneLalatgram')?.addEventListener('click',()=>{playUiClickSound();activatePage('lalatgram');});
 const mmPhoneClock=document.getElementById('mmPhoneClock');
 function mmUpdatePhoneClock(){if(mmPhoneClock)mmPhoneClock.textContent=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date());}
 mmUpdatePhoneClock();setInterval(mmUpdatePhoneClock,15000);
