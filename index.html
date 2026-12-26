@@ -764,6 +764,10 @@ body.mm-dm-chat-open .mm-bottom-nav{display:none!important;visibility:hidden!imp
 .mm-phone-app:focus-visible{outline:2px solid #fff;outline-offset:6px;border-radius:12px}
 body.mm-mobile-open .mm-bottom-nav{display:none!important}
 body:has(#mmMobilePage.page-active) .stage-track{display:none!important}
+body:has(#mmLalatgramPage.page-active) .stage-track{display:none!important}
+#mmLalatgramBack{position:fixed;top:24px;left:14px;z-index:60;width:42px;height:42px;padding:0;display:grid;place-items:center;border:0;border-radius:0;background:transparent;color:#fff;cursor:pointer;touch-action:manipulation}
+#mmLalatgramBack svg{width:35px;height:35px;display:block}
+#mmLalatgramBack:active{transform:scale(.96)}
 @media(max-width:380px){#mmMobilePage{padding-left:14px;padding-right:14px}.mm-phone-app-grid{gap:22px 8px;padding-top:0}.mm-phone-app-icon{border-radius:20px}}
 </style>
 
@@ -1013,6 +1017,7 @@ body:has(#mmMobilePage.page-active) .stage-track{display:none!important}
  </div>
 </section>
 <section id="mmLalatgramPage" class="mm-page" aria-label="لالاتگرام">
+ <button id="mmLalatgramBack" type="button" aria-label="بازگشت به صفحه اصلی موبایل" title="بازگشت"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m0 0-7-7m7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
  <div class="mm-leaderboard-shell mm-lalatgram-shell">
   <div class="mm-dm-shell">
   <header class="mm-dm-page-head">
@@ -3704,6 +3709,7 @@ mmMarketplace=initMmMarketplace({supabaseClient,authenticatedRpc,getManagedAuthS
 mmMessages=initMmMessages({authenticatedRpc,activatePage,getOnlineReady:()=>onlineReady,getOnlineUserId:()=>onlineUserId,getOwnPlayerId:()=>ownPlayerId,avatarImage:mmAvatarImage,avatarItem:mmAvatarItem,avatarFormat:mmAvatarFormat,ownerUserId:MM_OWNER_USER_ID});
 document.querySelectorAll('.mm-nav-item').forEach(button=>button.addEventListener('click',()=>{playUiClickSound();activatePage(button.dataset.page)}));
 document.getElementById('mmPhoneBack')?.addEventListener('click',()=>{playUiClickSound();activatePage('clicker');});
+document.getElementById('mmLalatgramBack')?.addEventListener('click',()=>{playUiClickSound();activatePage('mobile');});
 document.getElementById('mmPhoneInstagram')?.addEventListener('click',()=>{playUiClickSound();activatePage('marketplace');});
 document.getElementById('mmPhoneLalatgram')?.addEventListener('click',()=>{playUiClickSound();activatePage('lalatgram');});
 const mmPhoneClock=document.getElementById('mmPhoneClock');
