@@ -81,6 +81,7 @@ export function initMmMessages({
     }
   };
   const hideConversation = () => {
+    document.body.classList.remove('mm-dm-chat-open');
     currentConversation = null;
     draftRecipientPlayerId = null;
     currentMessages = [];
@@ -316,6 +317,7 @@ export function initMmMessages({
   }
 
   function startConversationDraft(profile) {
+    document.body.classList.add('mm-dm-chat-open');
     draftRecipientPlayerId = profile.player_id;
     currentConversation = {other_player_id:profile.player_id,status:'draft'};
     currentMessages = [];
@@ -337,6 +339,7 @@ export function initMmMessages({
 
   async function openConversation(item) {
     if (!item || busy) return;
+    document.body.classList.add('mm-dm-chat-open');
     draftRecipientPlayerId = null;
     currentConversation = item;
     el.composer.hidden = true;
