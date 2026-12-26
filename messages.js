@@ -4,7 +4,7 @@ export function initMmMessages({
 }) {
   const $ = id => document.getElementById(id);
   const el = {
-    page: $('mmLeaderboardPage'), search: $('mmDmSearchId'), searchButton: $('mmDmSearchButton'),
+    page: $('mmLalatgramPage'), search: $('mmDmSearchId'), searchButton: $('mmDmSearchButton'),
     profile: $('mmDmProfile'), inbox: $('mmDmInbox'), inboxStatus: $('mmDmInboxStatus'),
     refresh: $('mmDmRefresh'), badge: $('mmDmNavBadge'), adminButton: $('mmDmAdminReportsButton'),
     adminReports: $('mmDmAdminReports'), conversation: $('mmDmConversation'),
