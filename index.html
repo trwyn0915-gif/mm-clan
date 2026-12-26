@@ -684,6 +684,8 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
 .mm-dm-conversation{min-height:0;display:flex;flex-direction:column;gap:8px}.mm-dm-conversation[hidden],.mm-dm-admin-reports[hidden]{display:none!important}.mm-dm-conversation-head{padding:8px;border-radius:12px;background:rgba(0,0,0,.14);color:#fff}.mm-dm-conversation-head button{border:0;border-radius:8px;background:rgba(255,255,255,.18);color:#fff;padding:7px 10px}.mm-dm-conversation-head strong{flex:1;overflow-wrap:anywhere}
 
 /* Full-screen private chat layout inspired by familiar messenger apps. */
+body.mm-dm-chat-open .mm-bottom-nav{display:none!important;visibility:hidden!important;pointer-events:none!important}
+
 .mm-dm-conversation[hidden]{display:none!important}
 .mm-dm-conversation:not([hidden]){
  position:fixed!important;inset:0!important;z-index:11000!important;
