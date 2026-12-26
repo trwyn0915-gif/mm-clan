@@ -189,7 +189,7 @@ export function initMmMarketplace(deps){
   const head=document.createElement('div');head.className='mm-market-card-head';
   const identity=document.createElement('div');identity.className='mm-market-identity';
   const avatar=document.createElement('img');avatar.className='mm-market-avatar';avatar.alt=t('آواتار بازیکن','Player avatar');avatar.loading='lazy';avatar.decoding='async';avatar.src=AVATAR_BASE+(AVATAR_FILES[ad.avatar_character_id]||AVATAR_FILES.robot);avatar.style.filter=AVATAR_FILTERS[ad.avatar_character_id]||AVATAR_FILTERS.robot;avatar.onerror=()=>{avatar.removeAttribute('src');avatar.hidden=true;};
-  const owner=document.createElement('strong');owner.className='mm-market-owner';owner.textContent=ad.player_id||t('بازیکن','Player');owner.style.cursor='pointer';owner.title=t('مشاهده پروفایل و ارسال پیام','View profile and send a message');identity.append(avatar,owner);identity.style.cursor='pointer';identity.addEventListener('click',()=>{if(ad.player_id)window.dispatchEvent(new CustomEvent('mm-open-player-profile',{detail:{playerId:ad.player_id}}));});
+  const owner=document.createElement('strong');owner.className='mm-market-owner';owner.textContent=ad.player_id||t('بازیکن','Player');identity.append(avatar,owner);
   if(ad.player_id==='MMTORFiN3'){
    const verified=document.createElement('img');verified.className='mm-owner-verified-badge';verified.src='assets/mm-verified-blue.svg';verified.alt=t('مالک تأییدشده','Verified owner');verified.title=t('مالک تأییدشده','Verified owner');identity.append(verified);
   }
