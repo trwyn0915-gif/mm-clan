@@ -83,7 +83,7 @@ export function initMmMessages({
     currentMessages = [];
     el.conversation.hidden = true;
     el.inbox.hidden = false;
-    el.profile.hidden = !currentProfile;
+    el.profile.hidden = true;
     el.composerText.value = '';
   };
 
@@ -321,6 +321,7 @@ export function initMmMessages({
   async function openConversation(item) {
     if (!item || busy) return;
     currentConversation = item;
+    el.composer.hidden = true;
     el.profile.hidden = true;
     el.inbox.hidden = true;
     el.conversation.hidden = false;
@@ -440,6 +441,7 @@ export function initMmMessages({
 
   function refresh() {
     if (!getOnlineReady()) return;
+    if (el.adminButton) el.adminButton.hidden = getOnlineUserId() !== ownerUserId;
     void refreshInbox();
     if (refreshTimer) window.clearInterval(refreshTimer);
     refreshTimer = window.setInterval(() => {
