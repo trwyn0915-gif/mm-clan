@@ -764,6 +764,7 @@ body.mm-dm-chat-open .mm-bottom-nav{display:none!important;visibility:hidden!imp
 .mm-phone-app-label{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 2px 3px rgba(0,0,0,.28)}
 .mm-phone-app:focus-visible{outline:2px solid #fff;outline-offset:6px;border-radius:12px}
 body.mm-mobile-open .mm-bottom-nav{display:none!important}
+body:has(#mmMobilePage.page-active) .stage-track{display:none!important}
 @media(max-width:380px){#mmMobilePage{padding-left:14px;padding-right:14px}.mm-phone-app-grid{gap:22px 8px;padding-top:30px}.mm-phone-app-icon{border-radius:20px}}
 </style>
 
@@ -977,24 +978,6 @@ body.mm-mobile-open .mm-bottom-nav{display:none!important}
   </section>
  </div>
 </section>
-<section id="mmLeaderboardPage" class="mm-page" aria-label="لیدربورد">
- <div class="mm-leaderboard-shell">
-  <div id="mmLeaderboardStatus" class="mm-leaderboard-status" role="status" aria-live="polite">در حال دریافت رتبه‌بندی…</div>
-  <ol id="mmLeaderboardList" class="mm-leaderboard-list" aria-label="۵ بازیکن برتر"></ol>
-  <section class="mm-bug-report" aria-labelledby="mmBugReportTitle">
-   <h3 id="mmBugReportTitle" data-i18n="bugReportTitle">گزارش باگ</h3>
-   <form id="mmBugReportForm" novalidate>
-    <textarea id="mmBugReportMessage" name="message" rows="4" minlength="10" maxlength="1500" required aria-label="توضیح مشکل" data-i18n-placeholder="bugReportPlaceholder" placeholder="مشکل بازی را اینجا توضیح بده..." spellcheck="true"></textarea>
-    <button id="mmBugReportSubmit" class="is-idle" type="submit" aria-live="polite" data-i18n="bugReportWrite">گزارش رو بنویس</button>
-   </form>
-  </section>
-  <div class="mm-dm-shell">
-  <header class="mm-dm-page-head">
-   <div><h2>پیام‌های خصوصی</h2><p>با شناسه بازیکن‌ها را پیدا کن و گفت‌وگو بساز.</p></div>
-   <button id="mmDmRefresh" class="mm-dm-icon-button" type="button" aria-label="به‌روزرسانی پیام‌ها">↻</button>
-  </header>
-  <section class="mm-dm-search">
- 
 <section id="mmMobilePage" class="mm-page" aria-label="صفحه اصلی موبایل">
  <div class="mm-phone-status">
   <div class="mm-phone-status-left"><span id="mmPhoneClock">00:00</span></div>
@@ -1016,6 +999,25 @@ body.mm-mobile-open .mm-bottom-nav{display:none!important}
   </div>
  </div>
 </section>
+<section id="mmLeaderboardPage" class="mm-page" aria-label="لیدربورد">
+ <div class="mm-leaderboard-shell">
+  <div id="mmLeaderboardStatus" class="mm-leaderboard-status" role="status" aria-live="polite">در حال دریافت رتبه‌بندی…</div>
+  <ol id="mmLeaderboardList" class="mm-leaderboard-list" aria-label="۵ بازیکن برتر"></ol>
+  <section class="mm-bug-report" aria-labelledby="mmBugReportTitle">
+   <h3 id="mmBugReportTitle" data-i18n="bugReportTitle">گزارش باگ</h3>
+   <form id="mmBugReportForm" novalidate>
+    <textarea id="mmBugReportMessage" name="message" rows="4" minlength="10" maxlength="1500" required aria-label="توضیح مشکل" data-i18n-placeholder="bugReportPlaceholder" placeholder="مشکل بازی را اینجا توضیح بده..." spellcheck="true"></textarea>
+    <button id="mmBugReportSubmit" class="is-idle" type="submit" aria-live="polite" data-i18n="bugReportWrite">گزارش رو بنویس</button>
+   </form>
+  </section>
+  <div class="mm-dm-shell">
+  <header class="mm-dm-page-head">
+   <div><h2>پیام‌های خصوصی</h2><p>با شناسه بازیکن‌ها را پیدا کن و گفت‌وگو بساز.</p></div>
+   <button id="mmDmRefresh" class="mm-dm-icon-button" type="button" aria-label="به‌روزرسانی پیام‌ها">↻</button>
+  </header>
+  <section class="mm-dm-search">
+ 
+
   <input id="mmDmSearchId" maxlength="80" autocomplete="off" placeholder="شناسه بازیکن (مثلاً MM_...)" aria-label="جست‌وجوی شناسه بازیکن">
    <button id="mmDmSearchButton" type="button">جست‌وجو</button>
   </section>
