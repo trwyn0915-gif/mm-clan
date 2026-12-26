@@ -18,6 +18,7 @@ export function initMmMessages({
 
   let currentProfile = null;
   let currentConversation = null;
+  let draftRecipientPlayerId = null;
   let currentMessages = [];
   let busy = false;
   let refreshTimer = null;
@@ -80,6 +81,7 @@ export function initMmMessages({
   };
   const hideConversation = () => {
     currentConversation = null;
+    draftRecipientPlayerId = null;
     currentMessages = [];
     el.conversation.hidden = true;
     el.inbox.hidden = false;
@@ -198,32 +200,18 @@ export function initMmMessages({
         } catch (error) { setStatus(errorText(error), true); }
       }));
     } else {
-      const messageForm = document.createElement('form');
-      messageForm.className = 'mm-dm-first-message';
-      const textarea = document.createElement('textarea');
-      textarea.maxLength = 500;
-      textarea.rows = 3;
-      textarea.placeholder = 'پیام اولت را بنویس… (حداکثر ۵۰۰ نویسه)';
-      textarea.required = true;
-      textarea.setAttribute('aria-label','پیام خصوصی');
-      const send = document.createElement('button');
-      send.type = 'submit';
-      send.className = 'mm-dm-button mm-dm-primary';
-      send.textContent = 'ارسال درخواست پیام';
-      messageForm.append(textarea, send);
-      messageForm.addEventListener('submit', async event => {
-        event.preventDefault();
-        if (busy) return;
-        busy = true; send.disabled = true;
-        try {
-          const result = await rpc('mm_dm_send', {p_player_id:profile.player_id,p_body:textarea.value});
-          textarea.value = '';
-          setStatus(result?.status === 'accepted' ? 'پیام ارسال شد.' : 'درخواست پیام ارسال شد؛ منتظر تأیید بازیکن بمان.');
-          await refreshInbox();
-        } catch (error) { setStatus(errorText(error), true); }
-        finally { busy = false; send.disabled = false; }
-      });
-      card.append(messageForm);
+      const existing = conversations.find(item => item.other_player_id === profile.player_id);
+      card.append(makeButton(existing ? 'بازکردن گفت‌وگو' : 'پیام دادن', 'mm-dm-button mm-dm-primary mm-dm-open-chat', async () => {
+        if (existing) {
+          if (existing.is_request_incoming) {
+            setStatus('این بازیکن برایت درخواست پیام فرستاده؛ از فهرست گفت‌وگوها آن را تأیید کن.');
+            return;
+          }
+          await openConversation(existing);
+          return;
+        }
+        startConversationDraft(profile);
+      }));
       card.append(makeButton('مسدودکردن بازیکن', 'mm-dm-button mm-dm-danger mm-dm-block-profile', async () => {
         try {
           await rpc('mm_dm_block_player', {p_player_id:profile.player_id});
@@ -318,8 +306,29 @@ export function initMmMessages({
     }
   }
 
+  function startConversationDraft(profile) {
+    draftRecipientPlayerId = profile.player_id;
+    currentConversation = {other_player_id:profile.player_id,status:'draft'};
+    currentMessages = [];
+    el.profile.hidden = true;
+    el.inbox.hidden = true;
+    el.conversation.hidden = false;
+    el.conversationTitle.textContent = profile.player_id || 'گفت‌وگو';
+    el.conversationMessages.replaceChildren();
+    const hint = document.createElement('p');
+    hint.className = 'mm-dm-empty';
+    hint.textContent = 'پیامت را بنویس و ارسال کن.';
+    el.conversationMessages.append(hint);
+    el.composer.hidden = false;
+    el.composerText.value = '';
+    el.composerText.focus();
+    el.block.hidden = false;
+    setStatus('');
+  }
+
   async function openConversation(item) {
     if (!item || busy) return;
+    draftRecipientPlayerId = null;
     currentConversation = item;
     el.composer.hidden = true;
     el.profile.hidden = true;
@@ -375,14 +384,25 @@ export function initMmMessages({
 
   el.composer.addEventListener('submit', async event => {
     event.preventDefault();
-    if (!currentConversation || currentConversation.status !== 'accepted' || busy) return;
+    if (!currentConversation || (currentConversation.status !== 'accepted' && !draftRecipientPlayerId) || busy) return;
     const body = el.composerText.value.trim();
     if (!body) return;
     busy = true; el.composerSend.disabled = true;
     try {
-      await rpc('mm_dm_send', {p_player_id:currentConversation.other_player_id,p_body:body});
-      el.composerText.value = '';
-      await loadMessages();
+      if (draftRecipientPlayerId) {
+        const recipient = draftRecipientPlayerId;
+        await rpc('mm_dm_send', {p_player_id:recipient,p_body:body});
+        el.composerText.value = '';
+        draftRecipientPlayerId = null;
+        await refreshInbox();
+        const created = conversations.find(item => item.other_player_id === recipient);
+        if (created) await openConversation(created);
+        else setStatus('پیام ارسال شد.');
+      } else {
+        await rpc('mm_dm_send', {p_player_id:currentConversation.other_player_id,p_body:body});
+        el.composerText.value = '';
+        await loadMessages();
+      }
     } catch (error) { setStatus(errorText(error),true); }
     finally { busy = false; el.composerSend.disabled = false; }
   });
