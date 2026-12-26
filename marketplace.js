@@ -312,8 +312,8 @@ export function initMmMarketplace(deps){
   return t('عملیات انجام نشد. دوباره تلاش کن.','The operation failed. Please try again.');
  }
  document.addEventListener('click',event=>{if(event.target?.closest?.('#mmMarketplacePage button,#mmMarketplacePage a,#mmMarketFormOverlay button,#mmMarketFormOverlay a,#mmMarketConfirmOverlay button,#mmMarketConfirmOverlay a,.mm-market-owner-menu button'))playUiClickSound();},true);
- els.open?.addEventListener('click',()=>{playUiClickSound();activatePage('marketplace');});
- els.back?.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();activatePage('clicker');document.getElementById('mmLeaderboardPage')?.classList.remove('page-active');document.getElementById('mmMarketplacePage')?.classList.remove('page-active');document.getElementById('mmClickerPage')?.classList.add('page-active');document.querySelector('.mm-nav-item[data-page="leaderboard"]')?.classList.remove('active');document.querySelector('.mm-nav-item[data-page="clicker"]')?.classList.add('active');});
+ els.open?.addEventListener('click',()=>{playUiClickSound();activatePage('mobile');});
+ els.back?.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();activatePage('mobile');document.getElementById('mmLeaderboardPage')?.classList.remove('page-active');document.getElementById('mmMarketplacePage')?.classList.remove('page-active');document.getElementById('mmClickerPage')?.classList.remove('page-active');});
  els.add?.addEventListener('click',()=>openForm());
  els.allTab?.addEventListener('click',()=>load('all'));els.mineTab?.addEventListener('click',()=>load('mine'));
  document.getElementById('mmMarketRemoveImage')?.addEventListener('click',()=>{selectedFile=null;els.image.value='';if(editingAd?.image_path)setPreview(publicImage(editingAd.image_path));else setPreview('');clearFormFeedback();updateSubmitState();});
