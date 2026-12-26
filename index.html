@@ -589,10 +589,35 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
 
 /* Give the Community scroll container a definite vertical flex-constrained viewport; let all content scroll inside it. */
 #mmLeaderboardPage{flex-direction:column!important;padding-bottom:calc(112px + env(safe-area-inset-bottom))!important;align-items:stretch!important;justify-content:flex-start!important;}
-/* Give the Community scroll container a definite vertical flex-constrained viewport; let all content scroll inside it. */
-#mmLeaderboardPage{flex-direction:column!important;padding-bottom:calc(112px + env(safe-area-inset-bottom))!important;align-items:stretch!important;justify-content:flex-start!important;}
-#mmLeaderboardPage .mm-leaderboard-shell{flex:1 1 auto;height:auto;min-height:0;max-height:100%;width:100%;box-sizing:border-box;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scroll-padding-bottom:calc(140px + env(safe-area-inset-bottom));padding-bottom:calc(140px + env(safe-area-inset-bottom));}
-
+/* Community layout: reserve the fixed navigation's full footprint inside the viewport.
+   The page itself must be border-box; otherwise bottom padding extends beyond the viewport
+   and the scroll container is clipped before its final cards. */
+#mmLeaderboardPage{
+  box-sizing:border-box!important;
+  display:none;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  padding:0 0 calc(112px + env(safe-area-inset-bottom))!important;
+  overflow:hidden!important;
+}
+#mmLeaderboardPage.page-active{display:flex!important}
+#mmLeaderboardPage .mm-leaderboard-shell{
+  box-sizing:border-box;
+  flex:1 1 0%;
+  width:100%;
+  height:auto;
+  min-height:0;
+  max-height:none;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+  padding:calc(12px + env(safe-area-inset-top)) 15px 24px;
+  scroll-padding-bottom:24px;
+}
+ 
 /* MM Clicker PWA install button */
 #mmPwaInstallCard[hidden]{display:none!important}
 #mmPwaInstallCard .mm-install-card-copy{margin:0;color:#315b6d;font-size:12px;line-height:1.9}
