@@ -344,7 +344,7 @@ export function initMmMessages({
     el.inbox.hidden = true;
     el.conversation.hidden = false;
     el.conversationTitle.textContent = item.other_player_id || 'گفت‌وگو';
-    el.block.textContent = '⋮';
+    el.block.textContent = 'مسدودکردن';
     try { setChatIdentity(await rpc('mm_dm_get_profile', {p_player_id:item.other_player_id})); }
     catch { setChatIdentity({player_id:item.other_player_id}); }
     await loadMessages();
