@@ -587,9 +587,9 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
 .mm-market-submit:disabled{background:#899ba3;opacity:1}.mm-market-cost{margin:0;text-align:center;color:#9a5a08;font-size:11px;font-weight:900}.mm-market-confirm-overlay{z-index:9800}.mm-market-confirm-overlay .mm-market-dialog p{margin:0;text-align:center;font-size:13px;line-height:1.9}.mm-market-error{color:#b42318!important}
 @media(max-width:360px){.mm-market-shell{padding-left:9px;padding-right:9px}.mm-market-action{font-size:10px;padding:6px 8px}}
 
-/* Keep the Community page as one reliable vertical scroll area above the fixed navigation. */
-#mmLeaderboardPage{padding-bottom:0!important;align-items:stretch!important;}
-#mmLeaderboardPage .mm-leaderboard-shell{flex:1 1 auto;height:auto;min-height:0;max-height:100%;box-sizing:border-box;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-bottom:calc(170px + env(safe-area-inset-bottom));}
+/* Give the Community scroll container a definite flex-constrained viewport; let all content scroll inside it. */
+#mmLeaderboardPage{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important;align-items:stretch!important;justify-content:flex-start!important;}
+#mmLeaderboardPage .mm-leaderboard-shell{flex:1 1 0%;height:0;min-height:0;max-height:none;width:100%;box-sizing:border-box;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-bottom:calc(170px + env(safe-area-inset-bottom));}
 
 /* MM Clicker PWA install button */
 #mmPwaInstallCard[hidden]{display:none!important}
