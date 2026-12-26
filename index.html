@@ -682,6 +682,61 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
 .mm-dm-thread{margin-top:8px}.mm-dm-thread-head time{font-size:10px;color:#66808c;white-space:nowrap}.mm-dm-thread-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:9px}.mm-dm-unread{min-width:22px;height:22px;display:grid;place-items:center;border-radius:12px;background:#159b65;color:#fff;font-size:10px;font-weight:900}
 .mm-dm-empty{padding:14px;margin:0;text-align:center;color:#eafaff;font-size:12px;line-height:1.8}.mm-dm-inbox-panel .mm-dm-empty,.mm-dm-admin-reports .mm-dm-empty{color:#58717c}
 .mm-dm-conversation{min-height:0;display:flex;flex-direction:column;gap:8px}.mm-dm-conversation[hidden],.mm-dm-admin-reports[hidden]{display:none!important}.mm-dm-conversation-head{padding:8px;border-radius:12px;background:rgba(0,0,0,.14);color:#fff}.mm-dm-conversation-head button{border:0;border-radius:8px;background:rgba(255,255,255,.18);color:#fff;padding:7px 10px}.mm-dm-conversation-head strong{flex:1;overflow-wrap:anywhere}
+
+/* Full-screen private chat layout inspired by familiar messenger apps. */
+.mm-dm-conversation[hidden]{display:none!important}
+.mm-dm-conversation:not([hidden]){
+ position:fixed!important;inset:0!important;z-index:11000!important;
+ width:100vw!important;height:100vh!important;height:100dvh!important;
+ max-height:100dvh!important;box-sizing:border-box!important;
+ display:flex!important;flex-direction:column!important;gap:0!important;
+ padding:0!important;margin:0!important;border:0!important;border-radius:0!important;
+ background:#dcebd9!important;color:#173b35!important;overflow:hidden!important;
+}
+.mm-dm-conversation-head{
+ flex:0 0 66px!important;display:flex!important;align-items:center!important;gap:12px!important;
+ padding:7px 14px!important;padding-top:calc(7px + env(safe-area-inset-top))!important;
+ background:#f8faf9!important;color:#172c31!important;border-bottom:1px solid #d6e0dc!important;
+ border-radius:0!important;box-shadow:0 1px 4px rgba(0,0,0,.08)!important;
+}
+.mm-dm-chat-back{order:3!important;width:38px!important;height:42px!important;border:0!important;background:transparent!important;color:#263c42!important;font-size:28px!important;transform:scaleX(-1)}
+.mm-dm-chat-identity{display:flex;align-items:center;gap:11px;flex:1;min-width:0}
+.mm-dm-chat-avatar{width:46px;height:46px;flex:0 0 46px;border-radius:50%;overflow:hidden;background:#e5edf0;display:grid;place-items:center}
+.mm-dm-chat-avatar img{width:100%;height:100%;object-fit:cover}
+.mm-dm-chat-identity>div{display:flex;flex-direction:column;min-width:0;gap:3px}
+.mm-dm-chat-identity strong{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#172c31}
+.mm-dm-chat-identity small{font-size:11px;color:#718187}
+.mm-dm-conversation-head .mm-dm-block-head{order:4;flex:0 0 36px;width:36px;height:38px;padding:0!important;border-radius:50%!important;background:transparent!important;color:#596970!important;font-size:23px!important}
+.mm-dm-conversation-messages{
+ flex:1 1 auto!important;min-height:0!important;max-height:none!important;width:100%!important;
+ box-sizing:border-box!important;overflow-x:hidden!important;overflow-y:auto!important;
+ display:flex!important;flex-direction:column!important;gap:8px!important;
+ padding:14px 12px 18px!important;
+ background-color:#dcebd9!important;
+ background-image:radial-gradient(circle at 15% 20%,rgba(89,139,104,.10) 0 2px,transparent 3px),radial-gradient(circle at 80% 65%,rgba(89,139,104,.09) 0 2px,transparent 3px),radial-gradient(circle at 40% 85%,rgba(89,139,104,.07) 0 2px,transparent 3px)!important;
+}
+.mm-dm-message{max-width:86%!important;padding:8px 11px!important;border-radius:13px 13px 13px 4px!important;background:#fff!important;color:#1f3437!important;box-shadow:0 1px 1px rgba(0,0,0,.08)!important}
+.mm-dm-message.mine{align-self:flex-end!important;background:#e4ffc9!important;border-radius:13px 13px 4px 13px!important}
+.mm-dm-message strong{display:none!important}
+.mm-dm-message p{font-size:14px!important;line-height:1.75!important;margin:0 0 4px!important}
+.mm-dm-message time{font-size:10px!important;color:#7a9a82!important}
+.mm-dm-composer{
+ flex:0 0 auto!important;display:flex!important;align-items:center!important;gap:8px!important;
+ padding:9px 12px!important;padding-bottom:calc(9px + env(safe-area-inset-bottom))!important;
+ background:#f5f8f6!important;border-top:1px solid #d8e2dc!important;
+}
+.mm-dm-composer[hidden]{display:none!important}
+.mm-dm-composer textarea{
+ flex:1 1 auto!important;min-width:0!important;min-height:44px!important;max-height:120px!important;
+ padding:11px 15px!important;border:0!important;border-radius:24px!important;background:#fff!important;
+ color:#172c31!important;font-size:15px!important;resize:none!important;outline:none!important;
+}
+.mm-dm-composer button{
+ flex:0 0 44px!important;min-width:44px!important;width:44px!important;height:44px!important;
+ padding:0!important;border:0!important;border-radius:50%!important;background:#1686a5!important;
+ color:#fff!important;font-size:22px!important;display:grid!important;place-items:center!important;
+}
+#mmDmStatus{z-index:11001}
 .mm-dm-conversation-messages{min-height:180px;max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:4px}
 .mm-dm-message{max-width:88%;align-self:flex-start;padding:10px 12px;border-radius:13px 13px 13px 4px;background:#f5fbff;color:#173c50;overflow-wrap:anywhere}.mm-dm-message.mine{align-self:flex-end;background:#dff5e9;border-radius:13px 13px 4px 13px}.mm-dm-message strong{font-size:10px;color:#087fa5}.mm-dm-message p{margin:5px 0;font-size:13px;line-height:1.7;white-space:pre-wrap;user-select:text;-webkit-user-select:text}.mm-dm-message time{display:block;text-align:left;color:#6b828d;font-size:9px}
 .mm-dm-report-link,.mm-dm-text-button{border:0;background:transparent;color:#a92d2d;font-size:10px;font-weight:800;padding:4px}
@@ -929,14 +984,17 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
   </section>
   <section id="mmDmConversation" class="mm-dm-conversation" hidden>
    <header class="mm-dm-conversation-head">
-    <button id="mmDmConversationBack" type="button" aria-label="بازگشت">‹</button>
-    <strong id="mmDmConversationTitle">گفت‌وگو</strong>
-    <button id="mmDmBlockButton" class="mm-dm-block-head" type="button">مسدودکردن</button>
+    <button id="mmDmConversationBack" class="mm-dm-chat-back" type="button" aria-label="بازگشت">➜</button>
+    <div class="mm-dm-chat-identity">
+     <span id="mmDmChatAvatar" class="mm-dm-chat-avatar"></span>
+     <div><strong id="mmDmConversationTitle">گفت‌وگو</strong><small id="mmDmConversationSubtitle">پیام خصوصی</small></div>
+    </div>
+    <button id="mmDmBlockButton" class="mm-dm-block-head" type="button" aria-label="مسدودکردن">⋮</button>
    </header>
    <div id="mmDmConversationMessages" class="mm-dm-conversation-messages"></div>
    <form id="mmDmComposer" class="mm-dm-composer" hidden>
-    <textarea id="mmDmComposerText" rows="2" maxlength="500" placeholder="پیامت را بنویس…" aria-label="متن پیام" required></textarea>
-    <button id="mmDmComposerSend" type="submit">ارسال</button>
+    <textarea id="mmDmComposerText" rows="1" maxlength="500" placeholder="پیام" aria-label="متن پیام" required></textarea>
+    <button id="mmDmComposerSend" type="submit" aria-label="ارسال پیام">➤</button>
    </form>
   </section>
   <section id="mmDmAdminReports" class="mm-dm-admin-reports" hidden></section>
