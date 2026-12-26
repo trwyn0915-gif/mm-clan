@@ -167,7 +167,7 @@ export function initMmMessages({
       visibility.className = 'mm-dm-visibility';
       const toggle = document.createElement('input');
       toggle.type = 'checkbox';
-      toggle.checked = Boolean(profile.balance_visible);
+      toggle.checked = Boolean(profile.balance_public);
       toggle.addEventListener('change', async () => {
         toggle.disabled = true;
         try {
