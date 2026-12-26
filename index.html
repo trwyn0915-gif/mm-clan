@@ -3696,7 +3696,6 @@ function activatePage(page){
 mmMarketplace=initMmMarketplace({supabaseClient,authenticatedRpc,getManagedAuthSession,mmSettings,activatePage,playUiClickSound,refreshUpgradeState,render,renderUpgradeShop,getOnlineReady:()=>onlineReady,getOnlineUserId:()=>onlineUserId,getCoinBalance:()=>getProjectedUpgradeBalance()});
 mmMessages=initMmMessages({authenticatedRpc,activatePage,getOnlineReady:()=>onlineReady,getOnlineUserId:()=>onlineUserId,getOwnPlayerId:()=>ownPlayerId,avatarImage:mmAvatarImage,avatarItem:mmAvatarItem,avatarFormat:mmAvatarFormat,ownerUserId:MM_OWNER_USER_ID});
 document.querySelectorAll('.mm-nav-item').forEach(button=>button.addEventListener('click',()=>{playUiClickSound();activatePage(button.dataset.page)}));
-document.getElementById('mmOpenMarketplace')?.addEventListener('click',()=>{playUiClickSound();activatePage('mobile');});
 document.getElementById('mmPhoneLalatgram')?.addEventListener('click',()=>{playUiClickSound();activatePage('marketplace');});
 const mmPhoneClock=document.getElementById('mmPhoneClock');
 function mmUpdatePhoneClock(){if(mmPhoneClock)mmPhoneClock.textContent=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date());}
