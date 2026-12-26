@@ -9,6 +9,7 @@ export function initMmMessages({
     refresh: $('mmDmRefresh'), badge: $('mmDmNavBadge'), adminButton: $('mmDmAdminReportsButton'),
     adminReports: $('mmDmAdminReports'), conversation: $('mmDmConversation'),
     conversationTitle: $('mmDmConversationTitle'), conversationMessages: $('mmDmConversationMessages'),
+    chatAvatar: $('mmDmChatAvatar'), conversationSubtitle: $('mmDmConversationSubtitle'),
     composer: $('mmDmComposer'), composerText: $('mmDmComposerText'), composerSend: $('mmDmComposerSend'),
     conversationBack: $('mmDmConversationBack'), block: $('mmDmBlockButton'),
     reportDialog: $('mmDmReportDialog'), reportReason: $('mmDmReportReason'), reportDetails: $('mmDmReportDetails'), reportSubmit: $('mmDmReportSubmit'),
@@ -306,6 +307,14 @@ export function initMmMessages({
     }
   }
 
+  function setChatIdentity(profile) {
+    if (el.chatAvatar) {
+      el.chatAvatar.replaceChildren(avatarNode(profile?.avatar?.character_id, profile?.avatar?.colour, 'آواتار بازیکن'));
+    }
+    if (el.conversationTitle) el.conversationTitle.textContent = profile?.player_id || currentConversation?.other_player_id || 'گفت‌وگو';
+    if (el.conversationSubtitle) el.conversationSubtitle.textContent = 'پیام خصوصی';
+  }
+
   function startConversationDraft(profile) {
     draftRecipientPlayerId = profile.player_id;
     currentConversation = {other_player_id:profile.player_id,status:'draft'};
@@ -313,7 +322,7 @@ export function initMmMessages({
     el.profile.hidden = true;
     el.inbox.hidden = true;
     el.conversation.hidden = false;
-    el.conversationTitle.textContent = profile.player_id || 'گفت‌وگو';
+    setChatIdentity(profile);
     el.conversationMessages.replaceChildren();
     const hint = document.createElement('p');
     hint.className = 'mm-dm-empty';
@@ -335,7 +344,9 @@ export function initMmMessages({
     el.inbox.hidden = true;
     el.conversation.hidden = false;
     el.conversationTitle.textContent = item.other_player_id || 'گفت‌وگو';
-    el.block.textContent = 'مسدودکردن';
+    el.block.textContent = '⋮';
+    try { setChatIdentity(await rpc('mm_dm_get_profile', {p_player_id:item.other_player_id})); }
+    catch { setChatIdentity({player_id:item.other_player_id}); }
     await loadMessages();
   }
 
