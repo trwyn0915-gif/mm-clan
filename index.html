@@ -1493,6 +1493,8 @@ async function loadMmLeaderboard(){
    rank.append(rankSvg);
    const id=document.createElement('span');
    id.className='mm-leaderboard-player';
+    id.style.cursor='pointer';id.title=english?'Open player profile':'مشاهده پروفایل بازیکن';
+    id.addEventListener('click',()=>window.dispatchEvent(new CustomEvent('mm-open-player-profile',{detail:{playerId:item.playerId}})));
     if(item.playerId==='MMTORFiN3')id.classList.add('mm-leaderboard-owner');
    id.textContent=item.playerId;
    const coins=document.createElement('strong');
