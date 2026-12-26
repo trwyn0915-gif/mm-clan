@@ -4,7 +4,7 @@ export function initMmMessages({
 }) {
   const $ = id => document.getElementById(id);
   const el = {
-    page: $('mmMessagesPage'), search: $('mmDmSearchId'), searchButton: $('mmDmSearchButton'),
+    page: $('mmLeaderboardPage'), search: $('mmDmSearchId'), searchButton: $('mmDmSearchButton'),
     profile: $('mmDmProfile'), inbox: $('mmDmInbox'), inboxStatus: $('mmDmInboxStatus'),
     refresh: $('mmDmRefresh'), badge: $('mmDmNavBadge'), adminButton: $('mmDmAdminReportsButton'),
     adminReports: $('mmDmAdminReports'), conversation: $('mmDmConversation'),
@@ -453,7 +453,7 @@ export function initMmMessages({
   }
   function openProfile(playerId) {
     if (playerId) {
-      activatePage('messages');
+      activatePage('leaderboard');
       void lookupProfile(playerId);
     }
   }
