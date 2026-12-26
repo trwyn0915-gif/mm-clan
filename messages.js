@@ -1,0 +1,465 @@
+export function initMmMessages({
+  authenticatedRpc, activatePage, getOnlineReady, getOnlineUserId,
+  getOwnPlayerId, avatarImage, avatarItem, avatarFormat, ownerUserId
+}) {
+  const $ = id => document.getElementById(id);
+  const el = {
+    page: $('mmMessagesPage'), search: $('mmDmSearchId'), searchButton: $('mmDmSearchButton'),
+    profile: $('mmDmProfile'), inbox: $('mmDmInbox'), inboxStatus: $('mmDmInboxStatus'),
+    refresh: $('mmDmRefresh'), badge: $('mmDmNavBadge'), adminButton: $('mmDmAdminReportsButton'),
+    adminReports: $('mmDmAdminReports'), conversation: $('mmDmConversation'),
+    conversationTitle: $('mmDmConversationTitle'), conversationMessages: $('mmDmConversationMessages'),
+    composer: $('mmDmComposer'), composerText: $('mmDmComposerText'), composerSend: $('mmDmComposerSend'),
+    conversationBack: $('mmDmConversationBack'), block: $('mmDmBlockButton'),
+    reportDialog: $('mmDmReportDialog'), reportReason: $('mmDmReportReason',
+    ), reportDetails: $('mmDmReportDetails'), reportSubmit: $('mmDmReportSubmit'),
+    reportCancel: $('mmDmReportCancel'), status: $('mmDmStatus')
+  };
+  if (!el.page || !el.search) return { refresh() {}, openProfile() {} };
+
+  let currentProfile = null;
+  let currentConversation = null;
+  let currentMessages = [];
+  let busy = false;
+  let refreshTimer = null;
+  let reportTargetMessageId = null;
+  let conversations = [];
+
+  const rpc = async (name, args = {}) => {
+    const result = await authenticatedRpc(name, args);
+    if (result?.error) throw result.error;
+    return result?.data;
+  };
+  const errorText = error => {
+    const message = String(error?.message || error || '');
+    const map = {
+      player_not_found: 'بازیکنی با این شناسه پیدا نشد.',
+      invalid_player_id: 'شناسه واردشده معتبر نیست.',
+      invalid_message_length: 'پیام باید بین ۱ تا ۵۰۰ نویسه باشد.',
+      pending_request_already_sent: 'درخواست پیام قبلاً ارسال شده؛ منتظر پاسخ بازیکن بمان.',
+      accept_message_request_first: 'ابتدا درخواست پیام این بازیکن را تأیید کن.',
+      message_request_declined: 'درخواست قبلی پیام رد شده است.',
+      message_request_pending: 'درخواست پیام هنوز در انتظار تأیید است.',
+      messaging_blocked: 'امکان پیام‌دادن بین این دو بازیکن وجود ندارد.',
+      message_rate_limited: 'تعداد پیام‌ها زیاد است؛ کمی بعد دوباره تلاش کن.',
+      too_many_pending_requests: 'تعداد درخواست‌های در انتظار تو زیاد است.',
+      report_rate_limited: 'تعداد گزارش‌ها زیاد است؛ کمی بعد تلاش کن.',
+      message_already_reported: 'این پیام قبلاً گزارش شده است.'
+    };
+    for (const [key, value] of Object.entries(map)) if (message.includes(key)) return value;
+    return 'عملیات انجام نشد. دوباره تلاش کن.';
+  };
+  const setStatus = (message, isError = false) => {
+    if (!el.status) return;
+    el.status.textContent = message || '';
+    el.status.classList.toggle('is-error', Boolean(isError));
+  };
+  const formatDate = value => {
+    if (!value) return '';
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? '' : date.toLocaleString('fa-IR', {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+  };
+  const makeButton = (label, className, action) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = className || 'mm-dm-button';
+    button.textContent = label;
+    button.addEventListener('click', action);
+    return button;
+  };
+  const avatarNode = (characterId, colour, alt) => {
+    try {
+      const node = avatarImage(characterId || 'robot', colour || 'blue', alt || 'آواتار بازیکن');
+      node.classList.add('mm-dm-avatar');
+      return node;
+    } catch {
+      const fallback = document.createElement('span');
+      fallback.className = 'mm-dm-avatar-fallback';
+      fallback.textContent = 'MM';
+      return fallback;
+    }
+  };
+  const hideConversation = () => {
+    currentConversation = null;
+    currentMessages = [];
+    el.conversation.hidden = true;
+    el.inbox.hidden = false;
+    el.profile.hidden = !currentProfile;
+    el.composerText.value = '';
+  };
+
+  async function lookupProfile(playerId = el.search.value.trim()) {
+    if (!getOnlineReady()) { setStatus('ابتدا اتصال بازی کامل شود.', true); return; }
+    const id = String(playerId || '').trim();
+    if (!id) { setStatus('شناسه بازیکن را وارد کن.', true); return; }
+    el.search.value = id;
+    el.searchButton.disabled = true;
+    el.profile.replaceChildren();
+    el.profile.hidden = false;
+    el.inbox.hidden = true;
+    el.conversation.hidden = true;
+    setStatus('در حال دریافت پروفایل…');
+    try {
+      const profile = await rpc('mm_dm_get_profile', {p_player_id:id});
+      currentProfile = profile;
+      renderProfile(profile);
+      setStatus('');
+    } catch (error) {
+      currentProfile = null;
+      const message = document.createElement('p');
+      message.className = 'mm-dm-empty';
+      message.textContent = errorText(error);
+      el.profile.replaceChildren(message);
+      setStatus('', true);
+    } finally {
+      el.searchButton.disabled = false;
+    }
+  }
+
+  function renderProfile(profile) {
+    el.profile.replaceChildren();
+    const card = document.createElement('article');
+    card.className = 'mm-dm-profile-card';
+    const head = document.createElement('div');
+    head.className = 'mm-dm-profile-head';
+    head.append(avatarNode(profile.avatar?.character_id, profile.avatar?.colour));
+    const meta = document.createElement('div');
+    meta.className = 'mm-dm-profile-meta';
+    const id = document.createElement('strong');
+    id.textContent = profile.player_id || 'بازیکن';
+    const subtitle = document.createElement('span');
+    const avatarName = avatarItem(profile.avatar?.character_id || 'robot')?.[1] || 'ربات';
+    subtitle.textContent = 'آواتار ' + avatarName;
+    meta.append(id, subtitle);
+    head.append(meta);
+    card.append(head);
+
+    const stats = document.createElement('div');
+    stats.className = 'mm-dm-profile-stats';
+    const addStat = (label, value) => {
+      const item = document.createElement('div');
+      item.className = 'mm-dm-stat';
+      const strong = document.createElement('strong');
+      strong.textContent = value;
+      const span = document.createElement('span');
+      span.textContent = label;
+      item.append(strong, span);
+      stats.append(item);
+    };
+    addStat('رتبه', profile.rank ? '#' + avatarFormat(profile.rank) : '—');
+    addStat('ارتقاها', avatarFormat(profile.upgrade_count || 0));
+    addStat('عضویت', profile.joined_at ? new Date(profile.joined_at).toLocaleDateString('fa-IR',{year:'numeric',month:'short'}) : '—');
+    card.append(stats);
+
+    if (profile.balance_visible && profile.balance !== null && profile.balance !== undefined) {
+      const balance = document.createElement('p');
+      balance.className = 'mm-dm-balance';
+      balance.textContent = 'موجودی: ' + avatarFormat(profile.balance) + ' سکه';
+      card.append(balance);
+    } else {
+      const hiddenBalance = document.createElement('p');
+      hiddenBalance.className = 'mm-dm-balance mm-dm-muted';
+      hiddenBalance.textContent = 'موجودی این بازیکن عمومی نیست.';
+      card.append(hiddenBalance);
+    }
+
+    if (profile.is_me) {
+      const visibility = document.createElement('label');
+      visibility.className = 'mm-dm-visibility';
+      const toggle = document.createElement('input');
+      toggle.type = 'checkbox';
+      toggle.checked = Boolean(profile.balance_visible);
+      toggle.addEventListener('change', async () => {
+        toggle.disabled = true;
+        try {
+          await rpc('mm_dm_set_balance_visibility', {p_visible:toggle.checked});
+          currentProfile = await rpc('mm_dm_get_profile', {p_player_id:profile.player_id});
+          renderProfile(currentProfile);
+          setStatus('تنظیم نمایش موجودی ذخیره شد.');
+        } catch (error) {
+          toggle.checked = !toggle.checked;
+          setStatus(errorText(error), true);
+        }
+      });
+      const label = document.createElement('span');
+      label.textContent = 'نمایش عمومی موجودی سکه';
+      visibility.append(toggle, label);
+      card.append(visibility);
+    } else if (profile.is_blocked_me) {
+      const note = document.createElement('p');
+      note.className = 'mm-dm-muted';
+      note.textContent = 'این بازیکن دریافت پیام از تو را محدود کرده است.';
+      card.append(note);
+    } else if (profile.is_blocked_by_me) {
+      card.append(makeButton('رفع مسدودسازی', 'mm-dm-button mm-dm-secondary', async () => {
+        try {
+          await rpc('mm_dm_unblock_player', {p_player_id:profile.player_id});
+          await lookupProfile(profile.player_id);
+          await refreshInbox();
+        } catch (error) { setStatus(errorText(error), true); }
+      }));
+    } else {
+      const messageForm = document.createElement('form');
+      messageForm.className = 'mm-dm-first-message';
+      const textarea = document.createElement('textarea');
+      textarea.maxLength = 500;
+      textarea.rows = 3;
+      textarea.placeholder = 'پیام اولت را بنویس… (حداکثر ۵۰۰ نویسه)';
+      textarea.required = true;
+      textarea.setAttribute('aria-label','پیام خصوصی');
+      const send = document.createElement('button');
+      send.type = 'submit';
+      send.className = 'mm-dm-button mm-dm-primary';
+      send.textContent = 'ارسال درخواست پیام';
+      messageForm.append(textarea, send);
+      messageForm.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (busy) return;
+        busy = true; send.disabled = true;
+        try {
+          const result = await rpc('mm_dm_send', {p_player_id:profile.player_id,p_body:textarea.value});
+          textarea.value = '';
+          setStatus(result?.status === 'accepted' ? 'پیام ارسال شد.' : 'درخواست پیام ارسال شد؛ منتظر تأیید بازیکن بمان.');
+          await refreshInbox();
+        } catch (error) { setStatus(errorText(error), true); }
+        finally { busy = false; send.disabled = false; }
+      });
+      card.append(messageForm);
+      card.append(makeButton('مسدودکردن بازیکن', 'mm-dm-button mm-dm-danger mm-dm-block-profile', async () => {
+        if (!window.confirm('این بازیکن مسدود شود؟')) return;
+        try {
+          await rpc('mm_dm_block_player', {p_player_id:profile.player_id});
+          await lookupProfile(profile.player_id);
+          await refreshInbox();
+          setStatus('بازیکن مسدود شد.');
+        } catch (error) { setStatus(errorText(error), true); }
+      }));
+    }
+    el.profile.append(card);
+  }
+
+  function renderInbox(rows) {
+    conversations = Array.isArray(rows) ? rows : [];
+    el.inbox.replaceChildren();
+    let unreadTotal = 0;
+    const incoming = conversations.filter(item => item.is_request_incoming).length;
+    for (const item of conversations) {
+      unreadTotal += Number(item.unread_count || 0);
+      const card = document.createElement('article');
+      card.className = 'mm-dm-thread';
+      const head = document.createElement('div');
+      head.className = 'mm-dm-thread-head';
+      head.append(avatarNode(item.avatar_character_id,item.avatar_colour));
+      const info = document.createElement('div');
+      info.className = 'mm-dm-thread-info';
+      const name = document.createElement('strong');
+      name.textContent = item.other_player_id || 'بازیکن';
+      const preview = document.createElement('span');
+      preview.textContent = item.last_message || 'هنوز پیامی ثبت نشده است.';
+      info.append(name,preview);
+      head.append(info);
+      const date = document.createElement('time');
+      date.textContent = formatDate(item.last_message_at);
+      head.append(date);
+      card.append(head);
+      const actions = document.createElement('div');
+      actions.className = 'mm-dm-thread-actions';
+      if (item.is_request_incoming) {
+        actions.append(makeButton('تأیید درخواست', 'mm-dm-button mm-dm-primary', async () => {
+          try {
+            await rpc('mm_dm_accept_request',{p_conversation_id:item.conversation_id});
+            await refreshInbox();
+            await openConversation(item);
+          } catch (error) { setStatus(errorText(error),true); }
+        }));
+        actions.append(makeButton('رد درخواست', 'mm-dm-button mm-dm-danger', async () => {
+          try { await rpc('mm_dm_decline_request',{p_conversation_id:item.conversation_id}); await refreshInbox(); }
+          catch (error) { setStatus(errorText(error),true); }
+        }));
+      } else {
+        const label = item.status === 'pending' ? 'در انتظار تأیید' : 'بازکردن گفت‌وگو';
+        actions.append(makeButton(label, 'mm-dm-button mm-dm-secondary', () => openConversation(item)));
+      }
+      if (Number(item.unread_count || 0) > 0) {
+        const unread = document.createElement('span');
+        unread.className = 'mm-dm-unread';
+        unread.textContent = avatarFormat(item.unread_count);
+        actions.append(unread);
+      }
+      card.append(actions);
+      el.inbox.append(card);
+    }
+    if (!conversations.length) {
+      const empty = document.createElement('p');
+      empty.className = 'mm-dm-empty';
+      empty.textContent = 'هنوز گفت‌وگویی نداری. با جست‌وجوی شناسه، اولین پیام را بفرست.';
+      el.inbox.append(empty);
+    }
+    if (el.badge) {
+      const total = unreadTotal + incoming;
+      el.badge.textContent = total > 99 ? '99+' : String(total || '');
+      el.badge.hidden = total === 0;
+    }
+    if (el.inboxStatus) el.inboxStatus.textContent = incoming ? incoming + ' درخواست پیام جدید' : 'گفت‌وگوهای تو';
+  }
+
+  async function refreshInbox() {
+    if (!getOnlineReady()) return;
+    try {
+      const rows = await rpc('mm_dm_list_conversations');
+      renderInbox(rows);
+    } catch (error) {
+      if (el.inbox) {
+        el.inbox.replaceChildren();
+        const empty = document.createElement('p');
+        empty.className = 'mm-dm-empty';
+        empty.textContent = errorText(error);
+        el.inbox.append(empty);
+      }
+    }
+  }
+
+  async function openConversation(item) {
+    if (!item || busy) return;
+    currentConversation = item;
+    el.profile.hidden = true;
+    el.inbox.hidden = true;
+    el.conversation.hidden = false;
+    el.conversationTitle.textContent = item.other_player_id || 'گفت‌وگو';
+    el.block.textContent = 'مسدودکردن';
+    await loadMessages();
+  }
+
+  async function loadMessages() {
+    if (!currentConversation) return;
+    try {
+      const rows = await rpc('mm_dm_list_messages', {p_conversation_id:currentConversation.conversation_id,p_limit:80});
+      currentMessages = Array.isArray(rows) ? rows : [];
+      renderMessages();
+      await refreshInbox();
+    } catch (error) {
+      setStatus(errorText(error),true);
+    }
+  }
+
+  function renderMessages() {
+    el.conversationMessages.replaceChildren();
+    for (const message of currentMessages) {
+      const bubble = document.createElement('article');
+      bubble.className = 'mm-dm-message' + (message.is_mine ? ' mine' : '');
+      const author = document.createElement('strong');
+      author.textContent = message.is_mine ? 'شما' : message.sender_player_id;
+      const body = document.createElement('p');
+      body.textContent = message.body;
+      const time = document.createElement('time');
+      time.textContent = formatDate(message.created_at);
+      bubble.append(author,body,time);
+      if (!message.is_mine) {
+        bubble.append(makeButton('گزارش پیام', 'mm-dm-report-link', () => {
+          reportTargetMessageId = message.id;
+          el.reportDialog.hidden = false;
+        }));
+      }
+      el.conversationMessages.append(bubble);
+    }
+    el.conversationMessages.scrollTop = el.conversationMessages.scrollHeight;
+    const canReply = currentConversation.status === 'accepted';
+    el.composer.hidden = !canReply;
+    el.block.hidden = false;
+    if (!canReply && currentConversation.is_request_incoming) {
+      setStatus('برای ادامه گفت‌وگو ابتدا درخواست را تأیید کن.');
+    } else if (!canReply) {
+      setStatus('درخواست پیام ارسال شده و منتظر تأیید است.');
+    } else setStatus('');
+  }
+
+  el.composer.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!currentConversation || currentConversation.status !== 'accepted' || busy) return;
+    const body = el.composerText.value.trim();
+    if (!body) return;
+    busy = true; el.composerSend.disabled = true;
+    try {
+      await rpc('mm_dm_send', {p_player_id:currentConversation.other_player_id,p_body:body});
+      el.composerText.value = '';
+      await loadMessages();
+    } catch (error) { setStatus(errorText(error),true); }
+    finally { busy = false; el.composerSend.disabled = false; }
+  });
+
+  el.conversationBack.addEventListener('click', () => {
+    hideConversation();
+    void refreshInbox();
+  });
+  el.refresh.addEventListener('click', () => { void refreshInbox(); });
+  el.searchButton.addEventListener('click', () => { void lookupProfile(); });
+  el.search.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); void lookupProfile(); } });
+  el.block.addEventListener('click', async () => {
+    if (!currentConversation) return;
+    if (!window.confirm('این بازیکن مسدود شود؟')) return;
+    try {
+      await rpc('mm_dm_block_player',{p_player_id:currentConversation.other_player_id});
+      hideConversation(); await refreshInbox(); setStatus('بازیکن مسدود شد.');
+    } catch (error) { setStatus(errorText(error),true); }
+  });
+  el.reportCancel.addEventListener('click', () => { el.reportDialog.hidden = true; reportTargetMessageId = null; });
+  el.reportSubmit.addEventListener('click', async () => {
+    if (!reportTargetMessageId) return;
+    el.reportSubmit.disabled = true;
+    try {
+      await rpc('mm_dm_report_message',{p_message_id:Number(reportTargetMessageId),p_reason:el.reportReason.value,p_details:el.reportDetails.value});
+      el.reportDialog.hidden = true; reportTargetMessageId = null; el.reportDetails.value = '';
+      setStatus('گزارش ثبت شد. ممنون از اطلاع‌رسانی.');
+    } catch (error) { setStatus(errorText(error),true); }
+    finally { el.reportSubmit.disabled = false; }
+  });
+
+  async function loadAdminReports() {
+    try {
+      const rows = await rpc('mm_dm_admin_list_reports');
+      el.adminReports.replaceChildren();
+      el.adminReports.hidden = false;
+      for (const report of Array.isArray(rows) ? rows : []) {
+        const card = document.createElement('article');
+        card.className = 'mm-dm-report-card';
+        const text = document.createElement('p');
+        text.textContent = report.reporter_player_id + ' ← ' + report.sender_player_id + ': ' + report.message + ' (' + report.reason + ')';
+        const resolve = makeButton('رسیدگی شد', 'mm-dm-button mm-dm-secondary', async () => {
+          try { await rpc('mm_dm_admin_resolve_report',{p_report_id:report.id}); card.remove(); }
+          catch (error) { setStatus(errorText(error),true); }
+        });
+        card.append(text,resolve); el.adminReports.append(card);
+      }
+      if (!rows?.length) {
+        const empty = document.createElement('p'); empty.className='mm-dm-empty'; empty.textContent='گزارش باز وجود ندارد.'; el.adminReports.append(empty);
+      }
+    } catch (error) { setStatus(errorText(error),true); }
+  }
+  if (el.adminButton) {
+    el.adminButton.hidden = getOnlineUserId() !== ownerUserId;
+    el.adminButton.addEventListener('click', () => { void loadAdminReports(); });
+  }
+
+  function refresh() {
+    if (!getOnlineReady()) return;
+    void refreshInbox();
+    if (refreshTimer) window.clearInterval(refreshTimer);
+    refreshTimer = window.setInterval(() => {
+      if (getOnlineReady() && !document.hidden && !el.page.classList.contains('page-hidden')) {
+        if (currentConversation) void loadMessages();
+        else void refreshInbox();
+      }
+    }, 25000);
+  }
+  function openProfile(playerId) {
+    if (playerId) {
+      activatePage('messages');
+      void lookupProfile(playerId);
+    }
+  }
+  window.addEventListener('mm-open-player-profile', event => {
+    const playerId = event.detail?.playerId;
+    if (playerId) openProfile(playerId);
+  });
+  return { refresh, openProfile, refreshInbox };
+}
