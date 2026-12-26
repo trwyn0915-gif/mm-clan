@@ -295,7 +295,7 @@ export function initMmMessages({
       el.inbox.append(empty);
     }
     if (el.badge) {
-      const total = unreadTotal + incoming;
+      const total = Math.max(unreadTotal,incoming);
       el.badge.textContent = total > 99 ? '99+' : String(total || '');
       el.badge.hidden = total === 0;
     }
@@ -422,7 +422,7 @@ export function initMmMessages({
         const card = document.createElement('article');
         card.className = 'mm-dm-report-card';
         const text = document.createElement('p');
-        text.textContent = report.reporter_player_id + ' ← ' + report.sender_player_id + ': ' + report.message + ' (' + report.reason + ')';
+        text.textContent = report.reporter_player_id + ' ← ' + report.sender_player_id + ': ' + report.message + ' (' + report.reason + ')' + (report.details ? ' — ' + report.details : '');
         const resolve = makeButton('رسیدگی شد', 'mm-dm-button mm-dm-secondary', async () => {
           try { await rpc('mm_dm_admin_resolve_report',{p_report_id:report.id}); card.remove(); }
           catch (error) { setStatus(errorText(error),true); }
@@ -445,8 +445,8 @@ export function initMmMessages({
     void refreshInbox();
     if (refreshTimer) window.clearInterval(refreshTimer);
     refreshTimer = window.setInterval(() => {
-      if (getOnlineReady() && !document.hidden && el.page.classList.contains('page-active')) {
-        if (currentConversation) void loadMessages();
+      if (getOnlineReady() && !document.hidden) {
+        if (currentConversation && el.page.classList.contains('page-active')) void loadMessages();
         else void refreshInbox();
       }
     }, 25000);
