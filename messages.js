@@ -11,8 +11,7 @@ export function initMmMessages({
     conversationTitle: $('mmDmConversationTitle'), conversationMessages: $('mmDmConversationMessages'),
     composer: $('mmDmComposer'), composerText: $('mmDmComposerText'), composerSend: $('mmDmComposerSend'),
     conversationBack: $('mmDmConversationBack'), block: $('mmDmBlockButton'),
-    reportDialog: $('mmDmReportDialog'), reportReason: $('mmDmReportReason',
-    ), reportDetails: $('mmDmReportDetails'), reportSubmit: $('mmDmReportSubmit'),
+    reportDialog: $('mmDmReportDialog'), reportReason: $('mmDmReportReason'), reportDetails: $('mmDmReportDetails'), reportSubmit: $('mmDmReportSubmit'),
     reportCancel: $('mmDmReportCancel'), status: $('mmDmStatus')
   };
   if (!el.page || !el.search) return { refresh() {}, openProfile() {} };
@@ -226,7 +225,6 @@ export function initMmMessages({
       });
       card.append(messageForm);
       card.append(makeButton('مسدودکردن بازیکن', 'mm-dm-button mm-dm-danger mm-dm-block-profile', async () => {
-        if (!window.confirm('این بازیکن مسدود شود؟')) return;
         try {
           await rpc('mm_dm_block_player', {p_player_id:profile.player_id});
           await lookupProfile(profile.player_id);
@@ -269,6 +267,7 @@ export function initMmMessages({
           try {
             await rpc('mm_dm_accept_request',{p_conversation_id:item.conversation_id});
             await refreshInbox();
+            item.status='accepted'; item.is_request_incoming=false;
             await openConversation(item);
           } catch (error) { setStatus(errorText(error),true); }
         }));
@@ -396,7 +395,6 @@ export function initMmMessages({
   el.search.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); void lookupProfile(); } });
   el.block.addEventListener('click', async () => {
     if (!currentConversation) return;
-    if (!window.confirm('این بازیکن مسدود شود؟')) return;
     try {
       await rpc('mm_dm_block_player',{p_player_id:currentConversation.other_player_id});
       hideConversation(); await refreshInbox(); setStatus('بازیکن مسدود شد.');
@@ -445,7 +443,7 @@ export function initMmMessages({
     void refreshInbox();
     if (refreshTimer) window.clearInterval(refreshTimer);
     refreshTimer = window.setInterval(() => {
-      if (getOnlineReady() && !document.hidden && !el.page.classList.contains('page-hidden')) {
+      if (getOnlineReady() && !document.hidden && el.page.classList.contains('page-active')) {
         if (currentConversation) void loadMessages();
         else void refreshInbox();
       }
