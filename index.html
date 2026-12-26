@@ -1369,7 +1369,7 @@ async function loadMmLeaderboard(){
   for(const item of result.data){
    const playerId=typeof item?.player_id==='string'?item.player_id.trim():'';
    const balanceText=typeof item?.balance==='string'?item.balance:'';
-   if(!/^[A-Za-z0-9_-]{1,80}$/.test(playerId)||! /^\d+$/.test(balanceText))throw new Error('leaderboard_invalid_data');
+   if(!playerId||Array.from(playerId).length>80||/[\u0000-\u001F\u007F]/u.test(playerId)||! /^\d+$/.test(balanceText))throw new Error('leaderboard_invalid_data');
    const normalizedId=playerId.toLowerCase();
    if(seenPlayers.has(normalizedId))throw new Error('leaderboard_invalid_data');
    seenPlayers.add(normalizedId);
