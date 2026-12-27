@@ -756,6 +756,12 @@ body.mm-dm-chat-open .mm-bottom-nav{display:none!important;visibility:hidden!imp
 .mm-dm-message{direction:rtl!important;text-align:right!important}
 
 .mm-dm-admin-reports{display:grid;gap:8px}.mm-dm-report-card p{margin:0 0 8px;font-size:12px;line-height:1.8}
+.mm-dm-conversation-head{position:relative!important}
+.mm-dm-conversation-menu{position:absolute;top:calc(100% + 6px);left:12px;z-index:12010;min-width:176px;padding:6px;border:1px solid rgba(0,0,0,.08);border-radius:13px;background:#fff;color:#173c50;box-shadow:0 8px 26px rgba(0,0,0,.2);display:grid;gap:3px}
+.mm-dm-conversation-menu[hidden]{display:none!important}
+.mm-dm-conversation-menu button{width:100%;min-height:40px;padding:8px 12px;border:0;border-radius:8px;background:transparent;color:#173c50;text-align:right;font:700 12px Tahoma,sans-serif}
+.mm-dm-conversation-menu button:active{background:#e8f1f5}
+.mm-dm-conversation-menu button.danger{color:#bd3030}
 .mm-dm-report-dialog{position:fixed;inset:0;z-index:12000;display:grid;place-items:center;padding:18px;background:rgba(0,0,0,.65)}.mm-dm-report-dialog[hidden]{display:none}.mm-dm-report-box{width:min(100%,380px);padding:16px;border-radius:16px;background:#f5fbff;color:#173c50;display:grid;gap:10px}.mm-dm-report-box>div{display:flex;gap:8px}.mm-dm-report-box>div button{min-height:38px;flex:1}.mm-dm-report-box>div button:last-child{background:#e2eef4;color:#173c50}
 @media(max-width:390px){.mm-dm-shell{padding-left:9px;padding-right:9px}.mm-dm-profile-stats{gap:4px}.mm-dm-stat strong{font-size:12px}}
 
@@ -1072,7 +1078,12 @@ body:has(#mmDepositPage.page-active) .stage-track{display:none!important}
      <span id="mmDmChatAvatar" class="mm-dm-chat-avatar"></span>
      <div><strong id="mmDmConversationTitle">گفت‌وگو</strong><small id="mmDmConversationSubtitle">پیام خصوصی</small></div>
     </div>
-    <button id="mmDmBlockButton" class="mm-dm-block-head" type="button" aria-label="مسدودکردن">⋮</button>
+    <button id="mmDmBlockButton" class="mm-dm-block-head" type="button" aria-label="گزینه‌های گفتگو" aria-haspopup="menu" aria-expanded="false">⋮</button>
+    <div id="mmDmConversationMenu" class="mm-dm-conversation-menu" role="menu" hidden>
+     <button id="mmDmMenuReportPlayer" type="button" role="menuitem">گزارش بازیکن</button>
+     <button id="mmDmMenuBlockPlayer" type="button" role="menuitem" class="danger">مسدود کردن بازیکن</button>
+     <button id="mmDmMenuDeleteConversation" type="button" role="menuitem" class="danger">حذف گفتگو</button>
+    </div>
    </header>
    <div id="mmDmConversationMessages" class="mm-dm-conversation-messages"></div>
    <form id="mmDmComposer" class="mm-dm-composer" hidden>
@@ -1084,7 +1095,7 @@ body:has(#mmDepositPage.page-active) .stage-track{display:none!important}
  </div>
  <div id="mmDmReportDialog" class="mm-dm-report-dialog" role="dialog" aria-modal="true" aria-label="گزارش پیام" hidden>
   <div class="mm-dm-report-box">
-   <strong>گزارش پیام</strong>
+   <strong id="mmDmReportTitle">گزارش پیام</strong>
    <select id="mmDmReportReason" aria-label="دلیل گزارش">
     <option value="spam">هرزنامه</option><option value="harassment">مزاحمت</option>
     <option value="inappropriate">محتوای نامناسب</option><option value="other">سایر موارد</option>
