@@ -3791,7 +3791,7 @@ function activatePage(page,loadMarket=true){
  document.body.classList.toggle('mm-social-open',page==='marketplace'||page==='lalatgram');
  document.body.classList.toggle('mm-lalatgram-active',page==='lalatgram');
  document.getElementById('mmMarketLalatgramTab')?.classList.toggle('active',page==='lalatgram');
- document.getElementById('mmMarketAllTab')?.classList.toggle('active',page==='marketplace'&&!onlineReady);
+ document.getElementById('mmMarketAllTab')?.classList.toggle('active',page==='marketplace');
  document.getElementById('mmMarketMineTab')?.classList.toggle('active',false);
  document.body.classList.toggle('mm-store-open',page==='gift');
  document.body.classList.toggle('mm-upgrade-open',page==='upgrade');
