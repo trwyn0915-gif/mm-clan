@@ -876,10 +876,12 @@ body:has(#mmMarketplacePage.mm-market-form-open) #mmSocialNav{display:none!impor
 </style>
 
 <style>
-/* Lalatgram inbox loader: use a div to avoid inherited span/progress styles. */
-body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important;visibility:hidden!important}
-#mmLalatgramPage #mmDmInbox.is-loading{display:flex!important;align-items:center!important;justify-content:center!important;min-height:82px!important;width:100%!important;position:relative!important}
-#mmLalatgramPage #mmDmInbox .mm-dm-inbox-spinner{display:block!important;box-sizing:border-box!important;position:relative!important;flex:0 0 42px!important;width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;margin:0!important;padding:0!important;border:4px solid rgba(255,255,255,.38)!important;border-top-color:#fff!important;border-right-color:#fff!important;border-radius:50%!important;transform-origin:center!important;animation:mmDmInboxSpin .75s linear infinite!important}
+/* Social pages use an explicit body state; do not rely on :has() support in mobile browsers. */
+body.mm-social-open .stage-track{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+body.mm-lalatgram-active .stage-track{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+/* Lalatgram inbox loader: centered, visible circular spinner. */
+body.mm-lalatgram-active #mmLalatgramPage #mmDmInbox.is-loading{display:flex!important;align-items:center!important;justify-content:center!important;min-height:82px!important;width:100%!important}
+body.mm-lalatgram-active #mmLalatgramPage #mmDmInbox .mm-dm-inbox-spinner{display:block!important;box-sizing:border-box!important;flex:0 0 42px!important;width:42px!important;height:42px!important;margin:0 auto!important;border:4px solid rgba(255,255,255,.35)!important;border-top-color:#fff!important;border-right-color:#fff!important;border-radius:50%!important;animation:mmDmInboxSpin .75s linear infinite!important}
 </style>
 </head>
 <body><audio id="mmBackgroundMusic" loop preload="auto" playsinline><source src="https://d2ol7oe51mr4n9.cloudfront.net/user_3K50FCJs1msSTbBAWUvYyhaT9CO/4791f89d-7c5d-4413-aa3e-14dfe744b3df.mp3" type="audio/mpeg"></audio>
