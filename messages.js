@@ -334,7 +334,7 @@ export function initMmMessages({
     if (el.conversationSubtitle) el.conversationSubtitle.textContent = 'پیام خصوصی';
   }
 
-  function startConversationDraft(profile) {
+  function startConversationDraft(profile, {focusComposer = true} = {}) {
     document.body.classList.add('mm-dm-chat-open');
     draftRecipientPlayerId = profile.player_id;
     currentConversation = {other_player_id:profile.player_id,status:'draft'};
@@ -350,7 +350,7 @@ export function initMmMessages({
     el.conversationMessages.append(hint);
     el.composer.hidden = false;
     el.composerText.value = '';
-    el.composerText.focus();
+    if (focusComposer) el.composerText.focus();
     el.block.hidden = false;
     if (el.menu) el.menu.hidden = true;
     if (el.menuDelete) el.menuDelete.hidden = true;
@@ -572,7 +572,7 @@ export function initMmMessages({
       return;
     }
     if (existing) await openConversation(existing);
-    else startConversationDraft(profile);
+    else startConversationDraft(profile, {focusComposer:false});
   }
   window.addEventListener('mm-open-player-chat', event => {
     void openChatWithPlayer(event.detail?.playerId);
