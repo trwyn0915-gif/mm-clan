@@ -3773,7 +3773,8 @@ function activatePage(page){
  document.body.classList.toggle('mm-social-open',page==='marketplace'||page==='lalatgram');
  document.body.classList.toggle('mm-lalatgram-active',page==='lalatgram');
  document.getElementById('mmMarketLalatgramTab')?.classList.toggle('active',page==='lalatgram');
- if(page==='marketplace')document.getElementById('mmMarketAllTab')?.classList.add('active');
+ document.getElementById('mmMarketAllTab')?.classList.toggle('active',page==='marketplace'&&!onlineReady);
+ document.getElementById('mmMarketMineTab')?.classList.toggle('active',false);
  document.body.classList.toggle('mm-store-open',page==='gift');
  document.body.classList.toggle('mm-upgrade-open',page==='upgrade');
  for(const [key,element] of Object.entries(pageElements))element.classList.toggle('page-active',key===page);
