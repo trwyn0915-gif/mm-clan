@@ -517,6 +517,68 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
 #mmMarketForm .mm-market-submit.is-incomplete:disabled{background:#e58a16!important;border-color:#e58a16!important;color:#fff!important;opacity:1!important}
 #mmMarketForm .mm-market-submit.is-ready{background:#159447!important;border-color:#159447!important;color:#fff!important;opacity:1!important}
 #mmMarketForm .mm-market-submit.is-busy:disabled{background:#858b91!important;border-color:#858b91!important;color:#fff!important;opacity:1!important}
+
+/* Refine private-conversation header: compact menu, left-aligned identity, tight subtitle. */
+.mm-dm-conversation-head{
+ direction:ltr!important;
+ justify-content:space-between!important;
+ gap:6px!important;
+ padding:7px 10px!important;
+}
+.mm-dm-conversation-head .mm-dm-block-head{
+ order:0!important;
+ flex:0 0 22px!important;
+ width:22px!important;
+ min-width:22px!important;
+ height:30px!important;
+ padding:0!important;
+ margin:0!important;
+ border:0!important;
+ border-radius:0!important;
+ background:transparent!important;
+ color:#596970!important;
+ font-size:17px!important;
+ line-height:1!important;
+ display:grid!important;
+ place-items:center!important;
+}
+.mm-dm-conversation-head .mm-dm-chat-identity{
+ order:1!important;
+ flex:1 1 auto!important;
+ min-width:0!important;
+ margin:0!important;
+ gap:7px!important;
+ direction:ltr!important;
+ justify-content:flex-start!important;
+}
+.mm-dm-conversation-head .mm-dm-chat-identity>div{
+ min-width:0!important;
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:flex-start!important;
+ justify-content:center!important;
+ gap:1px!important;
+ direction:ltr!important;
+ text-align:left!important;
+}
+.mm-dm-conversation-head .mm-dm-chat-identity strong{
+ display:block!important;
+ margin:0!important;
+ line-height:1.2!important;
+ text-align:left!important;
+}
+.mm-dm-conversation-head .mm-dm-chat-identity small{
+ display:block!important;
+ margin:0!important;
+ line-height:1.15!important;
+ text-align:left!important;
+}
+.mm-dm-conversation-head .mm-dm-chat-back{
+ order:2!important;
+ margin-left:0!important;
+ margin-right:0!important;
+}
+
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <style>
