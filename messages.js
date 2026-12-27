@@ -303,7 +303,7 @@ export function initMmMessages({
     if (showInitialLoader && el.inbox) {
       el.inbox.classList.add('is-loading');
       el.inbox.replaceChildren();
-      const spinner = document.createElement('div');
+      const spinner = document.createElement('span');
       spinner.className = 'mm-dm-inbox-spinner';
       spinner.setAttribute('role', 'status');
       spinner.setAttribute('aria-label', 'در حال دریافت گفت‌وگوها');
