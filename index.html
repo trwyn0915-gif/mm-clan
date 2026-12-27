@@ -743,7 +743,10 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
 .mm-dm-profile-card,.mm-dm-thread,.mm-dm-inbox-panel,.mm-dm-report-card{padding:12px;border:1px solid rgba(255,255,255,.45);border-radius:15px;background:#f5fbff;color:#173c50;box-shadow:0 4px 12px rgba(0,52,80,.1)}
 .mm-dm-inbox-panel{display:flex;flex-direction:column;gap:10px}.mm-dm-section-head{color:#fff;font-size:14px}
 #mmDmInbox.is-loading{display:flex;align-items:center;justify-content:center;width:100%;min-height:82px;box-sizing:border-box}
-.mm-dm-inbox-spinner{display:block;flex:0 0 42px;width:42px;height:42px;border:3px solid rgba(21,105,135,.18);border-top-color:#167da0;border-radius:50%;box-sizing:border-box;animation:mmDmInboxSpin .8s linear infinite}
+.mm-dm-inbox-spinner{display:block;width:50px;height:50px;border:3px solid rgba(255,255,255,.32);border-right-color:#fff;border-radius:50%;box-sizing:border-box;animation:mmDmInboxSpin .8s linear infinite}
+/* Hide the original clicker level strip whenever the shared social page is open. */
+body.mm-social-open .stage-track{display:none!important;visibility:hidden!important;pointer-events:none!important}
+
 @keyframes mmDmInboxSpin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.mm-dm-inbox-spinner{animation-duration:1.8s}}
 .mm-dm-profile-head,.mm-dm-thread-head{display:flex;align-items:center;gap:10px;min-width:0}
