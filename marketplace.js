@@ -16,7 +16,7 @@ export function initMmMarketplace(deps){
   confirmTitle:document.getElementById('mmMarketConfirmTitle'),confirmMessage:document.getElementById('mmMarketConfirmMessage'),
   confirmAccept:document.getElementById('mmMarketConfirmAccept'),confirmCancel:document.getElementById('mmMarketConfirmCancel')
  };
- let tab='all',editingAd=null,busy=false,selectedFile=null,previewUrl='',pendingConfirm=null,offset=0,loadSequence=0,formFeedback='';
+ let tab='all',editingAd=null,busy=false,selectedFile=null,previewUrl='',pendingConfirm=null,offset=0,loadSequence=0,formFeedback='',formReturnPage='marketplace';
  const bucket='mm-market-images';
  const t=(fa,en)=>mmSettings.language==='en'?en:fa;
  const englishDigits=value=>String(value??'').replace(/[۰-۹٠-٩]/g,d=>{const n='۰۱۲۳۴۵۶۷۸۹'.indexOf(d);return String(n>=0?n:'٠١٢٣٤٥٦٧٨٩'.indexOf(d));});
@@ -321,7 +321,7 @@ export function initMmMarketplace(deps){
  document.addEventListener('click',event=>{if(event.target?.closest?.('#mmMarketplacePage button,#mmMarketplacePage a,#mmMarketFormOverlay button,#mmMarketFormOverlay a,#mmMarketConfirmOverlay button,#mmMarketConfirmOverlay a,.mm-market-owner-menu button'))playUiClickSound();},true);
  els.open?.addEventListener('click',()=>{playUiClickSound();activatePage('marketplace');});
  els.back?.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();activatePage('clicker');});
- els.add?.addEventListener('click',()=>{playUiClickSound();activatePage('marketplace',false);openForm();});
+ els.add?.addEventListener('click',()=>{playUiClickSound();formReturnPage=els.lalatgramTab?.classList.contains('active')?'lalatgram':'marketplace';activatePage('marketplace',false);openForm();});
  els.allTab?.addEventListener('click',()=>{playUiClickSound();activatePage('marketplace',false);void load('all');});
  els.mineTab?.addEventListener('click',()=>{playUiClickSound();activatePage('marketplace',false);void load('mine');});
  els.lalatgramTab?.addEventListener('click',()=>{playUiClickSound();activatePage('lalatgram');});
@@ -333,8 +333,14 @@ export function initMmMarketplace(deps){
   setPreview(URL.createObjectURL(f),true);clearFormFeedback();
  });
  [els.description,els.channel,els.group].forEach(field=>field?.addEventListener('input',clearFormFeedback));
- els.cancel?.addEventListener('click',closeForm);
- els.overlay?.addEventListener('click',e=>{if(e.target===els.overlay&&!busy)closeForm();});
+ function closeFormAndReturn(){
+  closeForm();
+  const returnPage=formReturnPage;
+  formReturnPage='marketplace';
+  if(returnPage==='lalatgram')activatePage('lalatgram');
+ }
+ els.cancel?.addEventListener('click',closeFormAndReturn);
+ els.overlay?.addEventListener('click',e=>{if(e.target===els.overlay&&!busy)closeFormAndReturn();});
  els.form?.addEventListener('submit',async e=>{
   e.preventDefault();if(busy||!onlineReady())return;
   updateSubmitState();if(els.submit.disabled)return;
