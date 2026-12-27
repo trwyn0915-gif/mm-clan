@@ -338,6 +338,7 @@ export function initMmMessages({
     el.composerText.focus();
     el.block.hidden = false;
     if (el.menu) el.menu.hidden = true;
+    if (el.menuDelete) el.menuDelete.hidden = true;
     setStatus('');
   }
 
@@ -353,6 +354,7 @@ export function initMmMessages({
     el.conversationTitle.textContent = item.other_player_id || 'گفت‌وگو';
     el.block.textContent = '⋮';
     if (el.menu) el.menu.hidden = true;
+    if (el.menuDelete) el.menuDelete.hidden = false;
     try { setChatIdentity(await rpc('mm_dm_get_profile', {p_player_id:item.other_player_id})); }
     catch { setChatIdentity({player_id:item.other_player_id}); }
     await loadMessages();
@@ -438,6 +440,7 @@ export function initMmMessages({
   el.block.addEventListener('click', () => {
     if (!currentConversation || !el.menu) return;
     el.menu.hidden = !el.menu.hidden;
+    el.block.setAttribute('aria-expanded', String(!el.menu.hidden));
   });
   if (el.menuReport) el.menuReport.addEventListener('click', () => {
     if (!currentConversation) return;
