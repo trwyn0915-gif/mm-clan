@@ -3769,7 +3769,7 @@ mmAvatarEls.lookupButton.addEventListener('click',mmAvatarLookup);
 mmAvatarEls.lookup.addEventListener('keydown',e=>{if(e.key==='Enter')mmAvatarLookup();});
 let mmMarketplace=null,mmMessages=null;
 const pageElements={clicker:document.getElementById('mmClickerPage'),upgrade:upgradeOverlay,gift:document.getElementById('mmGiftPage'),deposit:document.getElementById('mmDepositPage'),leaderboard:document.getElementById('mmLeaderboardPage'),lalatgram:document.getElementById('mmLalatgramPage'),marketplace:document.getElementById('mmMarketplacePage'),settings:document.getElementById('mmSettingsPage')};
-function activatePage(page){
+function activatePage(page,loadMarket=true){
  document.body.classList.toggle('mm-social-open',page==='marketplace'||page==='lalatgram');
  document.body.classList.toggle('mm-lalatgram-active',page==='lalatgram');
  document.getElementById('mmMarketLalatgramTab')?.classList.toggle('active',page==='lalatgram');
@@ -3781,7 +3781,7 @@ function activatePage(page){
  document.querySelectorAll('.mm-nav-item').forEach(button=>button.classList.toggle('active',button.dataset.page===(page==='marketplace'?'clicker':page)));
  if(page==='upgrade'){renderUpgradeShop();}
  if(page==='gift'&&onlineReady){renderMmStore();}
- if(page==='marketplace'&&onlineReady&&mmMarketplace){void mmMarketplace.load('all');}
+ if(page==='marketplace'&&loadMarket&&onlineReady&&mmMarketplace){void mmMarketplace.load('all');}
  if(page==='lalatgram'&&onlineReady&&mmMessages){mmMessages.refresh();}
  
  
