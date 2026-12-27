@@ -875,6 +875,13 @@ body:has(#mmMarketplacePage.mm-market-form-open) #mmSocialNav{display:none!impor
 .mm-social-panel[hidden]{display:none!important}
 </style>
 
+<style>
+/* Lalatgram loading: hide the game's global progress track while this panel is visible. */
+body:has(#mmLalatgramPage:not([hidden])) .stage-track{display:none!important;visibility:hidden!important}
+/* Keep the inbox loader a real centered circular spinner, isolated from global span styles. */
+#mmLalatgramPage #mmDmInbox.is-loading{display:flex!important;align-items:center!important;justify-content:center!important;min-height:82px!important;width:100%!important;position:relative!important}
+#mmLalatgramPage #mmDmInbox .mm-dm-inbox-spinner{display:block!important;position:relative!important;flex:0 0 42px!important;width:42px!important;min-width:42px!important;max-width:42px!important;height:42px!important;min-height:42px!important;max-height:42px!important;aspect-ratio:1/1!important;margin:0 auto!important;padding:0!important;border:4px solid rgba(255,255,255,.32)!important;border-top-color:#fff!important;border-right-color:#fff!important;border-radius:50%!important;box-sizing:border-box!important;transform-origin:50% 50%!important;animation:mmDmInboxSpin .75s linear infinite!important}
+</style>
 </head>
 <body><audio id="mmBackgroundMusic" loop preload="auto" playsinline><source src="https://d2ol7oe51mr4n9.cloudfront.net/user_3K50FCJs1msSTbBAWUvYyhaT9CO/4791f89d-7c5d-4413-aa3e-14dfe744b3df.mp3" type="audio/mpeg"></audio>
 <div id="mmSplash" aria-hidden="true">
