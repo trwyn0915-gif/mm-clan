@@ -392,5 +392,5 @@ export function initMmMarketplace(deps){
   }catch(error){console.error('Marketplace action failed',error);els.confirmMessage.textContent=errorText(error);els.confirmMessage.classList.add('mm-market-error');}
   finally{busy=false;els.confirmAccept.disabled=false;els.confirmCancel.disabled=false;els.confirmAccept.textContent=t('تأیید','Confirm');}
  });
- return {load};
+ return {load,getTab:()=>tab};
 }
