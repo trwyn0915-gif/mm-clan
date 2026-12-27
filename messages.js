@@ -11,7 +11,7 @@ export function initMmMessages({
     conversationTitle: $('mmDmConversationTitle'), conversationMessages: $('mmDmConversationMessages'),
     chatAvatar: $('mmDmChatAvatar'), conversationSubtitle: $('mmDmConversationSubtitle'),
     composer: $('mmDmComposer'), composerText: $('mmDmComposerText'), composerSend: $('mmDmComposerSend'),
-    conversationBack: $('mmDmConversationBack'), block: $('mmDmBlockButton'),
+    conversationBack: $('mmDmConversationBack'), block: $('mmDmBlockButton'), menu: $('mmDmConversationMenu'), menuReport: $('mmDmMenuReportPlayer'), menuBlock: $('mmDmMenuBlockPlayer'), menuDelete: $('mmDmMenuDeleteConversation'), reportTitle: $('mmDmReportTitle'),
     reportDialog: $('mmDmReportDialog'), reportReason: $('mmDmReportReason'), reportDetails: $('mmDmReportDetails'), reportSubmit: $('mmDmReportSubmit'),
     reportCancel: $('mmDmReportCancel'), status: $('mmDmStatus')
   };
@@ -24,6 +24,7 @@ export function initMmMessages({
   let busy = false;
   let refreshTimer = null;
   let reportTargetMessageId = null;
+  let reportTargetPlayerId = null;
   let conversations = [];
 
   const rpc = async (name, args = {}) => {
@@ -45,7 +46,9 @@ export function initMmMessages({
       message_rate_limited: 'تعداد پیام‌ها زیاد است؛ کمی بعد دوباره تلاش کن.',
       too_many_pending_requests: 'تعداد درخواست‌های در انتظار تو زیاد است.',
       report_rate_limited: 'تعداد گزارش‌ها زیاد است؛ کمی بعد تلاش کن.',
-      message_already_reported: 'این پیام قبلاً گزارش شده است.'
+      message_already_reported: 'این پیام قبلاً گزارش شده است.',
+      player_already_reported: 'این بازیکن قبلاً گزارش شده است.',
+      cannot_report_self: 'نمی‌توانی خودت را گزارش کنی.'
     };
     for (const [key, value] of Object.entries(map)) if (message.includes(key)) return value;
     return 'عملیات انجام نشد. دوباره تلاش کن.';
@@ -334,6 +337,7 @@ export function initMmMessages({
     el.composerText.value = '';
     el.composerText.focus();
     el.block.hidden = false;
+    if (el.menu) el.menu.hidden = true;
     setStatus('');
   }
 
@@ -347,7 +351,8 @@ export function initMmMessages({
     el.inbox.hidden = true;
     el.conversation.hidden = false;
     el.conversationTitle.textContent = item.other_player_id || 'گفت‌وگو';
-    el.block.textContent = 'مسدودکردن';
+    el.block.textContent = '⋮';
+    if (el.menu) el.menu.hidden = true;
     try { setChatIdentity(await rpc('mm_dm_get_profile', {p_player_id:item.other_player_id})); }
     catch { setChatIdentity({player_id:item.other_player_id}); }
     await loadMessages();
@@ -380,6 +385,8 @@ export function initMmMessages({
       if (!message.is_mine) {
         bubble.append(makeButton('گزارش پیام', 'mm-dm-report-link', () => {
           reportTargetMessageId = message.id;
+          reportTargetPlayerId = null;
+          if (el.reportTitle) el.reportTitle.textContent = 'گزارش پیام';
           el.reportDialog.hidden = false;
         }));
       }
@@ -428,20 +435,48 @@ export function initMmMessages({
   el.refresh.addEventListener('click', () => { void refreshInbox(); });
   el.searchButton.addEventListener('click', () => { void lookupProfile(); });
   el.search.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); void lookupProfile(); } });
-  el.block.addEventListener('click', async () => {
+  el.block.addEventListener('click', () => {
+    if (!currentConversation || !el.menu) return;
+    el.menu.hidden = !el.menu.hidden;
+  });
+  if (el.menuReport) el.menuReport.addEventListener('click', () => {
     if (!currentConversation) return;
+    reportTargetMessageId = null;
+    reportTargetPlayerId = currentConversation.other_player_id;
+    if (el.reportTitle) el.reportTitle.textContent = 'گزارش بازیکن';
+    if (el.menu) el.menu.hidden = true;
+    el.reportDialog.hidden = false;
+  });
+  if (el.menuBlock) el.menuBlock.addEventListener('click', async () => {
+    if (!currentConversation) return;
+    if (el.menu) el.menu.hidden = true;
     try {
       await rpc('mm_dm_block_player',{p_player_id:currentConversation.other_player_id});
       hideConversation(); await refreshInbox(); setStatus('بازیکن مسدود شد.');
     } catch (error) { setStatus(errorText(error),true); }
   });
-  el.reportCancel.addEventListener('click', () => { el.reportDialog.hidden = true; reportTargetMessageId = null; });
+  if (el.menuDelete) el.menuDelete.addEventListener('click', async () => {
+    if (!currentConversation?.conversation_id) return;
+    if (el.menu) el.menu.hidden = true;
+    try {
+      await rpc('mm_dm_delete_conversation',{p_conversation_id:currentConversation.conversation_id});
+      hideConversation(); await refreshInbox();
+      setStatus('گفتگو از فهرست تو حذف شد؛ پیام‌ها برای طرف مقابل محفوظ هستند.');
+    } catch (error) { setStatus(errorText(error),true); }
+  });
+  el.reportCancel.addEventListener('click', () => {
+    el.reportDialog.hidden = true; reportTargetMessageId = null; reportTargetPlayerId = null;
+  });
   el.reportSubmit.addEventListener('click', async () => {
-    if (!reportTargetMessageId) return;
+    if (!reportTargetMessageId && !reportTargetPlayerId) return;
     el.reportSubmit.disabled = true;
     try {
-      await rpc('mm_dm_report_message',{p_message_id:Number(reportTargetMessageId),p_reason:el.reportReason.value,p_details:el.reportDetails.value});
-      el.reportDialog.hidden = true; reportTargetMessageId = null; el.reportDetails.value = '';
+      if (reportTargetMessageId) {
+        await rpc('mm_dm_report_message',{p_message_id:Number(reportTargetMessageId),p_reason:el.reportReason.value,p_details:el.reportDetails.value});
+      } else {
+        await rpc('mm_dm_report_player',{p_player_id:reportTargetPlayerId,p_reason:el.reportReason.value,p_details:el.reportDetails.value});
+      }
+      el.reportDialog.hidden = true; reportTargetMessageId = null; reportTargetPlayerId = null; el.reportDetails.value = '';
       setStatus('گزارش ثبت شد. ممنون از اطلاع‌رسانی.');
     } catch (error) { setStatus(errorText(error),true); }
     finally { el.reportSubmit.disabled = false; }
@@ -456,7 +491,9 @@ export function initMmMessages({
         const card = document.createElement('article');
         card.className = 'mm-dm-report-card';
         const text = document.createElement('p');
-        text.textContent = report.reporter_player_id + ' ← ' + report.sender_player_id + ': ' + report.message + ' (' + report.reason + ')' + (report.details ? ' — ' + report.details : '');
+        text.textContent = report.report_type === 'player'
+          ? report.reporter_player_id + ' گزارش بازیکن ' + report.target_player_id + ' را ثبت کرد (' + report.reason + ')' + (report.details ? ' — ' + report.details : '')
+          : report.reporter_player_id + ' ← ' + report.sender_player_id + ': ' + (report.message || '') + ' (' + report.reason + ')' + (report.details ? ' — ' + report.details : '');
         const resolve = makeButton('رسیدگی شد', 'mm-dm-button mm-dm-secondary', async () => {
           try { await rpc('mm_dm_admin_resolve_report',{p_report_id:report.id}); card.remove(); }
           catch (error) { setStatus(errorText(error),true); }
