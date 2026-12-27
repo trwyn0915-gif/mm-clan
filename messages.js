@@ -534,11 +534,15 @@ export function initMmMessages({
     void refreshInbox();
     if (refreshTimer) window.clearInterval(refreshTimer);
     refreshTimer = window.setInterval(() => {
-      if (getOnlineReady() && !document.hidden) {
-        if (currentConversation && el.page.classList.contains('page-active')) void loadMessages();
+      if (getOnlineReady() && !document.hidden && el.page.classList.contains('page-active')) {
+        if (currentConversation) void loadMessages();
         else void refreshInbox();
       }
     }, 25000);
+  }
+  function deactivate() {
+    if (refreshTimer) window.clearInterval(refreshTimer);
+    refreshTimer = null;
   }
   function openProfile(playerId) {
     if (playerId) {
@@ -550,5 +554,5 @@ export function initMmMessages({
     const playerId = event.detail?.playerId;
     if (playerId) openProfile(playerId);
   });
-  return { refresh, openProfile, refreshInbox };
+  return { refresh, deactivate, openProfile, refreshInbox };
 }
