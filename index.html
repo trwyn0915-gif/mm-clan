@@ -843,8 +843,6 @@ body.mm-dm-chat-open .mm-bottom-nav{display:none!important;visibility:hidden!imp
 #mmLalatgramPage .mm-dm-shell{gap:14px}
 #mmLalatgramPage .mm-dm-page-head>div{transform:translateX(-40px)}
 #mmLalatgramPage .mm-dm-status:empty{display:none}
-#mmLalatgramBack{width:42px;height:42px;border-radius:0;background:transparent;box-shadow:none;appearance:none;-webkit-appearance:none}
-#mmLalatgramBack svg{width:27px;height:27px}
 #mmLalatgramPage #mmDmAdminReportsButton{padding:7px 10px;border-radius:9px;background:#e2eef4;color:#164257;font-size:11px}
 #mmLalatgramPage .mm-dm-search button{min-width:88px;min-height:44px}
 #mmLalatgramPage .mm-dm-search input{box-sizing:border-box}
@@ -860,8 +858,15 @@ body:has(#mmLalatgramPage.page-active) .stage-track{display:none!important}
 #mmLalatgramBack:active{transform:scale(.96)}
 
 /* Final override: keep all three MiniInstagram navigation icons enlarged. */
-#mmMarketplacePage .mm-market-top-panel .mm-market-tabs .mm-market-tab svg{width:37px!important;height:37px!important;min-width:37px!important;min-height:37px!important;flex:0 0 37px!important}
-@media(max-width:380px){#mmMarketplacePage .mm-market-top-panel .mm-market-tabs .mm-market-tab svg{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;flex-basis:34px!important}}
+#mmSocialNav .mm-market-top-panel .mm-market-tabs .mm-market-tab svg{width:37px!important;height:37px!important;min-width:37px!important;min-height:37px!important;flex:0 0 37px!important}
+@media(max-width:380px){#mmSocialNav .mm-market-top-panel .mm-market-tabs .mm-market-tab svg{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;flex-basis:34px!important}}
+
+/* Shared MiniInstagram/Lalatgram navigation: stays visible across both pages. */
+#mmSocialNav{display:none;position:fixed;top:calc(10px + env(safe-area-inset-top));left:0;right:0;z-index:40;box-sizing:border-box;padding:0 12px;pointer-events:none}
+body.mm-social-open #mmSocialNav{display:block}
+#mmSocialNav .mm-market-top-panel{width:100%;max-width:736px;margin:0 auto;box-sizing:border-box;pointer-events:auto}
+#mmMarketplacePage .mm-market-shell{padding-top:calc(88px + env(safe-area-inset-top))}
+#mmLalatgramPage .mm-lalatgram-shell{padding-top:calc(88px + env(safe-area-inset-top))}
 </style>
 
 </head>
@@ -1087,8 +1092,12 @@ body:has(#mmLalatgramPage.page-active) .stage-track{display:none!important}
   </section>
  </div>
 </section>
+<div id="mmSocialNav" aria-label="منوی مینی‌اینستاگرام و لالاگرام">
+  <div class="mm-market-top-panel">
+   <header class="mm-market-head"><button id="mmMarketBack" class="mm-market-icon-button mm-market-back-button" type="button" aria-label="بازگشت"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.172 11H4v2h12.172l-5.364 5.364 1.414 1.414L20 12l-7.778-7.778-1.414 1.414z"/></svg></button><div class="mm-market-tabs"><button class="mm-market-tab active" id="mmMarketAllTab" type="button" aria-label="همه پست‌ها" title="همه پست‌ها"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 22H5C3.34315 22 2 20.6569 2 19V3C2 2.44772 2.44772 2 3 2H17C17.5523 2 18 2.44772 18 3V15H22V19C22 20.6569 20.6569 22 19 22ZM18 17V19C18 19.5523 18.4477 20 19 20C19.5523 20 20 19.5523 20 19V17H18ZM16 20V4H4V19C4 19.5523 4.44772 20 5 20H16ZM6 7H14V9H6V7ZM6 11H14V13H6V11ZM6 15H11V17H6V15Z"/></svg><span>همه پست‌ها</span></button><button class="mm-market-tab" id="mmMarketMineTab" type="button" aria-label="پست‌های من" title="پست‌های من"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 22H18V20C18 18.3431 16.6569 17 15 17H9C7.34315 17 6 18.3431 6 20V22H4V20C4 17.2386 6.23858 15 9 15H15C17.7614 15 20 17.2386 20 20V22ZM12 13C8.68629 13 6 10.3137 6 7C6 3.68629 8.68629 1 12 1C15.3137 1 18 3.68629 18 7C18 10.3137 15.3137 13 12 13ZM12 11C14.2091 11 16 9.20914 16 7C16 4.79086 14.2091 3 12 3C9.79086 3 8 4.79086 8 7C8 9.20914 9.79086 11 12 11Z"/></svg><span>پست‌های من</span></button><button class="mm-market-tab" id="mmMarketLalatgramTab" type="button" aria-label="لالاگرام" title="لالاگرام"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.29117 20.8242L2 22L3.17581 16.7088C2.42544 15.3056 2 13.7025 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22C10.2975 22 8.6944 21.5746 7.29117 20.8242ZM7.58075 18.711L8.23428 19.0605C9.38248 19.6745 10.6655 20 12 20C16.4183 20 20 16.4183 20 12C20 7.58172 16.4183 4 12 4C7.58172 4 4 7.58172 4 12C4 13.3345 4.32549 14.6175 4.93949 15.7657L5.28896 16.4192L4.63416 19.3658L7.58075 18.711Z"/></svg><span>لالاگرام</span></button></div><button id="mmMarketAdd" class="mm-market-icon-button mm-market-add-button" type="button" aria-label="افزودن پست"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2V30M2 16H30" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg></button></header>
+  </div>
+</div>
 <section id="mmLalatgramPage" class="mm-page" aria-label="لالاتگرام">
- <button id="mmLalatgramBack" type="button" aria-label="بازگشت به مینی‌اینستاگرام" title="بازگشت"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m0 0-7-7m7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
  <div class="mm-leaderboard-shell mm-lalatgram-shell">
   <div class="mm-dm-shell">
   <header class="mm-dm-page-head">
@@ -1145,9 +1154,7 @@ body:has(#mmLalatgramPage.page-active) .stage-track{display:none!important}
 </section>
 <section id="mmMarketplacePage" class="mm-page" aria-label="بازار پست‌ها">
  <div class="mm-market-shell">
-  <div class="mm-market-top-panel">
-   <header class="mm-market-head"><button id="mmMarketBack" class="mm-market-icon-button mm-market-back-button" type="button" aria-label="بازگشت"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.172 11H4v2h12.172l-5.364 5.364 1.414 1.414L20 12l-7.778-7.778-1.414 1.414z"/></svg></button><div class="mm-market-tabs"><button class="mm-market-tab active" id="mmMarketAllTab" type="button" aria-label="همه پست‌ها" title="همه پست‌ها"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 22H5C3.34315 22 2 20.6569 2 19V3C2 2.44772 2.44772 2 3 2H17C17.5523 2 18 2.44772 18 3V15H22V19C22 20.6569 20.6569 22 19 22ZM18 17V19C18 19.5523 18.4477 20 19 20C19.5523 20 20 19.5523 20 19V17H18ZM16 20V4H4V19C4 19.5523 4.44772 20 5 20H16ZM6 7H14V9H6V7ZM6 11H14V13H6V11ZM6 15H11V17H6V15Z"/></svg><span>همه پست‌ها</span></button><button class="mm-market-tab" id="mmMarketMineTab" type="button" aria-label="پست‌های من" title="پست‌های من"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 22H18V20C18 18.3431 16.6569 17 15 17H9C7.34315 17 6 18.3431 6 20V22H4V20C4 17.2386 6.23858 15 9 15H15C17.7614 15 20 17.2386 20 20V22ZM12 13C8.68629 13 6 10.3137 6 7C6 3.68629 8.68629 1 12 1C15.3137 1 18 3.68629 18 7C18 10.3137 15.3137 13 12 13ZM12 11C14.2091 11 16 9.20914 16 7C16 4.79086 14.2091 3 12 3C9.79086 3 8 4.79086 8 7C8 9.20914 9.79086 11 12 11Z"/></svg><span>پست‌های من</span></button><button class="mm-market-tab" id="mmMarketLalatgramTab" type="button" aria-label="لالاگرام" title="لالاگرام"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.29117 20.8242L2 22L3.17581 16.7088C2.42544 15.3056 2 13.7025 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22C10.2975 22 8.6944 21.5746 7.29117 20.8242ZM7.58075 18.711L8.23428 19.0605C9.38248 19.6745 10.6655 20 12 20C16.4183 20 20 16.4183 20 12C20 7.58172 16.4183 4 12 4C7.58172 4 4 7.58172 4 12C4 13.3345 4.32549 14.6175 4.93949 15.7657L5.28896 16.4192L4.63416 19.3658L7.58075 18.711Z"/></svg><span>لالاگرام</span></button></div><button id="mmMarketAdd" class="mm-market-icon-button mm-market-add-button" type="button" aria-label="افزودن پست"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2V30M2 16H30" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg></button></header>
-  </div>
+
   <div id="mmMarketFormOverlay" class="mm-market-form-overlay" aria-hidden="true">
  <form id="mmMarketForm" class="mm-market-dialog" novalidate>
   <header class="mm-market-form-head"><button id="mmMarketCancel" class="mm-market-cancel" type="button" aria-label="بازگشت" title="بازگشت"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true" focusable="false"><path d="M5 12h14M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h3 id="mmMarketFormTitle">افزودن پست</h3></header>
@@ -3766,6 +3773,10 @@ mmAvatarEls.lookup.addEventListener('keydown',e=>{if(e.key==='Enter')mmAvatarLoo
 let mmMarketplace=null,mmMessages=null;
 const pageElements={clicker:document.getElementById('mmClickerPage'),upgrade:upgradeOverlay,gift:document.getElementById('mmGiftPage'),deposit:document.getElementById('mmDepositPage'),leaderboard:document.getElementById('mmLeaderboardPage'),lalatgram:document.getElementById('mmLalatgramPage'),marketplace:document.getElementById('mmMarketplacePage'),settings:document.getElementById('mmSettingsPage')};
 function activatePage(page){
+ document.body.classList.toggle('mm-social-open',page==='marketplace'||page==='lalatgram');
+ document.body.classList.toggle('mm-lalatgram-active',page==='lalatgram');
+ document.getElementById('mmMarketLalatgramTab')?.classList.toggle('active',page==='lalatgram');
+ if(page==='marketplace')document.getElementById('mmMarketAllTab')?.classList.add('active');
  document.body.classList.toggle('mm-store-open',page==='gift');
  document.body.classList.toggle('mm-upgrade-open',page==='upgrade');
  for(const [key,element] of Object.entries(pageElements))element.classList.toggle('page-active',key===page);
@@ -3782,7 +3793,6 @@ function activatePage(page){
 mmMarketplace=initMmMarketplace({supabaseClient,authenticatedRpc,getManagedAuthSession,mmSettings,activatePage,playUiClickSound,refreshUpgradeState,render,renderUpgradeShop,getOnlineReady:()=>onlineReady,getOnlineUserId:()=>onlineUserId,getCoinBalance:()=>getProjectedUpgradeBalance()});
 mmMessages=initMmMessages({authenticatedRpc,activatePage,getOnlineReady:()=>onlineReady,getOnlineUserId:()=>onlineUserId,getOwnPlayerId:()=>ownPlayerId,avatarImage:mmAvatarImage,avatarItem:mmAvatarItem,avatarFormat:mmAvatarFormat,ownerUserId:MM_OWNER_USER_ID});
 document.querySelectorAll('.mm-nav-item').forEach(button=>button.addEventListener('click',()=>{playUiClickSound();activatePage(button.dataset.page)}));
-document.getElementById('mmLalatgramBack')?.addEventListener('click',()=>{playUiClickSound();activatePage('marketplace');});
 const mmFullscreenToggle=document.getElementById('mmFullscreenToggle');
 function mmIsFullscreen(){return Boolean(document.fullscreenElement||document.webkitFullscreenElement);}
 function mmUpdateFullscreenToggle(){
