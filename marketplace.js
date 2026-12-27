@@ -314,8 +314,10 @@ export function initMmMarketplace(deps){
  document.addEventListener('click',event=>{if(event.target?.closest?.('#mmMarketplacePage button,#mmMarketplacePage a,#mmMarketFormOverlay button,#mmMarketFormOverlay a,#mmMarketConfirmOverlay button,#mmMarketConfirmOverlay a,.mm-market-owner-menu button'))playUiClickSound();},true);
  els.open?.addEventListener('click',()=>{playUiClickSound();activatePage('marketplace');});
  els.back?.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();activatePage('clicker');});
- els.add?.addEventListener('click',()=>openForm());
- els.allTab?.addEventListener('click',()=>load('all'));els.mineTab?.addEventListener('click',()=>load('mine'));els.lalatgramTab?.addEventListener('click',()=>{playUiClickSound();activatePage('lalatgram');});
+ els.add?.addEventListener('click',()=>{playUiClickSound();activatePage('marketplace',false);openForm();});
+ els.allTab?.addEventListener('click',()=>{playUiClickSound();activatePage('marketplace',false);void load('all');});
+ els.mineTab?.addEventListener('click',()=>{playUiClickSound();activatePage('marketplace',false);void load('mine');});
+ els.lalatgramTab?.addEventListener('click',()=>{playUiClickSound();activatePage('lalatgram');});
  document.getElementById('mmMarketRemoveImage')?.addEventListener('click',()=>{selectedFile=null;els.image.value='';if(editingAd?.image_path)setPreview(publicImage(editingAd.image_path));else setPreview('');clearFormFeedback();updateSubmitState();});
   els.chooseImage?.addEventListener('click',()=>els.image.click());
  els.image?.addEventListener('change',()=>{
