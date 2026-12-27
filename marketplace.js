@@ -5,7 +5,7 @@ export function initMmMarketplace(deps){
  const els={
   open:document.getElementById('mmOpenMarketplace'),back:document.getElementById('mmMarketBack'),
   add:document.getElementById('mmMarketAdd'),allTab:document.getElementById('mmMarketAllTab'),
-  mineTab:document.getElementById('mmMarketMineTab'),status:document.getElementById('mmMarketStatus'),
+  mineTab:document.getElementById('mmMarketMineTab'),lalatgramTab:document.getElementById('mmMarketLalatgramTab'),status:document.getElementById('mmMarketStatus'),
   list:document.getElementById('mmMarketList'),overlay:document.getElementById('mmMarketFormOverlay'),
   form:document.getElementById('mmMarketForm'),formTitle:document.getElementById('mmMarketFormTitle'),
   image:document.getElementById('mmMarketImage'),chooseImage:document.getElementById('mmMarketChooseImage'),
@@ -315,7 +315,7 @@ export function initMmMarketplace(deps){
  els.open?.addEventListener('click',()=>{playUiClickSound();activatePage('marketplace');});
  els.back?.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();activatePage('clicker');});
  els.add?.addEventListener('click',()=>openForm());
- els.allTab?.addEventListener('click',()=>load('all'));els.mineTab?.addEventListener('click',()=>load('mine'));
+ els.allTab?.addEventListener('click',()=>load('all'));els.mineTab?.addEventListener('click',()=>load('mine'));els.lalatgramTab?.addEventListener('click',()=>{playUiClickSound();activatePage('lalatgram');});
  document.getElementById('mmMarketRemoveImage')?.addEventListener('click',()=>{selectedFile=null;els.image.value='';if(editingAd?.image_path)setPreview(publicImage(editingAd.image_path));else setPreview('');clearFormFeedback();updateSubmitState();});
   els.chooseImage?.addEventListener('click',()=>els.image.click());
  els.image?.addEventListener('change',()=>{
