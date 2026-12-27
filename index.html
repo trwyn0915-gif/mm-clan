@@ -744,6 +744,17 @@ body.mm-dm-chat-open .mm-bottom-nav{display:none!important;visibility:hidden!imp
 .mm-dm-message{max-width:88%;align-self:flex-start;padding:10px 12px;border-radius:13px 13px 13px 4px;background:#f5fbff;color:#173c50;overflow-wrap:anywhere}.mm-dm-message.mine{align-self:flex-end;background:#dff5e9;border-radius:13px 13px 4px 13px}.mm-dm-message strong{font-size:10px;color:#087fa5}.mm-dm-message p{margin:5px 0;font-size:13px;line-height:1.7;white-space:pre-wrap;user-select:text;-webkit-user-select:text}.mm-dm-message time{display:block;text-align:left;color:#6b828d;font-size:9px}
 .mm-dm-report-link,.mm-dm-text-button{border:0;background:transparent;color:#a92d2d;font-size:10px;font-weight:800;padding:4px}
 .mm-dm-composer{display:flex;align-items:stretch;gap:7px}.mm-dm-composer textarea{min-width:0;flex:1;min-height:46px;max-height:120px}.mm-dm-composer button{min-width:65px}
+/* Correct physical alignment of the private chat header and composer for RTL UI. */
+.mm-dm-conversation-head{direction:rtl!important}
+.mm-dm-conversation-head .mm-dm-chat-back{order:0!important;transform:none!important}
+.mm-dm-conversation-head .mm-dm-chat-identity{order:1!important;direction:ltr!important}
+.mm-dm-chat-identity>div{direction:rtl!important;text-align:right!important}
+.mm-dm-conversation-head .mm-dm-block-head{order:2!important}
+.mm-dm-composer{direction:ltr!important}
+.mm-dm-composer textarea{direction:rtl!important;text-align:right!important}
+.mm-dm-conversation-messages{direction:ltr!important}
+.mm-dm-message{direction:rtl!important;text-align:right!important}
+
 .mm-dm-admin-reports{display:grid;gap:8px}.mm-dm-report-card p{margin:0 0 8px;font-size:12px;line-height:1.8}
 .mm-dm-report-dialog{position:fixed;inset:0;z-index:12000;display:grid;place-items:center;padding:18px;background:rgba(0,0,0,.65)}.mm-dm-report-dialog[hidden]{display:none}.mm-dm-report-box{width:min(100%,380px);padding:16px;border-radius:16px;background:#f5fbff;color:#173c50;display:grid;gap:10px}.mm-dm-report-box>div{display:flex;gap:8px}.mm-dm-report-box>div button{min-height:38px;flex:1}.mm-dm-report-box>div button:last-child{background:#e2eef4;color:#173c50}
 @media(max-width:390px){.mm-dm-shell{padding-left:9px;padding-right:9px}.mm-dm-profile-stats{gap:4px}.mm-dm-stat strong{font-size:12px}}
