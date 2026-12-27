@@ -23,6 +23,7 @@ export function initMmMessages({
   let currentMessages = [];
   let busy = false;
   let refreshTimer = null;
+  let inboxLoaded = false;
   let reportTargetMessageId = null;
   let reportTargetPlayerId = null;
   let conversations = [];
@@ -231,6 +232,7 @@ export function initMmMessages({
 
   function renderInbox(rows) {
     conversations = Array.isArray(rows) ? rows : [];
+    el.inbox.classList.remove('is-loading');
     el.inbox.replaceChildren();
     let unreadTotal = 0;
     const incoming = conversations.filter(item => item.is_request_incoming).length;
@@ -297,11 +299,24 @@ export function initMmMessages({
 
   async function refreshInbox() {
     if (!getOnlineReady()) return;
+    const showInitialLoader = !inboxLoaded;
+    if (showInitialLoader && el.inbox) {
+      el.inbox.classList.add('is-loading');
+      el.inbox.replaceChildren();
+      const spinner = document.createElement('span');
+      spinner.className = 'mm-dm-inbox-spinner';
+      spinner.setAttribute('role', 'status');
+      spinner.setAttribute('aria-label', 'در حال دریافت گفت‌وگوها');
+      el.inbox.append(spinner);
+    }
     try {
       const rows = await rpc('mm_dm_list_conversations');
+      inboxLoaded = true;
       renderInbox(rows);
     } catch (error) {
+      inboxLoaded = true;
       if (el.inbox) {
+        el.inbox.classList.remove('is-loading');
         el.inbox.replaceChildren();
         const empty = document.createElement('p');
         empty.className = 'mm-dm-empty';
