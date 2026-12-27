@@ -865,6 +865,7 @@ body:has(#mmLalatgramPage.page-active) .stage-track{display:none!important}
 /* Shared MiniInstagram/Lalatgram navigation: stays visible across both pages. */
 #mmSocialNav{display:none;position:fixed;top:calc(10px + env(safe-area-inset-top));left:0;right:0;z-index:40;box-sizing:border-box;padding:0 12px;pointer-events:none}
 body.mm-social-open #mmSocialNav{display:block}
+body.mm-social-open .stage-track{display:none!important}
 /* Hide the shared menu inside a private conversation and while the post editor is open. */
 body.mm-dm-chat-open #mmSocialNav{display:none!important}
 body:has(#mmMarketplacePage.mm-market-form-open) #mmSocialNav{display:none!important}
