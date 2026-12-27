@@ -877,6 +877,8 @@ body:has(#mmMarketplacePage.mm-market-form-open) #mmSocialNav{display:none!impor
 #mmSocialNav .mm-market-top-panel{width:100%;max-width:736px;margin:0 auto;box-sizing:border-box;pointer-events:auto}
 #mmMarketplacePage .mm-market-shell{padding-top:calc(88px + env(safe-area-inset-top))}
 #mmLalatgramPage .mm-lalatgram-shell{padding-top:calc(88px + env(safe-area-inset-top))}
+/* Lalatgram is a real child panel of the shared marketplace page, not a second fixed overlay. */
+#mmLalatgramPage{position:relative!important;inset:auto!important;z-index:auto!important;flex:1 1 auto;min-width:0;min-height:0;width:100%;height:auto!important;overflow:hidden;align-items:stretch;justify-content:stretch;padding:0 0 env(safe-area-inset-bottom)!important}
 /* The three social tabs are panels within one parent page. */
 .mm-social-panel[hidden]{display:none!important}
 </style>
@@ -3791,8 +3793,9 @@ function activatePage(page,loadMarket=true){
  document.body.classList.toggle('mm-social-open',page==='marketplace'||page==='lalatgram');
  document.body.classList.toggle('mm-lalatgram-active',page==='lalatgram');
  document.getElementById('mmMarketLalatgramTab')?.classList.toggle('active',page==='lalatgram');
- document.getElementById('mmMarketAllTab')?.classList.toggle('active',page==='marketplace');
- document.getElementById('mmMarketMineTab')?.classList.toggle('active',false);
+ const activeMarketTab=mmMarketplace?.getTab?.()||'all';
+ document.getElementById('mmMarketAllTab')?.classList.toggle('active',page==='marketplace'&&activeMarketTab==='all');
+ document.getElementById('mmMarketMineTab')?.classList.toggle('active',page==='marketplace'&&activeMarketTab==='mine');
  document.body.classList.toggle('mm-store-open',page==='gift');
  document.body.classList.toggle('mm-upgrade-open',page==='upgrade');
  const parentPage=page==='lalatgram'?'marketplace':page;
@@ -3806,6 +3809,7 @@ function activatePage(page,loadMarket=true){
  if(page==='gift'&&onlineReady){renderMmStore();}
  if(page==='marketplace'&&loadMarket&&onlineReady&&mmMarketplace){void mmMarketplace.load('all');}
  if(page==='lalatgram'&&onlineReady&&mmMessages){mmMessages.refresh();}
+ if(page!=='lalatgram'&&mmMessages){mmMessages.deactivate?.();}
  
  
  if(page==='deposit'||page==='settings'){loadDepositPage();}
