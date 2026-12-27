@@ -702,7 +702,7 @@ body.mm-dm-chat-open .mm-bottom-nav{display:none!important;visibility:hidden!imp
  background:#f8faf9!important;color:#172c31!important;border-bottom:1px solid #d6e0dc!important;
  border-radius:0!important;box-shadow:0 1px 4px rgba(0,0,0,.08)!important;
 }
-.mm-dm-chat-back{order:3!important;width:38px!important;height:42px!important;border:0!important;background:transparent!important;color:#263c42!important;font-size:28px!important;transform:none!important}
+.mm-dm-chat-back{order:3!important;width:42px!important;height:42px!important;flex:0 0 42px!important;padding:0!important;display:grid!important;place-items:center!important;border:0!important;background:transparent!important;color:#263c42!important;transform:none!important}.mm-dm-chat-back svg{width:35px;height:35px;display:block}
 .mm-dm-chat-identity{display:flex;align-items:center;gap:11px;flex:1;min-width:0}
 .mm-dm-chat-avatar{width:46px;height:46px;flex:0 0 46px;border-radius:50%;overflow:hidden;background:#e5edf0;display:grid;place-items:center}
 .mm-dm-chat-avatar img{width:100%;height:100%;object-fit:cover}
@@ -801,7 +801,7 @@ body:has(#mmLalatgramPage.page-active) .stage-track{display:none!important}
 }
 body:has(#mmDepositPage.page-active) .stage-track{display:none!important}
 #mmLalatgramBack{position:fixed;top:24px;right:14px;left:auto;z-index:60;width:42px;height:42px;padding:0;display:grid;place-items:center;border:0;border-radius:0;background:transparent;color:#fff;cursor:pointer;touch-action:manipulation}
-#mmLalatgramBack{font-size:28px;line-height:1;color:#fff}
+#mmLalatgramBack svg{width:35px;height:35px;display:block}
 #mmLalatgramBack:active{transform:scale(.96)}
 @media(max-width:380px){#mmMobilePage{padding-left:14px;padding-right:14px}.mm-phone-app-grid{gap:22px 8px;padding-top:0}.mm-phone-app-icon{border-radius:20px}}
 </style>
@@ -1052,7 +1052,7 @@ body:has(#mmDepositPage.page-active) .stage-track{display:none!important}
  </div>
 </section>
 <section id="mmLalatgramPage" class="mm-page" aria-label="لالاتگرام">
- <button id="mmLalatgramBack" type="button" aria-label="بازگشت به صفحه اصلی موبایل" title="بازگشت">➜</button>
+ <button id="mmLalatgramBack" type="button" aria-label="بازگشت به صفحه اصلی موبایل" title="بازگشت"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m0 0-7-7m7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
  <div class="mm-leaderboard-shell mm-lalatgram-shell">
   <div class="mm-dm-shell">
   <header class="mm-dm-page-head">
@@ -1073,7 +1073,7 @@ body:has(#mmDepositPage.page-active) .stage-track{display:none!important}
   </section>
   <section id="mmDmConversation" class="mm-dm-conversation" hidden>
    <header class="mm-dm-conversation-head">
-    <button id="mmDmConversationBack" class="mm-dm-chat-back" type="button" aria-label="بازگشت">➜</button>
+    <button id="mmDmConversationBack" class="mm-dm-chat-back" type="button" aria-label="بازگشت"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m0 0-7-7m7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="mm-dm-chat-identity">
      <span id="mmDmChatAvatar" class="mm-dm-chat-avatar"></span>
      <div><strong id="mmDmConversationTitle">گفت‌وگو</strong><small id="mmDmConversationSubtitle">پیام خصوصی</small></div>
