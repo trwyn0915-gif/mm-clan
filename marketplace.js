@@ -194,6 +194,12 @@ export function initMmMarketplace(deps){
   if(ad.player_id==='MMTORFiN3'){
    const verified=document.createElement('img');verified.className='mm-owner-verified-badge';verified.src='assets/mm-verified-blue.svg';verified.alt=t('مالک تأییدشده','Verified owner');verified.title=t('مالک تأییدشده','Verified owner');identity.append(verified);
   }
+  if(!ad.is_mine&&ad.player_id){
+   const chat=document.createElement('button');chat.type='button';chat.className='mm-market-chat-button';chat.setAttribute('aria-label',t('گفت‌وگو با صاحب پست','Chat with post author'));chat.title=t('گفت‌وگو','Chat');
+   chat.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/></svg>';
+   chat.addEventListener('click',event=>{event.stopPropagation();window.dispatchEvent(new CustomEvent('mm-open-player-chat',{detail:{playerId:ad.player_id}}));});
+   identity.append(chat);
+  }
   head.append(identity);
   if(ad.is_mine||ad.is_admin){const mb=document.createElement('button');mb.type='button';mb.className='mm-market-owner-menu-button';mb.innerHTML='<span aria-hidden="true">⋮</span>'; mb.setAttribute('aria-label',t('مدیریت پست','Manage post'));mb.setAttribute('aria-haspopup','menu');mb.addEventListener('click',e=>{e.stopPropagation();if(openAdMenu){closeAdMenu();return;}showAdMenu(mb,ad);});head.append(mb);}
   card.append(head);
