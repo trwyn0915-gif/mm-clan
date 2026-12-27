@@ -554,5 +554,28 @@ export function initMmMessages({
     const playerId = event.detail?.playerId;
     if (playerId) openProfile(playerId);
   });
-  return { refresh, deactivate, openProfile, refreshInbox };
+  async function openChatWithPlayer(playerId) {
+    const id = String(playerId || '').trim();
+    if (!id) return;
+    if (!getOnlineReady()) { activatePage('lalatgram'); setStatus('ابتدا اتصال بازی کامل شود.', true); return; }
+    activatePage('lalatgram');
+    await refreshInbox();
+    await lookupProfile(id);
+    const profile = currentProfile;
+    if (!profile) return;
+    if (profile.is_me) { setStatus('نمی‌توانی به خودت پیام بدهی.', true); return; }
+    if (profile.is_blocked_me) { setStatus('این بازیکن دریافت پیام از تو را محدود کرده است.', true); return; }
+    if (profile.is_blocked_by_me) { setStatus('ابتدا باید مسدودسازی این بازیکن را برداری.', true); return; }
+    const existing = conversations.find(item => item.other_player_id === profile.player_id);
+    if (existing?.is_request_incoming) {
+      setStatus('ابتدا درخواست پیام این بازیکن را از فهرست گفت‌وگوها تأیید کن.');
+      return;
+    }
+    if (existing) await openConversation(existing);
+    else startConversationDraft(profile);
+  }
+  window.addEventListener('mm-open-player-chat', event => {
+    void openChatWithPlayer(event.detail?.playerId);
+  });
+  return { refresh, deactivate, openProfile, openChatWithPlayer, refreshInbox };
 }
