@@ -1,5 +1,5 @@
 export function initMmMarketplace(deps){
- const {supabaseClient,authenticatedRpc,getManagedAuthSession,mmSettings,activatePage,playUiClickSound,refreshUpgradeState,render,renderUpgradeShop}=deps;
+ const {supabaseClient,authenticatedRpc,getManagedAuthSession,mmSettings,activatePage,playUiClickSound,refreshUpgradeState,render,renderUpgradeShop,avatarImage}=deps;
  const onlineReady=()=>Boolean(deps.getOnlineReady());
  const onlineUserId=()=>deps.getOnlineUserId();
  const els={
@@ -20,9 +20,7 @@ export function initMmMarketplace(deps){
  const bucket='mm-market-images';
  const t=(fa,en)=>mmSettings.language==='en'?en:fa;
  const englishDigits=value=>String(value??'').replace(/[۰-۹٠-٩]/g,d=>{const n='۰۱۲۳۴۵۶۷۸۹'.indexOf(d);return String(n>=0?n:'٠١٢٣٤٥٦٧٨٩'.indexOf(d));});
- const AVATAR_BASE='https://brunodelorence.com/experiments/character-picker/';
- const AVATAR_FILES={robot:'bear-blue-2cbeb462.webp',gift:'rabbit-blue-8c0741ac.webp',heart:'fox-blue-a832c4bf.webp',star:'cat-blue-25d8c2b6.webp',bubble:'panda-blue-bc37dcd3.webp',calendar:'koala-blue-7f1a51dd.webp',bulb:'lion-blue-d90917a7.webp',envelope:'owl-blue-0a53b172.webp',gear:'pig-blue-ed0960c7.webp',folder:'chick-blue-f1cf03de.webp',book:'deer-blue-a2dcd321.webp',chart:'frog-blue-09a9497d.webp',pin:'sheep-blue-0c4dc0d8.webp',padlock:'elephant-blue-56dbb577.webp',flame:'octopus-blue-f4c76e69.webp',browser:'unicorn-blue-c8cfbe46.webp',briefcase:'dog-blue-bfdd3306.webp',clipboard:'monkey-blue-a303bb6c.webp',bolt:'dragon-blue-cbf9b559.webp',ball:'axolotl-blue-8b27f27c.webp'};
- const AVATAR_FILTERS={robot:'hue-rotate(30deg) saturate(1.42) brightness(0.98)',gift:'hue-rotate(220deg) saturate(1.42) brightness(0.98)',heart:'hue-rotate(205deg) saturate(1.42) brightness(0.98)',star:'hue-rotate(263deg) saturate(1.42) brightness(0.98)',bubble:'hue-rotate(50deg) saturate(1.42) brightness(0.98)',calendar:'hue-rotate(245deg) saturate(1.42) brightness(0.98)',bulb:'hue-rotate(283deg) saturate(1.42) brightness(0.98)',envelope:'hue-rotate(125deg) saturate(1.42) brightness(0.98)',gear:'hue-rotate(5deg) saturate(1.42) brightness(0.98)',folder:'hue-rotate(185deg) saturate(1.42) brightness(0.98)',book:'hue-rotate(80deg) saturate(1.42) brightness(0.98)',chart:'hue-rotate(257deg) saturate(1.42) brightness(0.98)',pin:'hue-rotate(120deg) saturate(1.42) brightness(0.98)',padlock:'hue-rotate(215deg) saturate(1.42) brightness(0.98)',flame:'hue-rotate(237deg) saturate(1.42) brightness(0.98)',browser:'hue-rotate(0deg) saturate(1.42) brightness(0.98)',briefcase:'hue-rotate(45deg) saturate(1.42) brightness(0.98)',clipboard:'hue-rotate(145deg) saturate(1.42) brightness(0.98)',bolt:'hue-rotate(263deg) saturate(1.42) brightness(0.98)',ball:'hue-rotate(90deg) saturate(1.42) brightness(0.98)'};
+
  let viewObserver=null,openAdMenu=null;
  const setStatus=(message,isError=false)=>{els.status.classList.remove('is-loading');els.status.textContent=message||'';els.status.classList.toggle('mm-market-error',Boolean(isError));};
   // Preserve the original marketplace spinner element and behavior.
@@ -189,7 +187,10 @@ export function initMmMarketplace(deps){
   const card=document.createElement('article');card.className='mm-market-card';card.id='mm-market-post-'+String(ad.id);card.dataset.marketAdId=String(ad.id);
   const head=document.createElement('div');head.className='mm-market-card-head';
   const identity=document.createElement('div');identity.className='mm-market-identity';
-  const avatar=document.createElement('img');avatar.className='mm-market-avatar';avatar.alt=t('آواتار بازیکن','Player avatar');avatar.loading='eager';avatar.decoding='async';avatar.src=AVATAR_BASE+(AVATAR_FILES[ad.avatar_character_id]||AVATAR_FILES.robot);avatar.style.filter=AVATAR_FILTERS[ad.avatar_character_id]||AVATAR_FILTERS.robot;avatar.onerror=()=>{avatar.removeAttribute('src');avatar.hidden=true;};
+  const avatarId=ad.avatar_character_id||'robot';
+  const avatar=typeof avatarImage==='function'?avatarImage(avatarId,ad.avatar_colour||'blue',t('آواتار بازیکن','Player avatar')):document.createElement('img');
+  avatar.className='mm-market-avatar';avatar.loading='eager';avatar.decoding='async';
+  avatar.onerror=()=>{const fallback=document.createElement('span');fallback.className='mm-market-avatar mm-market-avatar-fallback';fallback.textContent=({robot:'🐻',gift:'🐰',heart:'🦊',star:'🐱',bubble:'🐼',calendar:'🐨',bulb:'🦁',envelope:'🦉',gear:'🐷',folder:'🐤',book:'🦌',chart:'🐸',pin:'🐑',padlock:'🐘',flame:'🐙',browser:'🦄',briefcase:'🐶',clipboard:'🐵',bolt:'🐉',ball:'🦎'})[avatarId]||'🐻';fallback.setAttribute('role','img');fallback.setAttribute('aria-label',t('آواتار بازیکن','Player avatar'));fallback.style.display='grid';fallback.style.placeItems='center';fallback.style.fontSize='25px';fallback.style.lineHeight='1';fallback.style.background='#dceef4';avatar.replaceWith(fallback);};
   const owner=document.createElement('strong');owner.className='mm-market-owner';owner.textContent=ad.player_id||t('بازیکن','Player');identity.append(avatar,owner);
   if(ad.player_id==='MMTORFiN3'){
    const verified=document.createElement('img');verified.className='mm-owner-verified-badge';verified.src='assets/mm-verified-blue.svg';verified.alt=t('مالک تأییدشده','Verified owner');verified.title=t('مالک تأییدشده','Verified owner');identity.append(verified);
