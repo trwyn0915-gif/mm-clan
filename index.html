@@ -891,6 +891,15 @@ body:has(#mmLalatgramPage.page-active) .stage-track{display:none!important}
 #mmDmInbox .mm-dm-thread-menu-item{width:100%;min-height:38px;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:#173c50;text-align:right;font:700 11px Tahoma,sans-serif;white-space:nowrap}
 #mmDmInbox .mm-dm-thread-menu-item.danger{color:#bd3030}
 #mmDmInbox .mm-dm-thread-menu-item:active{background:#e8f1f5}
+
+/* Align inbox identity toward the right edge and keep the menu at the card edge. */
+#mmDmInbox .mm-dm-thread{direction:ltr!important;gap:8px;padding:10px 6px 10px 12px}
+#mmDmInbox .mm-dm-thread-head{direction:rtl!important;position:relative;gap:9px;padding-top:0}
+#mmDmInbox .mm-dm-thread-info{flex:1;min-width:0;text-align:right}
+#mmDmInbox .mm-dm-thread-head time{position:absolute;left:0;top:0;align-self:auto}
+#mmDmInbox .mm-dm-thread-actions{order:0;flex:0 0 32px;width:32px;justify-content:center}
+#mmDmInbox .mm-dm-thread-menu-toggle{width:32px;flex-basis:32px}
+#mmDmInbox .mm-dm-thread-menu{left:auto;right:0}
 #mmDmInbox .mm-dm-unread{flex:0 0 22px}
 .mm-dm-compose-fab{position:fixed;left:17px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:75;width:66px;height:66px;display:grid;place-items:center;padding:0;border:2px solid #626b72!important;border-radius:50%;background:#343a3f;color:#fff;box-shadow:none!important;outline:0!important;filter:none!important}
 .mm-dm-compose-fab svg{width:34px;height:34px;display:block}
