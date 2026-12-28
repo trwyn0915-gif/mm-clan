@@ -22,6 +22,7 @@ export function initMmMessages({
   let draftRecipientPlayerId = null;
   let currentMessages = [];
   let conversationViewToken = 0;
+  let profileViewToken = 0;
   let busy = false;
   let refreshTimer = null;
   let inboxLoaded = false;
@@ -88,6 +89,7 @@ export function initMmMessages({
     requestAnimationFrame(() => { inboxScrollContainer.scrollTop = inboxScrollTop; });
   };
   const hideConversation = () => {
+    invalidateProfileView();
     conversationViewToken++;
     document.body.classList.remove('mm-dm-chat-open');
     currentConversation = null;
@@ -102,10 +104,17 @@ export function initMmMessages({
     restoreInboxScroll();
   };
 
+  const invalidateProfileView = () => {
+    profileViewToken++;
+    if (el.searchButton) el.searchButton.disabled = false;
+  };
+
   async function lookupProfile(playerId = el.search.value.trim()) {
     if (!getOnlineReady()) { setStatus('ابتدا اتصال بازی کامل شود.', true); return; }
     const id = String(playerId || '').trim();
     if (!id) { setStatus('شناسه بازیکن را وارد کن.', true); return; }
+    const viewToken = ++profileViewToken;
+    currentProfile = null;
     el.search.value = id;
     el.searchButton.disabled = true;
     if (el.inboxPage) el.inboxPage.hidden = true;
@@ -117,10 +126,12 @@ export function initMmMessages({
     setStatus('در حال دریافت پروفایل…');
     try {
       const profile = await rpc('mm_dm_get_profile', {p_player_id:id});
+      if (viewToken !== profileViewToken) return;
       currentProfile = profile;
       renderProfile(profile);
       setStatus('');
     } catch (error) {
+      if (viewToken !== profileViewToken) return;
       currentProfile = null;
       const message = document.createElement('p');
       message.className = 'mm-dm-empty';
@@ -128,7 +139,7 @@ export function initMmMessages({
       el.profile.replaceChildren(message);
       setStatus('', true);
     } finally {
-      el.searchButton.disabled = false;
+      if (viewToken === profileViewToken) el.searchButton.disabled = false;
     }
   }
 
@@ -433,6 +444,7 @@ export function initMmMessages({
   }
 
   function startConversationDraft(profile, {focusComposer = true} = {}) {
+    invalidateProfileView();
     conversationViewToken++;
     document.body.classList.add('mm-dm-chat-open');
     draftRecipientPlayerId = profile.player_id;
@@ -460,6 +472,7 @@ export function initMmMessages({
 
   async function openConversation(item, {allowBusy = false} = {}) {
     if (!item || (busy && !allowBusy)) return;
+    invalidateProfileView();
     const viewToken = ++conversationViewToken;
     if (inboxScrollContainer) inboxScrollTop = inboxScrollContainer.scrollTop;
     document.body.classList.add('mm-dm-chat-open');
@@ -561,6 +574,7 @@ export function initMmMessages({
     restoreInboxScroll();
   });
   el.composeOpen?.addEventListener('click', () => {
+    invalidateProfileView();
     if (el.inboxPage) el.inboxPage.hidden = true;
     if (el.composePage) el.composePage.hidden = false;
     el.profile.hidden = true;
@@ -569,6 +583,7 @@ export function initMmMessages({
     requestAnimationFrame(() => el.search.focus());
   });
   el.composeBack?.addEventListener('click', () => {
+    invalidateProfileView();
     if (el.composePage) el.composePage.hidden = true;
     if (el.inboxPage) el.inboxPage.hidden = false;
     el.profile.hidden = true;
@@ -679,6 +694,7 @@ export function initMmMessages({
     if (playerId) openProfile(playerId);
   });
   async function openChatWithPlayer(playerId) {
+    invalidateProfileView();
     const id = String(playerId || '').trim();
     if (!id) return;
     if (!getOnlineReady()) { activatePage('lalatgram'); setStatus('ابتدا اتصال بازی کامل شود.', true); return; }
