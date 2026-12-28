@@ -3932,7 +3932,7 @@ function activatePage(page,loadMarket=true){
  if(page==='deposit'||page==='settings'){loadDepositPage();}
  if(typeof mmUpdateFullscreenToggleVisibility==='function')mmUpdateFullscreenToggleVisibility();
 }
-mmMarketplace=initMmMarketplace({supabaseClient,authenticatedRpc,getManagedAuthSession,mmSettings,activatePage,playUiClickSound,refreshUpgradeState,render,renderUpgradeShop,getOnlineReady:()=>onlineReady,getOnlineUserId:()=>onlineUserId,getCoinBalance:()=>getProjectedUpgradeBalance()});
+mmMarketplace=initMmMarketplace({supabaseClient,authenticatedRpc,getManagedAuthSession,mmSettings,activatePage,playUiClickSound,refreshUpgradeState,render,renderUpgradeShop,avatarImage:mmAvatarImage,getOnlineReady:()=>onlineReady,getOnlineUserId:()=>onlineUserId,getCoinBalance:()=>getProjectedUpgradeBalance()});
 mmMessages=initMmMessages({authenticatedRpc,activatePage,getOnlineReady:()=>onlineReady,getOnlineUserId:()=>onlineUserId,getOwnPlayerId:()=>ownPlayerId,avatarImage:mmAvatarImage,avatarItem:mmAvatarItem,avatarFormat:mmAvatarFormat,ownerUserId:MM_OWNER_USER_ID});
 document.querySelectorAll('.mm-nav-item').forEach(button=>button.addEventListener('click',()=>{playUiClickSound();activatePage(button.dataset.page)}));
 const mmFullscreenToggle=document.getElementById('mmFullscreenToggle');
