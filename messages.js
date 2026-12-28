@@ -21,6 +21,7 @@ export function initMmMessages({
   let currentConversation = null;
   let draftRecipientPlayerId = null;
   let currentMessages = [];
+  let conversationViewToken = 0;
   let busy = false;
   let refreshTimer = null;
   let inboxLoaded = false;
@@ -87,6 +88,7 @@ export function initMmMessages({
     requestAnimationFrame(() => { inboxScrollContainer.scrollTop = inboxScrollTop; });
   };
   const hideConversation = () => {
+    conversationViewToken++;
     document.body.classList.remove('mm-dm-chat-open');
     currentConversation = null;
     draftRecipientPlayerId = null;
@@ -431,6 +433,7 @@ export function initMmMessages({
   }
 
   function startConversationDraft(profile, {focusComposer = true} = {}) {
+    conversationViewToken++;
     document.body.classList.add('mm-dm-chat-open');
     draftRecipientPlayerId = profile.player_id;
     currentConversation = {other_player_id:profile.player_id,status:'draft'};
@@ -457,6 +460,7 @@ export function initMmMessages({
 
   async function openConversation(item, {allowBusy = false} = {}) {
     if (!item || (busy && !allowBusy)) return;
+    const viewToken = ++conversationViewToken;
     if (inboxScrollContainer) inboxScrollTop = inboxScrollContainer.scrollTop;
     document.body.classList.add('mm-dm-chat-open');
     draftRecipientPlayerId = null;
@@ -468,23 +472,32 @@ export function initMmMessages({
     if (el.composePage) el.composePage.hidden = true;
     el.conversation.hidden = false;
     el.conversationTitle.textContent = item.other_player_id || 'گفت‌وگو';
+    el.conversationMessages.replaceChildren();
+    currentMessages = [];
     el.block.textContent = '⋮';
     if (el.menu) el.menu.hidden = true;
     if (el.menuDelete) el.menuDelete.hidden = false;
-    try { setChatIdentity(await rpc('mm_dm_get_profile', {p_player_id:item.other_player_id})); }
-    catch { setChatIdentity({player_id:item.other_player_id}); }
-    await loadMessages();
+    try {
+      const profile = await rpc('mm_dm_get_profile', {p_player_id:item.other_player_id});
+      if (viewToken !== conversationViewToken || currentConversation?.conversation_id !== item.conversation_id) return;
+      setChatIdentity(profile);
+    } catch {
+      if (viewToken !== conversationViewToken || currentConversation?.conversation_id !== item.conversation_id) return;
+      setChatIdentity({player_id:item.other_player_id});
+    }
+    await loadMessages(viewToken, item.conversation_id);
   }
 
-  async function loadMessages() {
-    if (!currentConversation) return;
+  async function loadMessages(viewToken = conversationViewToken, conversationId = currentConversation?.conversation_id) {
+    if (!conversationId || !currentConversation || currentConversation.conversation_id !== conversationId) return;
     try {
-      const rows = await rpc('mm_dm_list_messages', {p_conversation_id:currentConversation.conversation_id,p_limit:80});
+      const rows = await rpc('mm_dm_list_messages', {p_conversation_id:conversationId,p_limit:80});
+      if (viewToken !== conversationViewToken || currentConversation?.conversation_id !== conversationId) return;
       currentMessages = Array.isArray(rows) ? rows : [];
       renderMessages();
       await refreshInbox();
     } catch (error) {
-      setStatus(errorText(error),true);
+      if (viewToken === conversationViewToken && currentConversation?.conversation_id === conversationId) setStatus(errorText(error),true);
     }
   }
 
