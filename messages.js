@@ -5,8 +5,8 @@ export function initMmMessages({
   const $ = id => document.getElementById(id);
   const el = {
     page: $('mmLalatgramPage'), inboxPage: $('mmDmInboxPage'), composePage: $('mmDmComposePage'), composeOpen: $('mmDmComposeOpen'), composeBack: $('mmDmComposeBack'), search: $('mmDmSearchId'), searchButton: $('mmDmSearchButton'),
-    profile: $('mmDmProfile'), inbox: $('mmDmInbox'), inboxStatus: $('mmDmInboxStatus'),
-    refresh: $('mmDmRefresh'), badge: $('mmDmNavBadge'), adminButton: $('mmDmAdminReportsButton'),
+    profile: $('mmDmProfile'), inbox: $('mmDmInbox'),
+    badge: $('mmDmNavBadge'), adminButton: $('mmDmAdminReportsButton'),
     adminReports: $('mmDmAdminReports'), conversation: $('mmDmConversation'),
     conversationTitle: $('mmDmConversationTitle'), conversationMessages: $('mmDmConversationMessages'),
     chatAvatar: $('mmDmChatAvatar'), conversationSubtitle: $('mmDmConversationSubtitle'),
@@ -277,7 +277,6 @@ export function initMmMessages({
       el.badge.textContent = unreadTotal > 99 ? '99+' : String(unreadTotal || '');
       el.badge.hidden = unreadTotal === 0;
     }
-    if (el.inboxStatus) el.inboxStatus.textContent = 'گفت‌وگوهای تو';
   }
 
   async function refreshInbox() {
@@ -446,7 +445,6 @@ export function initMmMessages({
     el.profile.hidden = true;
     setStatus('');
   });
-  el.refresh.addEventListener('click', () => { void refreshInbox(); });
   el.searchButton.addEventListener('click', () => { void lookupProfile(); });
   el.search.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); void lookupProfile(); } });
   el.block.addEventListener('click', () => {
