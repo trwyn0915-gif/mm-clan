@@ -297,6 +297,14 @@ export function initMmMessages({
           if (other !== menu) other.hidden = true;
         });
         menu.hidden = !menu.hidden;
+        menu.classList.remove('opens-up');
+        if (!menu.hidden && window.matchMedia('(max-width: 600px)').matches) {
+          const viewport = window.visualViewport;
+          const viewportBottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
+          if (menu.getBoundingClientRect().bottom > viewportBottom - 12) {
+            menu.classList.add('opens-up');
+          }
+        }
         menuButton.setAttribute('aria-expanded', String(!menu.hidden));
       });
       menuButton.setAttribute('aria-label','گزینه‌های گفتگو');
