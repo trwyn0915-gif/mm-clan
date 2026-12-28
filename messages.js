@@ -265,12 +265,62 @@ export function initMmMessages({
       card.append(head);
       const actions = document.createElement('div');
       actions.className = 'mm-dm-thread-actions';
+      const menu = document.createElement('div');
+      menu.className = 'mm-dm-thread-menu';
+      menu.setAttribute('role','menu');
+      menu.hidden = true;
+      const menuButton = makeButton('⋮', 'mm-dm-thread-menu-toggle', event => {
+        event.stopPropagation();
+        document.querySelectorAll('#mmDmInbox .mm-dm-thread-menu').forEach(other => {
+          if (other !== menu) other.hidden = true;
+        });
+        menu.hidden = !menu.hidden;
+        menuButton.setAttribute('aria-expanded', String(!menu.hidden));
+      });
+      menuButton.setAttribute('aria-label','گزینه‌های گفتگو');
+      menuButton.setAttribute('aria-haspopup','menu');
+      menuButton.setAttribute('aria-expanded','false');
+      const reportPlayer = makeButton('گزارش بازیکن', 'mm-dm-thread-menu-item', event => {
+        event.stopPropagation();
+        menu.hidden = true;
+        menuButton.setAttribute('aria-expanded','false');
+        reportTargetMessageId = null;
+        reportTargetPlayerId = item.other_player_id;
+        if (el.reportTitle) el.reportTitle.textContent = 'گزارش بازیکن';
+        el.reportDialog.hidden = false;
+      });
+      reportPlayer.setAttribute('role','menuitem');
+      const blockPlayer = makeButton('مسدود کردن بازیکن', 'mm-dm-thread-menu-item danger', async event => {
+        event.stopPropagation();
+        menu.hidden = true;
+        menuButton.setAttribute('aria-expanded','false');
+        try {
+          await rpc('mm_dm_block_player',{p_player_id:item.other_player_id});
+          await refreshInbox();
+          setStatus('بازیکن مسدود شد.');
+        } catch (error) { setStatus(errorText(error),true); }
+      });
+      blockPlayer.setAttribute('role','menuitem');
+      const deleteConversation = makeButton('حذف گفتگو', 'mm-dm-thread-menu-item danger', async event => {
+        event.stopPropagation();
+        menu.hidden = true;
+        menuButton.setAttribute('aria-expanded','false');
+        try {
+          await rpc('mm_dm_delete_conversation',{p_conversation_id:item.conversation_id});
+          await refreshInbox();
+          setStatus('گفتگو از فهرست تو حذف شد؛ پیام‌ها برای طرف مقابل محفوظ هستند.');
+        } catch (error) { setStatus(errorText(error),true); }
+      });
+      deleteConversation.setAttribute('role','menuitem');
+      menu.append(reportPlayer,blockPlayer,deleteConversation);
+      actions.append(menuButton);
       if (Number(item.unread_count || 0) > 0) {
         const unread = document.createElement('span');
         unread.className = 'mm-dm-unread';
         unread.textContent = avatarFormat(item.unread_count);
         actions.append(unread);
       }
+      actions.append(menu);
       card.append(actions);
       el.inbox.append(card);
     }
