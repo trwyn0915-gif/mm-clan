@@ -296,32 +296,15 @@ export function initMmMessages({
         document.querySelectorAll('#mmDmInbox .mm-dm-thread-menu').forEach(other => {
           if (other !== menu) {
             other.hidden = true;
-            other.classList.remove('viewport-fixed');
             other.style.removeProperty('top');
             other.style.removeProperty('left');
             other.style.removeProperty('right');
           }
         });
         menu.hidden = !menu.hidden;
-        menu.classList.remove('viewport-fixed');
         menu.style.removeProperty('top');
         menu.style.removeProperty('left');
         menu.style.removeProperty('right');
-        if (!menu.hidden && window.matchMedia('(max-width: 600px)').matches) {
-          menu.classList.add('viewport-fixed');
-          const buttonRect = menuButton.getBoundingClientRect();
-          const menuRect = menu.getBoundingClientRect();
-          const viewport = window.visualViewport;
-          const viewportTop = viewport ? viewport.offsetTop : 0;
-          const viewportBottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
-          const edge = 8;
-          const maxLeft = Math.max(edge, window.innerWidth - menuRect.width - edge);
-          const left = Math.min(Math.max(edge, buttonRect.right - menuRect.width), maxLeft);
-          const top = Math.max(viewportTop + edge, Math.min(buttonRect.bottom + 4, viewportBottom - menuRect.height - edge));
-          menu.style.left = left + 'px';
-          menu.style.right = 'auto';
-          menu.style.top = top + 'px';
-        }
         menuButton.setAttribute('aria-expanded', String(!menu.hidden));
       });
       menuButton.setAttribute('aria-label','گزینه‌های گفتگو');
