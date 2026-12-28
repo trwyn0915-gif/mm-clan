@@ -4,7 +4,7 @@ export function initMmMessages({
 }) {
   const $ = id => document.getElementById(id);
   const el = {
-    page: $('mmLalatgramPage'), search: $('mmDmSearchId'), searchButton: $('mmDmSearchButton'),
+    page: $('mmLalatgramPage'), inboxPage: $('mmDmInboxPage'), composePage: $('mmDmComposePage'), composeOpen: $('mmDmComposeOpen'), composeBack: $('mmDmComposeBack'), search: $('mmDmSearchId'), searchButton: $('mmDmSearchButton'),
     profile: $('mmDmProfile'), inbox: $('mmDmInbox'), inboxStatus: $('mmDmInboxStatus'),
     refresh: $('mmDmRefresh'), badge: $('mmDmNavBadge'), adminButton: $('mmDmAdminReportsButton'),
     adminReports: $('mmDmAdminReports'), conversation: $('mmDmConversation'),
@@ -87,6 +87,8 @@ export function initMmMessages({
     currentMessages = [];
     el.conversation.hidden = true;
     el.inbox.hidden = false;
+    if (el.inboxPage) el.inboxPage.hidden = false;
+    if (el.composePage) el.composePage.hidden = true;
     el.profile.hidden = true;
     el.composerText.value = '';
   };
@@ -97,6 +99,8 @@ export function initMmMessages({
     if (!id) { setStatus('شناسه بازیکن را وارد کن.', true); return; }
     el.search.value = id;
     el.searchButton.disabled = true;
+    if (el.inboxPage) el.inboxPage.hidden = true;
+    if (el.composePage) el.composePage.hidden = false;
     el.profile.replaceChildren();
     el.profile.hidden = false;
     el.inbox.hidden = true;
@@ -231,6 +235,12 @@ export function initMmMessages({
       unreadTotal += Number(item.unread_count || 0);
       const card = document.createElement('article');
       card.className = 'mm-dm-thread';
+      card.setAttribute('role','button');
+      card.tabIndex = 0;
+      card.setAttribute('aria-label','بازکردن گفت‌وگو با ' + (item.other_player_id || 'بازیکن'));
+      const openThread = () => { void openConversation(item); };
+      card.addEventListener('click', openThread);
+      card.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openThread(); } });
       const head = document.createElement('div');
       head.className = 'mm-dm-thread-head';
       head.append(avatarNode(item.avatar_character_id,item.avatar_colour));
@@ -248,7 +258,6 @@ export function initMmMessages({
       card.append(head);
       const actions = document.createElement('div');
       actions.className = 'mm-dm-thread-actions';
-      actions.append(makeButton('بازکردن گفت‌وگو', 'mm-dm-button mm-dm-secondary', () => openConversation(item)));
       if (Number(item.unread_count || 0) > 0) {
         const unread = document.createElement('span');
         unread.className = 'mm-dm-unread';
@@ -315,6 +324,8 @@ export function initMmMessages({
     currentMessages = [];
     el.profile.hidden = true;
     el.inbox.hidden = true;
+    if (el.inboxPage) el.inboxPage.hidden = true;
+    if (el.composePage) el.composePage.hidden = true;
     el.conversation.hidden = false;
     setChatIdentity(profile);
     el.conversationMessages.replaceChildren();
@@ -339,6 +350,8 @@ export function initMmMessages({
     el.composer.hidden = true;
     el.profile.hidden = true;
     el.inbox.hidden = true;
+    if (el.inboxPage) el.inboxPage.hidden = true;
+    if (el.composePage) el.composePage.hidden = true;
     el.conversation.hidden = false;
     el.conversationTitle.textContent = item.other_player_id || 'گفت‌وگو';
     el.block.textContent = '⋮';
@@ -418,6 +431,20 @@ export function initMmMessages({
   el.conversationBack.addEventListener('click', () => {
     hideConversation();
     void refreshInbox();
+  });
+  el.composeOpen?.addEventListener('click', () => {
+    if (el.inboxPage) el.inboxPage.hidden = true;
+    if (el.composePage) el.composePage.hidden = false;
+    el.profile.hidden = true;
+    setStatus('');
+    el.search.value = '';
+    requestAnimationFrame(() => el.search.focus());
+  });
+  el.composeBack?.addEventListener('click', () => {
+    if (el.composePage) el.composePage.hidden = true;
+    if (el.inboxPage) el.inboxPage.hidden = false;
+    el.profile.hidden = true;
+    setStatus('');
   });
   el.refresh.addEventListener('click', () => { void refreshInbox(); });
   el.searchButton.addEventListener('click', () => { void lookupProfile(); });
