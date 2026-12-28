@@ -913,7 +913,7 @@ body:has(#mmMarketplacePage.mm-market-form-open) #mmSocialNav{display:none!impor
 /* Lalatgram is a real child panel of the shared marketplace page, not a second fixed overlay. */
 #mmLalatgramPage{position:relative!important;inset:auto!important;z-index:auto!important;flex:1 1 auto;min-width:0;min-height:0;width:100%;height:auto!important;overflow:hidden;align-items:stretch;justify-content:stretch;padding:0 0 env(safe-area-inset-bottom)!important}
 /* Extend only the Lalatgram page's lower scroll boundary by 11px. */
-#mmMarketplacePage:has(#mmLalatgramPage:not([hidden])){bottom:-11px!important}
+#mmMarketplacePage:has(#mmLalatgramPage){bottom:-11px!important}
 /* The three social tabs are panels within one parent page. */
 .mm-social-panel[hidden]{display:none!important}
 </style>
