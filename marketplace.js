@@ -229,29 +229,7 @@ export function initMmMarketplace(deps){
   els.allTab.classList.toggle('active',tab==='all');els.mineTab.classList.toggle('active',tab==='mine');
   els.list.replaceChildren();await loadPage(false,true,sequence,tab);
  }
- async function loadPage(append=false,runCleanup=false,sequeconst marketAvatarCache=new Map();
-  async function attachOwnerAvatars(ads){
-   const ids=[...new Set(ads.map(ad=>String(ad.player_id||'').trim().toUpperCase()).filter(id=>/^MM_[A-Z0-9_]{4,60}$/.test(id)))];
-   const missing=ids.filter(id=>!marketAvatarCache.has(id));
-   let cursor=0;
-   const workers=Array.from({length:Math.min(5,missing.length)},async()=>{
-    while(cursor<missing.length){
-     const id=missing[cursor++];
-     try{
-      const profile=await rpc('mm_get_player_profile',{p_player_id:id});
-      const avatar=profile?.avatar;
-      const characterId=String(avatar?.character_id||'');
-      marketAvatarCache.set(id,characterId?{characterId,colour:String(avatar?.colour||'blue')}:null);
-     }catch(error){console.warn('Marketplace owner avatar lookup failed',id,error);marketAvatarCache.set(id,null);}
-    }
-   });
-   await Promise.all(workers);
-   return ads.map(ad=>{
-    const avatar=marketAvatarCache.get(String(ad.player_id||'').trim().toUpperCase());
-    return avatar?{...ad,avatar_character_id:avatar.characterId,avatar_colour:avatar.colour}:{...ad,avatar_character_id:null};
-   });
-  }
-  async function loadPage(append=false,runCleanup=false,sequence=loadSequence,requestedTab=tab){
+ async function loadPage(append=false,runCleanup=false,seque  async function loadPage(append=false,runCleanup=false,sequence=loadSequence,requestedTab=tab){
    if(!onlineReady()||sequence!==loadSequence||requestedTab!==tab)return;
    if(!append)els.list.replaceChildren();
    const oldMore=els.list.querySelector('[data-market-load-more]');if(oldMore)oldMore.remove();
@@ -264,7 +242,7 @@ export function initMmMarketplace(deps){
     if(sequence!==loadSequence||requestedTab!==tab)return;
     if(!Array.isArray(ads))throw new Error('invalid_market_response');
     if(!ads.length&&!append){setStatus('');const empty=document.createElement('div');empty.className='mm-market-empty';empty.textContent=requestedTab==='mine'?t('هنوز پست ثبت نکرده‌ای. با دکمه + اولین پست خودت را منتشر کن.','You have not posted an ad yet. Use + to create one.'):t('هنوز پست فعالی وجود ندارد. اولین پست را منتشر کن.','No active ads yet. Be the first to post.');els.list.append(empty);return;}
-    const adsWithAvatars=await attachOwnerAvatars(ads);
+    const adsWithAvatars=ads;
     if(sequence!==loadSequence||requestedTab!==tab)return;
     setStatus('');
     for(const ad of adsWithAvatars)els.list.append(buildCard(ad));
