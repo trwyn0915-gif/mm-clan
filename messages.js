@@ -392,8 +392,8 @@ export function initMmMessages({
     }
     if (!conversations.length) {
       const empty = document.createElement('p');
-      empty.className = 'mm-dm-empty';
-      empty.textContent = 'هنوز گفت‌وگویی نداری. با جست‌وجوی شناسه، اولین پیام را بفرست.';
+      empty.className = 'mm-dm-empty mm-dm-inbox-empty';
+      empty.textContent = 'هنوز گفتگویی نداری';
       el.inbox.append(empty);
     }
     if (el.badge) {
