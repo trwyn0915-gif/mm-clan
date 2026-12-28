@@ -26,6 +26,7 @@ export function initMmMessages({
   let profileViewToken = 0;
   let busy = false;
   let refreshTimer = null;
+  let blockStateTimer = null;
   let inboxLoaded = false;
   let reportTargetMessageId = null;
   let reportTargetPlayerId = null;
@@ -558,6 +559,22 @@ export function initMmMessages({
     }
   }
 
+  async function refreshOpenConversationBlockState() {
+    const conversation = currentConversation;
+    if (!conversation || !el.page.classList.contains('page-active')) return;
+    const viewToken = conversationViewToken;
+    try {
+      const profile = await rpc('mm_dm_get_profile', {p_player_id:conversation.other_player_id});
+      if (viewToken !== conversationViewToken || currentConversation?.conversation_id !== conversation.conversation_id) return;
+      currentConversationProfile = profile;
+      renderConversationBlockState(profile);
+      if (el.menuBlock) {
+        el.menuBlock.textContent = profile.is_blocked_by_me ? 'رفع محدودیت' : 'مسدود کردن بازیکن';
+        el.menuBlock.classList.toggle('danger', !profile.is_blocked_by_me);
+      }
+    } catch {}
+  }
+
   function renderMessages() {
     el.conversationMessages.replaceChildren();
     for (const message of currentMessages) {
@@ -724,16 +741,22 @@ export function initMmMessages({
     if (el.adminButton) el.adminButton.hidden = getOnlineUserId() !== ownerUserId;
     void refreshInbox();
     if (refreshTimer) window.clearInterval(refreshTimer);
+    if (blockStateTimer) window.clearInterval(blockStateTimer);
     refreshTimer = window.setInterval(() => {
       if (getOnlineReady() && !document.hidden && el.page.classList.contains('page-active')) {
         if (currentConversation) void loadMessages();
         else void refreshInbox();
       }
     }, 25000);
+    blockStateTimer = window.setInterval(() => {
+      if (getOnlineReady() && !document.hidden && currentConversation) void refreshOpenConversationBlockState();
+    }, 5000);
   }
   function deactivate() {
     if (refreshTimer) window.clearInterval(refreshTimer);
+    if (blockStateTimer) window.clearInterval(blockStateTimer);
     refreshTimer = null;
+    blockStateTimer = null;
   }
   function openProfile(playerId) {
     if (playerId) {
