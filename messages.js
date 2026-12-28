@@ -235,6 +235,17 @@ export function initMmMessages({
 
   function renderInbox(rows) {
     conversations = Array.isArray(rows) ? rows : [];
+    if (el.inbox && !el.inbox.dataset.menuOutsideCloseBound) {
+      el.inbox.dataset.menuOutsideCloseBound = '1';
+      el.inbox.addEventListener('click', event => {
+        if (event.target.closest('.mm-dm-thread-menu, .mm-dm-thread-menu-toggle')) return;
+        el.inbox.querySelectorAll('.mm-dm-thread-menu:not([hidden])').forEach(openMenu => {
+          openMenu.hidden = true;
+          const toggle = openMenu.parentElement?.querySelector('.mm-dm-thread-menu-toggle');
+          toggle?.setAttribute('aria-expanded','false');
+        });
+      });
+    }
     el.inbox.classList.remove('is-loading');
     el.inbox.replaceChildren();
     let unreadTotal = 0;
@@ -245,7 +256,18 @@ export function initMmMessages({
       card.setAttribute('role','button');
       card.tabIndex = 0;
       card.setAttribute('aria-label','بازکردن گفت‌وگو با ' + (item.other_player_id || 'بازیکن'));
-      const openThread = () => { void openConversation(item); };
+      const openThread = () => {
+        const openMenus = el.inbox.querySelectorAll('.mm-dm-thread-menu:not([hidden])');
+        if (openMenus.length) {
+          openMenus.forEach(openMenu => {
+            openMenu.hidden = true;
+            const toggle = openMenu.parentElement?.querySelector('.mm-dm-thread-menu-toggle');
+            toggle?.setAttribute('aria-expanded','false');
+          });
+          return;
+        }
+        void openConversation(item);
+      };
       card.addEventListener('click', openThread);
       card.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openThread(); } });
       const head = document.createElement('div');
