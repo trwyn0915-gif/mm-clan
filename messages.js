@@ -439,7 +439,18 @@ export function initMmMessages({
     if (el.chatAvatar) {
       el.chatAvatar.replaceChildren(avatarNode(profile?.avatar?.character_id, profile?.avatar?.colour, 'آواتار بازیکن'));
     }
-    if (el.conversationTitle) el.conversationTitle.textContent = profile?.player_id || currentConversation?.other_player_id || 'گفت‌وگو';
+    if (el.conversationTitle) {
+      const playerId = profile?.player_id || currentConversation?.other_player_id || 'گفت‌وگو';
+      el.conversationTitle.replaceChildren(document.createTextNode(playerId));
+      if (playerId === 'MMTORFiN3') {
+        const verified = document.createElement('img');
+        verified.className = 'mm-owner-verified-badge';
+        verified.src = 'assets/mm-verified-blue.svg';
+        verified.alt = 'مالک تأییدشده';
+        verified.title = 'مالک تأییدشده';
+        el.conversationTitle.append(verified);
+      }
+    }
     if (el.conversationSubtitle) el.conversationSubtitle.textContent = 'پیام خصوصی';
   }
 
