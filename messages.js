@@ -235,17 +235,32 @@ export function initMmMessages({
 
   function renderInbox(rows) {
     conversations = Array.isArray(rows) ? rows : [];
+    const closeMenu = menu => {
+      if (!menu) return;
+      menu.hidden = true;
+      menu.classList.remove('is-portal');
+      menu.style.removeProperty('top');
+      menu.style.removeProperty('left');
+      menu.style.removeProperty('right');
+      if (menu._mmHome) menu._mmHome.append(menu);
+      menu._mmToggle?.setAttribute('aria-expanded','false');
+    };
     if (el.inbox && !el.inbox.dataset.menuOutsideCloseBound) {
       el.inbox.dataset.menuOutsideCloseBound = '1';
-      el.inbox.addEventListener('click', event => {
-        if (event.target.closest('.mm-dm-thread-menu, .mm-dm-thread-menu-toggle')) return;
-        el.inbox.querySelectorAll('.mm-dm-thread-menu:not([hidden])').forEach(openMenu => {
-          openMenu.hidden = true;
-          const toggle = openMenu.parentElement?.querySelector('.mm-dm-thread-menu-toggle');
-          toggle?.setAttribute('aria-expanded','false');
+      document.addEventListener('click', event => {
+        const openMenus = document.querySelectorAll('#mmDmInbox .mm-dm-thread-menu:not([hidden]), .mm-dm-thread-menu.is-portal:not([hidden])');
+        if (!openMenus.length || event.target.closest('.mm-dm-thread-menu, .mm-dm-thread-menu-toggle')) return;
+        openMenus.forEach(closeOpenMenu => {
+          if (closeOpenMenu._mmClose) closeOpenMenu._mmClose();
+          else {
+            closeOpenMenu.hidden = true;
+            closeOpenMenu._mmToggle?.setAttribute('aria-expanded','false');
+          }
         });
-      });
+        event.stopPropagation();
+      }, true);
     }
+    document.querySelectorAll('.mm-dm-thread-menu.is-portal:not([hidden])').forEach(closeMenu);
     el.inbox.classList.remove('is-loading');
     el.inbox.replaceChildren();
     let unreadTotal = 0;
@@ -257,12 +272,11 @@ export function initMmMessages({
       card.tabIndex = 0;
       card.setAttribute('aria-label','بازکردن گفت‌وگو با ' + (item.other_player_id || 'بازیکن'));
       const openThread = () => {
-        const openMenus = el.inbox.querySelectorAll('.mm-dm-thread-menu:not([hidden])');
+        const openMenus = document.querySelectorAll('#mmDmInbox .mm-dm-thread-menu:not([hidden]), .mm-dm-thread-menu.is-portal:not([hidden])');
         if (openMenus.length) {
           openMenus.forEach(openMenu => {
-            openMenu.hidden = true;
-            const toggle = openMenu.parentElement?.querySelector('.mm-dm-thread-menu-toggle');
-            toggle?.setAttribute('aria-expanded','false');
+            if (openMenu._mmClose) openMenu._mmClose();
+            else closeMenu(openMenu);
           });
           return;
         }
@@ -293,27 +307,32 @@ export function initMmMessages({
       menu.hidden = true;
       const menuButton = makeButton('⋮', 'mm-dm-thread-menu-toggle', event => {
         event.stopPropagation();
-        document.querySelectorAll('#mmDmInbox .mm-dm-thread-menu').forEach(other => {
-          if (other !== menu) {
-            other.hidden = true;
-            other.style.removeProperty('top');
-            other.style.removeProperty('left');
-            other.style.removeProperty('right');
-          }
+        document.querySelectorAll('#mmDmInbox .mm-dm-thread-menu:not([hidden]), .mm-dm-thread-menu.is-portal:not([hidden])').forEach(other => {
+          if (other !== menu) other._mmClose ? other._mmClose() : closeMenu(other);
         });
-        menu.hidden = !menu.hidden;
-        menu.style.removeProperty('top');
-        menu.style.removeProperty('left');
-        menu.style.removeProperty('right');
-        menuButton.setAttribute('aria-expanded', String(!menu.hidden));
+        if (!menu.hidden) {
+          closeMenu(menu);
+          return;
+        }
+        const cardRect = card.getBoundingClientRect();
+        menu._mmHome = actions;
+        menu._mmToggle = menuButton;
+        menu._mmClose = () => closeMenu(menu);
+        menu.hidden = false;
+        menu.classList.add('is-portal');
+        document.body.append(menu);
+        const menuWidth = menu.getBoundingClientRect().width || 154;
+        const left = Math.max(8, Math.min(window.innerWidth - menuWidth - 8, cardRect.right - menuWidth));
+        menu.style.top = Math.max(8, cardRect.top - 34) + 'px';
+        menu.style.left = left + 'px';
+        menuButton.setAttribute('aria-expanded','true');
       });
       menuButton.setAttribute('aria-label','گزینه‌های گفتگو');
       menuButton.setAttribute('aria-haspopup','menu');
       menuButton.setAttribute('aria-expanded','false');
       const reportPlayer = makeButton('گزارش بازیکن', 'mm-dm-thread-menu-item', event => {
         event.stopPropagation();
-        menu.hidden = true;
-        menuButton.setAttribute('aria-expanded','false');
+        closeMenu(menu);
         reportTargetMessageId = null;
         reportTargetPlayerId = item.other_player_id;
         if (el.reportTitle) el.reportTitle.textContent = 'گزارش بازیکن';
