@@ -187,11 +187,10 @@ export function initMmMarketplace(deps){
   const card=document.createElement('article');card.className='mm-market-card';card.id='mm-market-post-'+String(ad.id);card.dataset.marketAdId=String(ad.id);
   const head=document.createElement('div');head.className='mm-market-card-head';
   const identity=document.createElement('div');identity.className='mm-market-identity';
-  const avatarId=ad.avatar_character_id||'robot';
-  const avatar=typeof avatarImage==='function'?avatarImage(avatarId,ad.avatar_colour||'blue',t('آواتار بازیکن','Player avatar')):document.createElement('span');
+  const avatarId=ad.avatar_character_id||'';
+  const avatar=avatarId&&typeof avatarImage==='function'?avatarImage(avatarId,ad.avatar_colour||'blue',t('آواتار بازیکن','Player avatar')):document.createElement('span');
   avatar.className='mm-market-avatar';
-  avatar.setAttribute('role','img');
-  avatar.setAttribute('aria-label',t('آواتار بازیکن','Player avatar'));
+  avatar.setAttribute('aria-hidden','true');
   avatar.style.width='42px';avatar.style.height='42px';avatar.style.flex='0 0 42px';avatar.style.display='block';avatar.style.objectFit='contain';avatar.style.borderRadius='12px';
   avatar.onerror=()=>{avatar.style.visibility='hidden';};
   const owner=document.createElement('strong');owner.className='mm-market-owner';owner.textContent=ad.player_id||t('بازیکن','Player');identity.append(avatar,owner);
@@ -230,39 +229,62 @@ export function initMmMarketplace(deps){
   els.allTab.classList.toggle('active',tab==='all');els.mineTab.classList.toggle('active',tab==='mine');
   els.list.replaceChildren();await loadPage(false,true,sequence,tab);
  }
- async function loadPage(append=false,runCleanup=false,sequence=loadSequence,requestedTab=tab){
-  if(!onlineReady()||sequence!==loadSequence||requestedTab!==tab)return;
-  if(!append)els.list.replaceChildren();
-  const oldMore=els.list.querySelector('[data-market-load-more]');if(oldMore)oldMore.remove();
-  const oldRetry=els.list.querySelector('[data-market-retry]');if(oldRetry)oldRetry.remove();
-  const pageOffset=offset;
-  setLoadingStatus();
-  try{
-   if(runCleanup)await cleanupImages();
-   const ads=await rpc(requestedTab==='mine'?'mm_market_get_my_ads':'mm_market_get_ads',requestedTab==='all'?{p_limit:50,p_offset:pageOffset}:{});
-   if(sequence!==loadSequence||requestedTab!==tab)return;
-   if(!Array.isArray(ads))throw new Error('invalid_market_response');
-   if(!ads.length&&!append){setStatus('');const empty=document.createElement('div');empty.className='mm-market-empty';empty.textContent=requestedTab==='mine'?t('هنوز پست ثبت نکرده‌ای. با دکمه + اولین پست خودت را منتشر کن.','You have not posted an ad yet. Use + to create one.'):t('هنوز پست فعالی وجود ندارد. اولین پست را منتشر کن.','No active ads yet. Be the first to post.');els.list.append(empty);return;}
-   setStatus('');
-   for(const ad of ads)els.list.append(buildCard(ad));
-   const sharedPostId=new URLSearchParams(window.location.search).get('market_post');
-   if(requestedTab==='all'&&sharedPostId&&/^\d+$/.test(sharedPostId)){
-    const sharedCard=els.list.querySelector('[data-market-ad-id="'+sharedPostId+'"]');
-    if(sharedCard)requestAnimationFrame(()=>sharedCard.scrollIntoView({behavior:'smooth',block:'center'}));
-   }
-   if(requestedTab==='all'&&ads.length===50&&pageOffset<950){
-    offset=pageOffset+ads.length;
-    const more=document.createElement('button');more.type='button';more.className='mm-market-action primary';more.dataset.marketLoadMore='1';more.textContent=t('نمایش پست‌های بیشتر','Load more posts');more.addEventListener('click',()=>loadPage(true,false,sequence,requestedTab));els.list.append(more);
-   }
-  }catch(error){
-   if(sequence!==loadSequence||requestedTab!==tab)return;
-   console.error('Marketplace load failed',error);setStatus(t('دریافت پست‌ها ناموفق بود. اتصال را بررسی کن.','Could not load posts. Check your connection.'),true);
-   const retry=document.createElement('button');retry.type='button';retry.className='mm-market-action primary';retry.dataset.marketRetry='1';retry.textContent=t('تلاش مجدد','Retry');
-   retry.addEventListener('click',()=>append?loadPage(true,runCleanup,sequence,requestedTab):load(requestedTab));els.list.append(retry);
+ async function loadPage(append=false,runCleanup=false,sequeconst marketAvatarCache=new Map();
+  async function attachOwnerAvatars(ads){
+   const ids=[...new Set(ads.map(ad=>String(ad.player_id||'').trim().toUpperCase()).filter(id=>/^MM_[A-Z0-9_]{4,60}$/.test(id)))];
+   const missing=ids.filter(id=>!marketAvatarCache.has(id));
+   let cursor=0;
+   const workers=Array.from({length:Math.min(5,missing.length)},async()=>{
+    while(cursor<missing.length){
+     const id=missing[cursor++];
+     try{
+      const profile=await rpc('mm_get_player_profile',{p_player_id:id});
+      const avatar=profile?.avatar;
+      const characterId=String(avatar?.character_id||'');
+      marketAvatarCache.set(id,characterId?{characterId,colour:String(avatar?.colour||'blue')}:null);
+     }catch(error){console.warn('Marketplace owner avatar lookup failed',id,error);marketAvatarCache.set(id,null);}
+    }
+   });
+   await Promise.all(workers);
+   return ads.map(ad=>{
+    const avatar=marketAvatarCache.get(String(ad.player_id||'').trim().toUpperCase());
+    return avatar?{...ad,avatar_character_id:avatar.characterId,avatar_colour:avatar.colour}:{...ad,avatar_character_id:null};
+   });
   }
- }
- async function uploadImage(file){
-  if(!file)throw new Error('market_image_required');
+  async function loadPage(append=false,runCleanup=false,sequence=loadSequence,requestedTab=tab){
+   if(!onlineReady()||sequence!==loadSequence||requestedTab!==tab)return;
+   if(!append)els.list.replaceChildren();
+   const oldMore=els.list.querySelector('[data-market-load-more]');if(oldMore)oldMore.remove();
+   const oldRetry=els.list.querySelector('[data-market-retry]');if(oldRetry)oldRetry.remove();
+   const pageOffset=offset;
+   setLoadingStatus();
+   try{
+    if(runCleanup)await cleanupImages();
+    const ads=await rpc(requestedTab==='mine'?'mm_market_get_my_ads':'mm_market_get_ads',requestedTab==='all'?{p_limit:50,p_offset:pageOffset}:{});
+    if(sequence!==loadSequence||requestedTab!==tab)return;
+    if(!Array.isArray(ads))throw new Error('invalid_market_response');
+    if(!ads.length&&!append){setStatus('');const empty=document.createElement('div');empty.className='mm-market-empty';empty.textContent=requestedTab==='mine'?t('هنوز پست ثبت نکرده‌ای. با دکمه + اولین پست خودت را منتشر کن.','You have not posted an ad yet. Use + to create one.'):t('هنوز پست فعالی وجود ندارد. اولین پست را منتشر کن.','No active ads yet. Be the first to post.');els.list.append(empty);return;}
+    const adsWithAvatars=await attachOwnerAvatars(ads);
+    if(sequence!==loadSequence||requestedTab!==tab)return;
+    setStatus('');
+    for(const ad of adsWithAvatars)els.list.append(buildCard(ad));
+    const sharedPostId=new URLSearchParams(window.location.search).get('market_post');
+    if(requestedTab==='all'&&sharedPostId&&/^\d+$/.test(sharedPostId)){
+     const sharedCard=els.list.querySelector('[data-market-ad-id="'+sharedPostId+'"]');
+     if(sharedCard)requestAnimationFrame(()=>sharedCard.scrollIntoView({behavior:'smooth',block:'center'}));
+    }
+    if(requestedTab==='all'&&ads.length===50&&pageOffset<950){
+     offset=pageOffset+ads.length;
+     const more=document.createElement('button');more.type='button';more.className='mm-market-action primary';more.dataset.marketLoadMore='1';more.textContent=t('نمایش پست‌های بیشتر','Load more posts');more.addEventListener('click',()=>loadPage(true,false,sequence,requestedTab));els.list.append(more);
+    }
+   }catch(error){
+    if(sequence!==loadSequence||requestedTab!==tab)return;
+    console.error('Marketplace load failed',error);setStatus(t('دریافت پست‌ها ناموفق بود. اتصال را بررسی کن.','Could not load posts.'),true);
+    const retry=document.createElement('button');retry.type='button';retry.className='mm-market-action primary';retry.dataset.marketRetry='1';retry.textContent=t('تلاش مجدد','Retry');
+    retry.addEventListener('click',()=>append?loadPage(true,runCleanup,sequence,requestedTab):load(requestedTab));els.list.append(retry);
+   }
+  }
+r('market_image_required');
   const types={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'};
   if(!types[file.type]||file.size<=0||file.size>5242880)throw new Error('market_image_invalid');
   const userId=String(onlineUserId()||'');
