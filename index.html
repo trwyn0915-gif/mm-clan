@@ -883,7 +883,14 @@ body:has(#mmLalatgramPage.page-active) .stage-track{display:none!important}
 #mmDmInbox .mm-dm-thread-info strong{color:#202124;font-size:14px;direction:ltr;text-align:right}
 #mmDmInbox .mm-dm-thread-info span{color:#626b72;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mmDmInbox .mm-dm-thread-head time{align-self:flex-start;color:#626b72;font-size:10px}
-#mmDmInbox .mm-dm-thread-actions{display:flex;align-items:center;justify-content:center;flex:0 0 24px;margin:0}
+#mmDmInbox .mm-dm-thread-actions{position:relative;display:flex;align-items:center;justify-content:center;flex:0 0 30px;align-self:stretch;margin:0}
+#mmDmInbox .mm-dm-thread-menu-toggle{display:grid;place-items:center;flex:0 0 30px;width:30px;height:34px;padding:0;border:0!important;border-radius:8px;background:transparent!important;color:#343a3f!important;font:700 27px/1 Tahoma,Arial,sans-serif;cursor:pointer}
+#mmDmInbox .mm-dm-thread-menu-toggle:active{background:#e8eef0!important}
+#mmDmInbox .mm-dm-thread-menu{position:absolute;left:0;top:calc(100% - 8px);z-index:12020;min-width:154px;padding:6px;border:0;border-radius:12px;background:#fff;color:#173c50;box-shadow:0 5px 18px rgba(0,0,0,.18);display:grid;gap:3px}
+#mmDmInbox .mm-dm-thread-menu[hidden]{display:none!important}
+#mmDmInbox .mm-dm-thread-menu-item{width:100%;min-height:38px;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:#173c50;text-align:right;font:700 11px Tahoma,sans-serif;white-space:nowrap}
+#mmDmInbox .mm-dm-thread-menu-item.danger{color:#bd3030}
+#mmDmInbox .mm-dm-thread-menu-item:active{background:#e8f1f5}
 #mmDmInbox .mm-dm-unread{flex:0 0 22px}
 .mm-dm-compose-fab{position:fixed;left:17px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:75;width:66px;height:66px;display:grid;place-items:center;padding:0;border:2px solid #626b72!important;border-radius:50%;background:#343a3f;color:#fff;box-shadow:none!important;outline:0!important;filter:none!important}
 .mm-dm-compose-fab svg{width:34px;height:34px;display:block}
