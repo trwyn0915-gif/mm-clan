@@ -3739,10 +3739,12 @@ function mmAvatarImage(id,colour,alt){
  img.draggable=false;
  img.style.filter=mmAvatarFilter(mmAvatarDefaultColour(id));
  wrap.append(img);
- const drops={robot:.16,gift:.47,heart:.27,star:.23,bubble:.16,calendar:.13,bulb:0,envelope:.12,gear:.12,folder:.14,book:.42,ball:.06};
+ const drops={robot:.16,gift:.47,heart:.27,star:.23,bubble:.16,calendar:.13,bulb:0,envelope:.12,gear:.12,folder:.14,book:.42,chart:.12,pin:.12,padlock:-.02,flame:-.12,browser:.4,briefcase:.02,clipboard:.02,bolt:.3,ball:.06};
  if(Object.prototype.hasOwnProperty.call(drops,id)){
-  const head=20.92,halfEyeWidth=.1315*head,eyeHeight=.2065*head,eyeOffset=.3635*head;
-  const eyeY=32+(-.048+drops[id])*head-eyeHeight;
+  const head=20.92,halfEyeWidth=.1315*head,eyeHeight=.2065*head;
+  const eyeOffset=(id==='chart'?.5:.3635)*head;
+  const eyeTop=(id==='chart'?-.8:-.048)+drops[id];
+  const eyeY=32+eyeTop*head-eyeHeight;
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.setAttribute('viewBox','0 0 64 64');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
   const eyes=document.createElementNS('http://www.w3.org/2000/svg','g');eyes.setAttribute('fill','#fff');
