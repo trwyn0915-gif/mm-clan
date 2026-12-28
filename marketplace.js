@@ -320,7 +320,7 @@ export function initMmMarketplace(deps){
  }
  document.addEventListener('click',event=>{if(event.target?.closest?.('#mmMarketplacePage button,#mmMarketplacePage a,#mmMarketFormOverlay button,#mmMarketFormOverlay a,#mmMarketConfirmOverlay button,#mmMarketConfirmOverlay a,.mm-market-owner-menu button'))playUiClickSound();},true);
  els.open?.addEventListener('click',()=>{playUiClickSound();activatePage('marketplace');});
- els.back?.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();activatePage('clicker');});
+ els.back?.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();playUiClickSound();activatePage('clicker');});
  els.add?.addEventListener('click',()=>{playUiClickSound();formReturnPage=els.lalatgramTab?.classList.contains('active')?'lalatgram':'marketplace';activatePage('marketplace',false);openForm();});
  els.allTab?.addEventListener('click',()=>{playUiClickSound();activatePage('marketplace',false);void load('all');});
  els.mineTab?.addEventListener('click',()=>{playUiClickSound();activatePage('marketplace',false);void load('mine');});
