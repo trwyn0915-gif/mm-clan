@@ -662,9 +662,20 @@ export function initMmMessages({
     if (!id) return;
     if (!getOnlineReady()) { activatePage('lalatgram'); setStatus('ابتدا اتصال بازی کامل شود.', true); return; }
     activatePage('lalatgram');
+    if (el.composePage) el.composePage.hidden = true;
+    if (el.profile) el.profile.hidden = true;
+    if (el.inboxPage) el.inboxPage.hidden = false;
+    if (el.inbox) el.inbox.hidden = false;
     await refreshInbox();
-    await lookupProfile(id);
-    const profile = currentProfile;
+    let profile;
+    try {
+      profile = await rpc('mm_dm_get_profile', {p_player_id:id});
+      currentProfile = profile;
+    } catch (error) {
+      currentProfile = null;
+      setStatus(errorText(error), true);
+      return;
+    }
     if (!profile) return;
     if (profile.is_me) { setStatus('نمی‌توانی به خودت پیام بدهی.', true); return; }
     if (profile.is_blocked_me) { setStatus('این بازیکن دریافت پیام از تو را محدود کرده است.', true); return; }
