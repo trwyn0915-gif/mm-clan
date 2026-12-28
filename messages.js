@@ -10,7 +10,7 @@ export function initMmMessages({
     adminReports: $('mmDmAdminReports'), conversation: $('mmDmConversation'),
     conversationTitle: $('mmDmConversationTitle'), conversationMessages: $('mmDmConversationMessages'),
     chatAvatar: $('mmDmChatAvatar'), conversationSubtitle: $('mmDmConversationSubtitle'),
-    composer: $('mmDmComposer'), composerText: $('mmDmComposerText'), composerSend: $('mmDmComposerSend'),
+    composer: $('mmDmComposer'), composerText: $('mmDmComposerText'), composerSend: $('mmDmComposerSend'), blockedNotice: $('mmDmBlockedNotice'),
     conversationBack: $('mmDmConversationBack'), block: $('mmDmBlockButton'), menu: $('mmDmConversationMenu'), menuReport: $('mmDmMenuReportPlayer'), menuBlock: $('mmDmMenuBlockPlayer'), menuDelete: $('mmDmMenuDeleteConversation'), reportTitle: $('mmDmReportTitle'),
     reportDialog: $('mmDmReportDialog'), reportReason: $('mmDmReportReason'), reportDetails: $('mmDmReportDetails'), reportSubmit: $('mmDmReportSubmit'),
     reportCancel: $('mmDmReportCancel'), status: $('mmDmStatus')
@@ -19,6 +19,7 @@ export function initMmMessages({
 
   let currentProfile = null;
   let currentConversation = null;
+  let currentConversationProfile = null;
   let draftRecipientPlayerId = null;
   let currentMessages = [];
   let conversationViewToken = 0;
@@ -93,6 +94,8 @@ export function initMmMessages({
     conversationViewToken++;
     document.body.classList.remove('mm-dm-chat-open');
     currentConversation = null;
+    currentConversationProfile = null;
+    if (el.blockedNotice) { el.blockedNotice.hidden = true; el.blockedNotice.replaceChildren(); }
     draftRecipientPlayerId = null;
     currentMessages = [];
     el.conversation.hidden = true;
@@ -212,36 +215,29 @@ export function initMmMessages({
       label.textContent = 'نمایش عمومی موجودی سکه';
       visibility.append(toggle, label);
       card.append(visibility);
-    } else if (profile.is_blocked_me) {
-      const note = document.createElement('p');
-      note.className = 'mm-dm-muted';
-      note.textContent = 'این بازیکن دریافت پیام از تو را محدود کرده است.';
-      card.append(note);
-    } else if (profile.is_blocked_by_me) {
-      card.append(makeButton('رفع مسدودسازی', 'mm-dm-button mm-dm-secondary', async () => {
-        try {
-          await rpc('mm_dm_unblock_player', {p_player_id:profile.player_id});
-          await lookupProfile(profile.player_id);
-          await refreshInbox();
-        } catch (error) { setStatus(errorText(error), true); }
-      }));
     } else {
-      const existing = conversations.find(item => item.other_player_id === profile.player_id);
-      card.append(makeButton(existing ? 'بازکردن گفت‌وگو' : 'پیام دادن', 'mm-dm-button mm-dm-primary mm-dm-open-chat', async () => {
-        if (existing) {
-          await openConversation(existing);
-          return;
-        }
-        startConversationDraft(profile);
-      }));
-      card.append(makeButton('مسدودکردن بازیکن', 'mm-dm-button mm-dm-danger mm-dm-block-profile', async () => {
-        try {
-          await rpc('mm_dm_block_player', {p_player_id:profile.player_id});
-          await lookupProfile(profile.player_id);
-          await refreshInbox();
-          setStatus('بازیکن مسدود شد.');
-        } catch (error) { setStatus(errorText(error), true); }
-      }));
+      if (profile.is_blocked_me) {
+        const note = document.createElement('p');
+        note.className = 'mm-dm-muted';
+        note.textContent = 'این بازیکن دریافت پیام از تو را محدود کرده است.';
+        card.append(note);
+      } else if (!profile.is_blocked_by_me) {
+        const existing = conversations.find(item => item.other_player_id === profile.player_id);
+        card.append(makeButton(existing ? 'بازکردن گفت‌وگو' : 'پیام دادن', 'mm-dm-button mm-dm-primary mm-dm-open-chat', async () => {
+          if (existing) { await openConversation(existing); return; }
+          startConversationDraft(profile);
+        }));
+      }
+      card.append(makeButton(profile.is_blocked_by_me ? 'رفع مسدودیت' : 'مسدود کردن بازیکن',
+        'mm-dm-button ' + (profile.is_blocked_by_me ? 'mm-dm-secondary mm-dm-unblock-profile' : 'mm-dm-danger mm-dm-block-profile'),
+        async () => {
+          try {
+            await rpc(profile.is_blocked_by_me ? 'mm_dm_unblock_player' : 'mm_dm_block_player', {p_player_id:profile.player_id});
+            await lookupProfile(profile.player_id);
+            await refreshInbox();
+            setStatus(profile.is_blocked_by_me ? 'مسدودیت برداشته شد.' : 'بازیکن مسدود شد.');
+          } catch (error) { setStatus(errorText(error), true); }
+        }));
     }
     el.profile.append(card);
   }
@@ -352,14 +348,13 @@ export function initMmMessages({
         el.reportDialog.hidden = false;
       });
       reportPlayer.setAttribute('role','menuitem');
-      const blockPlayer = makeButton('مسدود کردن بازیکن', 'mm-dm-thread-menu-item danger', async event => {
+      const blockPlayer = makeButton(item.is_blocked_by_me ? 'رفع محدودیت' : 'مسدود کردن بازیکن', 'mm-dm-thread-menu-item' + (item.is_blocked_by_me ? '' : ' danger'), async event => {
         event.stopPropagation();
-        menu.hidden = true;
-        menuButton.setAttribute('aria-expanded','false');
+        closeMenu(menu);
         try {
-          await rpc('mm_dm_block_player',{p_player_id:item.other_player_id});
+          await rpc(item.is_blocked_by_me ? 'mm_dm_unblock_player' : 'mm_dm_block_player',{p_player_id:item.other_player_id});
           await refreshInbox();
-          setStatus('بازیکن مسدود شد.');
+          setStatus(item.is_blocked_by_me ? 'مسدودیت برداشته شد.' : 'بازیکن مسدود شد.');
         } catch (error) { setStatus(errorText(error),true); }
       });
       blockPlayer.setAttribute('role','menuitem');
@@ -460,6 +455,7 @@ export function initMmMessages({
     document.body.classList.add('mm-dm-chat-open');
     draftRecipientPlayerId = profile.player_id;
     currentConversation = {other_player_id:profile.player_id,status:'draft'};
+    currentConversationProfile = profile;
     currentMessages = [];
     el.profile.hidden = true;
     el.inbox.hidden = true;
@@ -473,6 +469,7 @@ export function initMmMessages({
     hint.textContent = 'پیامت را بنویس و ارسال کن.';
     el.conversationMessages.append(hint);
     el.composer.hidden = false;
+    if (el.blockedNotice) { el.blockedNotice.hidden = true; el.blockedNotice.replaceChildren(); }
     el.composerText.value = '';
     if (focusComposer) el.composerText.focus();
     el.block.hidden = false;
@@ -490,6 +487,8 @@ export function initMmMessages({
     draftRecipientPlayerId = null;
     currentConversation = item;
     el.composer.hidden = item.status !== 'accepted';
+    currentConversationProfile = null;
+    if (el.blockedNotice) { el.blockedNotice.hidden = true; el.blockedNotice.replaceChildren(); }
     el.profile.hidden = true;
     el.inbox.hidden = true;
     if (el.inboxPage) el.inboxPage.hidden = true;
@@ -504,9 +503,13 @@ export function initMmMessages({
     try {
       const profile = await rpc('mm_dm_get_profile', {p_player_id:item.other_player_id});
       if (viewToken !== conversationViewToken || currentConversation?.conversation_id !== item.conversation_id) return;
+      currentConversationProfile = profile;
       setChatIdentity(profile);
+      renderConversationBlockState(profile);
+      if (el.menuBlock) { el.menuBlock.textContent = profile.is_blocked_by_me ? 'رفع محدودیت' : 'مسدود کردن بازیکن'; el.menuBlock.classList.toggle('danger',!profile.is_blocked_by_me); }
     } catch {
       if (viewToken !== conversationViewToken || currentConversation?.conversation_id !== item.conversation_id) return;
+      currentConversationProfile = null;
       setChatIdentity({player_id:item.other_player_id});
     }
     await loadMessages(viewToken, item.conversation_id);
@@ -522,6 +525,35 @@ export function initMmMessages({
       await refreshInbox();
     } catch (error) {
       if (viewToken === conversationViewToken && currentConversation?.conversation_id === conversationId) setStatus(errorText(error),true);
+    }
+  }
+
+  function renderConversationBlockState(profile = currentConversationProfile) {
+    currentConversationProfile = profile || null;
+    if (!el.blockedNotice) return;
+    el.blockedNotice.replaceChildren();
+    const blockedMe = Boolean(profile?.is_blocked_me);
+    const blockedByMe = Boolean(profile?.is_blocked_by_me);
+    const blocked = blockedMe || blockedByMe;
+    el.composer.hidden = blocked || currentConversation?.status !== 'accepted';
+    el.blockedNotice.hidden = !blocked;
+    if (!blocked) return;
+    if (blockedMe) {
+      el.blockedNotice.textContent = 'شما مسدود شده‌اید';
+      el.blockedNotice.className = 'mm-dm-blocked-notice is-blocked';
+    } else {
+      el.blockedNotice.className = 'mm-dm-blocked-notice is-unblock';
+      el.blockedNotice.append(makeButton('رفع مسدودیت', 'mm-dm-unblock-inline', async () => {
+        if (!currentConversation) return;
+        try {
+          await rpc('mm_dm_unblock_player',{p_player_id:currentConversation.other_player_id});
+          const updated = await rpc('mm_dm_get_profile',{p_player_id:currentConversation.other_player_id});
+          renderConversationBlockState(updated);
+          if (el.menuBlock) { el.menuBlock.textContent = updated.is_blocked_by_me ? 'رفع محدودیت' : 'مسدود کردن بازیکن'; el.menuBlock.classList.toggle('danger',!updated.is_blocked_by_me); }
+          await refreshInbox();
+          setStatus('مسدودیت برداشته شد.');
+        } catch (error) { setStatus(errorText(error),true); }
+      }));
     }
   }
 
@@ -550,13 +582,14 @@ export function initMmMessages({
     el.conversationMessages.scrollTop = el.conversationMessages.scrollHeight;
     const canReply = currentConversation.status === 'accepted';
     el.composer.hidden = !canReply;
+    renderConversationBlockState();
     el.block.hidden = false;
     setStatus('');
   }
 
   el.composer.addEventListener('submit', async event => {
     event.preventDefault();
-    if (!currentConversation || (currentConversation.status !== 'accepted' && !draftRecipientPlayerId) || busy) return;
+    if (!currentConversation || currentConversationProfile?.is_blocked_me || currentConversationProfile?.is_blocked_by_me || (currentConversation.status !== 'accepted' && !draftRecipientPlayerId) || busy) return;
     const body = el.composerText.value.trim();
     if (!body) return;
     busy = true; el.composerSend.disabled = true;
@@ -617,10 +650,17 @@ export function initMmMessages({
   });
   if (el.menuBlock) el.menuBlock.addEventListener('click', async () => {
     if (!currentConversation) return;
+    const playerId = currentConversation.other_player_id;
+    const wasBlocked = Boolean(currentConversationProfile?.is_blocked_by_me);
     if (el.menu) el.menu.hidden = true;
+    el.block?.setAttribute('aria-expanded','false');
     try {
-      await rpc('mm_dm_block_player',{p_player_id:currentConversation.other_player_id});
-      hideConversation(); await refreshInbox(); setStatus('بازیکن مسدود شد.');
+      await rpc(wasBlocked ? 'mm_dm_unblock_player' : 'mm_dm_block_player',{p_player_id:playerId});
+      const updated = await rpc('mm_dm_get_profile',{p_player_id:playerId});
+      renderConversationBlockState(updated);
+      if (el.menuBlock) { el.menuBlock.textContent = updated.is_blocked_by_me ? 'رفع محدودیت' : 'مسدود کردن بازیکن'; el.menuBlock.classList.toggle('danger',!updated.is_blocked_by_me); }
+      await refreshInbox();
+      setStatus(wasBlocked ? 'مسدودیت برداشته شد.' : 'بازیکن مسدود شد.');
     } catch (error) { setStatus(errorText(error),true); }
   });
   if (el.menuDelete) el.menuDelete.addEventListener('click', async () => {
@@ -726,11 +766,10 @@ export function initMmMessages({
     }
     if (!profile) return;
     if (profile.is_me) { setStatus('نمی‌توانی به خودت پیام بدهی.', true); return; }
-    if (profile.is_blocked_me) { setStatus('این بازیکن دریافت پیام از تو را محدود کرده است.', true); return; }
-    if (profile.is_blocked_by_me) { setStatus('ابتدا باید مسدودسازی این بازیکن را برداری.', true); return; }
     const existing = conversations.find(item => item.other_player_id === profile.player_id);
-    if (existing) await openConversation(existing);
-    else startConversationDraft(profile, {focusComposer:false});
+    if (existing) { await openConversation(existing); return; }
+    if (profile.is_blocked_me || profile.is_blocked_by_me) { setStatus('امکان شروع گفت‌وگوی جدید وجود ندارد.', true); return; }
+    startConversationDraft(profile, {focusComposer:false});
   }
   window.addEventListener('mm-open-player-chat', event => {
     void openChatWithPlayer(event.detail?.playerId);
