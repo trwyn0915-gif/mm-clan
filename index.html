@@ -1856,7 +1856,7 @@ async function loadMmLeaderboard(){
    coins.className='mm-leaderboard-balance';
    coins.textContent=formatLeaderboardCoins(item.balance)+(english?' coins':' سکه');
    const avatar=mmAvatarImage(item.avatar_character_id||'robot',mmAvatarDefaultColour(item.avatar_character_id||'robot'),(english?'Avatar of ':'آواتار ')+item.playerId);
-   avatar.className='mm-leaderboard-avatar';
+   avatar.classList.add('mm-leaderboard-avatar');
    if(item.playerId==='MMTORFiN3'){
     const verified=document.createElement('img');
     verified.className='mm-owner-verified-badge';
