@@ -484,7 +484,7 @@ export function initMmMessages({
     if (el.inboxPage) el.inboxPage.hidden = true;
     if (el.composePage) el.composePage.hidden = true;
     el.conversation.hidden = false;
-    el.conversationTitle.textContent = item.other_player_id || 'گفت‌وگو';
+    setChatIdentity({player_id:item.other_player_id});
     el.conversationMessages.replaceChildren();
     currentMessages = [];
     el.block.textContent = '⋮';
