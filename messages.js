@@ -75,6 +75,7 @@ export function initMmMessages({
     try {
       const node = avatarImage(characterId || 'robot', colour || 'blue', alt || 'آواتار بازیکن');
       node.classList.add('mm-dm-avatar');
+      if (node instanceof HTMLImageElement) { node.loading = 'eager'; node.decoding = 'async'; }
       return node;
     } catch {
       const fallback = document.createElement('span');
