@@ -3731,7 +3731,7 @@ function mmAvatarImage(id,colour,alt){
  img.loading='eager';
  img.decoding='async';
  img.draggable=false;
- img.style.filter=mmAvatarFilter(colour||mmAvatarDefaultColour(id));
+ img.style.filter=mmAvatarFilter(mmAvatarDefaultColour(id));
  return img;
 }
 const mmSettingsAvatarThumb=document.getElementById('mmSettingsAvatarThumb');
