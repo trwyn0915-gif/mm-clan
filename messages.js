@@ -297,13 +297,12 @@ export function initMmMessages({
           if (other !== menu) other.hidden = true;
         });
         menu.hidden = !menu.hidden;
-        menu.classList.remove('opens-up');
+        menu.style.marginTop = '';
         if (!menu.hidden && window.matchMedia('(max-width: 600px)').matches) {
           const viewport = window.visualViewport;
           const viewportBottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
-          if (menu.getBoundingClientRect().bottom > viewportBottom - 12) {
-            menu.classList.add('opens-up');
-          }
+          const overflow = menu.getBoundingClientRect().bottom - (viewportBottom - 12);
+          if (overflow > 0) menu.style.marginTop = (-overflow) + 'px';
         }
         menuButton.setAttribute('aria-expanded', String(!menu.hidden));
       });
