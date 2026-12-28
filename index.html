@@ -862,6 +862,37 @@ body.mm-dm-chat-open .mm-bottom-nav{display:none!important;visibility:hidden!imp
 }
 body:has(#mmDepositPage.page-active) .stage-track{display:none!important}
 body:has(#mmLalatgramPage.page-active) .stage-track{display:none!important}
+/* Telegram-style private inbox and standalone new-message screen. */
+#mmLalatgramPage .mm-dm-shell{position:relative;min-height:100%;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+#mmDmInboxPage{display:block;min-height:100%}
+#mmDmInboxPage[hidden],#mmDmComposePage[hidden]{display:none!important}
+#mmDmInboxPage .mm-dm-inbox-panel{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;gap:0}
+#mmDmInboxPage .mm-dm-section-head{min-height:42px;padding:0 3px 8px}
+#mmDmInboxPage .mm-dm-icon-button{width:38px;height:38px;flex:0 0 38px}
+#mmDmInbox{display:flex;flex-direction:column;gap:0}
+#mmDmInbox .mm-dm-thread{display:flex;align-items:center;gap:11px;min-height:82px;margin:0;padding:10px 4px;border:0;border-bottom:1px solid rgba(255,255,255,.25);border-radius:0;background:transparent;color:#fff;box-shadow:none;cursor:pointer}
+#mmDmInbox .mm-dm-thread-head{display:flex;flex:1;min-width:0;align-items:center;gap:11px}
+#mmDmInbox .mm-dm-avatar,#mmDmInbox .mm-dm-avatar-fallback{width:58px;height:58px;flex:0 0 58px;border-radius:50%;background:#e5f1f5;object-fit:cover}
+#mmDmInbox .mm-dm-thread-info{gap:7px}
+#mmDmInbox .mm-dm-thread-info strong{color:#fff;font-size:14px;direction:ltr;text-align:right}
+#mmDmInbox .mm-dm-thread-info span{color:rgba(255,255,255,.78);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mmDmInbox .mm-dm-thread-head time{align-self:flex-start;order:-1;color:rgba(255,255,255,.75);font-size:10px}
+#mmDmInbox .mm-dm-thread-actions{display:none}
+#mmDmInbox .mm-dm-unread{flex:0 0 22px}
+.mm-dm-compose-fab{position:fixed;left:25px;bottom:calc(26px + env(safe-area-inset-bottom));z-index:75;width:66px;height:66px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:#63a9df;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.22)}
+.mm-dm-compose-fab svg{width:31px;height:31px;display:block}
+.mm-dm-compose-fab:active{transform:scale(.96)}
+.mm-dm-compose-page{min-height:calc(100dvh - 180px);display:flex;flex-direction:column;gap:16px}
+.mm-dm-compose-page .mm-dm-page-head{min-height:66px}
+.mm-dm-compose-page .mm-dm-page-head>div{transform:none!important;flex:1;text-align:right}
+.mm-dm-compose-back{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;padding:0;border:0;border-radius:12px;background:rgba(255,255,255,.18);color:#fff}
+.mm-dm-compose-back svg{width:28px;height:28px}
+.mm-dm-compose-spacer{width:42px;flex:0 0 42px}
+.mm-dm-compose-page .mm-dm-search input{height:50px;border-radius:13px;font-size:14px}
+.mm-dm-compose-page .mm-dm-search button{min-width:94px;min-height:50px;border-radius:12px}
+#mmDmProfile[hidden]{display:none!important}
+@media(max-width:390px){.mm-dm-compose-fab{left:25px;bottom:calc(24px + env(safe-area-inset-bottom));width:62px;height:62px}}
+
 
 /* Final override: keep all three MiniInstagram navigation icons enlarged. */
 #mmSocialNav .mm-market-top-panel .mm-market-tabs .mm-market-tab svg{width:37px!important;height:37px!important;min-width:37px!important;min-height:37px!important;flex:0 0 37px!important}
@@ -1116,22 +1147,26 @@ body:has(#mmMarketplacePage.mm-market-form-open) #mmSocialNav{display:none!impor
 <div id="mmLalatgramPage" class="mm-social-panel mm-lalatgram-panel" aria-label="لالاتگرام" hidden>
  <div class="mm-leaderboard-shell mm-lalatgram-shell">
   <div class="mm-dm-shell">
-  <header class="mm-dm-page-head">
-   <div><h2>پیام‌های خصوصی</h2><p>با شناسه بازیکن‌ها را پیدا کن و گفت‌وگو بساز.</p></div>
-   <button id="mmDmRefresh" class="mm-dm-icon-button" type="button" aria-label="به‌روزرسانی پیام‌ها">↻</button>
-  </header>
-  <section class="mm-dm-search">
- 
-
-  <input id="mmDmSearchId" maxlength="80" autocomplete="off" placeholder="شناسه بازیکن (مثلاً MM_...)" aria-label="جست‌وجوی شناسه بازیکن">
-   <button id="mmDmSearchButton" type="button">جست‌وجو</button>
-  </section>
-  <p id="mmDmStatus" class="mm-dm-status" role="status" aria-live="polite"></p>
-  <section id="mmDmProfile" hidden></section>
-  <section class="mm-dm-inbox-panel">
-   <div class="mm-dm-section-head"><strong id="mmDmInboxStatus">گفت‌وگوهای تو</strong><button id="mmDmAdminReportsButton" class="mm-dm-text-button" type="button" hidden>گزارش‌ها</button></div>
-   <div id="mmDmInbox"></div>
-  </section>
+  <section id="mmDmInboxPage" class="mm-dm-inbox-page">
+    <section class="mm-dm-inbox-panel">
+     <div class="mm-dm-section-head"><strong id="mmDmInboxStatus">گفت‌وگوهای تو</strong><button id="mmDmAdminReportsButton" class="mm-dm-text-button" type="button" hidden>گزارش‌ها</button><button id="mmDmRefresh" class="mm-dm-icon-button" type="button" aria-label="به‌روزرسانی پیام‌ها">↻</button></div>
+     <div id="mmDmInbox"></div>
+    </section>
+    <button id="mmDmComposeOpen" class="mm-dm-compose-fab" type="button" aria-label="پیام جدید" title="پیام جدید"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l11-11a2.1 2.1 0 0 0-4-4L4 16v4Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="m13.5 6.5 4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+   </section>
+   <section id="mmDmComposePage" class="mm-dm-compose-page" hidden>
+    <header class="mm-dm-page-head">
+     <button id="mmDmComposeBack" class="mm-dm-compose-back" type="button" aria-label="بازگشت"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m0 0-7-7m7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+     <div><h2>پیام‌های خصوصی</h2><p>با شناسه بازیکن‌ها را پیدا کن و گفت‌وگو بساز.</p></div>
+     <span class="mm-dm-compose-spacer" aria-hidden="true"></span>
+    </header>
+    <section class="mm-dm-search">
+     <input id="mmDmSearchId" maxlength="80" autocomplete="off" placeholder="شناسه بازیکن (مثلاً MM_...)" aria-label="جست‌وجوی شناسه بازیکن">
+     <button id="mmDmSearchButton" type="button">جست‌وجو</button>
+    </section>
+    <p id="mmDmStatus" class="mm-dm-status" role="status" aria-live="polite"></p>
+    <section id="mmDmProfile" hidden></section>
+   </section>
   <section id="mmDmConversation" class="mm-dm-conversation" hidden>
    <header class="mm-dm-conversation-head">
     <button id="mmDmConversationBack" class="mm-dm-chat-back" type="button" aria-label="بازگشت"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m0 0-7-7m7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
