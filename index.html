@@ -3663,44 +3663,27 @@ mmStoreEls.createButton.addEventListener('click',async()=>{
 
 
 /* MM Avatar Shop: server-authoritative ownership and public profile lookup. */
-const MM_AVATAR_SHAPES={
- robot:'<rect x="22" y="24" width="84" height="82" rx="25"/><path d="M64 24V12M53 12h22"/>',
- gift:'<rect x="18" y="42" width="92" height="67" rx="13"/><path d="M64 42v67M18 61h92M64 42c-22 0-33-5-29-17 5-13 25-5 29 17zm0 0c22 0 33-5 29-17-5-13-25-5-29 17z"/>',
- heart:'<path d="M64 108S12 78 12 43C12 12 49 8 64 36 79 8 116 12 116 43c0 35-52 65-52 65z"/>',
- star:'<path d="M64 9 78 43l37 3-28 25 9 37-32-20-32 20 9-37-28-25 37-3z"/>',
- bubble:'<path d="M64 13c-28 0-50 19-50 44 0 16 9 29 24 37l-4 22 26-13h4c28 0 50-20 50-46S92 13 64 13z"/>',
- calendar:'<rect x="17" y="24" width="94" height="88" rx="15"/><path d="M17 48h94M40 14v22M88 14v22M39 67h12m14 0h12m14 0h8M39 86h12m14 0h12"/>',
- bulb:'<path d="M64 10c-27 0-44 19-44 43 0 17 10 27 21 39 5 5 6 11 7 16h32c1-5 2-11 7-16 11-12 21-22 21-39 0-24-17-43-44-43z"/><path d="M49 116h30M52 124h24"/>',
- envelope:'<rect x="12" y="28" width="104" height="74" rx="14"/><path d="m15 39 49 39 49-39"/>',
- gear:'<path d="M55 8h18l5 15 13 6 14-7 13 16-10 12 2 15 13 9-7 19-16-1-11 10-1 16H52l-2-16-12-9-15 2-8-19 13-10-1-14-12-10 11-17 15 7 12-6z"/>',
- folder:'<path d="M12 34a12 12 0 0 1 12-12h29l12 13h39a12 12 0 0 1 12 12v48a13 13 0 0 1-13 13H25a13 13 0 0 1-13-13z"/>',
- book:'<path d="M17 18h43a12 12 0 0 1 12 12v80H29a12 12 0 0 1-12-12z"/><path d="M111 18H68a12 12 0 0 0-12 12v80h43a12 12 0 0 0 12-12z"/>',
- chart:'<rect x="16" y="15" width="96" height="98" rx="14"/><path d="M35 88V68h15v20zm23 0V48h15v40zm23 0V31h15v57z"/>',
- pin:'<path d="M64 116S22 72 22 47a42 42 0 1 1 84 0c0 25-42 69-42 69z"/><circle cx="64" cy="47" r="15"/>',
- padlock:'<rect x="20" y="51" width="88" height="63" rx="13"/><path d="M39 52V37a25 25 0 0 1 50 0v15"/>',
- flame:'<path d="M69 8c8 28-8 31 4 47 7-9 13-16 13-27 23 23 30 42 23 61-7 19-23 31-46 31S22 103 20 80C18 57 34 39 48 26c-2 18 2 27 9 34C65 47 70 31 69 8z"/>',
- browser:'<rect x="12" y="20" width="104" height="88" rx="14"/><path d="M12 43h104M29 32h2m12 0h2m12 0h2"/>',
- briefcase:'<rect x="12" y="37" width="104" height="72" rx="14"/><path d="M43 37V25a8 8 0 0 1 8-8h26a8 8 0 0 1 8 8v12M12 65h104M54 63v12h20V63"/>',
- clipboard:'<rect x="20" y="24" width="88" height="91" rx="13"/><path d="M45 24v-8h38v8M40 53h48M40 72h48M40 91h34"/>',
- bolt:'<path d="M72 7 25 70h31l-5 51 52-70H72z"/>',
- ball:'<circle cx="64" cy="64" r="51"/><path d="M13 64h102M64 13c-17 15-25 32-25 51s8 36 25 51m0-102c17 15 25 32 25 51s-8 36-25 51"/>'
-};
-function mmAvatarSvg(id){
- const shape=MM_AVATAR_SHAPES[mmAvatarItem(id)[0]]||MM_AVATAR_SHAPES.robot;
- const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b9f1ff"/><stop offset=".48" stop-color="#49b9dc"/><stop offset="1" stop-color="#167cae"/></linearGradient><linearGradient id="shine" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="3"/><feOffset dy="4"/><feComponentTransfer><feFuncA type="linear" slope=".22"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g stroke="#155c7c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="url(#body)" filter="url(#shadow)">'+shape+'</g><path d="M29 37Q37 22 55 22" fill="none" stroke="url(#shine)" stroke-width="7" stroke-linecap="round"/><g fill="#fff" stroke="#17465e" stroke-width="2"><ellipse cx="49" cy="62" rx="10" ry="12"/><ellipse cx="79" cy="62" rx="10" ry="12"/></g><g fill="#16394c"><circle cx="51" cy="64" r="4.5"/><circle cx="81" cy="64" r="4.5"/></g><path d="M49 86Q64 99 79 86" fill="none" stroke="#16455d" stroke-width="5" stroke-linecap="round"/><ellipse cx="34" cy="78" rx="7" ry="4" fill="#ff9eaa" opacity=".8"/><ellipse cx="94" cy="78" rx="7" ry="4" fill="#ff9eaa" opacity=".8"/></svg>';
- return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg);
-}
 const MM_AVATAR_ITEMS=[
- ['robot','ربات','robot-3d-23d38062f340.webp'],['gift','هدیه','gift-3d-c582bec17c61.webp'],
- ['heart','قلب','heart-3d-6067f62af297.webp'],['star','ستاره','star-3d-3b6683298df7.webp'],
- ['bubble','حباب','bubble-3d-c0930c190908.webp'],['calendar','تقویم','calendar-3d-e99464209cbf.webp'],
- ['bulb','لامپ','bulb-3d-d55f5fd4d1ea.webp'],['envelope','پاکت','envelope-3d-24b90a2a495f.webp'],
- ['gear','چرخ‌دنده','gear-3d-2d3e7cda2aa4.webp'],['folder','پوشه','folder-3d-449b82b9f073.webp'],
- ['book','کتاب','book-3d-1f63dd5d23b9.webp'],['chart','نمودار','chart-3d-122015d97523.webp'],
- ['pin','نشانگر','pin-3d-ca69d6bcffe4.webp'],['padlock','قفل','padlock-3d-0c76042a5ec9.webp'],
- ['flame','شعله','flame-3d-4e0b9be3b98e.webp'],['browser','مرورگر','browser-3d-759d64556239.webp'],
- ['briefcase','کیف','briefcase-3d-38f9b8e338fd.webp'],['clipboard','کلیپ‌بورد','clipboard-3d-022a141e3fff.webp'],
- ['bolt','صاعقه','bolt-3d-e4c518eb54fa.webp'],['ball','توپ','ball-3d-39752beba86c.webp']
+ ['robot','خرس','https://brunodelorence.com/experiments/character-picker/bear-blue-2cbeb462.webp'],
+ ['gift','خرگوش','https://brunodelorence.com/experiments/character-picker/rabbit-blue-8c0741ac.webp'],
+ ['heart','روباه','https://brunodelorence.com/experiments/character-picker/fox-blue-a832c4bf.webp'],
+ ['star','گربه','https://brunodelorence.com/experiments/character-picker/cat-blue-25d8c2b6.webp'],
+ ['bubble','پاندا','https://brunodelorence.com/experiments/character-picker/panda-blue-bc37dcd3.webp'],
+ ['calendar','کوالا','https://brunodelorence.com/experiments/character-picker/koala-blue-7f1a51dd.webp'],
+ ['bulb','شیر','https://brunodelorence.com/experiments/character-picker/lion-blue-d90917a7.webp'],
+ ['envelope','جغد','https://brunodelorence.com/experiments/character-picker/owl-blue-0a53b172.webp'],
+ ['gear','خوک','https://brunodelorence.com/experiments/character-picker/pig-blue-ed0960c7.webp'],
+ ['folder','جوجه','https://brunodelorence.com/experiments/character-picker/chick-blue-f1cf03de.webp'],
+ ['book','گوزن','https://brunodelorence.com/experiments/character-picker/deer-blue-a2dcd321.webp'],
+ ['chart','قورباغه','https://brunodelorence.com/experiments/character-picker/frog-blue-09a9497d.webp'],
+ ['pin','گوسفند','https://brunodelorence.com/experiments/character-picker/sheep-blue-0c4dc0d8.webp'],
+ ['padlock','فیل','https://brunodelorence.com/experiments/character-picker/elephant-blue-56dbb577.webp'],
+ ['flame','اختاپوس','https://brunodelorence.com/experiments/character-picker/octopus-blue-f4c76e69.webp'],
+ ['browser','تک‌شاخ','https://brunodelorence.com/experiments/character-picker/unicorn-blue-c8cfbe46.webp'],
+ ['briefcase','سگ','https://brunodelorence.com/experiments/character-picker/dog-blue-bfdd3306.webp'],
+ ['clipboard','میمون','https://brunodelorence.com/experiments/character-picker/monkey-blue-a303bb6c.webp'],
+ ['bolt','اژدها','https://brunodelorence.com/experiments/character-picker/dragon-blue-cbf9b559.webp'],
+ ['ball','آکسولوتل','https://brunodelorence.com/experiments/character-picker/axolotl-blue-8b27f27c.webp']
 ];
 const MM_AVATAR_COLOURS=[
  ['robot','فیروزه‌ای','#20c9b0','hue-rotate(30deg) saturate(1.42) brightness(0.98)'],
@@ -3739,7 +3722,7 @@ const mmAvatarEls={
 function mmAvatarItem(id){return MM_AVATAR_ITEMS.find(x=>x[0]===id)||MM_AVATAR_ITEMS[0];}
 function mmAvatarDefaultColour(id){return MM_AVATAR_COLOURS.find(x=>x[0]===id)?.[0]||'robot';}
 function mmAvatarFilter(colour){return MM_AVATAR_COLOURS.find(x=>x[0]===colour)?.[3]||'none';}
-function mmAvatarAsset(id){return mmAvatarSvg(id);}
+function mmAvatarAsset(id){return mmAvatarItem(id)[2];}
 function mmAvatarImage(id,colour,alt){const img=document.createElement('img');img.src=mmAvatarAsset(id);img.alt=alt||mmAvatarItem(id)[1];img.loading='lazy';img.decoding='async';img.style.filter=mmAvatarFilter(mmAvatarDefaultColour(id));return img;}
 const mmSettingsAvatarThumb=document.getElementById('mmSettingsAvatarThumb');
 if(mmSettingsAvatarThumb){
