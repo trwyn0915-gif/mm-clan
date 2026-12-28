@@ -242,7 +242,7 @@ html[lang="en"] #mmCopyPlayerId svg{transform:none}
 #mmSettingsPage .mm-theme-options{width:100%;min-width:0;flex-wrap:wrap}
 #mmSettingsPage .mm-language-options{width:100%;min-width:0}
 #mmSettingsPage .mm-settings-id-row{width:100%;min-width:0;max-width:100%;gap:6px}
-#mmSettingsPage .mm-settings-id-row strong{min-width:0;flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;word-break:normal;font-size:clamp(11px,3.45vw,14px);line-height:1.2}
+#mmSettingsPage .mm-settings-id-row strong{min-width:0;overflow-wrap:anywhere;word-break:break-word;font-size:clamp(12px,3.8vw,15px)}
 /* Lower only the displayed player ID text in the two copy-ID rows. */
 #mmOwnPlayerId,#mmSettingsPlayerId{transform:translateY(1.5px)}
 #mmSettingsPage .mm-community-button{max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.5}
@@ -252,11 +252,6 @@ body:has(#mmSettingsPage.page-active) .stage-track{display:none!important}
  #mmSettingsPage .mm-settings-card{padding:12px}
  #mmSettingsPage .mm-setting-range{gap:5px}
 }
-
-/* MM_SETTINGS_PLAYER_ID_SINGLE_LINE_V1: keep the account identifier on one line without moving its action buttons. */
-#mmSettingsPage .mm-settings-id-row{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;min-width:0!important}
-#mmSettingsPage .mm-settings-id-row #mmSettingsPlayerId{display:block!important;flex:1 1 0!important;width:0!important;min-width:0!important;max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;overflow-wrap:normal!important;word-break:normal!important;line-height:1.2!important}
-#mmSettingsPage .mm-settings-id-row #mmSettingsAvatarButton,#mmSettingsPage .mm-settings-id-row #mmSettingsCopyId,#mmSettingsPage .mm-settings-id-row #mmSettingsEditId{flex:0 0 38px!important}
 
 /* MM_GLOBAL_VAZIRMATN_FONT_V1: use the MM services panel font throughout the clicker UI. */
 *,*::before,*::after{font-family:"Vazirmatn",Tahoma,Arial,sans-serif!important}
@@ -1328,7 +1323,7 @@ body:has(#mmMarketplacePage.mm-market-form-open) #mmSocialNav{display:none!impor
    <h3 data-i18n="accountTitle">حساب بازیکن</h3>
    <div class="mm-settings-id-row">
     <button id="mmSettingsAvatarButton" class="mm-settings-avatar-button" type="button" aria-label="تنظیم پروفایل و انتخاب آواتار" title="تنظیم پروفایل">
-     <span id="mmSettingsAvatarThumb" class="mm-settings-avatar-thumb" role="img" aria-label="آواتار فعلی"></span>
+     <span class="mm-settings-avatar-thumb"><img id="mmSettingsAvatarThumb" alt="آواتار فعلی" loading="lazy"></span>
      
     </button>
     <strong id="mmSettingsPlayerId">در حال دریافت…</strong>
@@ -1389,7 +1384,7 @@ body:has(#mmMarketplacePage.mm-market-form-open) #mmSocialNav{display:none!impor
   <div class="mm-avatar-head"><span>پروفایل بازیکن</span><span id="mmAvatarOwnId">در حال دریافت…</span></div>
   <section class="mm-avatar-card">
    <div class="mm-avatar-profile">
-    <div class="mm-avatar-portrait"><div id="mmAvatarOwnImage" class="mm-avatar-slot"></div></div>
+    <div class="mm-avatar-portrait"><img id="mmAvatarOwnImage" alt="آواتار بازیکن" loading="lazy"></div>
     <div class="mm-avatar-profile-meta"><strong id="mmAvatarOwnTitle">پروفایل من</strong><span id="mmAvatarOwnSubtitle">آواتار پیش‌فرض فعال است</span></div>
    </div>
    <div class="mm-avatar-stats">
@@ -1856,7 +1851,7 @@ async function loadMmLeaderboard(){
    coins.className='mm-leaderboard-balance';
    coins.textContent=formatLeaderboardCoins(item.balance)+(english?' coins':' سکه');
    const avatar=mmAvatarImage(item.avatar_character_id||'robot',mmAvatarDefaultColour(item.avatar_character_id||'robot'),(english?'Avatar of ':'آواتار ')+item.playerId);
-   avatar.classList.add('mm-leaderboard-avatar');
+   avatar.className='mm-leaderboard-avatar';
    if(item.playerId==='MMTORFiN3'){
     const verified=document.createElement('img');
     verified.className='mm-owner-verified-badge';
@@ -3692,25 +3687,25 @@ const MM_AVATAR_ITEMS=[
 ];
 const MM_AVATAR_COLOURS=[
  ['robot','فیروزه‌ای','#20c9b0','hue-rotate(30deg) saturate(1.42) brightness(0.98)'],
- ['gift','مرجانی','#ff6f61','hue-rotate(48deg) saturate(1.42) brightness(0.98)'],
- ['heart','سرخابی','#e83e8c','hue-rotate(66deg) saturate(1.42) brightness(0.98)'],
- ['star','طلایی','#f4c542','hue-rotate(84deg) saturate(1.42) brightness(0.98)'],
- ['bubble','آبی آسمانی','#45b8e8','hue-rotate(102deg) saturate(1.42) brightness(0.98)'],
- ['calendar','نارنجی','#ff9638','hue-rotate(120deg) saturate(1.42) brightness(0.98)'],
- ['bulb','لیمویی','#c5d83d','hue-rotate(138deg) saturate(1.42) brightness(0.98)'],
- ['envelope','یاسی','#a78bfa','hue-rotate(156deg) saturate(1.42) brightness(0.98)'],
- ['gear','سبز زمردی','#20b879','hue-rotate(174deg) saturate(1.42) brightness(0.98)'],
- ['folder','صورتی چرک','#e879a9','hue-rotate(192deg) saturate(1.42) brightness(0.98)'],
- ['book','لاجوردی','#4169e1','hue-rotate(210deg) saturate(1.42) brightness(0.98)'],
- ['chart','کهربایی','#d99a24','hue-rotate(228deg) saturate(1.42) brightness(0.98)'],
- ['pin','بنفش','#8854d0','hue-rotate(246deg) saturate(1.42) brightness(0.98)'],
- ['padlock','قرمز','#e34b4b','hue-rotate(264deg) saturate(1.42) brightness(0.98)'],
- ['flame','نارنجی آتشین','#f06a24','hue-rotate(282deg) saturate(1.42) brightness(0.98)'],
- ['browser','سبز نعنایی','#42c98a','hue-rotate(300deg) saturate(1.42) brightness(0.98)'],
- ['briefcase','آبی نفتی','#238caa','hue-rotate(318deg) saturate(1.42) brightness(0.98)'],
- ['clipboard','ارغوانی','#c04acb','hue-rotate(336deg) saturate(1.42) brightness(0.98)'],
- ['bolt','زرد خردلی','#d7b52b','hue-rotate(354deg) saturate(1.42) brightness(0.98)'],
- ['ball','آبی بنفش','#5964cf','hue-rotate(12deg) saturate(1.42) brightness(0.98)']
+ ['gift','مرجانی','#ff6f61','hue-rotate(220deg) saturate(1.42) brightness(0.98)'],
+ ['heart','سرخابی','#e83e8c','hue-rotate(205deg) saturate(1.42) brightness(0.98)'],
+ ['star','طلایی','#f4c542','hue-rotate(263deg) saturate(1.42) brightness(0.98)'],
+ ['bubble','آبی آسمانی','#45b8e8','hue-rotate(50deg) saturate(1.42) brightness(0.98)'],
+ ['calendar','نارنجی','#ff9638','hue-rotate(245deg) saturate(1.42) brightness(0.98)'],
+ ['bulb','لیمویی','#c5d83d','hue-rotate(283deg) saturate(1.42) brightness(0.98)'],
+ ['envelope','یاسی','#a78bfa','hue-rotate(125deg) saturate(1.42) brightness(0.98)'],
+ ['gear','سبز زمردی','#20b879','hue-rotate(5deg) saturate(1.42) brightness(0.98)'],
+ ['folder','صورتی چرک','#e879a9','hue-rotate(185deg) saturate(1.42) brightness(0.98)'],
+ ['book','لاجوردی','#4169e1','hue-rotate(80deg) saturate(1.42) brightness(0.98)'],
+ ['chart','کهربایی','#d99a24','hue-rotate(257deg) saturate(1.42) brightness(0.98)'],
+ ['pin','بنفش','#8854d0','hue-rotate(120deg) saturate(1.42) brightness(0.98)'],
+ ['padlock','قرمز','#e34b4b','hue-rotate(215deg) saturate(1.42) brightness(0.98)'],
+ ['flame','نارنجی آتشین','#f06a24','hue-rotate(237deg) saturate(1.42) brightness(0.98)'],
+ ['browser','سبز نعنایی','#42c98a','hue-rotate(0deg) saturate(1.42) brightness(0.98)'],
+ ['briefcase','آبی نفتی','#238caa','hue-rotate(45deg) saturate(1.42) brightness(0.98)'],
+ ['clipboard','ارغوانی','#c04acb','hue-rotate(145deg) saturate(1.42) brightness(0.98)'],
+ ['bolt','زرد خردلی','#d7b52b','hue-rotate(263deg) saturate(1.42) brightness(0.98)'],
+ ['ball','آبی بنفش','#5964cf','hue-rotate(90deg) saturate(1.42) brightness(0.98)']
 ];;
 
 let mmAvatarState=null,mmAvatarProfile=null,mmAvatarBusy=false,mmAvatarCurrentColour='blue',mmAvatarRequest=0,mmAvatarLoadPromise=null,mmAvatarLoadedUserId=null,mmAvatarLoadedAt=0;
@@ -3728,37 +3723,16 @@ function mmAvatarItem(id){return MM_AVATAR_ITEMS.find(x=>x[0]===id)||MM_AVATAR_I
 function mmAvatarDefaultColour(id){return MM_AVATAR_COLOURS.find(x=>x[0]===id)?.[0]||'robot';}
 function mmAvatarFilter(colour){return MM_AVATAR_COLOURS.find(x=>x[0]===colour)?.[3]||'none';}
 function mmAvatarAsset(id){return mmAvatarItem(id)[2];}
-const MM_AVATAR_FACES={robot:[32,37,12,1],gift:[38,41,11,1],heart:[32,31,13,1],star:[32,33,11,1],bubble:[32,30,13,1],calendar:[32,35,13,1],bulb:[32,28,11,1],envelope:[32,36,13,1],gear:[32,32,11,1],folder:[32,37,13,1],book:[32,32,12,1],chart:[32,26,12,1],pin:[32,27,11,1],padlock:[32,41,13,1],flame:[32,35.5,11,1],browser:[32,35,13,1],briefcase:[32,40,13,1],clipboard:[32,34,12,1],bolt:[32,31,9,.82],ball:[32,32,12,1]};
-const MM_AVATAR_EYE_STYLES={
- robot:[3.35,4.35,1.72,2.55],gift:[3.1,4.55,1.65,2.65],heart:[3.7,4.05,1.85,2.35],star:[3.45,4.3,1.75,2.5],bubble:[3.8,4.5,1.9,2.6],calendar:[3.5,4.15,1.78,2.45],bulb:[3.65,4.0,1.8,2.3],envelope:[3.25,4.6,1.7,2.7],gear:[3.45,4.1,1.8,2.4],folder:[3.15,4.45,1.65,2.6],book:[3.55,4.2,1.8,2.45],chart:[3.25,3.95,1.7,2.3],pin:[3.6,4.0,1.85,2.35],padlock:[3.2,4.7,1.65,2.8],flame:[3.75,4.15,1.9,2.45],browser:[3.35,4.35,1.72,2.55],briefcase:[3.5,4.55,1.8,2.7],clipboard:[3.25,4.2,1.68,2.45],bolt:[3.0,3.75,1.55,2.2],ball:[3.65,4.3,1.85,2.55]
-};
-let mmAvatarEyeUid=0;
-function mmAvatarEyesSvg(id){
- const [x,y,gap,size]=MM_AVATAR_FACES[id]||MM_AVATAR_FACES.robot,[eyeRx,eyeRy,pupilRx,pupilRy]=MM_AVATAR_EYE_STYLES[id]||MM_AVATAR_EYE_STYLES.robot,uid='mm-eye-'+(++mmAvatarEyeUid),ns='http://www.w3.org/2000/svg';
- const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 64 64');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');svg.classList.add('mm-avatar-eyes');
- const defs=document.createElementNS(ns,'defs');
- const gradient=(name,stops,cx,cy,r)=>{const g=document.createElementNS(ns,'radialGradient');g.id=uid+'-'+name;g.setAttribute('cx',cx);g.setAttribute('cy',cy);g.setAttribute('r',r);stops.forEach(([offset,color])=>{const stop=document.createElementNS(ns,'stop');stop.setAttribute('offset',offset);stop.setAttribute('stop-color',color);g.append(stop);});return g;};
- defs.append(gradient('white',[['0','#fff'],['.55','#fff'],['1','#bcc6d0']],'.34','.22','.8'),gradient('pupil',[['0','#535968'],['.52','#242936'],['1','#111723']],'.3','.2','.9'));svg.append(defs);
- const face=document.createElementNS(ns,'g');face.setAttribute('transform',`translate(${x} ${y}) scale(${size})`);
- const blush=document.createElementNS(ns,'g');blush.setAttribute('opacity','.2');blush.setAttribute('fill','#ef7193');
- [-1,1].forEach(side=>{const e=document.createElementNS(ns,'ellipse');e.setAttribute('cx',String(side*(gap/2+4.2)));e.setAttribute('cy','4.1');e.setAttribute('rx','2.6');e.setAttribute('ry','1.3');blush.append(e);});face.append(blush);
- const eyes=document.createElementNS(ns,'g');eyes.setAttribute('data-eyes','');
- [-1,1].forEach(side=>{const e=document.createElementNS(ns,'ellipse');e.setAttribute('cx',String(side*gap/2));e.setAttribute('cy','.4');e.setAttribute('rx',String(eyeRx+.25));e.setAttribute('ry',String(eyeRy+.3));e.setAttribute('fill','#233544');e.setAttribute('opacity','.12');eyes.append(e);});
- [-1,1].forEach(side=>{const e=document.createElementNS(ns,'ellipse');e.setAttribute('cx',String(side*gap/2));e.setAttribute('cy','0');e.setAttribute('rx',String(eyeRx));e.setAttribute('ry',String(eyeRy));e.setAttribute('fill',`url(#${uid}-white)`);eyes.append(e);});
- const pupils=document.createElementNS(ns,'g');
- [-1,1].forEach(side=>{const group=document.createElementNS(ns,'g'),p=document.createElementNS(ns,'ellipse'),shine=document.createElementNS(ns,'circle');p.setAttribute('cx',String(side*gap/2));p.setAttribute('cy','.1');p.setAttribute('rx',String(pupilRx));p.setAttribute('ry',String(pupilRy));p.setAttribute('fill',`url(#${uid}-pupil)`);shine.setAttribute('cx',String(side*gap/2-.55));shine.setAttribute('cy','-.85');shine.setAttribute('r','.7');shine.setAttribute('fill','#fff');group.append(p,shine);pupils.append(group);});
- eyes.append(pupils);face.append(eyes);
- const smile=document.createElementNS(ns,'path');smile.setAttribute('d','M-2.6 7.4Q0 9.8 2.6 7.4');smile.setAttribute('fill','none');smile.setAttribute('stroke','#263340');smile.setAttribute('stroke-opacity','.72');smile.setAttribute('stroke-width','1');smile.setAttribute('stroke-linecap','round');face.append(smile);
- svg.append(face);return svg;
-}
-function mmAvatarImage(id,colour,alt){
- const stage=document.createElement('span');stage.className='mm-avatar-eye-stage';stage.setAttribute('role','img');stage.setAttribute('aria-label',alt||mmAvatarItem(id)[1]);
- const img=document.createElement('img');img.src=mmAvatarAsset(id);img.alt='';img.setAttribute('aria-hidden','true');img.loading='eager';img.decoding='async';img.style.filter=mmAvatarFilter(mmAvatarDefaultColour(id));
- img.onerror=()=>{const fallback=document.createElement('span');fallback.className='mm-avatar-image-fallback';fallback.textContent=({robot:'🐻',gift:'🐰',heart:'🦊',star:'🐱',bubble:'🐼',calendar:'🐨',bulb:'🦁',envelope:'🦉',gear:'🐷',folder:'🐤',book:'🦌',chart:'🐸',pin:'🐑',padlock:'🐘',flame:'🐙',browser:'🦄',briefcase:'🐶',clipboard:'🐵',bolt:'🐉',ball:'🦎'})[id]||'🐻';stage.replaceChildren(fallback);};
- stage.append(img,mmAvatarEyesSvg(id));return stage;
-}
+function mmAvatarImage(id,colour,alt){const img=document.createElement('img');img.src=mmAvatarAsset(id);img.alt=alt||mmAvatarItem(id)[1];img.loading='lazy';img.decoding='async';img.style.filter=mmAvatarFilter(mmAvatarDefaultColour(id));return img;}
 const mmSettingsAvatarThumb=document.getElementById('mmSettingsAvatarThumb');
-if(mmSettingsAvatarThumb)mmSettingsAvatarThumb.replaceChildren(mmAvatarImage('robot','blue','آواتار پیش‌فرض ربات'));
+if(mmSettingsAvatarThumb){
+ mmSettingsAvatarThumb.loading='eager';
+ mmSettingsAvatarThumb.decoding='async';
+ mmSettingsAvatarThumb.src=mmAvatarAsset('robot');
+ mmSettingsAvatarThumb.alt='آواتار پیش‌فرض ربات';
+ mmSettingsAvatarThumb.style.filter=mmAvatarFilter(mmAvatarDefaultColour('robot'));
+ mmSettingsAvatarThumb.onerror=()=>{mmSettingsAvatarThumb.removeAttribute('src');mmSettingsAvatarThumb.alt='آواتار پیش‌فرض';};
+}
 function mmAvatarFormat(n){return Number(n||0).toLocaleString('en-US');}
 function mmAvatarSetStatus(message,isError=false){mmAvatarEls.status.textContent=message||'';mmAvatarEls.status.style.color=isError?'#ffe1e1':'#fff';}
 function mmAvatarRenderColours(){mmAvatarEls.colours.replaceChildren();}
@@ -3785,7 +3759,9 @@ function mmAvatarRenderGrid(){
 function mmAvatarRenderOwnProfile(profile){
  if(!profile)return;
  const avatar=profile.avatar||{},id=avatar.character_id||'robot',colour=mmAvatarDefaultColour(id);
- mmAvatarEls.ownImage.replaceChildren(mmAvatarImage(id,colour,'آواتار '+mmAvatarItem(id)[1]));
+ mmAvatarEls.ownImage.src=mmAvatarAsset(id);
+ mmAvatarEls.ownImage.alt='آواتار '+mmAvatarItem(id)[1];
+ mmAvatarEls.ownImage.style.filter=mmAvatarFilter(mmAvatarDefaultColour(id));
  mmAvatarEls.ownId.textContent=profile.player_id||'';
  mmAvatarEls.ownTitle.textContent='بازیکن '+(profile.player_id||'');
  mmAvatarEls.ownSubtitle.textContent='آواتار: '+mmAvatarItem(id)[1];
@@ -3804,7 +3780,7 @@ async function mmAvatarSyncSettingsThumb(){
   if(!MM_AVATAR_ITEMS.some(item=>item[0]===id))throw new Error('Invalid avatar state');
   const colour=mmAvatarDefaultColour(id);
   const thumb=document.getElementById('mmSettingsAvatarThumb');
-  if(thumb)thumb.replaceChildren(mmAvatarImage(id,colour,'آواتار '+mmAvatarItem(id)[1]));
+  if(thumb){thumb.src=mmAvatarAsset(id);thumb.alt='آواتار '+mmAvatarItem(id)[1];thumb.style.filter=mmAvatarFilter(mmAvatarDefaultColour(id));}
  }catch(error){console.warn('Settings avatar sync deferred; server profile remains unchanged.',error);}
 }
 async function mmAvatarLoad(force=false){
@@ -3956,7 +3932,7 @@ function activatePage(page,loadMarket=true){
  if(page==='deposit'||page==='settings'){loadDepositPage();}
  if(typeof mmUpdateFullscreenToggleVisibility==='function')mmUpdateFullscreenToggleVisibility();
 }
-mmMarketplace=initMmMarketplace({supabaseClient,authenticatedRpc,getManagedAuthSession,mmSettings,activatePage,playUiClickSound,refreshUpgradeState,render,renderUpgradeShop,avatarImage:mmAvatarImage,getOnlineReady:()=>onlineReady,getOnlineUserId:()=>onlineUserId,getCoinBalance:()=>getProjectedUpgradeBalance()});
+mmMarketplace=initMmMarketplace({supabaseClient,authenticatedRpc,getManagedAuthSession,mmSettings,activatePage,playUiClickSound,refreshUpgradeState,render,renderUpgradeShop,getOnlineReady:()=>onlineReady,getOnlineUserId:()=>onlineUserId,getCoinBalance:()=>getProjectedUpgradeBalance()});
 mmMessages=initMmMessages({authenticatedRpc,activatePage,getOnlineReady:()=>onlineReady,getOnlineUserId:()=>onlineUserId,getOwnPlayerId:()=>ownPlayerId,avatarImage:mmAvatarImage,avatarItem:mmAvatarItem,avatarFormat:mmAvatarFormat,ownerUserId:MM_OWNER_USER_ID});
 document.querySelectorAll('.mm-nav-item').forEach(button=>button.addEventListener('click',()=>{playUiClickSound();activatePage(button.dataset.page)}));
 const mmFullscreenToggle=document.getElementById('mmFullscreenToggle');
@@ -4676,22 +4652,4 @@ initializeOnlineGame();
  });
 })();;;;
 </script>
-<style>
-.mm-avatar-eye-stage{position:relative;display:inline-block;flex:0 0 auto;overflow:hidden;isolation:isolate;line-height:0}
-.mm-avatar-eye-stage>img{display:block;width:100%;height:100%;object-fit:contain}
-.mm-avatar-eye-stage>.mm-avatar-eyes{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;pointer-events:none}
-.mm-avatar-image-fallback{display:grid;width:100%;height:100%;place-items:center;font-size:25px;line-height:1;background:#dceef4}
-.mm-settings-avatar-thumb>.mm-avatar-eye-stage{width:100%;height:100%}
-.mm-avatar-portrait .mm-avatar-slot{width:100%;height:100%;display:grid;place-items:center}
-.mm-avatar-slot>.mm-avatar-eye-stage{width:100%;height:100%}
-.mm-avatar-art>.mm-avatar-eye-stage{width:88%;height:88%}
-.mm-avatar-art .mm-avatar-eye-stage>img{width:100%;height:100%}
-.mm-avatar-public .mm-avatar-eye-stage{width:100%;height:100%}
-.mm-leaderboard-avatar.mm-avatar-eye-stage{width:56px;height:56px;flex:0 0 56px}
-.mm-market-avatar.mm-avatar-eye-stage{width:42px;height:42px;flex:0 0 42px;position:relative;display:block;overflow:hidden;border-radius:12px;background:#e4f2f7;line-height:0}
-.mm-market-avatar.mm-avatar-eye-stage>img{width:100%;height:100%;object-fit:contain}
-
-.mm-dm-avatar.mm-avatar-eye-stage{width:58px;height:58px;flex:0 0 58px;display:inline-block;position:relative}
-.mm-dm-avatar.mm-avatar-eye-stage>img{width:100%;height:100%;object-fit:contain}
-</style>
 </body></html>
