@@ -39,10 +39,6 @@ export function initMmMessages({
       player_not_found: 'بازیکنی با این شناسه پیدا نشد.',
       invalid_player_id: 'شناسه واردشده معتبر نیست.',
       invalid_message_length: 'پیام باید بین ۱ تا ۵۰۰ نویسه باشد.',
-      pending_request_already_sent: 'درخواست پیام قبلاً ارسال شده؛ منتظر پاسخ بازیکن بمان.',
-      accept_message_request_first: 'ابتدا درخواست پیام این بازیکن را تأیید کن.',
-      message_request_declined: 'درخواست قبلی پیام رد شده است.',
-      message_request_pending: 'درخواست پیام هنوز در انتظار تأیید است.',
       messaging_blocked: 'امکان پیام‌دادن بین این دو بازیکن وجود ندارد.',
       message_rate_limited: 'تعداد پیام‌ها زیاد است؛ کمی بعد دوباره تلاش کن.',
       too_many_pending_requests: 'تعداد درخواست‌های در انتظار تو زیاد است.',
@@ -209,10 +205,6 @@ export function initMmMessages({
       const existing = conversations.find(item => item.other_player_id === profile.player_id);
       card.append(makeButton(existing ? 'بازکردن گفت‌وگو' : 'پیام دادن', 'mm-dm-button mm-dm-primary mm-dm-open-chat', async () => {
         if (existing) {
-          if (existing.is_request_incoming) {
-            setStatus('این بازیکن برایت درخواست پیام فرستاده؛ از فهرست گفت‌وگوها آن را تأیید کن.');
-            return;
-          }
           await openConversation(existing);
           return;
         }
@@ -235,7 +227,6 @@ export function initMmMessages({
     el.inbox.classList.remove('is-loading');
     el.inbox.replaceChildren();
     let unreadTotal = 0;
-    const incoming = conversations.filter(item => item.is_request_incoming).length;
     for (const item of conversations) {
       unreadTotal += Number(item.unread_count || 0);
       const card = document.createElement('article');
@@ -257,23 +248,7 @@ export function initMmMessages({
       card.append(head);
       const actions = document.createElement('div');
       actions.className = 'mm-dm-thread-actions';
-      if (item.is_request_incoming) {
-        actions.append(makeButton('تأیید درخواست', 'mm-dm-button mm-dm-primary', async () => {
-          try {
-            await rpc('mm_dm_accept_request',{p_conversation_id:item.conversation_id});
-            await refreshInbox();
-            item.status='accepted'; item.is_request_incoming=false;
-            await openConversation(item);
-          } catch (error) { setStatus(errorText(error),true); }
-        }));
-        actions.append(makeButton('رد درخواست', 'mm-dm-button mm-dm-danger', async () => {
-          try { await rpc('mm_dm_decline_request',{p_conversation_id:item.conversation_id}); await refreshInbox(); }
-          catch (error) { setStatus(errorText(error),true); }
-        }));
-      } else {
-        const label = item.status === 'pending' ? 'در انتظار تأیید' : 'بازکردن گفت‌وگو';
-        actions.append(makeButton(label, 'mm-dm-button mm-dm-secondary', () => openConversation(item)));
-      }
+      actions.append(makeButton('بازکردن گفت‌وگو', 'mm-dm-button mm-dm-secondary', () => openConversation(item)));
       if (Number(item.unread_count || 0) > 0) {
         const unread = document.createElement('span');
         unread.className = 'mm-dm-unread';
@@ -290,11 +265,10 @@ export function initMmMessages({
       el.inbox.append(empty);
     }
     if (el.badge) {
-      const total = Math.max(unreadTotal,incoming);
-      el.badge.textContent = total > 99 ? '99+' : String(total || '');
-      el.badge.hidden = total === 0;
+      el.badge.textContent = unreadTotal > 99 ? '99+' : String(unreadTotal || '');
+      el.badge.hidden = unreadTotal === 0;
     }
-    if (el.inboxStatus) el.inboxStatus.textContent = incoming ? incoming + ' درخواست پیام جدید' : 'گفت‌وگوهای تو';
+    if (el.inboxStatus) el.inboxStatus.textContent = 'گفت‌وگوهای تو';
   }
 
   async function refreshInbox() {
@@ -413,11 +387,7 @@ export function initMmMessages({
     const canReply = currentConversation.status === 'accepted';
     el.composer.hidden = !canReply;
     el.block.hidden = false;
-    if (!canReply && currentConversation.is_request_incoming) {
-      setStatus('برای ادامه گفت‌وگو ابتدا درخواست را تأیید کن.');
-    } else if (!canReply) {
-      setStatus('درخواست پیام ارسال شده و منتظر تأیید است.');
-    } else setStatus('');
+    setStatus('');
   }
 
   el.composer.addEventListener('submit', async event => {
@@ -567,10 +537,6 @@ export function initMmMessages({
     if (profile.is_blocked_me) { setStatus('این بازیکن دریافت پیام از تو را محدود کرده است.', true); return; }
     if (profile.is_blocked_by_me) { setStatus('ابتدا باید مسدودسازی این بازیکن را برداری.', true); return; }
     const existing = conversations.find(item => item.other_player_id === profile.player_id);
-    if (existing?.is_request_incoming) {
-      setStatus('ابتدا درخواست پیام این بازیکن را از فهرست گفت‌وگوها تأیید کن.');
-      return;
-    }
     if (existing) await openConversation(existing);
     else startConversationDraft(profile, {focusComposer:false});
   }
