@@ -323,7 +323,7 @@ export function initMmMessages({
         document.body.append(menu);
         const menuWidth = menu.getBoundingClientRect().width || 154;
         const left = Math.max(8, Math.min(window.innerWidth - menuWidth - 8, cardRect.right - menuWidth));
-        menu.style.top = Math.max(8, cardRect.top - 27) + 'px';
+        menu.style.top = Math.max(8, cardRect.top - 25) + 'px';
         menu.style.left = left + 'px';
         menuButton.setAttribute('aria-expanded','true');
       });
