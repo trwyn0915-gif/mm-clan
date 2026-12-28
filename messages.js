@@ -352,8 +352,16 @@ export function initMmMessages({
       blockPlayer.setAttribute('role','menuitem');
       const deleteConversation = makeButton('حذف گفتگو', 'mm-dm-thread-menu-item danger', async event => {
         event.stopPropagation();
-        menu.hidden = true;
-        menuButton.setAttribute('aria-expanded','false');
+        if (menu._mmClose) menu._mmClose();
+        else {
+          menu.hidden = true;
+          menu.classList.remove('is-portal');
+          menu.style.removeProperty('top');
+          menu.style.removeProperty('left');
+          menu.style.removeProperty('right');
+          if (menu._mmHome) menu._mmHome.append(menu);
+          menuButton.setAttribute('aria-expanded','false');
+        }
         try {
           await rpc('mm_dm_delete_conversation',{p_conversation_id:item.conversation_id});
           await refreshInbox();
