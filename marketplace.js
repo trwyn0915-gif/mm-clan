@@ -192,7 +192,7 @@ export function initMmMarketplace(deps){
   avatar.className='mm-market-avatar';
   avatar.setAttribute('role','img');
   avatar.setAttribute('aria-label',t('آواتار بازیکن','Player avatar'));
-  avatar.style.width='42px';avatar.style.height='42px';avatar.style.flex='0 0 42px';avatar.style.display='block';avatar.style.objectFit='contain';avatar.style.borderRadius='12px';
+  avatar.style.width='45px';avatar.style.height='45px';avatar.style.flex='0 0 45px';avatar.style.display='block';avatar.style.objectFit='contain';avatar.style.borderRadius='0';avatar.style.background='transparent';
   avatar.onerror=()=>{avatar.style.visibility='hidden';};
   const owner=document.createElement('strong');owner.className='mm-market-owner';owner.textContent=ad.player_id||t('بازیکن','Player');identity.append(avatar,owner);
   if(ad.player_id==='MMTORFiN3'){
