@@ -3729,9 +3729,12 @@ function mmAvatarDefaultColour(id){return MM_AVATAR_COLOURS.find(x=>x[0]===id)?.
 function mmAvatarFilter(colour){return MM_AVATAR_COLOURS.find(x=>x[0]===colour)?.[3]||'none';}
 function mmAvatarAsset(id){return mmAvatarItem(id)[2];}
 const MM_AVATAR_FACES={robot:[32,37,12,1],gift:[38,41,11,1],heart:[32,31,13,1],star:[32,33,11,1],bubble:[32,30,13,1],calendar:[32,35,13,1],bulb:[32,28,11,1],envelope:[32,36,13,1],gear:[32,32,11,1],folder:[32,37,13,1],book:[32,32,12,1],chart:[32,26,12,1],pin:[32,27,11,1],padlock:[32,41,13,1],flame:[32,35.5,11,1],browser:[32,35,13,1],briefcase:[32,40,13,1],clipboard:[32,34,12,1],bolt:[32,31,9,.82],ball:[32,32,12,1]};
+const MM_AVATAR_EYE_STYLES={
+ robot:[3.35,4.35,1.72,2.55],gift:[3.1,4.55,1.65,2.65],heart:[3.7,4.05,1.85,2.35],star:[3.45,4.3,1.75,2.5],bubble:[3.8,4.5,1.9,2.6],calendar:[3.5,4.15,1.78,2.45],bulb:[3.65,4.0,1.8,2.3],envelope:[3.25,4.6,1.7,2.7],gear:[3.45,4.1,1.8,2.4],folder:[3.15,4.45,1.65,2.6],book:[3.55,4.2,1.8,2.45],chart:[3.25,3.95,1.7,2.3],pin:[3.6,4.0,1.85,2.35],padlock:[3.2,4.7,1.65,2.8],flame:[3.75,4.15,1.9,2.45],browser:[3.35,4.35,1.72,2.55],briefcase:[3.5,4.55,1.8,2.7],clipboard:[3.25,4.2,1.68,2.45],bolt:[3.0,3.75,1.55,2.2],ball:[3.65,4.3,1.85,2.55]
+};
 let mmAvatarEyeUid=0;
 function mmAvatarEyesSvg(id){
- const [x,y,gap,size]=MM_AVATAR_FACES[id]||MM_AVATAR_FACES.robot,uid='mm-eye-'+(++mmAvatarEyeUid),ns='http://www.w3.org/2000/svg';
+ const [x,y,gap,size]=MM_AVATAR_FACES[id]||MM_AVATAR_FACES.robot,[eyeRx,eyeRy,pupilRx,pupilRy]=MM_AVATAR_EYE_STYLES[id]||MM_AVATAR_EYE_STYLES.robot,uid='mm-eye-'+(++mmAvatarEyeUid),ns='http://www.w3.org/2000/svg';
  const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 64 64');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');svg.classList.add('mm-avatar-eyes');
  const defs=document.createElementNS(ns,'defs');
  const gradient=(name,stops,cx,cy,r)=>{const g=document.createElementNS(ns,'radialGradient');g.id=uid+'-'+name;g.setAttribute('cx',cx);g.setAttribute('cy',cy);g.setAttribute('r',r);stops.forEach(([offset,color])=>{const stop=document.createElementNS(ns,'stop');stop.setAttribute('offset',offset);stop.setAttribute('stop-color',color);g.append(stop);});return g;};
@@ -3740,10 +3743,10 @@ function mmAvatarEyesSvg(id){
  const blush=document.createElementNS(ns,'g');blush.setAttribute('opacity','.2');blush.setAttribute('fill','#ef7193');
  [-1,1].forEach(side=>{const e=document.createElementNS(ns,'ellipse');e.setAttribute('cx',String(side*(gap/2+4.2)));e.setAttribute('cy','4.1');e.setAttribute('rx','2.6');e.setAttribute('ry','1.3');blush.append(e);});face.append(blush);
  const eyes=document.createElementNS(ns,'g');eyes.setAttribute('data-eyes','');
- [-1,1].forEach(side=>{const e=document.createElementNS(ns,'ellipse');e.setAttribute('cx',String(side*gap/2));e.setAttribute('cy','.4');e.setAttribute('rx','3.85');e.setAttribute('ry','4.7');e.setAttribute('fill','#233544');e.setAttribute('opacity','.12');eyes.append(e);});
- [-1,1].forEach(side=>{const e=document.createElementNS(ns,'ellipse');e.setAttribute('cx',String(side*gap/2));e.setAttribute('cy','0');e.setAttribute('rx','3.6');e.setAttribute('ry','4.4');e.setAttribute('fill',`url(#${uid}-white)`);eyes.append(e);});
+ [-1,1].forEach(side=>{const e=document.createElementNS(ns,'ellipse');e.setAttribute('cx',String(side*gap/2));e.setAttribute('cy','.4');e.setAttribute('rx',String(eyeRx+.25));e.setAttribute('ry',String(eyeRy+.3));e.setAttribute('fill','#233544');e.setAttribute('opacity','.12');eyes.append(e);});
+ [-1,1].forEach(side=>{const e=document.createElementNS(ns,'ellipse');e.setAttribute('cx',String(side*gap/2));e.setAttribute('cy','0');e.setAttribute('rx',String(eyeRx));e.setAttribute('ry',String(eyeRy));e.setAttribute('fill',`url(#${uid}-white)`);eyes.append(e);});
  const pupils=document.createElementNS(ns,'g');
- [-1,1].forEach(side=>{const group=document.createElementNS(ns,'g'),p=document.createElementNS(ns,'ellipse'),shine=document.createElementNS(ns,'circle');p.setAttribute('cx',String(side*gap/2));p.setAttribute('cy','.1');p.setAttribute('rx','1.85');p.setAttribute('ry','2.5');p.setAttribute('fill',`url(#${uid}-pupil)`);shine.setAttribute('cx',String(side*gap/2-.55));shine.setAttribute('cy','-.85');shine.setAttribute('r','.7');shine.setAttribute('fill','#fff');group.append(p,shine);pupils.append(group);});
+ [-1,1].forEach(side=>{const group=document.createElementNS(ns,'g'),p=document.createElementNS(ns,'ellipse'),shine=document.createElementNS(ns,'circle');p.setAttribute('cx',String(side*gap/2));p.setAttribute('cy','.1');p.setAttribute('rx',String(pupilRx));p.setAttribute('ry',String(pupilRy));p.setAttribute('fill',`url(#${uid}-pupil)`);shine.setAttribute('cx',String(side*gap/2-.55));shine.setAttribute('cy','-.85');shine.setAttribute('r','.7');shine.setAttribute('fill','#fff');group.append(p,shine);pupils.append(group);});
  eyes.append(pupils);face.append(eyes);
  const smile=document.createElementNS(ns,'path');smile.setAttribute('d','M-2.6 7.4Q0 9.8 2.6 7.4');smile.setAttribute('fill','none');smile.setAttribute('stroke','#263340');smile.setAttribute('stroke-opacity','.72');smile.setAttribute('stroke-width','1');smile.setAttribute('stroke-linecap','round');face.append(smile);
  svg.append(face);return svg;
