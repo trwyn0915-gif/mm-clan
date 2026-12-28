@@ -347,7 +347,7 @@ export function initMmMessages({
     document.body.classList.add('mm-dm-chat-open');
     draftRecipientPlayerId = null;
     currentConversation = item;
-    el.composer.hidden = true;
+    el.composer.hidden = item.status !== 'accepted';
     el.profile.hidden = true;
     el.inbox.hidden = true;
     if (el.inboxPage) el.inboxPage.hidden = true;
