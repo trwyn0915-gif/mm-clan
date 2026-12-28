@@ -469,14 +469,14 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
 
 /* Full-screen avatar shop: 3 columns, 4 balanced rows, and a visible page title. */
 #mmAvatarPage{padding:0!important;align-items:stretch!important;justify-content:stretch!important;background:var(--mm-theme-color,#00B7E0)!important;backdrop-filter:none!important}
-#mmAvatarPage .mm-avatar-shell{width:100%!important;max-width:none!important;height:100%!important;min-height:100dvh!important;max-height:none!important;margin:0!important;padding:calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom))!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important;gap:10px!important}
+#mmAvatarPage .mm-avatar-shell{width:100%!important;max-width:none!important;height:auto!important;min-height:100dvh!important;max-height:none!important;margin:0!important;padding:calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom))!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow-x:hidden!important;overflow-y:auto!important;gap:10px!important}
 #mmAvatarPage .mm-avatar-modal-head{display:flex!important;flex:0 0 42px;min-height:42px}
 #mmAvatarPage .mm-avatar-modal-head span{display:block!important;color:#fff;font-size:17px;font-weight:900}
 #mmAvatarPage .mm-avatar-shell>:not(.mm-avatar-modal-head):not(#mmAvatarGrid){display:none!important}
-#mmAvatarPage #mmAvatarGrid{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));align-content:stretch;gap:10px;margin:0;padding:0}
-#mmAvatarPage .mm-avatar-tile{width:100%;height:100%;min-height:0;padding:7px 6px;border-radius:15px;justify-content:space-evenly;gap:5px;transform:translateY(-1.5px)}
+#mmAvatarPage #mmAvatarGrid{flex:0 0 auto;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:minmax(0,auto);align-content:start;gap:10px;margin:0;padding:0}
+#mmAvatarPage .mm-avatar-tile{width:100%;height:auto;min-height:0;padding:7px 6px;border-radius:15px;justify-content:space-evenly;gap:5px;transform:none}
 #mmAvatarPage .mm-avatar-art{width:100%;max-height:none;aspect-ratio:1/1;background:transparent!important;border-radius:0!important}
-#mmAvatarPage .mm-avatar-art img{width:88%;height:88%;display:block;object-fit:contain;transform:translateY(-7px)}
+#mmAvatarPage .mm-avatar-art img{width:88%;height:88%;display:block;object-fit:contain;transform:none}
 #mmAvatarPage .mm-avatar-name{font-size:calc(clamp(11px,3vw,14px) + 2px);min-height:17px}
 #mmAvatarPage .mm-avatar-action{min-height:38px;font-size:calc(clamp(10px,2.8vw,13px) + 3px);padding:6px 3px}
 @media(max-height:700px){#mmAvatarPage .mm-avatar-shell{gap:6px!important;padding-top:calc(6px + env(safe-area-inset-top))!important;padding-bottom:calc(6px + env(safe-area-inset-bottom))!important}#mmAvatarPage #mmAvatarGrid{gap:6px}#mmAvatarPage .mm-avatar-tile{padding:4px;gap:3px}#mmAvatarPage .mm-avatar-action{min-height:30px}}
