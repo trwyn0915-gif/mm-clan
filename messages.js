@@ -80,6 +80,12 @@ export function initMmMessages({
       return fallback;
     }
   };
+  let inboxScrollTop = 0;
+  const inboxScrollContainer = el.inbox?.closest('.mm-lalatgram-shell');
+  const restoreInboxScroll = () => {
+    if (!inboxScrollContainer) return;
+    requestAnimationFrame(() => { inboxScrollContainer.scrollTop = inboxScrollTop; });
+  };
   const hideConversation = () => {
     document.body.classList.remove('mm-dm-chat-open');
     currentConversation = null;
@@ -91,6 +97,7 @@ export function initMmMessages({
     if (el.composePage) el.composePage.hidden = true;
     el.profile.hidden = true;
     el.composerText.value = '';
+    restoreInboxScroll();
   };
 
   async function lookupProfile(playerId = el.search.value.trim()) {
@@ -343,6 +350,7 @@ export function initMmMessages({
 
   async function openConversation(item, {allowBusy = false} = {}) {
     if (!item || (busy && !allowBusy)) return;
+    if (inboxScrollContainer) inboxScrollTop = inboxScrollContainer.scrollTop;
     document.body.classList.add('mm-dm-chat-open');
     draftRecipientPlayerId = null;
     currentConversation = item;
@@ -427,9 +435,10 @@ export function initMmMessages({
     finally { busy = false; el.composerSend.disabled = false; }
   });
 
-  el.conversationBack.addEventListener('click', () => {
+  el.conversationBack.addEventListener('click', async () => {
     hideConversation();
-    void refreshInbox();
+    await refreshInbox();
+    restoreInboxScroll();
   });
   el.composeOpen?.addEventListener('click', () => {
     if (el.inboxPage) el.inboxPage.hidden = true;
