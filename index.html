@@ -400,6 +400,8 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
 /* Secure top-five leaderboard */
 #mmLeaderboardPage{overflow:hidden!important;min-width:0;padding:0 0 calc(112px + env(safe-area-inset-bottom))!important}
 .mm-leaderboard-shell{width:100%;max-width:680px;height:100%;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:calc(12px + env(safe-area-inset-top)) 15px 24px;display:flex;flex-direction:column;gap:10px;color:#20242a}
+/* Lalatgram inbox: extend only its actual scroll viewport 11px toward the phone navigation bar. */
+#mmLalatgramPage .mm-lalatgram-shell{height:calc(100% + 11px);margin-bottom:-11px}
 .mm-leaderboard-heading{text-align:center;padding:4px 4px 0}
 .mm-leaderboard-heading h2{margin:0;font-size:clamp(20px,5vw,25px);font-weight:900;line-height:1.6;color:#fff}
 .mm-leaderboard-heading p{display:none}
@@ -912,7 +914,7 @@ body:has(#mmMarketplacePage.mm-market-form-open) #mmSocialNav{display:none!impor
 #mmLalatgramPage .mm-lalatgram-shell{padding-top:calc(88px + env(safe-area-inset-top))}
 /* Lalatgram is a real child panel of the shared marketplace page, not a second fixed overlay. */
 #mmLalatgramPage{position:relative!important;inset:auto!important;z-index:auto!important;flex:1 1 auto;min-width:0;min-height:0;width:100%;height:auto!important;margin-bottom:0!important;overflow:hidden;align-items:stretch;justify-content:stretch;padding:0 0 env(safe-area-inset-bottom)!important}
-#mmMarketplacePage.page-active:has(#mmLalatgramPage:not([hidden])){bottom:-11px!important}
+
 /* Give the Lalatgram inbox viewport 11px more height above the phone navigation bar. */
 
 /* Extend only the Lalatgram page's lower scroll boundary by 11px. */
