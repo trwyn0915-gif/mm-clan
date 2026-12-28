@@ -331,8 +331,8 @@ export function initMmMessages({
     setStatus('');
   }
 
-  async function openConversation(item) {
-    if (!item || busy) return;
+  async function openConversation(item, {allowBusy = false} = {}) {
+    if (!item || (busy && !allowBusy)) return;
     document.body.classList.add('mm-dm-chat-open');
     draftRecipientPlayerId = null;
     currentConversation = item;
@@ -404,7 +404,7 @@ export function initMmMessages({
         draftRecipientPlayerId = null;
         await refreshInbox();
         const created = conversations.find(item => item.other_player_id === recipient);
-        if (created) await openConversation(created);
+        if (created) await openConversation(created, {allowBusy:true});
         else setStatus('پیام ارسال شد.');
       } else {
         await rpc('mm_dm_send', {p_player_id:currentConversation.other_player_id,p_body:body});
