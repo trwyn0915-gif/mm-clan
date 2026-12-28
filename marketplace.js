@@ -229,7 +229,7 @@ export function initMmMarketplace(deps){
   els.allTab.classList.toggle('active',tab==='all');els.mineTab.classList.toggle('active',tab==='mine');
   els.list.replaceChildren();await loadPage(false,true,sequence,tab);
  }
- async function loadPage(append=false,runCleanup=false,seque  async function loadPage(append=false,runCleanup=false,sequence=loadSequence,requestedTab=tab){
+ async function loadPage(append=false,runCleanup=false,sequence=loadSequence,requestedTab=tab){
    if(!onlineReady()||sequence!==loadSequence||requestedTab!==tab)return;
    if(!append)els.list.replaceChildren();
    const oldMore=els.list.querySelector('[data-market-load-more]');if(oldMore)oldMore.remove();
