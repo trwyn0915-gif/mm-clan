@@ -910,6 +910,8 @@ body.mm-social-open #mmSocialNav{display:block}
 body.mm-social-open .stage-track{display:none!important}
 /* Hide the shared menu inside a private conversation and while the post editor is open. */
 body.mm-dm-chat-open #mmSocialNav{display:none!important}
+body:has(#mmLalatgramPage.page-active #mmDmComposePage:not([hidden])) #mmSocialNav{display:none!important}
+#mmLalatgramPage:has(#mmDmComposePage:not([hidden])) .mm-lalatgram-shell{padding-top:calc(12px + env(safe-area-inset-top))!important}
 body:has(#mmMarketplacePage.mm-market-form-open) #mmSocialNav{display:none!important}
 #mmSocialNav .mm-market-top-panel{width:100%;max-width:736px;margin:0 auto;box-sizing:border-box;pointer-events:auto}
 #mmMarketplacePage .mm-market-shell{padding-top:calc(88px + env(safe-area-inset-top))}
