@@ -486,7 +486,7 @@ export function initMmMessages({
     document.body.classList.add('mm-dm-chat-open');
     draftRecipientPlayerId = null;
     currentConversation = item;
-    el.composer.hidden = item.status !== 'accepted';
+    el.composer.hidden = true;
     currentConversationProfile = null;
     if (el.blockedNotice) { el.blockedNotice.hidden = true; el.blockedNotice.replaceChildren(); }
     el.profile.hidden = true;
