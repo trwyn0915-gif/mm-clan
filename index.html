@@ -842,6 +842,12 @@ body.mm-dm-chat-open .mm-bottom-nav{display:none!important;visibility:hidden!imp
 .mm-dm-conversation-head .mm-dm-block-head{order:2!important}
 .mm-dm-composer{direction:ltr!important}
 .mm-dm-composer textarea{direction:rtl!important;text-align:right!important}
+.mm-dm-blocked-notice{flex:0 0 auto;min-height:48px;display:flex;align-items:center;justify-content:center;padding:9px 14px;padding-bottom:calc(9px + env(safe-area-inset-bottom));background:#f5f8f6;border-top:1px solid #d8e2dc;text-align:center;font:800 14px Tahoma,sans-serif}
+.mm-dm-blocked-notice[hidden]{display:none!important}
+.mm-dm-blocked-notice.is-blocked{color:#d93636}
+.mm-dm-blocked-notice.is-unblock{color:#65b8ef}
+.mm-dm-unblock-inline{border:0;background:transparent;color:#65b8ef;font:800 14px Tahoma,sans-serif;padding:4px 12px}
+
 .mm-dm-conversation-messages{direction:ltr!important}
 .mm-dm-message{direction:rtl!important;text-align:right!important}
 
@@ -1249,6 +1255,7 @@ body:has(#mmMarketplacePage.mm-market-form-open) #mmSocialNav{display:none!impor
     </div>
    </header>
    <div id="mmDmConversationMessages" class="mm-dm-conversation-messages"></div>
+   <div id="mmDmBlockedNotice" class="mm-dm-blocked-notice" hidden></div>
    <form id="mmDmComposer" class="mm-dm-composer" hidden>
     <textarea id="mmDmComposerText" rows="1" maxlength="500" placeholder="پیام" aria-label="متن پیام" required></textarea>
     <button id="mmDmComposerSend" type="submit" aria-label="ارسال پیام"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1.946 9.315c-.522-.174-.527-.455.01-.634L21.044 2.32c.529-.176.832.12.684.638l-5.454 19.086c-.15.529-.455.547-.679.045L12 14l6-8l-8 6z"/></svg></button>
