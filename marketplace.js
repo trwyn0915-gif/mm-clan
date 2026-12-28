@@ -189,7 +189,7 @@ export function initMmMarketplace(deps){
   const identity=document.createElement('div');identity.className='mm-market-identity';
   const avatarId=ad.avatar_character_id||'robot';
   const avatar=typeof avatarImage==='function'?avatarImage(avatarId,ad.avatar_colour||'blue',t('آواتار بازیکن','Player avatar')):document.createElement('span');
-  avatar.className='mm-market-avatar';
+  avatar.classList.add('mm-market-avatar');
   avatar.setAttribute('role','img');
   avatar.setAttribute('aria-label',t('آواتار بازیکن','Player avatar'));
   avatar.style.width='42px';avatar.style.height='42px';avatar.style.flex='0 0 42px';avatar.style.display='block';avatar.style.objectFit='contain';avatar.style.transform='scale(1.214)';avatar.style.transformOrigin='center';avatar.style.borderRadius='0';avatar.style.background='transparent';
