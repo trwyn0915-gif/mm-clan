@@ -854,7 +854,7 @@ body.mm-dm-chat-open .mm-bottom-nav{display:none!important;visibility:hidden!imp
 #mmLalatgramPage .mm-dm-shell{gap:14px}
 #mmLalatgramPage .mm-dm-page-head>div{transform:translateX(-40px)}
 #mmLalatgramPage .mm-dm-status:empty{display:none}
-#mmLalatgramPage #mmDmAdminReportsButton{padding:7px 10px;border-radius:9px;background:#e2eef4;color:#164257;font-size:11px}
+#mmOwnerAdminPanel #mmDmAdminReportsButton{padding:7px 10px;border-radius:9px;background:#e2eef4;color:#164257;font-size:11px}
 #mmLalatgramPage .mm-dm-search button{min-width:88px;min-height:44px}
 #mmLalatgramPage .mm-dm-search input{box-sizing:border-box}
 #mmLalatgramPage .mm-dm-thread{box-sizing:border-box;width:100%;margin-top:0}
@@ -874,7 +874,7 @@ body:has(#mmLalatgramPage.page-active) .stage-track{display:none!important}
 #mmDmInbox{display:flex;flex-direction:column;gap:10px}
 #mmDmInbox .mm-dm-thread{display:flex;align-items:center;gap:11px;min-height:82px;margin:0;padding:10px 12px;border:0!important;border-bottom:0!important;border-radius:14px;background:#fff;color:#222;box-shadow:none!important;outline:0!important;cursor:pointer}
 #mmDmInbox .mm-dm-thread-head{display:flex;flex:1;min-width:0;align-items:center;gap:11px}
-#mmDmInbox .mm-dm-avatar,#mmDmInbox .mm-dm-avatar-fallback{width:58px;height:58px;flex:0 0 58px;border-radius:50%;background:#e5f1f5;object-fit:cover}
+#mmDmInbox .mm-dm-avatar,#mmDmInbox .mm-dm-avatar-fallback{width:58px;height:58px;flex:0 0 58px;box-sizing:border-box;border:2px solid #626b72;border-radius:50%;background:#e5f1f5;object-fit:cover}
 #mmDmInbox .mm-dm-thread-info{gap:7px}
 #mmDmInbox .mm-dm-thread-info strong{color:#202124;font-size:14px;direction:ltr;text-align:right}
 #mmDmInbox .mm-dm-thread-info span{color:#626b72;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1038,6 +1038,11 @@ body:has(#mmMarketplacePage.mm-market-form-open) #mmSocialNav{display:none!impor
    <div class="mm-owner-moderation-actions"><button id="mmOwnerModerationApply" type="button">اعمال محدودیت</button><button id="mmOwnerModerationRemove" type="button">رفع محدودیت انتخاب‌شده</button></div>
    <p id="mmOwnerModerationStatus" role="status" aria-live="polite"></p>
   </section>
+  <section class="mm-store-card mm-owner-reports-card">
+   <h3>گزارش‌ها</h3>
+   <button id="mmDmAdminReportsButton" class="mm-dm-text-button" type="button" hidden>نمایش گزارش‌ها</button>
+   <section id="mmDmAdminReports" class="mm-dm-admin-reports" hidden></section>
+  </section>
  </div>
 </section>
 <section id="mmUpgradeOverlay" class="mm-page" aria-labelledby="mmUpgradeTitle">
@@ -1151,7 +1156,6 @@ body:has(#mmMarketplacePage.mm-market-form-open) #mmSocialNav{display:none!impor
   <div class="mm-dm-shell">
   <section id="mmDmInboxPage" class="mm-dm-inbox-page">
     <section class="mm-dm-inbox-panel">
-     <div class="mm-dm-section-head"><strong id="mmDmInboxStatus">گفت‌وگوهای تو</strong><button id="mmDmAdminReportsButton" class="mm-dm-text-button" type="button" hidden>گزارش‌ها</button><button id="mmDmRefresh" class="mm-dm-icon-button" type="button" aria-label="به‌روزرسانی پیام‌ها">↻</button></div>
      <div id="mmDmInbox"></div>
     </section>
     <button id="mmDmComposeOpen" class="mm-dm-compose-fab" type="button" aria-label="پیام جدید" title="پیام جدید"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l11-11a2.1 2.1 0 0 0-4-4L4 16v4Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="m13.5 6.5 4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
@@ -1189,7 +1193,6 @@ body:has(#mmMarketplacePage.mm-market-form-open) #mmSocialNav{display:none!impor
     <button id="mmDmComposerSend" type="submit" aria-label="ارسال پیام"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1.946 9.315c-.522-.174-.527-.455.01-.634L21.044 2.32c.529-.176.832.12.684.638l-5.454 19.086c-.15.529-.455.547-.679.045L12 14l6-8l-8 6z"/></svg></button>
    </form>
   </section>
-  <section id="mmDmAdminReports" class="mm-dm-admin-reports" hidden></section>
  </div>
  <div id="mmDmReportDialog" class="mm-dm-report-dialog" role="dialog" aria-modal="true" aria-label="گزارش پیام" hidden>
   <div class="mm-dm-report-box">
