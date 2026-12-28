@@ -658,6 +658,15 @@ export function initMmMessages({
     el.menu.hidden = !el.menu.hidden;
     el.block.setAttribute('aria-expanded', String(!el.menu.hidden));
   });
+  if (!el.page.dataset.conversationMenuOutsideCloseBound) {
+    el.page.dataset.conversationMenuOutsideCloseBound = '1';
+    document.addEventListener('click', event => {
+      if (!el.menu || el.menu.hidden) return;
+      if (event.target.closest('#mmDmConversationMenu, #mmDmBlockButton')) return;
+      el.menu.hidden = true;
+      el.block?.setAttribute('aria-expanded','false');
+    });
+  }
   if (el.menuReport) el.menuReport.addEventListener('click', () => {
     if (!currentConversation) return;
     reportTargetMessageId = null;
