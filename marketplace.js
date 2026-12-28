@@ -188,12 +188,13 @@ export function initMmMarketplace(deps){
   const head=document.createElement('div');head.className='mm-market-card-head';
   const identity=document.createElement('div');identity.className='mm-market-identity';
   const avatarId=ad.avatar_character_id||'robot';
-  const avatar=typeof avatarImage==='function'?avatarImage(avatarId,ad.avatar_colour||'blue',t('آواتار بازیکن','Player avatar')):document.createElement('img');
-  const avatarSrc=avatar.getAttribute('src')||avatar.src||'';
-  avatar.removeAttribute('src');
-  avatar.className='mm-market-avatar';avatar.loading='eager';avatar.decoding='async';avatar.referrerPolicy='no-referrer';
-  avatar.onerror=()=>{if(avatar.dataset.fallbackApplied==='1')return;avatar.dataset.fallbackApplied='1';const fallback=document.createElement('span');fallback.className='mm-market-avatar mm-market-avatar-fallback';fallback.textContent=({robot:'🐻',gift:'🐰',heart:'🦊',star:'🐱',bubble:'🐼',calendar:'🐨',bulb:'🦁',envelope:'🦉',gear:'🐷',folder:'🐤',book:'🦌',chart:'🐸',pin:'🐑',padlock:'🐘',flame:'🐙',browser:'🦄',briefcase:'🐶',clipboard:'🐵',bolt:'🐉',ball:'🦎'})[avatarId]||'🐻';fallback.setAttribute('role','img');fallback.setAttribute('aria-label',t('آواتار بازیکن','Player avatar'));fallback.style.display='grid';fallback.style.placeItems='center';fallback.style.fontSize='25px';fallback.style.lineHeight='1';fallback.style.background='#dceef4';avatar.replaceWith(fallback);};
-  if(avatarSrc)avatar.src=avatarSrc;
+  const avatarSource=typeof avatarImage==='function'?avatarImage(avatarId,ad.avatar_colour||'blue',t('آواتار بازیکن','Player avatar')):null;
+  const avatarSrc=avatarSource?.getAttribute('src')||avatarSource?.src||'';
+  const avatar=document.createElement('span');avatar.className='mm-market-avatar';avatar.setAttribute('role','img');avatar.setAttribute('aria-label',t('آواتار بازیکن','Player avatar'));avatar.style.display='grid';avatar.style.placeItems='center';avatar.style.overflow='hidden';
+  const avatarImg=document.createElement('img');avatarImg.alt='';avatarImg.draggable=false;avatarImg.decoding='async';avatarImg.loading='eager';avatarImg.referrerPolicy='no-referrer';avatarImg.style.cssText='display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit;';
+  const avatarFallback=()=>{avatarImg.remove();avatar.textContent=({robot:'🐻',gift:'🐰',heart:'🦊',star:'🐱',bubble:'🐼',calendar:'🐨',bulb:'🦁',envelope:'🦉',gear:'🐷',folder:'🐤',book:'🦌',chart:'🐸',pin:'🐑',padlock:'🐘',flame:'🐙',browser:'🦄',briefcase:'🐶',clipboard:'🐵',bolt:'🐉',ball:'🦎'})[avatarId]||'🐻';avatar.style.fontSize='25px';avatar.style.lineHeight='1';avatar.style.background='#dceef4';};
+  avatarImg.addEventListener('error',avatarFallback,{once:true});
+  if(avatarSrc){avatar.append(avatarImg);avatarImg.src=avatarSrc;}else avatarFallback();
   const owner=document.createElement('strong');owner.className='mm-market-owner';owner.textContent=ad.player_id||t('بازیکن','Player');identity.append(avatar,owner);
   if(ad.player_id==='MMTORFiN3'){
    const verified=document.createElement('img');verified.className='mm-owner-verified-badge';verified.src='assets/mm-verified-blue.svg';verified.alt=t('مالک تأییدشده','Verified owner');verified.title=t('مالک تأییدشده','Verified owner');identity.append(verified);
