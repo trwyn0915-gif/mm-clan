@@ -436,6 +436,9 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
 .mm-avatar-eye-wrap{position:relative;display:block;width:100%;height:100%;flex:none}
 .mm-avatar-eye-wrap img{width:100%;height:100%;display:block;object-fit:contain}
 .mm-avatar-eye-wrap svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+/* Keep shared avatar wrappers inside their fixed-size UI slots. */
+.mm-avatar-eye-wrap.mm-leaderboard-avatar{width:56px;height:56px;min-width:56px;min-height:56px;max-width:56px;max-height:56px;flex:0 0 56px;overflow:hidden}
+.mm-avatar-eye-wrap.mm-dm-avatar{width:58px;height:58px;min-width:58px;min-height:58px;max-width:58px;max-height:58px;flex:0 0 58px;overflow:hidden}
 .mm-avatar-art .mm-avatar-eye-wrap{width:88%;height:88%}
 .mm-avatar-art .mm-avatar-eye-wrap img{transition:transform .18s ease}
 .mm-avatar-tile:active .mm-avatar-eye-wrap img{transform:scale(.94)}
