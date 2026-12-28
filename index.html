@@ -253,6 +253,11 @@ body:has(#mmSettingsPage.page-active) .stage-track{display:none!important}
  #mmSettingsPage .mm-setting-range{gap:5px}
 }
 
+/* MM_SETTINGS_PLAYER_ID_SINGLE_LINE_V1: keep the account identifier on one line without moving its action buttons. */
+#mmSettingsPage .mm-settings-id-row{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;min-width:0!important}
+#mmSettingsPage .mm-settings-id-row #mmSettingsPlayerId{display:block!important;flex:1 1 0!important;width:0!important;min-width:0!important;max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;overflow-wrap:normal!important;word-break:normal!important;line-height:1.2!important}
+#mmSettingsPage .mm-settings-id-row #mmSettingsAvatarButton,#mmSettingsPage .mm-settings-id-row #mmSettingsCopyId,#mmSettingsPage .mm-settings-id-row #mmSettingsEditId{flex:0 0 38px!important}
+
 /* MM_GLOBAL_VAZIRMATN_FONT_V1: use the MM services panel font throughout the clicker UI. */
 *,*::before,*::after{font-family:"Vazirmatn",Tahoma,Arial,sans-serif!important}
 
