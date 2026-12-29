@@ -386,6 +386,8 @@ export function initMmMessages({
         unread.className = 'mm-dm-unread';
         const unreadNumber = document.createElement('span');
         unreadNumber.className = 'mm-dm-unread-number';
+        unreadNumber.style.fontSize = '13px';
+        unreadNumber.style.transform = 'translateY(2px)';
         unreadNumber.textContent = avatarFormat(item.unread_count);
         unread.append(unreadNumber);
         actions.append(unread);
