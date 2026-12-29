@@ -3773,7 +3773,7 @@ function mmAvatarSettingsImage(id,alt){
  const avatar=mmAvatarImage(id,mmAvatarDefaultColour(id),alt);
  avatar.classList.add('mm-avatar-own-profile-eye');
  avatar.querySelectorAll('svg rect').forEach(eye=>{
-  const x=Number(eye.getAttribute('x')),y=Number(eye.getAttribute('y')),w=Number(eye.getAttribute('width')),h=Number(eye.getAttribute('height')),cx=x+w/2,cy=y+h/2,nw=w*3.2,nh=h*3.2;
+  const x=Number(eye.getAttribute('x')),y=Number(eye.getAttribute('y')),w=Number(eye.getAttribute('width')),h=Number(eye.getAttribute('height')),cx=x+w/2,cy=y+h/2,nw=w*1.4,nh=h*1.4;
   eye.setAttribute('x',String(cx-nw/2));eye.setAttribute('y',String(cy-nh/2));eye.setAttribute('width',String(nw));eye.setAttribute('height',String(nh));eye.setAttribute('rx',String(nw/2));
  });
  return avatar;
