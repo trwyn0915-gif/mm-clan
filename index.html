@@ -3769,9 +3769,18 @@ function mmAvatarImage(id,colour,alt){
  }
  return wrap;
 }
+function mmAvatarSettingsImage(id,alt){
+ const avatar=mmAvatarImage(id,mmAvatarDefaultColour(id),alt);
+ avatar.classList.add('mm-avatar-own-profile-eye');
+ avatar.querySelectorAll('svg rect').forEach(eye=>{
+  const x=Number(eye.getAttribute('x')),y=Number(eye.getAttribute('y')),w=Number(eye.getAttribute('width')),h=Number(eye.getAttribute('height')),cx=x+w/2,cy=y+h/2,nw=w*3.2,nh=h*3.2;
+  eye.setAttribute('x',String(cx-nw/2));eye.setAttribute('y',String(cy-nh/2));eye.setAttribute('width',String(nw));eye.setAttribute('height',String(nh));eye.setAttribute('rx',String(nw/2));
+ });
+ return avatar;
+}
 const mmSettingsAvatarThumb=document.getElementById('mmSettingsAvatarThumb');
 if(mmSettingsAvatarThumb){
- mmSettingsAvatarThumb.replaceChildren(mmAvatarImage('robot','blue','آواتار پیش‌فرض ربات'));
+ mmSettingsAvatarThumb.replaceChildren(mmAvatarSettingsImage('robot','آواتار پیش‌فرض ربات'));
 }
 function mmAvatarFormat(n){return Number(n||0).toLocaleString('en-US');}
 function mmAvatarSetStatus(message,isError=false){mmAvatarEls.status.textContent=message||'';mmAvatarEls.status.style.color=isError?'#ffe1e1':'#fff';}
@@ -3818,7 +3827,7 @@ async function mmAvatarSyncSettingsThumb(){
   if(!MM_AVATAR_ITEMS.some(item=>item[0]===id))throw new Error('Invalid avatar state');
   const colour=mmAvatarDefaultColour(id);
   const thumb=document.getElementById('mmSettingsAvatarThumb');
-  if(thumb){thumb.replaceChildren(mmAvatarImage(id,colour,'آواتار '+mmAvatarItem(id)[1]));}
+  if(thumb){thumb.replaceChildren(mmAvatarSettingsImage(id,'آواتار '+mmAvatarItem(id)[1]));}
  }catch(error){console.warn('Settings avatar sync deferred; server profile remains unchanged.',error);}
 }
 async function mmAvatarLoad(force=false){
@@ -3848,7 +3857,7 @@ async function mmAvatarLoad(force=false){
    mmAvatarEls.balance.textContent=mmAvatarFormat(getProjectedUpgradeBalance())+' سکه';
    mmAvatarEls.ownId.textContent=playerId;
    const thumb=document.getElementById('mmSettingsAvatarThumb');
-   if(thumb){const selectedId=mmAvatarState.selected_character_id||'robot';thumb.replaceChildren(mmAvatarImage(selectedId,mmAvatarDefaultColour(selectedId),'آواتار '+mmAvatarItem(selectedId)[1]));}
+   if(thumb){const selectedId=mmAvatarState.selected_character_id||'robot';thumb.replaceChildren(mmAvatarSettingsImage(selectedId,'آواتار '+mmAvatarItem(selectedId)[1]));}
    mmAvatarRenderColours();mmAvatarRenderGrid();
    const profileResult=await authenticatedRpc('mm_get_player_profile',{p_player_id:playerId});
    if(profileResult.error)throw profileResult.error;
@@ -3905,7 +3914,7 @@ async function mmAvatarSelect(id,colour){
  mmAvatarState.selected_character_id=id;mmAvatarState.selected_colour=colour;mmAvatarCurrentColour=colour;
  const updateVisibleAvatar=(characterId,avatarColour)=>{
   const thumb=document.getElementById('mmSettingsAvatarThumb');
-  if(thumb){thumb.replaceChildren(mmAvatarImage(characterId,mmAvatarDefaultColour(characterId),'آواتار '+mmAvatarItem(characterId)[1]));}
+  if(thumb){thumb.replaceChildren(mmAvatarSettingsImage(characterId,'آواتار '+mmAvatarItem(characterId)[1]));}
   const ownAvatar=mmAvatarImage(characterId,mmAvatarDefaultColour(characterId),'آواتار '+mmAvatarItem(characterId)[1]);ownAvatar.classList.add('mm-avatar-own-profile-eye');ownAvatar.querySelectorAll('svg rect').forEach(eye=>{const x=Number(eye.getAttribute('x')),y=Number(eye.getAttribute('y')),w=Number(eye.getAttribute('width')),h=Number(eye.getAttribute('height')),cx=x+w/2,cy=y+h/2,nw=w*3.2,nh=h*3.2;eye.setAttribute('x',String(cx-nw/2));eye.setAttribute('y',String(cy-nh/2));eye.setAttribute('width',String(nw));eye.setAttribute('height',String(nh));eye.setAttribute('rx',String(nw/2));});mmAvatarEls.ownImage.replaceChildren(ownAvatar);
   mmAvatarEls.ownSubtitle.textContent='آواتار: '+mmAvatarItem(characterId)[1];
  };
