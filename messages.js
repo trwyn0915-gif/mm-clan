@@ -384,7 +384,10 @@ export function initMmMessages({
       if (Number(item.unread_count || 0) > 0) {
         const unread = document.createElement('span');
         unread.className = 'mm-dm-unread';
-        unread.textContent = avatarFormat(item.unread_count);
+        const unreadNumber = document.createElement('span');
+        unreadNumber.className = 'mm-dm-unread-number';
+        unreadNumber.textContent = avatarFormat(item.unread_count);
+        unread.append(unreadNumber);
         actions.append(unread);
       }
       actions.append(menu);
