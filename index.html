@@ -434,9 +434,10 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
 .mm-avatar-profile{display:flex;align-items:center;gap:13px}
 .mm-avatar-portrait{width:88px;height:88px;flex:0 0 88px;border-radius:22px;background:#dcecff;display:grid;place-items:center;overflow:hidden}
 .mm-avatar-eye-wrap{position:relative;display:block;width:100%;height:100%;flex:none}
-.mm-avatar-eye-wrap img{width:100%;height:100%;display:block;object-fit:contain}
-.mm-avatar-eye-wrap svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
- .mm-avatar-own-profile-eye svg rect{transform:none!important}
+.mm-avatar-eye-wrap img{position:relative;z-index:0;width:100%;height:100%;display:block;object-fit:contain}
+.mm-avatar-eye-wrap svg{position:absolute;inset:0;z-index:1;width:100%;height:100%;pointer-events:none;overflow:visible}
+.mm-avatar-own-profile-eye svg{z-index:5!important;isolation:isolate}
+.mm-avatar-own-profile-eye svg rect{fill:#fff!important;stroke:none!important;transform:none!important}
 /* Keep shared avatar wrappers inside their fixed-size UI slots. */
 .mm-avatar-eye-wrap.mm-leaderboard-avatar{width:56px;height:56px;min-width:56px;min-height:56px;max-width:56px;max-height:56px;flex:0 0 56px;overflow:hidden}
 .mm-avatar-eye-wrap.mm-dm-avatar{width:58px;height:58px;min-width:58px;min-height:58px;max-width:58px;max-height:58px;flex:0 0 58px;overflow:hidden}
