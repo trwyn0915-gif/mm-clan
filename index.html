@@ -1010,8 +1010,8 @@ body:has(#mmMarketplacePage.mm-market-form-open) #mmSocialNav{display:none!impor
 
 <style>
 .mm-reward-shape-layer{position:absolute;inset:0;z-index:8;overflow:visible;pointer-events:none}
-.mm-reward-shape{position:absolute;left:50%;top:50%;width:75px;height:75px;min-width:75px;min-height:75px;padding:0;border:0;border-radius:0;display:block;cursor:pointer;touch-action:manipulation;pointer-events:auto;background-color:transparent;background-repeat:no-repeat;background-size:300px 225px;transform:translate(-50%,-50%) translate(var(--mm-reward-x),var(--mm-reward-y));animation:mmRewardShapePop .2s ease-out both;z-index:10}
-.mm-reward-mango{width:85px;height:85px;min-width:85px;min-height:85px;background-size:340px 255px}
+.mm-reward-shape{position:absolute;left:50%;top:50%;width:75px;height:75px;min-width:75px;min-height:75px;padding:0;border:0;border-radius:0;display:block;cursor:pointer;touch-action:manipulation;pointer-events:auto;background-color:transparent;background-repeat:no-repeat;background-size:300px 225px;transform:translate(-50%,-50%) translate(var(--mm-reward-x),var(--mm-reward-y)) scale(var(--mm-reward-visual-scale,1));animation:mmRewardShapePop .2s ease-out both;z-index:10}
+.mm-reward-mango{--mm-reward-visual-scale:1.1333333}
 .mm-reward-gain{position:absolute;left:50%;top:50%;z-index:12;pointer-events:none;color:#ffe17a;font:900 17px/1 Tahoma,Arial,sans-serif;text-shadow:0 2px 5px #000;white-space:nowrap;transform:translate(-50%,-50%) translate(var(--mm-reward-x),var(--mm-reward-y));animation:mmRewardGainFloat .95s ease-out forwards}
 @keyframes mmRewardShapePop{from{opacity:0;scale:.55}to{opacity:1;scale:1}}
 @keyframes mmRewardGainFloat{to{translate:0 -42px;opacity:0}}
@@ -4314,16 +4314,24 @@ function removeMmRewardShape(shape){
  shape.remove();
  if(mmActiveRewardShape===shape)mmActiveRewardShape=null;
 }
+let mmRewardFruitBag=[];
+function nextMmRewardFruitIndex(){
+ if(!mmRewardFruitBag.length){
+  mmRewardFruitBag=Array.from({length:12},(_,i)=>i);
+  for(let i=mmRewardFruitBag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[mmRewardFruitBag[i],mmRewardFruitBag[j]]=[mmRewardFruitBag[j],mmRewardFruitBag[i]];}
+ }
+ return mmRewardFruitBag.pop();
+}
 function spawnMmRewardShape(){
  if(!mmRewardShapeLayer||mmActiveRewardShape||!onlineReady||!mmClickPenaltyStateVerified||mmClickBlockedUntilPerf>performance.now()||document.visibilityState!=='visible')return;
- const fruitIndex=Math.floor(Math.random()*12);
+ const fruitIndex=nextMmRewardFruitIndex();
  const shape=document.createElement('button');
  shape.type='button';
  shape.className='mm-reward-shape';
  shape.setAttribute('aria-label','جایزه میوه');
  shape.style.backgroundImage='url("'+MM_REWARD_FRUITS_SPRITE+'")';
- if(fruitIndex===1||fruitIndex===5){shape.classList.add('mm-reward-mango');shape.style.backgroundPosition=(-((fruitIndex%4)*85))+'px '+(-(Math.floor(fruitIndex/4)*85))+'px';}
- else shape.style.backgroundPosition=(-((fruitIndex%4)*75))+'px '+(-(Math.floor(fruitIndex/4)*75))+'px';
+ if(fruitIndex===1||fruitIndex===5)shape.classList.add('mm-reward-mango');
+ shape.style.backgroundPosition=(-((fruitIndex%4)*75))+'px '+(-(Math.floor(fruitIndex/4)*75))+'px';
  const slotIndex=Math.floor(Math.random()*6);
  const sideX=Math.max(38,mmRewardShapeLayer.clientWidth/2-38);
  const verticalOffsets=[-150,0,150];
