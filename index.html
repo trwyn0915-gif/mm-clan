@@ -1013,7 +1013,7 @@ body:has(#mmMarketplacePage.mm-market-form-open) #mmSocialNav{display:none!impor
 .mm-reward-shape{position:absolute;left:50%;top:50%;width:75px;height:75px;min-width:75px;min-height:75px;padding:0;border:0;border-radius:0;display:block;cursor:pointer;touch-action:manipulation;pointer-events:auto;background-color:transparent;background-repeat:no-repeat;background-size:300px 225px;transform:translate(-50%,-50%) translate(var(--mm-reward-x),var(--mm-reward-y)) scale(var(--mm-reward-visual-scale,1));animation:mmRewardShapePop .2s ease-out both;z-index:10}
 .mm-reward-mango{--mm-reward-visual-scale:1.1333333}
 .mm-reward-shape.mm-reward-fade{pointer-events:none;animation:mmRewardShapeFade .72s ease-out forwards}
-.mm-reward-burst{position:absolute;left:50%;top:50%;width:1px;height:1px;z-index:14;pointer-events:none;transform:translate(-50%,-50%) translate(var(--mm-reward-x),var(--mm-reward-y))}
+.mm-reward-burst{position:absolute;width:1px;height:1px;z-index:14;pointer-events:none;transform:translate(-50%,-50%)}
 .mm-reward-burst::before{content:"";position:absolute;left:0;top:0;width:22px;height:22px;border:3px solid #fff2a6;border-radius:50%;box-shadow:0 0 9px #ffe16b,0 0 18px #ff9b36;transform:translate(-50%,-50%);animation:mmRewardBurstRing .58s cubic-bezier(.12,.7,.25,1) forwards}
 .mm-reward-burst::after{content:"";position:absolute;left:0;top:0;width:14px;height:14px;border-radius:50%;background:#fff8ce;box-shadow:0 0 16px 7px #ffc34d;transform:translate(-50%,-50%);animation:mmRewardBurstFlash .22s ease-out forwards}
 .mm-reward-burst-particle{position:absolute;left:0;top:0;width:5px;height:12px;border-radius:5px;background:linear-gradient(180deg,#fff8c4,#ffad32);box-shadow:0 0 5px #ffb347;transform:translate(-50%,-50%) rotate(var(--burst-angle));animation:mmRewardBurstParticle .62s cubic-bezier(.12,.65,.25,1) forwards}
@@ -4326,12 +4326,14 @@ function removeMmRewardShape(shape){
  if(mmActiveRewardShape===shape)mmActiveRewardShape=null;
  window.setTimeout(()=>shape.remove(),740);
 }
-function createMmRewardBurst(dx,dy){
- if(!mmRewardShapeLayer)return;
+function createMmRewardBurst(shape){
+ if(!mmRewardShapeLayer||!shape)return;
+ const layerRect=mmRewardShapeLayer.getBoundingClientRect();
+ const fruitRect=shape.getBoundingClientRect();
  const burst=document.createElement('span');
  burst.className='mm-reward-burst';
- burst.style.setProperty('--mm-reward-x',dx+'px');
- burst.style.setProperty('--mm-reward-y',dy+'px');
+ burst.style.left=(fruitRect.left+fruitRect.width/2-layerRect.left)+'px';
+ burst.style.top=(fruitRect.top+fruitRect.height/2-layerRect.top)+'px';
  for(let i=0;i<12;i++){
   const particle=document.createElement('i');
   particle.className='mm-reward-burst-particle';
@@ -4391,7 +4393,7 @@ function spawnMmRewardShape(){
  shape.addEventListener('click',()=>{
   if(mmActiveRewardShape!==shape||!onlineReady||!mmClickPenaltyStateVerified||mmClickBlockedUntilPerf>performance.now()||buyingUpgrade)return;
   const reward=MM_REWARD_SHAPE_CLICK_VALUE*clickReward;
-  createMmRewardBurst(dx,dy);
+  createMmRewardBurst(shape);
   playMmRewardBurstSound();
   removeMmRewardShape(shape);
   for(let i=0;i<MM_REWARD_SHAPE_CLICK_VALUE;i++)pendingRequestIds.push(crypto.randomUUID());
