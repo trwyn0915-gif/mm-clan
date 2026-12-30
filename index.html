@@ -790,8 +790,8 @@ body.mm-dm-chat-open .mm-bottom-nav{display:none!important;visibility:hidden!imp
 .mm-dm-conversation[hidden]{display:none!important}
 .mm-dm-conversation:not([hidden]){
  position:fixed!important;inset:0!important;z-index:11000!important;
- width:100vw!important;height:100vh!important;height:100dvh!important;
- max-height:100dvh!important;box-sizing:border-box!important;
+ width:100vw!important;height:100vh!important;height:var(--mm-chat-visual-height,100dvh)!important;top:var(--mm-chat-visual-top,0px)!important;
+ max-height:var(--mm-chat-visual-height,100dvh)!important;box-sizing:border-box!important;
  display:flex!important;flex-direction:column!important;gap:0!important;
  padding:0!important;margin:0!important;border:0!important;border-radius:0!important;
  background:var(--mm-theme-color,#00B7E0)!important;color:#fff!important;overflow:hidden!important;
