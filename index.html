@@ -3268,7 +3268,7 @@ async function applyMmStoreLanguage(){
  mmStoreEls.giftCode.placeholder=en?'Enter code name':'نام کد را وارد کنید';
  mmStoreEls.giftReward.placeholder=en?'e.g. 10000':'مثلاً 10000';
   const validityTitle=document.getElementById('mmValidityTitle');if(validityTitle)validityTitle.textContent=en?'Code validity':'مدت اعتبار کد';mmValiditySync();
- mmStoreEls.redeemButton.textContent=en?'Redeem code':'ثبت کد';
+ if(!mmStoreBusy)mmStoreEls.redeemButton.textContent=en?'Redeem code':'ثبت کد';
  // Keep the live price/form state as the only source of truth for this button.
  mmStoreCost();
 }
@@ -3618,8 +3618,8 @@ mmStoreEls.redeemButton.addEventListener('click',async()=>{
   else feedback='error';
   console.warn('Gift code redemption failed:',error);
  }finally{
-  mmStoreBusy=false;button.disabled=false;button.classList.remove('mm-redeem-checking');
   await renderMmStore();
+  mmStoreBusy=false;button.disabled=false;button.classList.remove('mm-redeem-checking');
   if(feedback==='success'){button.textContent=mmStoreText('دریافت شد','Received');button.classList.remove('mm-redeem-not-found');button.classList.add('mm-redeem-received');}
   else if(feedback==='not-found'){button.textContent=mmStoreText('پیدا نشد','Not found');button.classList.add('mm-redeem-not-found');}
   else if(feedback==='expired'){button.textContent=mmStoreText('منقضی است','Expired');button.classList.add('mm-redeem-not-found');}
