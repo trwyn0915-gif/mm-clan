@@ -899,5 +899,12 @@ export function initMmMessages({
   window.addEventListener('mm-open-player-chat', event => {
     void openChatWithPlayer(event.detail?.playerId);
   });
+  // Start unread polling when the messaging module is created, not only after opening Lalatgram.
+  if (!unreadIndicatorTimer) {
+    void refreshUnreadIndicators();
+    unreadIndicatorTimer = window.setInterval(() => {
+      if (getOnlineReady() && !document.hidden) void refreshUnreadIndicators();
+    }, 5000);
+  }
   return { refresh, deactivate, openProfile, openChatWithPlayer, refreshInbox };
 }
