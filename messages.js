@@ -87,6 +87,33 @@ export function initMmMessages({
   };
   let inboxScrollTop = 0;
   const inboxScrollContainer = el.inbox?.closest('.mm-lalatgram-shell');
+  const chatViewport = window.visualViewport;
+  let chatViewportFrame = 0;
+  function syncChatVisualViewport() {
+    if (!el.conversation || el.conversation.hidden || !document.body.classList.contains('mm-dm-chat-open')) return;
+    if (!chatViewport) return;
+    if (chatViewportFrame) cancelAnimationFrame(chatViewportFrame);
+    chatViewportFrame = requestAnimationFrame(() => {
+      chatViewportFrame = 0;
+      if (el.conversation.hidden || !document.body.classList.contains('mm-dm-chat-open')) return;
+      const top = Math.max(0, chatViewport.offsetTop || 0);
+      const height = Math.max(160, chatViewport.height || window.innerHeight);
+      el.conversation.style.setProperty('--mm-chat-visual-top', top + 'px');
+      el.conversation.style.setProperty('--mm-chat-visual-height', height + 'px');
+    });
+  }
+  if (chatViewport) {
+    chatViewport.addEventListener('resize', syncChatVisualViewport);
+    chatViewport.addEventListener('scroll', syncChatVisualViewport);
+  }
+  window.addEventListener('resize', syncChatVisualViewport);
+  el.composerText?.addEventListener('focus', () => {
+    syncChatVisualViewport();
+    requestAnimationFrame(() => {
+      syncChatVisualViewport();
+      el.composerText?.scrollIntoView({block:'nearest', inline:'nearest'});
+    });
+  });
   const restoreInboxScroll = () => {
     if (!inboxScrollContainer) return;
     requestAnimationFrame(() => { inboxScrollContainer.scrollTop = inboxScrollTop; });
@@ -95,6 +122,8 @@ export function initMmMessages({
     invalidateProfileView();
     conversationViewToken++;
     document.body.classList.remove('mm-dm-chat-open');
+    el.conversation.style.removeProperty('--mm-chat-visual-top');
+    el.conversation.style.removeProperty('--mm-chat-visual-height');
     currentConversation = null;
     currentConversationProfile = null;
     if (el.blockedNotice) { el.blockedNotice.hidden = true; el.blockedNotice.replaceChildren(); }
@@ -470,6 +499,7 @@ export function initMmMessages({
     if (el.inboxPage) el.inboxPage.hidden = true;
     if (el.composePage) el.composePage.hidden = true;
     el.conversation.hidden = false;
+    syncChatVisualViewport();
     setChatIdentity(profile);
     el.conversationMessages.replaceChildren();
     const hint = document.createElement('p');
@@ -502,6 +532,7 @@ export function initMmMessages({
     if (el.inboxPage) el.inboxPage.hidden = true;
     if (el.composePage) el.composePage.hidden = true;
     el.conversation.hidden = false;
+    syncChatVisualViewport();
     setChatIdentity({player_id:item.other_player_id});
     el.conversationMessages.replaceChildren();
     currentMessages = [];
