@@ -453,6 +453,9 @@ export function initMmMessages({
       el.badge.textContent = unreadTotal > 99 ? '99+' : String(unreadTotal || '');
       el.badge.hidden = unreadTotal === 0;
     }
+    const hasUnreadMessages = unreadTotal > 0;
+    $('mmOpenMarketplace')?.classList.toggle('mm-has-unread', hasUnreadMessages);
+    $('mmMarketLalatgramTab')?.classList.toggle('mm-has-unread', hasUnreadMessages);
   }
 
   async function refreshInbox() {
