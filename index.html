@@ -1010,7 +1010,7 @@ body:has(#mmMarketplacePage.mm-market-form-open) #mmSocialNav{display:none!impor
 
 <style>
 .mm-reward-shape-layer{position:absolute;inset:0;z-index:8;overflow:visible;pointer-events:none}
-.mm-reward-shape{position:absolute;left:50%;top:50%;width:75px;height:75px;min-width:75px;min-height:75px;padding:0;border:0;border-radius:0;display:block;cursor:pointer;touch-action:manipulation;pointer-events:auto;background-color:transparent;background-repeat:no-repeat;background-size:300px 225px;transform:translate(-50%,-50%) translate(var(--mm-reward-x),var(--mm-reward-y)) scale(var(--mm-reward-visual-scale,1));animation:mmRewardShapeAppear .72s ease-out both;z-index:10}
+.mm-reward-shape{position:absolute;left:50%;top:50%;width:75px;height:75px;min-width:75px;min-height:75px;padding:0;border:0;border-radius:0;display:block;cursor:pointer;touch-action:manipulation;pointer-events:auto;background-color:transparent;background-repeat:no-repeat;background-size:300px 225px;transform:translate(-50%,-50%) translate(var(--mm-reward-x),var(--mm-reward-y)) scale(var(--mm-reward-visual-scale,1));animation:none;z-index:10}
 .mm-reward-mango{--mm-reward-visual-scale:1.1333333}
 .mm-reward-shape.mm-reward-fade{pointer-events:none;animation:mmRewardShapeFade .72s ease-out forwards}
 .mm-reward-burst{position:absolute;width:1px;height:1px;z-index:14;pointer-events:none;transform:translate(-50%,-50%)}
@@ -1018,7 +1018,6 @@ body:has(#mmMarketplacePage.mm-market-form-open) #mmSocialNav{display:none!impor
 .mm-reward-burst::after{content:"";position:absolute;left:0;top:0;width:14px;height:14px;border-radius:50%;background:#fff8ce;box-shadow:0 0 16px 7px #ffc34d;transform:translate(-50%,-50%);animation:mmRewardBurstFlash .22s ease-out forwards}
 .mm-reward-burst-particle{position:absolute;left:0;top:0;width:5px;height:12px;border-radius:5px;background:linear-gradient(180deg,#fff8c4,#ffad32);box-shadow:0 0 5px #ffb347;transform:translate(-50%,-50%) rotate(var(--burst-angle));animation:mmRewardBurstParticle .62s cubic-bezier(.12,.65,.25,1) forwards}
 .mm-reward-gain{position:absolute;left:50%;top:50%;z-index:12;pointer-events:none;color:#ffe17a;font:900 17px/1 Tahoma,Arial,sans-serif;text-shadow:0 2px 5px #000;white-space:nowrap;transform:translate(-50%,-50%) translate(var(--mm-reward-x),var(--mm-reward-y));animation:mmRewardGainFloat .95s ease-out forwards}
-@keyframes mmRewardShapeAppear{from{opacity:0}to{opacity:1}}
 @keyframes mmRewardShapePop{from{opacity:0;scale:.55}to{opacity:1;scale:1}}
 @keyframes mmRewardShapeFade{from{opacity:1;filter:blur(0)}to{opacity:0;filter:blur(3px)}}
 @keyframes mmRewardBurstRing{0%{opacity:.95;scale:.25}75%{opacity:.8}100%{opacity:0;scale:3.2}}
@@ -4380,6 +4379,7 @@ function spawnMmRewardShape(){
  const shape=document.createElement('button');
  shape.type='button';
  shape.className='mm-reward-shape';
+ shape.style.opacity='0';
  shape.setAttribute('aria-label','جایزه میوه');
  shape.style.backgroundImage='url("'+MM_REWARD_FRUITS_SPRITE+'")';
  if(fruitIndex===1||fruitIndex===5)shape.classList.add('mm-reward-mango');
@@ -4410,6 +4410,7 @@ function spawnMmRewardShape(){
   window.setTimeout(()=>gain.remove(),1000);
  });
  mmRewardShapeLayer.appendChild(shape);
+ shape.animate([{opacity:0},{opacity:1}],{duration:720,easing:'ease-out',fill:'forwards'});
  mmActiveRewardShape=shape;
  shape.mmRewardExpiryTimer=window.setTimeout(()=>removeMmRewardShape(shape),MM_REWARD_SHAPE_LIFETIME_MS);
 }
