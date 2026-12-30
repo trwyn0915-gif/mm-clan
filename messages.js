@@ -119,15 +119,13 @@ export function initMmMessages({
   document.addEventListener('webkitfullscreenchange', syncChatVisualViewport);
   el.composerText?.addEventListener('focus', () => {
     chatComposerFocused = true;
+    if (!chatKeyboardBaselineHeight) {
+      chatKeyboardBaselineHeight = chatViewport?.height || window.innerHeight;
+    }
     syncChatVisualViewport();
-    requestAnimationFrame(() => {
-      syncChatVisualViewport();
-      el.composerText?.scrollIntoView({block:'nearest', inline:'nearest'});
-    });
   });
   el.composerText?.addEventListener('blur', () => {
     chatComposerFocused = false;
-    chatKeyboardBaselineHeight = 0;
     document.body.classList.remove('mm-chat-fullscreen-keyboard');
   });
   const restoreInboxScroll = () => {
