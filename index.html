@@ -4699,4 +4699,15 @@ initializeOnlineGame();
  });
 })();;;;
 </script>
+<script>
+/* Prevent Chrome's native long-press image menu inside the game. */
+document.addEventListener('contextmenu',event=>{
+ const target=event.target;
+ if(target instanceof Element && target.closest('img')) event.preventDefault();
+},true);
+document.addEventListener('dragstart',event=>{
+ const target=event.target;
+ if(target instanceof Element && target.closest('img')) event.preventDefault();
+},true);
+</script>
 </body></html>
