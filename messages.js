@@ -119,7 +119,6 @@ export function initMmMessages({
   document.addEventListener('webkitfullscreenchange', syncChatVisualViewport);
   el.composerText?.addEventListener('focus', () => {
     chatComposerFocused = true;
-    chatKeyboardBaselineHeight = chatViewport?.height || window.innerHeight;
     syncChatVisualViewport();
     requestAnimationFrame(() => {
       syncChatVisualViewport();
@@ -509,6 +508,9 @@ export function initMmMessages({
   function startConversationDraft(profile, {focusComposer = true} = {}) {
     invalidateProfileView();
     conversationViewToken++;
+    chatKeyboardBaselineHeight = chatViewport?.height || window.innerHeight;
+    chatComposerFocused = false;
+    document.body.classList.remove('mm-chat-fullscreen-keyboard');
     document.body.classList.add('mm-dm-chat-open');
     draftRecipientPlayerId = profile.player_id;
     currentConversation = {other_player_id:profile.player_id,status:'draft'};
@@ -541,6 +543,9 @@ export function initMmMessages({
     invalidateProfileView();
     const viewToken = ++conversationViewToken;
     if (inboxScrollContainer) inboxScrollTop = inboxScrollContainer.scrollTop;
+    chatKeyboardBaselineHeight = chatViewport?.height || window.innerHeight;
+    chatComposerFocused = false;
+    document.body.classList.remove('mm-chat-fullscreen-keyboard');
     document.body.classList.add('mm-dm-chat-open');
     draftRecipientPlayerId = null;
     currentConversation = item;
