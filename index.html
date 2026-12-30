@@ -3221,7 +3221,9 @@ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&mmValidityO
 mmValiditySync();
 const totalFmt=n=>Number(n||0).toLocaleString('en-US');
 function mmStoreCost(){
- const reward=mmGiftReadInteger(mmStoreEls.giftReward),capacity=mmGiftReadInteger(mmStoreEls.giftCapacity),days=Number(mmStoreEls.giftDays.value),button=mmStoreEls.createButton;
+ const button=mmStoreEls.createButton;
+ if(mmStoreBusy){button.disabled=true;return null;}
+ const reward=mmGiftReadInteger(mmStoreEls.giftReward),capacity=mmGiftReadInteger(mmStoreEls.giftCapacity),days=Number(mmStoreEls.giftDays.value);
  const setPrice=(amount,state)=>{button.textContent=typeof amount==='string'?amount:totalFmt(amount);button.classList.remove('mm-create-price-zero','mm-create-price-invalid','mm-create-price-incomplete','mm-create-price-enough','mm-create-price-short');button.classList.add(state);};
  const code=mmStoreEls.giftCode.value.trim();
  const incomplete=!code||code.length<4||!mmStoreEls.giftReward.value.trim()||!mmStoreEls.giftCapacity.value.trim();
@@ -3674,14 +3676,14 @@ mmStoreEls.createButton.addEventListener('click',async()=>{
   await mmStoreRefreshBalance();
  }catch(error){feedbackText=mmStoreError(error);}
  finally{
+  await renderMmStore();
   mmStoreBusy=false;mmStoreEls.createButton.disabled=false;
-  await renderMmStore();mmStoreCost();
   if(feedbackText){
    mmStoreEls.createButton.textContent=feedbackText;
    mmStoreEls.createButton.classList.remove('mm-create-price-incomplete','mm-create-price-enough','mm-create-price-short','mm-create-price-zero','mm-create-price-feedback-success','mm-create-price-feedback-error');
    mmStoreEls.createButton.classList.add(feedbackClass);
    mmCreateFeedbackTimer=window.setTimeout(()=>{mmCreateFeedbackTimer=null;mmStoreCost();},2500);
-  }
+  }else mmStoreCost();
  }
 });
 
