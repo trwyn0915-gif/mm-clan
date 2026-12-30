@@ -270,6 +270,7 @@ body:has(#mmSettingsPage.page-active) .stage-track{display:none!important}
 .mm-create-price-short{background:#dc414b!important;color:#fff!important}
 .mm-create-price-feedback-success{background:#20ad62!important;color:#fff!important}
 .mm-create-price-feedback-error{background:#dc414b!important;color:#fff!important}
+.mm-create-price-busy{background:#777!important;color:#fff!important}
 .mm-create-price:disabled,#mmGiftPage .mm-store-card button.mm-create-price:disabled{opacity:1!important;cursor:not-allowed;filter:none}
 .mm-store-head{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#fff}.mm-store-head h2{margin:0;font-size:23px}.mm-store-head p{margin:0;font-size:13px;font-weight:800}
 .mm-store-card{padding:14px;border:1px solid #d5e8ef;border-radius:17px;background:#eafaff;color:#164257;display:flex;flex-direction:column;gap:9px}
@@ -3666,7 +3667,7 @@ mmStoreEls.createButton.addEventListener('click',async()=>{
  const confirmed=await mmConfirmGiftCreation(mmStoreText('ساخت کد با هزینه کل '+mmStoreFmt(cost.total)+' سکه انجام شود؟','Create this code for '+mmStoreFmt(cost.total)+' coins?'));
  if(!confirmed||mmStoreBusy||cost.total>serverBalance)return;
  if(mmCreateFeedbackTimer){window.clearTimeout(mmCreateFeedbackTimer);mmCreateFeedbackTimer=null;}
- mmStoreBusy=true;mmStoreEls.createButton.disabled=true;mmStoreEls.createButton.textContent=mmStoreText('در حال ساخت…','Creating…');
+ mmStoreBusy=true;mmStoreEls.createButton.disabled=true;mmStoreEls.createButton.classList.add('mm-create-price-busy');mmStoreEls.createButton.textContent=mmStoreText('در حال ساخت','Creating');
  let feedbackText='',feedbackClass='mm-create-price-feedback-error';
  try{
   const result=await mmStoreRpc('mm_store_create_gift_code',{p_code:code,p_reward:reward,p_capacity:capacity,p_days:days});
@@ -3677,7 +3678,7 @@ mmStoreEls.createButton.addEventListener('click',async()=>{
  }catch(error){feedbackText=mmStoreError(error);}
  finally{
   await renderMmStore();
-  mmStoreBusy=false;mmStoreEls.createButton.disabled=false;
+  mmStoreBusy=false;mmStoreEls.createButton.disabled=false;mmStoreEls.createButton.classList.remove('mm-create-price-busy');
   if(feedbackText){
    mmStoreEls.createButton.textContent=feedbackText;
    mmStoreEls.createButton.classList.remove('mm-create-price-incomplete','mm-create-price-enough','mm-create-price-short','mm-create-price-zero','mm-create-price-feedback-success','mm-create-price-feedback-error');
