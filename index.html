@@ -828,10 +828,11 @@ body.mm-dm-chat-open .mm-bottom-nav{display:none!important;visibility:hidden!imp
 .mm-dm-message time{font-size:10px!important;color:#7a9a82!important}
 .mm-dm-composer{
  flex:0 0 auto!important;display:flex!important;align-items:center!important;gap:8px!important;
- padding:9px 12px!important;padding-bottom:calc(9px + env(safe-area-inset-bottom) + var(--mm-chat-keyboard-lift,0px))!important;
+ padding:9px 12px!important;padding-bottom:calc(9px + env(safe-area-inset-bottom))!important;
  background:#f5f8f6!important;border-top:1px solid #d8e2dc!important;
 }
 .mm-dm-composer[hidden]{display:none!important}
+body.mm-chat-fullscreen-keyboard .mm-dm-composer{transform:translateY(-20px)!important}
 .mm-dm-composer textarea{
  flex:1 1 auto!important;min-width:0!important;min-height:44px!important;max-height:120px!important;
  padding:11px 15px!important;border:1px solid #111!important;border-radius:24px!important;background:#fff!important;
