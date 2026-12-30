@@ -98,6 +98,8 @@ export function initMmMessages({
       if (el.conversation.hidden || !document.body.classList.contains('mm-dm-chat-open')) return;
       const top = Math.max(0, chatViewport.offsetTop || 0);
       const height = Math.max(160, chatViewport.height || window.innerHeight);
+      const keyboardOpen = window.innerHeight - height > 110;
+      el.conversation.style.setProperty('--mm-chat-keyboard-lift', keyboardOpen ? '20px' : '0px');
       el.conversation.style.setProperty('--mm-chat-visual-top', top + 'px');
       el.conversation.style.setProperty('--mm-chat-visual-height', height + 'px');
     });
@@ -124,6 +126,7 @@ export function initMmMessages({
     document.body.classList.remove('mm-dm-chat-open');
     el.conversation.style.removeProperty('--mm-chat-visual-top');
     el.conversation.style.removeProperty('--mm-chat-visual-height');
+    el.conversation.style.removeProperty('--mm-chat-keyboard-lift');
     currentConversation = null;
     currentConversationProfile = null;
     if (el.blockedNotice) { el.blockedNotice.hidden = true; el.blockedNotice.replaceChildren(); }
