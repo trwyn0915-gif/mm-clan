@@ -89,8 +89,13 @@ export function initMmMessages({
   const inboxScrollContainer = el.inbox?.closest('.mm-lalatgram-shell');
   const chatViewport = window.visualViewport;
   let chatViewportFrame = 0;
+  let chatKeyboardBaselineHeight = 0;
+  let chatComposerFocused = false;
   function syncChatVisualViewport() {
-    if (!el.conversation || el.conversation.hidden || !document.body.classList.contains('mm-dm-chat-open')) return;
+    if (!el.conversation || el.conversation.hidden || !document.body.classList.contains('mm-dm-chat-open')) {
+      document.body.classList.remove('mm-chat-fullscreen-keyboard');
+      return;
+    }
     if (!chatViewport) return;
     if (chatViewportFrame) cancelAnimationFrame(chatViewportFrame);
     chatViewportFrame = requestAnimationFrame(() => {
@@ -98,8 +103,9 @@ export function initMmMessages({
       if (el.conversation.hidden || !document.body.classList.contains('mm-dm-chat-open')) return;
       const top = Math.max(0, chatViewport.offsetTop || 0);
       const height = Math.max(160, chatViewport.height || window.innerHeight);
-      const keyboardOpen = window.innerHeight - height > 110;
-      el.conversation.style.setProperty('--mm-chat-keyboard-lift', keyboardOpen ? '20px' : '0px');
+      const keyboardOpen = chatComposerFocused && chatKeyboardBaselineHeight - height > 110;
+      const fullscreen = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      document.body.classList.toggle('mm-chat-fullscreen-keyboard', keyboardOpen && fullscreen);
       el.conversation.style.setProperty('--mm-chat-visual-top', top + 'px');
       el.conversation.style.setProperty('--mm-chat-visual-height', height + 'px');
     });
@@ -109,12 +115,21 @@ export function initMmMessages({
     chatViewport.addEventListener('scroll', syncChatVisualViewport);
   }
   window.addEventListener('resize', syncChatVisualViewport);
+  document.addEventListener('fullscreenchange', syncChatVisualViewport);
+  document.addEventListener('webkitfullscreenchange', syncChatVisualViewport);
   el.composerText?.addEventListener('focus', () => {
+    chatComposerFocused = true;
+    chatKeyboardBaselineHeight = chatViewport?.height || window.innerHeight;
     syncChatVisualViewport();
     requestAnimationFrame(() => {
       syncChatVisualViewport();
       el.composerText?.scrollIntoView({block:'nearest', inline:'nearest'});
     });
+  });
+  el.composerText?.addEventListener('blur', () => {
+    chatComposerFocused = false;
+    chatKeyboardBaselineHeight = 0;
+    document.body.classList.remove('mm-chat-fullscreen-keyboard');
   });
   const restoreInboxScroll = () => {
     if (!inboxScrollContainer) return;
@@ -123,7 +138,9 @@ export function initMmMessages({
   const hideConversation = () => {
     invalidateProfileView();
     conversationViewToken++;
-    document.body.classList.remove('mm-dm-chat-open');
+    document.body.classList.remove('mm-dm-chat-open','mm-chat-fullscreen-keyboard');
+    chatComposerFocused = false;
+    chatKeyboardBaselineHeight = 0;
     el.conversation.style.removeProperty('--mm-chat-visual-top');
     el.conversation.style.removeProperty('--mm-chat-visual-height');
     el.conversation.style.removeProperty('--mm-chat-keyboard-lift');
