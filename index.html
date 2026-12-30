@@ -4352,7 +4352,7 @@ function spawnMmRewardShape(){
   gain.style.setProperty('--mm-reward-y',dy+'px');
   mmRewardShapeLayer.appendChild(gain);
   window.setTimeout(()=>gain.remove(),1000);
- },{once:true});
+ });
  mmRewardShapeLayer.appendChild(shape);
  mmActiveRewardShape=shape;
  shape.mmRewardExpiryTimer=window.setTimeout(()=>removeMmRewardShape(shape),MM_REWARD_SHAPE_LIFETIME_MS);
