@@ -4330,8 +4330,8 @@ function createMmRewardBurst(dx,dy){
  if(!mmRewardShapeLayer)return;
  const burst=document.createElement('span');
  burst.className='mm-reward-burst';
- burst.style.setProperty('--mm-reward-x',dx+'px');
- burst.style.setProperty('--mm-reward-y',dy+'px');
+ burst.style.setProperty('--mm-reward-x',(dx+10)+'px');
+ burst.style.setProperty('--mm-reward-y',(dy+10)+'px');
  for(let i=0;i<12;i++){
   const particle=document.createElement('i');
   particle.className='mm-reward-burst-particle';
@@ -4349,7 +4349,7 @@ function playMmRewardBurstSound(){
   const c=crystalAudioContext;if(c.state==='suspended')c.resume().catch(()=>{});
   const now=c.currentTime,master=c.createGain();
   master.gain.setValueAtTime(.0001,now);
-  master.gain.linearRampToValueAtTime(.34*mmSfxVolume,now+.012);
+  master.gain.linearRampToValueAtTime(.68*mmSfxVolume,now+.012);
   master.gain.exponentialRampToValueAtTime(.0001,now+.48);
   master.connect(c.destination);
   const low=c.createOscillator(),lowGain=c.createGain();
