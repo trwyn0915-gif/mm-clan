@@ -1995,16 +1995,12 @@ async function getTurnstileToken(){
   let settled=false;
   let lastTurnstileErrorCode=null;
   let turnstileErrorCount=0;
-  const tokenTimer=window.setTimeout(()=>{
-   const message=lastTurnstileErrorCode
-    ?'Cloudflare پس از چند تلاش خودکار نتوانست چالش را کامل کند. کد خطا: '+lastTurnstileErrorCode
-    :'تأیید امنیتی بیش از ۴۵ ثانیه طول کشید؛ دوباره تلاش کن.';
-   finish(new Error(message));
-  },45000);
+  let tokenPoll=null;
   const finish=(error,token)=>{
    if(settled)return;
    settled=true;
    window.clearTimeout(tokenTimer);
+   if(tokenPoll!==null)window.clearInterval(tokenPoll);
    if(error){
     // Keep the gate visible so the actual Turnstile failure is not hidden
     // behind the generic startup connection screen.
@@ -2018,6 +2014,25 @@ async function getTurnstileToken(){
     resolve(token);
    }
   };
+  const readWidgetResponse=()=>{
+   if(settled||turnstileWidgetId===null)return;
+   try{
+    const token=window.turnstile.getResponse(turnstileWidgetId);
+    if(typeof token==='string'&&token.trim())finish(null,token);
+   }catch(error){
+    console.warn('Could not read the Cloudflare verification response:',error);
+   }
+  };
+  const tokenTimer=window.setTimeout(()=>{
+   // Sometimes the widget response is ready even if its callback did not
+   // reach the page. Check the response before reporting a timeout.
+   readWidgetResponse();
+   if(settled)return;
+   const message=lastTurnstileErrorCode
+    ?'Cloudflare پس از چند تلاش خودکار نتوانست چالش را کامل کند. کد خطا: '+lastTurnstileErrorCode
+    :'تأیید امنیتی بیش از ۴۵ ثانیه طول کشید؛ دوباره تلاش کن.';
+   finish(new Error(message));
+  },45000);
   const options={
    sitekey:TURNSTILE_SITE_KEY,
    theme:'light',
@@ -2044,6 +2059,8 @@ async function getTurnstileToken(){
   try{
    if(turnstileWidgetId===null)turnstileWidgetId=window.turnstile.render('#mmCaptchaWidget',options);
    else window.turnstile.reset(turnstileWidgetId);
+   readWidgetResponse();
+   tokenPoll=window.setInterval(readWidgetResponse,300);
   }catch(error){finish(error instanceof Error?error:new Error(String(error)))}
  });
 }
