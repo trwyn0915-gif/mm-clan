@@ -998,6 +998,12 @@ body:has(#mmMarketplacePage.mm-market-form-open) #mmSocialNav{display:none!impor
 
 /* The three social tabs are panels within one parent page. */
 .mm-social-panel[hidden]{display:none!important}
+
+/* Unread-message indicators on the top Lalatgram tab and the floating mobile-market button. */
+#mmOpenMarketplace,#mmMarketLalatgramTab{position:relative}
+#mmOpenMarketplace.mm-has-unread::after,#mmMarketLalatgramTab.mm-has-unread::after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:#159b65;pointer-events:none;z-index:5}
+#mmOpenMarketplace.mm-has-unread::after{top:3px;left:3px}
+#mmMarketLalatgramTab.mm-has-unread::after{top:12px;left:12px}
 </style>
 
 </head>
