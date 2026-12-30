@@ -26,6 +26,8 @@ export function initMmMessages({
   let profileViewToken = 0;
   let busy = false;
   let refreshTimer = null;
+  let unreadIndicatorTimer = null;
+  let unreadIndicatorBusy = false;
   let blockStateTimer = null;
   let inboxLoaded = false;
   let reportTargetMessageId = null;
@@ -458,6 +460,28 @@ export function initMmMessages({
     $('mmMarketLalatgramTab')?.classList.toggle('mm-has-unread', hasUnreadMessages);
   }
 
+  async function refreshUnreadIndicators() {
+    if (!getOnlineReady() || document.hidden || unreadIndicatorBusy) return;
+    unreadIndicatorBusy = true;
+    try {
+      const rows = await rpc('mm_dm_list_conversations');
+      const unreadTotal = (Array.isArray(rows) ? rows : []).reduce(
+        (total, item) => total + Math.max(0, Number(item.unread_count || 0)), 0
+      );
+      const hasUnreadMessages = unreadTotal > 0;
+      $('mmOpenMarketplace')?.classList.toggle('mm-has-unread', hasUnreadMessages);
+      $('mmMarketLalatgramTab')?.classList.toggle('mm-has-unread', hasUnreadMessages);
+      if (el.badge) {
+        el.badge.textContent = unreadTotal > 99 ? '99+' : String(unreadTotal || '');
+        el.badge.hidden = unreadTotal === 0;
+      }
+    } catch (error) {
+      // Preserve the last known indicator state on transient background errors.
+    } finally {
+      unreadIndicatorBusy = false;
+    }
+  }
+
   async function refreshInbox() {
     if (!getOnlineReady()) return;
     const showInitialLoader = !inboxLoaded;
@@ -812,6 +836,11 @@ export function initMmMessages({
     if (!getOnlineReady()) return;
     if (el.adminButton) el.adminButton.hidden = getOnlineUserId() !== ownerUserId;
     void refreshInbox();
+    void refreshUnreadIndicators();
+    if (unreadIndicatorTimer) window.clearInterval(unreadIndicatorTimer);
+    unreadIndicatorTimer = window.setInterval(() => {
+      if (getOnlineReady() && !document.hidden) void refreshUnreadIndicators();
+    }, 10000);
     if (refreshTimer) window.clearInterval(refreshTimer);
     if (blockStateTimer) window.clearInterval(blockStateTimer);
     refreshTimer = window.setInterval(() => {
