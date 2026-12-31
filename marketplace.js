@@ -46,7 +46,7 @@ export function initMmMarketplace(deps){
  const addMarketImageViewerStyles=()=>{
   if(document.getElementById('mmMarketImageViewerStyles'))return;
   const style=document.createElement('style');style.id='mmMarketImageViewerStyles';
-  style.textContent='.mm-market-image-viewer{position:fixed;inset:0;z-index:12050;display:flex;align-items:center;justify-content:center;padding:24px 12px;background:rgba(0,0,0,.94);touch-action:pan-y}.mm-market-image-viewer img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.mm-market-image-viewer-close{position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px;width:42px;height:42px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font:400 32px/1 Arial,sans-serif;display:grid;place-items:center}.mm-market-image-viewer-close-glyph{position:relative;top:-1px;font-size:34px}';
+  style.textContent='.mm-market-image-viewer{position:fixed;inset:0;z-index:12050;display:flex;align-items:center;justify-content:center;padding:24px 12px;background:rgba(0,0,0,.94);touch-action:pan-y}.mm-market-image-viewer img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.mm-market-image-viewer-close{position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px;width:42px;height:42px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font:400 32px/1 Arial,sans-serif;display:grid;place-items:center}.mm-market-image-viewer-close-glyph{position:relative;top:1px;font-size:34px}';
   document.head.append(style);
  };
  addMarketImageViewerStyles();
