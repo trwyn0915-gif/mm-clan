@@ -19,6 +19,49 @@ export function initMmMarketplace(deps){
  let tab='all',editingAd=null,busy=false,selectedFile=null,previewUrl='',pendingConfirm=null,offset=0,loadSequence=0,formFeedback='',formReturnPage='marketplace';
  const bucket='mm-market-images';
  const t=(fa,en)=>mmSettings.language==='en'?en:fa;
+
+ // Open an in-game image viewer on long-press without enabling the browser image menu.
+ let marketImageViewer=null,marketImagePress=null;
+ const closeMarketImageViewer=()=>{
+  if(!marketImageViewer)return;
+  marketImageViewer.remove();marketImageViewer=null;
+  document.removeEventListener('keydown',onMarketImageViewerKey,true);
+ };
+ const onMarketImageViewerKey=event=>{if(event.key==='Escape')closeMarketImageViewer();};
+ const openMarketImageViewer=img=>{
+  if(!img?.isConnected||!img.src)return;
+  closeMarketImageViewer();
+  const overlay=document.createElement('div');overlay.className='mm-market-image-viewer';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label',t('نمایش تصویر بزرگ','Full-size image viewer'));
+  const fullImage=document.createElement('img');fullImage.src=img.currentSrc||img.src;fullImage.alt=img.alt||t('تصویر پست','Post image');
+  const close=document.createElement('button');close.type='button';close.className='mm-market-image-viewer-close';close.setAttribute('aria-label',t('بستن تصویر','Close image'));close.textContent='×';
+  close.addEventListener('click',closeMarketImageViewer);
+  overlay.addEventListener('click',event=>{if(event.target===overlay)closeMarketImageViewer();});
+  overlay.append(fullImage,close);document.body.append(overlay);marketImageViewer=overlay;
+  document.addEventListener('keydown',onMarketImageViewerKey,true);
+  close.focus({preventScroll:true});
+ };
+ const cancelMarketImagePress=()=>{if(marketImagePress){clearTimeout(marketImagePress.timer);marketImagePress=null;}};
+ const addMarketImageViewerStyles=()=>{
+  if(document.getElementById('mmMarketImageViewerStyles'))return;
+  const style=document.createElement('style');style.id='mmMarketImageViewerStyles';
+  style.textContent='.mm-market-image-viewer{position:fixed;inset:0;z-index:12050;display:flex;align-items:center;justify-content:center;padding:24px 12px;background:rgba(0,0,0,.94);touch-action:pan-y}.mm-market-image-viewer img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.mm-market-image-viewer-close{position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px;width:42px;height:42px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font:400 32px/1 Arial,sans-serif;display:grid;place-items:center}';
+  document.head.append(style);
+ };
+ addMarketImageViewerStyles();
+ els.list.addEventListener('pointerdown',event=>{
+  const img=event.target?.closest?.('.mm-market-image');
+  if(!img||event.button!==0||marketImageViewer)return;
+  cancelMarketImagePress();
+  const press={img,x:event.clientX,y:event.clientY,timer:null};
+  press.timer=setTimeout(()=>{if(marketImagePress===press&&img.isConnected){marketImagePress=null;openMarketImageViewer(img);}},480);
+  marketImagePress=press;
+ },{passive:true});
+ document.addEventListener('pointermove',event=>{
+  if(!marketImagePress)return;
+  if(Math.hypot(event.clientX-marketImagePress.x,event.clientY-marketImagePress.y)>14)cancelMarketImagePress();
+ },{passive:true});
+ document.addEventListener('pointerup',cancelMarketImagePress,{passive:true});
+ document.addEventListener('pointercancel',cancelMarketImagePress,{passive:true});
  const englishDigits=value=>String(value??'').replace(/[۰-۹٠-٩]/g,d=>{const n='۰۱۲۳۴۵۶۷۸۹'.indexOf(d);return String(n>=0?n:'٠١٢٣٤٥٦٧٨٩'.indexOf(d));});
 
  let viewObserver=null,openAdMenu=null;
