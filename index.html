@@ -1078,7 +1078,7 @@ body:has(#mmMarketplacePage.mm-market-form-open) #mmSocialNav{display:none!impor
  // A failed module import can prevent either subsystem from dispatching its
  // ready/error event. Keep the game hidden and expose only the same retry action.
  const startupWatchdog=window.setTimeout(()=>{
-  if(!gameReady||!modelReady)showRetryButton();
+  if((!gameReady||!modelReady)&&navigator.onLine===false)showRetryButton();
  },10000);
 })();
 </script>
@@ -2050,8 +2050,12 @@ async function getTurnstileToken(){
      code:lastTurnstileErrorCode,
      attempt:turnstileErrorCount
     });
-    captchaGate.classList.add('show');
-    captchaMessage.textContent='ارتباط با تأیید امنیتی موقتاً ناموفق بود؛ Cloudflare در حال تلاش مجدد است. کد: '+lastTurnstileErrorCode;
+    if(navigator.onLine===false){
+     captchaGate.classList.add('show');
+     captchaMessage.textContent='اتصال اینترنت برقرار نیست؛ پس از وصل‌شدن دوباره تلاش کن. کد: '+lastTurnstileErrorCode;
+    }else{
+     captchaMessage.textContent='';
+    }
     // Return a falsy value so Turnstile performs its documented automatic retry.
     // Do not reject startup on the first transient challenge error.
     return false;
