@@ -710,16 +710,16 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
   align-items:stretch!important;
   justify-content:flex-start!important;
   width:100%;
-  height:calc(100vh - 104px - env(safe-area-inset-bottom));
+  height:100vh;
   min-height:0;
-  padding:calc(12px + env(safe-area-inset-top)) 0 12px!important;
+  padding:calc(12px + env(safe-area-inset-top)) 0 calc(120px + env(safe-area-inset-bottom))!important;
   overflow-x:hidden!important;
   overflow-y:auto!important;
   overscroll-behavior-y:contain;
   -webkit-overflow-scrolling:touch;
   touch-action:pan-y;
 }
-@supports(height:100dvh){#mmLeaderboardPage{height:calc(100dvh - 104px - env(safe-area-inset-bottom))}}
+@supports(height:100dvh){#mmLeaderboardPage{height:100dvh}}
 #mmLeaderboardPage.page-active{display:flex!important}
 #mmLeaderboardPage .mm-leaderboard-shell{
   box-sizing:border-box;
