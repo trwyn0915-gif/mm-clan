@@ -655,7 +655,7 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
 .mm-crypto-holdings{font-size:11px;color:#527181}.mm-crypto-holdings b{color:#164257;font-variant-numeric:tabular-nums}
 .mm-crypto-chart{display:block;width:100%;height:52px;overflow:visible}
 .mm-crypto-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;direction:ltr}
-.mm-crypto-side{display:grid;gap:6px}.mm-crypto-side button{min-width:0;min-height:39px;padding:6px 4px;border:0;border-radius:9px;color:#fff;font:800 11px Tahoma,Arial,sans-serif;white-space:nowrap}
+.mm-crypto-side{display:grid;gap:6px}.mm-crypto-side button{min-width:0;min-height:39px;padding:6px 4px;border:0;border-radius:9px;color:#fff;font:800 13px Tahoma,Arial,sans-serif;white-space:nowrap}
 .mm-crypto-side.sell button{background:#c62828}.mm-crypto-side.buy button{background:#159447}
 .mm-crypto-side button:disabled{background:#aeb8bd!important;color:#fff!important;opacity:1;cursor:not-allowed}.mm-crypto-market-status{margin:0;min-height:0;font-size:11px;line-height:1.7;color:#164257;text-align:center}.mm-crypto-market-status:empty{display:none}
 
@@ -3305,7 +3305,8 @@ async function loadMmCryptoMarket(){
    const unitPrice=Number(button.dataset.asset==='TORFIN'?data.torfin_price:data.lalam_price);
    const total=unitPrice*Number(button.dataset.units);
    const action=button.dataset.side==='buy'?'خرید':'فروش';
-   button.textContent=action+' '+mmCryptoButtonPrice(total);
+   button.dir='rtl';
+    button.innerHTML=action+' <bdi dir="ltr">'+mmCryptoButtonPrice(total)+'</bdi>';
   });
   mmCryptoSyncButtons();
   document.getElementById('mmTorfinChart').setAttribute('points',mmCryptoChartLine(data.history,'torfin'));
