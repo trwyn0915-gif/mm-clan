@@ -3295,15 +3295,44 @@ renderMmBugReportButton();
 
 const mmCryptoMarketEl=document.getElementById('mmCryptoMarket');
 let mmCryptoMarketBusy=false,mmCryptoMarketLoaded=false,mmCryptoMarketData=null;
+function mmCryptoPendingStorageKey(){
+ return typeof onlineUserId==='string'&&onlineUserId? 'mm_crypto_pending_trade:'+onlineUserId:null;
+}
+function mmCryptoReadPendingRequest(){
+ const key=mmCryptoPendingStorageKey();
+ if(!key)return null;
+ try{
+  const value=JSON.parse(localStorage.getItem(key)||'null');
+  if(!value||value.asset!=='TORFIN'||!['buy','sell'].includes(value.side)||![1,10].includes(Number(value.units))||typeof value.requestId!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value.requestId))return null;
+  return {asset:'TORFIN',side:value.side,units:Number(value.units),requestId:value.requestId};
+ }catch(error){console.warn('Unable to read pending TORFIN request',error);return null;}
+}
+function mmCryptoSavePendingRequest(value){
+ const key=mmCryptoPendingStorageKey();
+ if(!key)throw new Error('market_account_not_ready');
+ localStorage.setItem(key,JSON.stringify(value));
+}
+function mmCryptoClearPendingRequest(){
+ const key=mmCryptoPendingStorageKey();
+ if(key)localStorage.removeItem(key);
+}
+function mmCryptoRestorePendingRequest(){
+ const pending=mmCryptoReadPendingRequest();
+ if(!pending||!mmCryptoMarketEl)return;
+ const button=mmCryptoMarketEl.querySelector('button[data-asset="'+pending.asset+'"][data-side="'+pending.side+'"][data-units="'+pending.units+'"]');
+ if(button)button.dataset.mmRequestId=pending.requestId;
+}
 function mmCryptoSyncButtons(){
  if(!mmCryptoMarketEl||!mmCryptoMarketData)return;
  const balance=Number(getProjectedUpgradeBalance());
+ const pendingButton=mmCryptoMarketEl.querySelector('button[data-mm-request-id]');
  mmCryptoMarketEl.querySelectorAll('button[data-asset][data-side][data-units]').forEach(button=>{
-  const asset=button.dataset.asset,side=button.dataset.side,units=Number(button.dataset.units);
+  const side=button.dataset.side,units=Number(button.dataset.units);
   const price=Number(mmCryptoMarketData.torfin_price);
   const holding=Number(mmCryptoMarketData.torfin_units);
   const enough=side==='buy'?balance>=price*units:holding>=units;
-  button.disabled=button.classList.contains('mm-crypto-processing')||!Number.isFinite(price)||price<=0||!Number.isFinite(holding)||!enough;
+  const retrying=button===pendingButton;
+  button.disabled=button.classList.contains('mm-crypto-processing')||(!retrying&&pendingButton!==null)||!Number.isFinite(price)||price<=0||!Number.isFinite(holding)||(!retrying&&!enough);
  });
 }
 function mmCryptoFormat(value){return Number(value||0).toLocaleString('en-US');}
@@ -3455,17 +3484,19 @@ mmCryptoMarketEl?.addEventListener('click',async event=>{
  const requestId=button.dataset.mmRequestId||(button.dataset.mmRequestId=mmCryptoRequestId());
  let serverResponded=false,tradeCommitted=false;
  try{
+  if(!mmCryptoReadPendingRequest())mmCryptoSavePendingRequest({asset,side,units,requestId});
   const result=await authenticatedRpc('mm_crypto_market_trade',{p_asset:asset,p_side:side,p_units:units,p_request_id:requestId});
   serverResponded=true;
-  if(result?.error){delete button.dataset.mmRequestId;throw result.error;}
-  if(result?.data?.success!==true){delete button.dataset.mmRequestId;throw new Error('market_trade_failed');}
+  if(result?.error){delete button.dataset.mmRequestId;mmCryptoClearPendingRequest();throw result.error;}
+  if(result?.data?.success!==true){delete button.dataset.mmRequestId;mmCryptoClearPendingRequest();throw new Error('market_trade_failed');}
   delete button.dataset.mmRequestId;
+  mmCryptoClearPendingRequest();
   tradeCommitted=true;
   try{await refreshUpgradeState();}catch(balanceRefreshError){console.warn('Wallet display refresh deferred after completed market trade',balanceRefreshError);}
   await loadMmCryptoMarket();
   if(status)status.textContent='';
  }catch(error){
-  if(serverResponded)delete button.dataset.mmRequestId;
+  if(serverResponded){delete button.dataset.mmRequestId;mmCryptoClearPendingRequest();}
   console.warn('Virtual crypto trade failed',error);
   if(tradeCommitted){
    void loadMmCryptoMarket();
@@ -4781,6 +4812,7 @@ async function runOnlineGameInitialization(){
   }
   try{await syncMmServerClock()}catch(clockError){console.warn('Server clock sync deferred; core game data remains server-authoritative',clockError)}
   onlineReady=true;
+  mmCryptoRestorePendingRequest();
   mmMessages?.refresh();
   if(document.getElementById('mmMarketplacePage')?.classList.contains('page-active'))void mmMarketplace?.load('all');
   startMmGuestActivityHeartbeat();
