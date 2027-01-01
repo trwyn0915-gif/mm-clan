@@ -3335,11 +3335,9 @@ function mmCryptoChartLine(rows,key,serverTime,livePrice,liveTime,liveSamples){
  if(unique.length<2)return '';
  const values=unique.map(point=>point.value);
  const min=Math.min(...values),max=Math.max(...values),range=Math.max(1,max-min);
- const padding=range*.08,low=min-padding,scale=Math.max(1,max-min+padding*2);
- const firstTime=unique[0].time,lastTime=Math.max(currentTime,unique[unique.length-1].time);
- const timeRange=Math.max(1,lastTime-firstTime);
- return unique.map(point=>{
-  const x=((point.time-firstTime)/timeRange)*300;
+ const padding=range*.08,low=min-padding,scale=Math.max(1,range+padding*2);
+ return unique.map((point,index)=>{
+  const x=(index/(unique.length-1))*300;
   const y=148-((point.value-low)/scale)*136;
   return x.toFixed(1)+','+y.toFixed(1);
  }).join(' ');
