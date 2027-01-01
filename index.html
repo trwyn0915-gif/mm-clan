@@ -657,7 +657,7 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
 .mm-crypto-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;direction:ltr}
 .mm-crypto-side{display:grid;gap:6px}.mm-crypto-side button{min-width:0;min-height:39px;padding:6px 4px;border:0;border-radius:9px;color:#fff;font:800 11px Tahoma,Arial,sans-serif;white-space:nowrap}
 .mm-crypto-side.sell button{background:#c62828}.mm-crypto-side.buy button{background:#159447}
-.mm-crypto-side button:disabled{opacity:.55}.mm-crypto-market-status{margin:0;min-height:0;font-size:11px;line-height:1.7;color:#164257;text-align:center}.mm-crypto-market-status:empty{display:none}
+.mm-crypto-side button:disabled{background:#aeb8bd!important;color:#fff!important;opacity:1;cursor:not-allowed}.mm-crypto-market-status{margin:0;min-height:0;font-size:11px;line-height:1.7;color:#164257;text-align:center}.mm-crypto-market-status:empty{display:none}
 
 /* Community page: keep the final cards scrollable above the fixed bottom navigation. */
 #mmLeaderboardPage .mm-leaderboard-shell{padding-bottom:calc(136px + env(safe-area-inset-bottom));}
@@ -2267,6 +2267,7 @@ async function refreshUpgradeState(){
   if(shouldAnimateRobotGain&&nextBalance>previousBalance)showRobotCoinGain(nextBalance-previousBalance);
   coins=serverBalance+(inFlightRequestIds.length+pendingRequestIds.length)*clickReward;
   render();renderUpgradeShop();
+  mmCryptoSyncButtons();
  })();
  try{return await upgradeStateRefreshPromise;}
  finally{
@@ -3267,7 +3268,18 @@ renderMmBugReportButton();
 
 
 const mmCryptoMarketEl=document.getElementById('mmCryptoMarket');
-let mmCryptoMarketBusy=false,mmCryptoMarketLoaded=false;
+let mmCryptoMarketBusy=false,mmCryptoMarketLoaded=false,mmCryptoMarketData=null;
+function mmCryptoSyncButtons(){
+ if(!mmCryptoMarketEl||!mmCryptoMarketData)return;
+ const balance=Number(getProjectedUpgradeBalance());
+ mmCryptoMarketEl.querySelectorAll('button[data-asset][data-side][data-units]').forEach(button=>{
+  const asset=button.dataset.asset,side=button.dataset.side,units=Number(button.dataset.units);
+  const price=Number(asset==='TORFIN'?mmCryptoMarketData.torfin_price:mmCryptoMarketData.lalam_price);
+  const holding=Number(asset==='TORFIN'?mmCryptoMarketData.torfin_units:mmCryptoMarketData.lalam_units);
+  const enough=side==='buy'?balance>=price*units:holding>=units;
+  button.disabled=mmCryptoMarketBusy||!Number.isFinite(price)||price<=0||!Number.isFinite(holding)||!enough;
+ });
+}
 function mmCryptoFormat(value){return Number(value||0).toLocaleString('en-US');}
 function mmCryptoChartLine(rows,key){
  const values=(Array.isArray(rows)?rows:[]).map(row=>Number(row?.[key]||0)).filter(Number.isFinite);
@@ -3287,12 +3299,11 @@ async function loadMmCryptoMarket(){
   document.getElementById('mmLalamPrice').textContent=mmCryptoFormat(data.lalam_price)+' سکه';
   document.getElementById('mmTorfinHolding').textContent=mmCryptoFormat(data.torfin_units);
   document.getElementById('mmLalamHolding').textContent=mmCryptoFormat(data.lalam_units);
+  mmCryptoMarketData=data;
   mmCryptoMarketEl.querySelectorAll('button[data-asset][data-side][data-units]').forEach(button=>{
-   const unitPrice=Number(button.dataset.asset==='TORFIN'?data.torfin_price:data.lalam_price);
-   const total=unitPrice*Number(button.dataset.units);
-   const action=button.dataset.side==='buy'?'خرید':'فروش';
-   button.textContent=action+' '+(button.dataset.units==='1'?'۱':'۱۰')+' واحد · '+mmCryptoFormat(total)+' سکه';
+   button.textContent=button.dataset.side==='buy'?'خرید':'فروش';
   });
+  mmCryptoSyncButtons();
   document.getElementById('mmTorfinChart').setAttribute('points',mmCryptoChartLine(data.history,'torfin'));
   document.getElementById('mmLalamChart').setAttribute('points',mmCryptoChartLine(data.history,'lalam'));
   if(status)status.textContent='';
@@ -3343,7 +3354,7 @@ mmCryptoMarketEl?.addEventListener('click',async event=>{
   if(status)status.textContent=/insufficient_coins/.test(message)?'موجودی سکه کافی نیست.':/insufficient_asset_units/.test(message)?'موجودی این رمز ارز کافی نیست.':'معامله انجام نشد؛ دوباره تلاش کن.';
  }finally{
   mmCryptoMarketBusy=false;
-  buttons.forEach(item=>item.disabled=false);
+  mmCryptoSyncButtons();
  }
 });
 
