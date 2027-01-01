@@ -3288,7 +3288,7 @@ function mmCryptoChartLine(rows,key){
  const min=Math.min(...values),max=Math.max(...values),range=Math.max(1,max-min);
  return values.map((v,i)=>((i/(values.length-1))*296+2).toFixed(1)+','+(56-((v-min)/range)*48).toFixed(1)).join(' ');
 }
-let mmCryptoLiveTimer=null,mmCryptoLiveLoading=false,mmCryptoPerfAnchor=0,mmCryptoAnchorTorfin=0,mmCryptoAnchorLalam=0,mmCryptoLastTorfin=null,mmCryptoLastLalam=null;
+let mmCryptoLiveTimer=null,mmCryptoLiveLoading=false,mmCryptoCycleTimer=null,mmCryptoPerfAnchor=0,mmCryptoAnchorTorfin=0,mmCryptoAnchorLalam=0,mmCryptoLastTorfin=null,mmCryptoLastLalam=null;
 function mmCryptoRenderLivePrices(force=false){
  if(!mmCryptoMarketData||!mmCryptoPerfAnchor)return;
  const elapsed=Math.max(0,(performance.now()-mmCryptoPerfAnchor)/1000);
@@ -3336,6 +3336,10 @@ async function loadMmCryptoMarket(){
   document.getElementById('mmTorfinHolding').textContent=mmCryptoFormat(data.torfin_units);
   document.getElementById('mmLalamHolding').textContent=mmCryptoFormat(data.lalam_units);
   mmCryptoRenderLivePrices(true);
+  if(mmCryptoCycleTimer!==null)window.clearTimeout(mmCryptoCycleTimer);
+  const serverBase=Date.parse(data.server_time);
+  const cycleEnds=[Date.parse(data.torfin_period_ends_at),Date.parse(data.lalam_period_ends_at)].filter(Number.isFinite);
+  if(cycleEnds.length){const wait=Math.max(100,Math.min(...cycleEnds)-serverBase);mmCryptoCycleTimer=window.setTimeout(()=>{mmCryptoCycleTimer=null;void loadMmCryptoMarket();},wait);}
   document.getElementById('mmTorfinChart').setAttribute('points',mmCryptoChartLine(data.history,'torfin'));
   document.getElementById('mmLalamChart').setAttribute('points',mmCryptoChartLine(data.history,'lalam'));
   startMmCryptoLiveUpdates();
