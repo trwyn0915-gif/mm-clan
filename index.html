@@ -3332,6 +3332,7 @@ function mmCryptoRenderLivePrices(force=false){
   const torfinEl=document.getElementById('mmTorfinPrice');
   if(torfinEl){torfinEl.textContent=mmCryptoFormat(torfin)+' سکه';torfinEl.classList.toggle('mm-trend-up',Number(mmCryptoMarketData.torfin_direction)>0);torfinEl.classList.toggle('mm-trend-down',Number(mmCryptoMarketData.torfin_direction)<0);}
   mmCryptoMarketEl?.querySelectorAll('button[data-asset][data-side][data-units]').forEach(button=>{
+   if(button.classList.contains('mm-crypto-processing'))return;
    const total=torfin*Number(button.dataset.units);
    const action=button.dataset.side==='buy'?'خرید':'فروش';
    button.dir='rtl';
@@ -3396,7 +3397,7 @@ mmCryptoMarketEl?.addEventListener('click',async event=>{
  buttons.forEach(item=>item.disabled=true);
  const status=document.getElementById('mmCryptoMarketStatus');
  if(status)status.textContent='';
-  const originalButtonText=button.textContent;
+  const originalButtonHtml=button.innerHTML;
   button.classList.add('mm-crypto-processing');
   button.textContent='درحال انجام';
  const requestId=button.dataset.mmRequestId||(button.dataset.mmRequestId=mmCryptoRequestId());
@@ -3417,14 +3418,14 @@ mmCryptoMarketEl?.addEventListener('click',async event=>{
   if(tradeCommitted){
    void loadMmCryptoMarket();
   startMmCryptoLiveUpdates();
-   if(status)status.textContent='معامله ثبت شد؛ دریافت دوباره اطلاعات بازار را امتحان کن.';
+   if(status)status.textContent='';
    return;
   }
   const message=String(error?.message||error);
   if(status)status.textContent=/insufficient_coins/.test(message)?'موجودی سکه کافی نیست.':/insufficient_asset_units/.test(message)?'موجودی این رمز ارز کافی نیست.':'معامله انجام نشد؛ دوباره تلاش کن.';
  }finally{
   button.classList.remove('mm-crypto-processing');
-  button.textContent=originalButtonText;
+  button.innerHTML=originalButtonHtml;
   mmCryptoMarketBusy=false;
   mmCryptoSyncButtons();
  }
