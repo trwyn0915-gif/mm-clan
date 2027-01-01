@@ -3301,7 +3301,10 @@ async function loadMmCryptoMarket(){
   document.getElementById('mmLalamHolding').textContent=mmCryptoFormat(data.lalam_units);
   mmCryptoMarketData=data;
   mmCryptoMarketEl.querySelectorAll('button[data-asset][data-side][data-units]').forEach(button=>{
-   button.textContent=button.dataset.side==='buy'?'خرید':'فروش';
+   const unitPrice=Number(button.dataset.asset==='TORFIN'?data.torfin_price:data.lalam_price);
+   const total=unitPrice*Number(button.dataset.units);
+   const action=button.dataset.side==='buy'?'خرید':'فروش';
+   button.textContent=action+' '+(button.dataset.units==='1'?'۱':'۱۰')+' · '+mmCryptoFormat(total)+' سکه';
   });
   mmCryptoSyncButtons();
   document.getElementById('mmTorfinChart').setAttribute('points',mmCryptoChartLine(data.history,'torfin'));
