@@ -312,12 +312,19 @@ export function initMmMarketplace(deps){
   if(!types[file.type]||file.size<=0||file.size>5242880)throw new Error('market_image_invalid');
   const userId=String(onlineUserId()||'');
   if(!userId)throw new Error('Authenticated game session unavailable.');
+  const uploadId=crypto.randomUUID();
   const upload=async token=>{
    const form=new FormData();
    form.append('access_token',token);
+   form.append('upload_id',uploadId);
    form.append('image',file,file.name||('market-image.'+types[file.type]));
    const url='https://nnvcwtwmmhmaivkmunkv.supabase.co/functions/v1/mm-market-image-upload?apikey='+encodeURIComponent('sb_publishable_D-OsVMVlwlmNIo4aNkyyAA_XEGhJ9mP');
-   return fetch(url,{method:'POST',mode:'cors',credentials:'omit',body:form});
+   let lastError;
+   for(let attempt=0;attempt<3;attempt++){
+    try{return await fetch(url,{method:'POST',mode:'cors',credentials:'omit',body:form});}
+    catch(error){lastError=error;if(attempt<2)await new Promise(resolve=>setTimeout(resolve,700*(attempt+1)));}
+   }
+   throw lastError||new Error('market_upload_network_failed');
   };
   let session=await getManagedAuthSession();
   if(!session?.access_token||session.user?.id!==userId)throw new Error('Game account changed; reload to protect account data.');
