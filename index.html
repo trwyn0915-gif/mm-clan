@@ -3320,19 +3320,25 @@ mmCryptoMarketEl?.addEventListener('click',async event=>{
  const status=document.getElementById('mmCryptoMarketStatus');
  if(status)status.textContent='در حال ثبت معامله…';
  const requestId=button.dataset.mmRequestId||(button.dataset.mmRequestId=mmCryptoRequestId());
- let serverResponded=false;
+ let serverResponded=false,tradeCommitted=false;
  try{
   const result=await authenticatedRpc('mm_crypto_market_trade',{p_asset:asset,p_side:side,p_units:units,p_request_id:requestId});
   serverResponded=true;
   if(result?.error){delete button.dataset.mmRequestId;throw result.error;}
   if(result?.data?.success!==true){delete button.dataset.mmRequestId;throw new Error('market_trade_failed');}
   delete button.dataset.mmRequestId;
-  await refreshUpgradeState();
+  tradeCommitted=true;
+  try{await refreshUpgradeState();}catch(balanceRefreshError){console.warn('Wallet display refresh deferred after completed market trade',balanceRefreshError);}
   await loadMmCryptoMarket();
   if(status)status.textContent='معامله با موفقیت ثبت شد.';
  }catch(error){
   if(serverResponded)delete button.dataset.mmRequestId;
   console.warn('Virtual crypto trade failed',error);
+  if(tradeCommitted){
+   void loadMmCryptoMarket();
+   if(status)status.textContent='معامله ثبت شد؛ دریافت دوباره اطلاعات بازار را امتحان کن.';
+   return;
+  }
   const message=String(error?.message||error);
   if(status)status.textContent=/insufficient_coins/.test(message)?'موجودی سکه کافی نیست.':/insufficient_asset_units/.test(message)?'موجودی این رمز ارز کافی نیست.':'معامله انجام نشد؛ دوباره تلاش کن.';
  }finally{
