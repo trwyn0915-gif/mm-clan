@@ -3288,6 +3288,15 @@ function mmCryptoChartLine(rows,key){
  const min=Math.min(...values),max=Math.max(...values),range=Math.max(1,max-min);
  return values.map((v,i)=>((i/(values.length-1))*296+2).toFixed(1)+','+(56-((v-min)/range)*48).toFixed(1)).join(' ');
 }
+let mmCryptoLiveTimer=null,mmCryptoLiveLoading=false;
+function startMmCryptoLiveUpdates(){
+ if(mmCryptoLiveTimer!==null)return;
+ mmCryptoLiveTimer=window.setInterval(async()=>{
+  if(document.visibilityState!=='visible'||!mmCryptoMarketEl?.isConnected||!mmCryptoMarketEl.getClientRects().length||mmCryptoLiveLoading)return;
+  mmCryptoLiveLoading=true;
+  try{await loadMmCryptoMarket();}finally{mmCryptoLiveLoading=false;}
+ },3000);
+}
 async function loadMmCryptoMarket(){
  if(!mmCryptoMarketEl||!onlineReady)return;
  const status=document.getElementById('mmCryptoMarketStatus');
@@ -3352,6 +3361,7 @@ mmCryptoMarketEl?.addEventListener('click',async event=>{
   console.warn('Virtual crypto trade failed',error);
   if(tradeCommitted){
    void loadMmCryptoMarket();
+  startMmCryptoLiveUpdates();
    if(status)status.textContent='معامله ثبت شد؛ دریافت دوباره اطلاعات بازار را امتحان کن.';
    return;
   }
