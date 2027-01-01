@@ -1252,12 +1252,6 @@ body:has(#mmMarketplacePage.mm-market-form-open) #mmSocialNav{display:none!impor
      <svg class="mm-crypto-chart" viewBox="0 0 300 64" role="img" aria-label="نمودار قیمت TORFIN"><polyline id="mmTorfinChart" points="" fill="none" stroke="#168c48" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
      <div class="mm-crypto-actions"><div class="mm-crypto-side sell"><button type="button" data-asset="TORFIN" data-side="sell" data-units="1">فروش</button><button type="button" data-asset="TORFIN" data-side="sell" data-units="10">فروش</button></div><div class="mm-crypto-side buy"><button type="button" data-asset="TORFIN" data-side="buy" data-units="1">خرید</button><button type="button" data-asset="TORFIN" data-side="buy" data-units="10">خرید</button></div></div>
     </article>
-    <article class="mm-crypto-card" data-asset="LALAMM">
-     <div class="mm-crypto-card-head"><strong>LALAMM</strong><span id="mmLalamPrice">—</span></div>
-     <div class="mm-crypto-holdings">دارایی: <b id="mmLalamHolding">0</b> واحد</div>
-     <svg class="mm-crypto-chart" viewBox="0 0 300 64" role="img" aria-label="نمودار قیمت LALAMM"><polyline id="mmLalamChart" points="" fill="none" stroke="#168c48" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-     <div class="mm-crypto-actions"><div class="mm-crypto-side sell"><button type="button" data-asset="LALAMM" data-side="sell" data-units="1">فروش</button><button type="button" data-asset="LALAMM" data-side="sell" data-units="10">فروش</button></div><div class="mm-crypto-side buy"><button type="button" data-asset="LALAMM" data-side="buy" data-units="1">خرید</button><button type="button" data-asset="LALAMM" data-side="buy" data-units="10">خرید</button></div></div>
-    </article>
    </div>
    <p id="mmCryptoMarketStatus" class="mm-crypto-market-status" role="status" aria-live="polite"></p>
   </section>
@@ -3274,8 +3268,8 @@ function mmCryptoSyncButtons(){
  const balance=Number(getProjectedUpgradeBalance());
  mmCryptoMarketEl.querySelectorAll('button[data-asset][data-side][data-units]').forEach(button=>{
   const asset=button.dataset.asset,side=button.dataset.side,units=Number(button.dataset.units);
-  const price=Number(asset==='TORFIN'?mmCryptoMarketData.torfin_price:mmCryptoMarketData.lalam_price);
-  const holding=Number(asset==='TORFIN'?mmCryptoMarketData.torfin_units:mmCryptoMarketData.lalam_units);
+  const price=Number(mmCryptoMarketData.torfin_price);
+  const holding=Number(mmCryptoMarketData.torfin_units);
   const enough=side==='buy'?balance>=price*units:holding>=units;
   button.disabled=mmCryptoMarketBusy||!Number.isFinite(price)||price<=0||!Number.isFinite(holding)||!enough;
  });
@@ -3288,22 +3282,19 @@ function mmCryptoChartLine(rows,key){
  const min=Math.min(...values),max=Math.max(...values),range=Math.max(1,max-min);
  return values.map((v,i)=>((i/(values.length-1))*296+2).toFixed(1)+','+(56-((v-min)/range)*48).toFixed(1)).join(' ');
 }
-let mmCryptoLiveTimer=null,mmCryptoLiveLoading=false,mmCryptoCycleTimer=null,mmCryptoPerfAnchor=0,mmCryptoAnchorTorfin=0,mmCryptoAnchorLalam=0,mmCryptoLastTorfin=null,mmCryptoLastLalam=null;
+let mmCryptoLiveTimer=null,mmCryptoLiveLoading=false,mmCryptoCycleTimer=null,mmCryptoPerfAnchor=0,mmCryptoAnchorTorfin=0,mmCryptoLastTorfin=null;
 function mmCryptoRenderLivePrices(force=false){
  if(!mmCryptoMarketData||!mmCryptoPerfAnchor)return;
  const elapsed=Math.max(0,(performance.now()-mmCryptoPerfAnchor)/1000);
  const dailyLogRate=Math.log(1.25)/86400;
  const torfin=Math.max(1,Math.floor(mmCryptoAnchorTorfin*Math.exp(Number(mmCryptoMarketData.torfin_direction||1)*dailyLogRate*elapsed)));
- const lalam=Math.max(1,Math.floor(mmCryptoAnchorLalam*Math.exp(Number(mmCryptoMarketData.lalam_direction||1)*dailyLogRate*elapsed)));
- if(force||torfin!==mmCryptoLastTorfin||lalam!==mmCryptoLastLalam){
-  mmCryptoLastTorfin=torfin;mmCryptoLastLalam=lalam;
-  mmCryptoMarketData.torfin_price=torfin;mmCryptoMarketData.lalam_price=lalam;
-  const torfinEl=document.getElementById('mmTorfinPrice'),lalamEl=document.getElementById('mmLalamPrice');
+ if(force||torfin!==mmCryptoLastTorfin){
+  mmCryptoLastTorfin=torfin;
+  mmCryptoMarketData.torfin_price=torfin;
+  const torfinEl=document.getElementById('mmTorfinPrice');
   if(torfinEl){torfinEl.textContent=mmCryptoFormat(torfin)+' سکه';torfinEl.classList.toggle('mm-trend-up',Number(mmCryptoMarketData.torfin_direction)>0);torfinEl.classList.toggle('mm-trend-down',Number(mmCryptoMarketData.torfin_direction)<0);}
-  if(lalamEl){lalamEl.textContent=mmCryptoFormat(lalam)+' سکه';lalamEl.classList.toggle('mm-trend-up',Number(mmCryptoMarketData.lalam_direction)>0);lalamEl.classList.toggle('mm-trend-down',Number(mmCryptoMarketData.lalam_direction)<0);}
   mmCryptoMarketEl?.querySelectorAll('button[data-asset][data-side][data-units]').forEach(button=>{
-   const unitPrice=Number(button.dataset.asset==='TORFIN'?torfin:lalam);
-   const total=unitPrice*Number(button.dataset.units);
+   const total=torfin*Number(button.dataset.units);
    const action=button.dataset.side==='buy'?'خرید':'فروش';
    button.dir='rtl';
    button.innerHTML=action+' <bdi dir="ltr">'+mmCryptoButtonPrice(total)+'</bdi>';
@@ -3327,22 +3318,19 @@ async function loadMmCryptoMarket(){
   const result=await authenticatedRpc('mm_crypto_market_get_state');
   if(result?.error)throw result.error;
   const data=result?.data;
-  if(!data||!Number.isFinite(Number(data.torfin_price))||!Number.isFinite(Number(data.lalam_price))||!data.server_time)throw new Error('invalid_market_state');
+  if(!data||!Number.isFinite(Number(data.torfin_price))||!data.server_time)throw new Error('invalid_market_state');
   mmCryptoMarketData=data;
   mmCryptoAnchorTorfin=Number(data.torfin_price);
-  mmCryptoAnchorLalam=Number(data.lalam_price);
   const responseAt=performance.now();
   mmCryptoPerfAnchor=requestStartedAt+(responseAt-requestStartedAt)/2;
-  mmCryptoLastTorfin=null;mmCryptoLastLalam=null;
+  mmCryptoLastTorfin=null;
   document.getElementById('mmTorfinHolding').textContent=mmCryptoFormat(data.torfin_units);
-  document.getElementById('mmLalamHolding').textContent=mmCryptoFormat(data.lalam_units);
   mmCryptoRenderLivePrices(true);
   if(mmCryptoCycleTimer!==null)window.clearTimeout(mmCryptoCycleTimer);
   const serverBase=Date.parse(data.server_time);
-  const cycleEnds=[Date.parse(data.torfin_period_ends_at),Date.parse(data.lalam_period_ends_at)].filter(Number.isFinite);
+  const cycleEnds=[Date.parse(data.torfin_period_ends_at)].filter(Number.isFinite);
   if(cycleEnds.length){const wait=Math.max(100,Math.min(...cycleEnds)-serverBase);mmCryptoCycleTimer=window.setTimeout(()=>{mmCryptoCycleTimer=null;void loadMmCryptoMarket();},wait);}
   document.getElementById('mmTorfinChart').setAttribute('points',mmCryptoChartLine(data.history,'torfin'));
-  document.getElementById('mmLalamChart').setAttribute('points',mmCryptoChartLine(data.history,'lalam'));
   startMmCryptoLiveUpdates();
   if(status)status.textContent='';
   mmCryptoMarketLoaded=true;
@@ -3362,7 +3350,7 @@ mmCryptoMarketEl?.addEventListener('click',async event=>{
  const button=event.target.closest('button[data-asset][data-side][data-units]');
  if(!button||mmCryptoMarketBusy)return;
  const asset=button.dataset.asset,side=button.dataset.side,units=Number(button.dataset.units);
- if(!['TORFIN','LALAMM'].includes(asset)||!['buy','sell'].includes(side)||![1,10].includes(units))return;
+ if(asset!=='TORFIN'||!['buy','sell'].includes(side)||![1,10].includes(units))return;
  mmCryptoMarketBusy=true;
  const buttons=[...mmCryptoMarketEl.querySelectorAll('button[data-asset]')];
  buttons.forEach(item=>item.disabled=true);
