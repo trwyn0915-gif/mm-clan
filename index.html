@@ -1250,13 +1250,13 @@ body:has(#mmMarketplacePage.mm-market-form-open) #mmSocialNav{display:none!impor
      <div class="mm-crypto-card-head"><strong>TORFIN</strong><span id="mmTorfinPrice">—</span></div>
      <div class="mm-crypto-holdings">دارایی: <b id="mmTorfinHolding">0</b> واحد</div>
      <svg class="mm-crypto-chart" viewBox="0 0 300 64" role="img" aria-label="نمودار قیمت TORFIN"><polyline id="mmTorfinChart" points="" fill="none" stroke="#168c48" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-     <div class="mm-crypto-actions"><div class="mm-crypto-side sell"><button type="button" data-asset="TORFIN" data-side="sell" data-units="1">فروش ۱ واحد</button><button type="button" data-asset="TORFIN" data-side="sell" data-units="10">فروش ۱۰ واحد</button></div><div class="mm-crypto-side buy"><button type="button" data-asset="TORFIN" data-side="buy" data-units="1">خرید ۱ واحد</button><button type="button" data-asset="TORFIN" data-side="buy" data-units="10">خرید ۱۰ واحد</button></div></div>
+     <div class="mm-crypto-actions"><div class="mm-crypto-side sell"><button type="button" data-asset="TORFIN" data-side="sell" data-units="1">فروش</button><button type="button" data-asset="TORFIN" data-side="sell" data-units="10">فروش</button></div><div class="mm-crypto-side buy"><button type="button" data-asset="TORFIN" data-side="buy" data-units="1">خرید</button><button type="button" data-asset="TORFIN" data-side="buy" data-units="10">خرید</button></div></div>
     </article>
     <article class="mm-crypto-card" data-asset="LALAMM">
      <div class="mm-crypto-card-head"><strong>LALAMM</strong><span id="mmLalamPrice">—</span></div>
      <div class="mm-crypto-holdings">دارایی: <b id="mmLalamHolding">0</b> واحد</div>
      <svg class="mm-crypto-chart" viewBox="0 0 300 64" role="img" aria-label="نمودار قیمت LALAMM"><polyline id="mmLalamChart" points="" fill="none" stroke="#168c48" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-     <div class="mm-crypto-actions"><div class="mm-crypto-side sell"><button type="button" data-asset="LALAMM" data-side="sell" data-units="1">فروش ۱ واحد</button><button type="button" data-asset="LALAMM" data-side="sell" data-units="10">فروش ۱۰ واحد</button></div><div class="mm-crypto-side buy"><button type="button" data-asset="LALAMM" data-side="buy" data-units="1">خرید ۱ واحد</button><button type="button" data-asset="LALAMM" data-side="buy" data-units="10">خرید ۱۰ واحد</button></div></div>
+     <div class="mm-crypto-actions"><div class="mm-crypto-side sell"><button type="button" data-asset="LALAMM" data-side="sell" data-units="1">فروش</button><button type="button" data-asset="LALAMM" data-side="sell" data-units="10">فروش</button></div><div class="mm-crypto-side buy"><button type="button" data-asset="LALAMM" data-side="buy" data-units="1">خرید</button><button type="button" data-asset="LALAMM" data-side="buy" data-units="10">خرید</button></div></div>
     </article>
    </div>
    <p id="mmCryptoMarketStatus" class="mm-crypto-market-status" role="status" aria-live="polite"></p>
@@ -3281,6 +3281,7 @@ function mmCryptoSyncButtons(){
  });
 }
 function mmCryptoFormat(value){return Number(value||0).toLocaleString('en-US');}
+function mmCryptoButtonPrice(value){const millions=Number(value)/1000000;return (Number.isInteger(millions)?String(millions):millions.toFixed(2).replace(/\.?0+$/,''))+'M';}
 function mmCryptoChartLine(rows,key){
  const values=(Array.isArray(rows)?rows:[]).map(row=>Number(row?.[key]||0)).filter(Number.isFinite);
  if(values.length<2)return '';
@@ -3304,7 +3305,7 @@ async function loadMmCryptoMarket(){
    const unitPrice=Number(button.dataset.asset==='TORFIN'?data.torfin_price:data.lalam_price);
    const total=unitPrice*Number(button.dataset.units);
    const action=button.dataset.side==='buy'?'خرید':'فروش';
-   button.textContent=action+' '+(button.dataset.units==='1'?'۱':'۱۰')+' · '+mmCryptoFormat(total)+' سکه';
+   button.textContent=action+' '+mmCryptoButtonPrice(total);
   });
   mmCryptoSyncButtons();
   document.getElementById('mmTorfinChart').setAttribute('points',mmCryptoChartLine(data.history,'torfin'));
