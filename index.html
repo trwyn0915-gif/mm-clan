@@ -3302,7 +3302,7 @@ function mmCryptoSyncButtons(){
   const price=Number(mmCryptoMarketData.torfin_price);
   const holding=Number(mmCryptoMarketData.torfin_units);
   const enough=side==='buy'?balance>=price*units:holding>=units;
-  button.disabled=mmCryptoMarketBusy||!Number.isFinite(price)||price<=0||!Number.isFinite(holding)||!enough;
+  button.disabled=button.classList.contains('mm-crypto-processing')||!Number.isFinite(price)||price<=0||!Number.isFinite(holding)||!enough;
  });
 }
 function mmCryptoFormat(value){return Number(value||0).toLocaleString('en-US');}
@@ -3393,8 +3393,6 @@ mmCryptoMarketEl?.addEventListener('click',async event=>{
  const asset=button.dataset.asset,side=button.dataset.side,units=Number(button.dataset.units);
  if(asset!=='TORFIN'||!['buy','sell'].includes(side)||![1,10].includes(units))return;
  mmCryptoMarketBusy=true;
- const buttons=[...mmCryptoMarketEl.querySelectorAll('button[data-asset]')];
- buttons.forEach(item=>item.disabled=true);
  const status=document.getElementById('mmCryptoMarketStatus');
  if(status)status.textContent='';
   const originalButtonHtml=button.innerHTML;
