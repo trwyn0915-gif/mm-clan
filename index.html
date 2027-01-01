@@ -3317,15 +3317,15 @@ function mmCryptoChartLine(rows,key,serverTime,livePrice,liveTime,liveSamples){
  (Array.isArray(rows)?rows:[]).forEach(row=>{
   if(typeof row?.date!=='string')return;
   const time=Date.parse(row.date+'T00:00:00Z'),value=Number(row?.[key]);
-  if(Number.isFinite(time)&&time>=cutoff&&time<=currentTime&&Number.isFinite(value)&&value>0)points.push({time,value});
+  if(Number.isFinite(time)&&time>=cutoff&&time<=currentTime&&Number.isFinite(value)&&value>0)points.push({time,value,source:0});
  });
  (Array.isArray(liveSamples)?liveSamples:[]).forEach(point=>{
   const time=Number(point?.time),value=Number(point?.value);
-  if(Number.isFinite(time)&&time>=cutoff&&time<=currentTime&&Number.isFinite(value)&&value>0)points.push({time,value});
+  if(Number.isFinite(time)&&time>=cutoff&&time<=currentTime&&Number.isFinite(value)&&value>0)points.push({time,value,source:1});
  });
  const current=Number(livePrice);
- if(Number.isFinite(current)&&current>0)points.push({time:currentTime,value:current});
- points.sort((x,y)=>x.time-y.time);
+ if(Number.isFinite(current)&&current>0)points.push({time:currentTime,value:current,source:2});
+ points.sort((x,y)=>x.time-y.time||x.source-y.source);
  const unique=[];
  points.forEach(point=>{
   const last=unique[unique.length-1];
@@ -3335,9 +3335,9 @@ function mmCryptoChartLine(rows,key,serverTime,livePrice,liveTime,liveSamples){
  if(unique.length<2)return '';
  const values=unique.map(point=>point.value);
  const min=Math.min(...values),max=Math.max(...values),range=Math.max(1,max-min);
- const padding=range*.08,low=min-padding,scale=Math.max(1,range+padding*2);
+ const padding=Math.max(1,range*.12),low=min-padding,scale=Math.max(1,range+padding*2);
  return unique.map((point,index)=>{
-  const x=(index/(unique.length-1))*300;
+  const x=unique.length===1?300:(index/(unique.length-1))*300;
   const y=148-((point.value-low)/scale)*136;
   return x.toFixed(1)+','+y.toFixed(1);
  }).join(' ');
@@ -3349,11 +3349,11 @@ function mmCryptoUpdateChart(livePrice){
  if(!chart||!area||!mmCryptoChartServerTime||!mmCryptoPerfAnchor)return;
  const liveTime=Date.parse(mmCryptoChartServerTime)+(performance.now()-mmCryptoPerfAnchor);
  if(!Number.isFinite(liveTime))return;
- if(Number.isFinite(Number(livePrice))&&Number(livePrice)>0&&liveTime-mmCryptoChartLastSampleTime>=10000){
+ if(Number.isFinite(Number(livePrice))&&Number(livePrice)>0&&liveTime-mmCryptoChartLastSampleTime>=2000){
   mmCryptoChartLiveSamples.push({time:liveTime,value:Number(livePrice)});
   mmCryptoChartLastSampleTime=liveTime;
   const cutoff=liveTime-3*86400000;
-  mmCryptoChartLiveSamples=mmCryptoChartLiveSamples.filter(point=>point.time>=cutoff);
+  mmCryptoChartLiveSamples=mmCryptoChartLiveSamples.filter(point=>point.time>=cutoff).slice(-6000);
  }
  const points=mmCryptoChartLine(mmCryptoChartRows,'torfin',mmCryptoChartServerTime,livePrice,liveTime,mmCryptoChartLiveSamples);
  chart.setAttribute('points',points);
