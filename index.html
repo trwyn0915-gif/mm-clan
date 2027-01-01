@@ -3441,6 +3441,9 @@ function mmCryptoRequestId(){
 mmCryptoMarketEl?.addEventListener('click',async event=>{
  const button=event.target.closest('button[data-asset][data-side][data-units]');
  if(!button||mmCryptoMarketBusy)return;
+ // An unresolved request must be retried with its original id before another order is allowed.
+ const unresolvedButton=mmCryptoMarketEl.querySelector('button[data-mm-request-id]');
+ if(unresolvedButton&&unresolvedButton!==button)return;
  const asset=button.dataset.asset,side=button.dataset.side,units=Number(button.dataset.units);
  if(asset!=='TORFIN'||!['buy','sell'].includes(side)||![1,10].includes(units))return;
  mmCryptoMarketBusy=true;
@@ -3477,6 +3480,13 @@ mmCryptoMarketEl?.addEventListener('click',async event=>{
   button.innerHTML=originalButtonHtml;
   mmCryptoMarketBusy=false;
   mmCryptoSyncButtons();
+ }
+});
+
+// Refresh the authoritative market state when the app returns from the background.
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='visible'&&onlineReady&&!mmCryptoMarketBusy){
+  void loadMmCryptoMarket();
  }
 });
 
