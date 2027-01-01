@@ -657,7 +657,7 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
 .mm-crypto-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;direction:ltr}
 .mm-crypto-side{display:grid;gap:6px}.mm-crypto-side button{min-width:0;min-height:39px;padding:6px 4px;border:0;border-radius:9px;color:#fff;font:800 13px Tahoma,Arial,sans-serif;white-space:nowrap}
 .mm-crypto-side.sell button{background:#c62828}.mm-crypto-side.buy button{background:#159447}
-.mm-crypto-side button:disabled{background:#aeb8bd!important;color:#fff!important;opacity:1;cursor:not-allowed}.mm-crypto-market-status{margin:0;min-height:0;font-size:11px;line-height:1.7;color:#164257;text-align:center}.mm-crypto-market-status:empty{display:none}
+.mm-crypto-side button:disabled{background:#aeb8bd!important;color:#fff!important;opacity:1;cursor:not-allowed}.mm-crypto-side button.mm-crypto-processing:disabled{background:#aeb8bd!important;color:#fff!important}.mm-crypto-market-status{margin:0;min-height:0;font-size:11px;line-height:1.7;color:#164257;text-align:center}.mm-crypto-market-status:empty{display:none}
 
 /* Community page: keep the final cards scrollable above the fixed bottom navigation. */
 #mmLeaderboardPage .mm-leaderboard-shell{padding-bottom:20px;}
@@ -3395,7 +3395,10 @@ mmCryptoMarketEl?.addEventListener('click',async event=>{
  const buttons=[...mmCryptoMarketEl.querySelectorAll('button[data-asset]')];
  buttons.forEach(item=>item.disabled=true);
  const status=document.getElementById('mmCryptoMarketStatus');
- if(status)status.textContent='در حال ثبت معامله…';
+ if(status)status.textContent='';
+  const originalButtonText=button.textContent;
+  button.classList.add('mm-crypto-processing');
+  button.textContent='درحال انجام';
  const requestId=button.dataset.mmRequestId||(button.dataset.mmRequestId=mmCryptoRequestId());
  let serverResponded=false,tradeCommitted=false;
  try{
@@ -3407,7 +3410,7 @@ mmCryptoMarketEl?.addEventListener('click',async event=>{
   tradeCommitted=true;
   try{await refreshUpgradeState();}catch(balanceRefreshError){console.warn('Wallet display refresh deferred after completed market trade',balanceRefreshError);}
   await loadMmCryptoMarket();
-  if(status)status.textContent='معامله با موفقیت ثبت شد.';
+  if(status)status.textContent='';
  }catch(error){
   if(serverResponded)delete button.dataset.mmRequestId;
   console.warn('Virtual crypto trade failed',error);
@@ -3420,6 +3423,8 @@ mmCryptoMarketEl?.addEventListener('click',async event=>{
   const message=String(error?.message||error);
   if(status)status.textContent=/insufficient_coins/.test(message)?'موجودی سکه کافی نیست.':/insufficient_asset_units/.test(message)?'موجودی این رمز ارز کافی نیست.':'معامله انجام نشد؛ دوباره تلاش کن.';
  }finally{
+  button.classList.remove('mm-crypto-processing');
+  button.textContent=originalButtonText;
   mmCryptoMarketBusy=false;
   mmCryptoSyncButtons();
  }
