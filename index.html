@@ -651,7 +651,7 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
 .mm-crypto-market-head,.mm-crypto-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .mm-crypto-market-head h3{margin:0;font-size:15px;font-weight:900}.mm-crypto-market-head>span{font-size:11px;color:#527181}
 .mm-crypto-cards{display:grid;gap:10px}.mm-crypto-card{min-width:0;padding:10px;border:1px solid #c9e2eb;border-radius:13px;background:#fff;display:grid;gap:7px}
-.mm-crypto-card-head strong{font-size:15px;direction:ltr}.mm-crypto-card-head span{font-size:12px;font-weight:900;font-variant-numeric:tabular-nums;direction:ltr}
+.mm-crypto-card-head strong{font-size:15px;direction:ltr}.mm-crypto-card-head span{font-size:12px;font-weight:900;font-variant-numeric:tabular-nums;direction:ltr}.mm-crypto-card-head span.mm-trend-up::after{content:' ▲';color:#16a34a}.mm-crypto-card-head span.mm-trend-down::after{content:' ▼';color:#dc2626}
 .mm-crypto-holdings{font-size:11px;color:#527181}.mm-crypto-holdings b{color:#164257;font-variant-numeric:tabular-nums}
 .mm-crypto-chart{display:block;width:100%;height:52px;overflow:visible}
 .mm-crypto-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;direction:ltr}
@@ -3288,38 +3288,57 @@ function mmCryptoChartLine(rows,key){
  const min=Math.min(...values),max=Math.max(...values),range=Math.max(1,max-min);
  return values.map((v,i)=>((i/(values.length-1))*296+2).toFixed(1)+','+(56-((v-min)/range)*48).toFixed(1)).join(' ');
 }
-let mmCryptoLiveTimer=null,mmCryptoLiveLoading=false;
+let mmCryptoLiveTimer=null,mmCryptoLiveLoading=false,mmCryptoPerfAnchor=0,mmCryptoAnchorTorfin=0,mmCryptoAnchorLalam=0,mmCryptoLastTorfin=null,mmCryptoLastLalam=null;
+function mmCryptoRenderLivePrices(force=false){
+ if(!mmCryptoMarketData||!mmCryptoPerfAnchor)return;
+ const elapsed=Math.max(0,(performance.now()-mmCryptoPerfAnchor)/1000);
+ const torfin=Math.max(1,mmCryptoAnchorTorfin+Number(mmCryptoMarketData.torfin_direction||1)*Math.floor(elapsed*50));
+ const lalam=Math.max(1,mmCryptoAnchorLalam+Number(mmCryptoMarketData.lalam_direction||1)*Math.floor(elapsed*50));
+ if(force||torfin!==mmCryptoLastTorfin||lalam!==mmCryptoLastLalam){
+  mmCryptoLastTorfin=torfin;mmCryptoLastLalam=lalam;
+  mmCryptoMarketData.torfin_price=torfin;mmCryptoMarketData.lalam_price=lalam;
+  const torfinEl=document.getElementById('mmTorfinPrice'),lalamEl=document.getElementById('mmLalamPrice');
+  if(torfinEl){torfinEl.textContent=mmCryptoFormat(torfin)+' سکه';torfinEl.classList.toggle('mm-trend-up',Number(mmCryptoMarketData.torfin_direction)>0);torfinEl.classList.toggle('mm-trend-down',Number(mmCryptoMarketData.torfin_direction)<0);}
+  if(lalamEl){lalamEl.textContent=mmCryptoFormat(lalam)+' سکه';lalamEl.classList.toggle('mm-trend-up',Number(mmCryptoMarketData.lalam_direction)>0);lalamEl.classList.toggle('mm-trend-down',Number(mmCryptoMarketData.lalam_direction)<0);}
+  mmCryptoMarketEl?.querySelectorAll('button[data-asset][data-side][data-units]').forEach(button=>{
+   const unitPrice=Number(button.dataset.asset==='TORFIN'?torfin:lalam);
+   const total=unitPrice*Number(button.dataset.units);
+   const action=button.dataset.side==='buy'?'خرید':'فروش';
+   button.dir='rtl';
+   button.innerHTML=action+' <bdi dir="ltr">'+mmCryptoButtonPrice(total)+'</bdi>';
+  });
+  mmCryptoSyncButtons();
+ }
+}
 function startMmCryptoLiveUpdates(){
  if(mmCryptoLiveTimer!==null)return;
- mmCryptoLiveTimer=window.setInterval(async()=>{
-  if(document.visibilityState!=='visible'||!mmCryptoMarketEl?.isConnected||!mmCryptoMarketEl.getClientRects().length||mmCryptoLiveLoading)return;
-  mmCryptoLiveLoading=true;
-  try{await loadMmCryptoMarket();}finally{mmCryptoLiveLoading=false;}
- },1000);
+ const frame=()=>{
+  mmCryptoRenderLivePrices();
+  mmCryptoLiveTimer=window.requestAnimationFrame(frame);
+ };
+ mmCryptoLiveTimer=window.requestAnimationFrame(frame);
 }
 async function loadMmCryptoMarket(){
  if(!mmCryptoMarketEl||!onlineReady)return;
  const status=document.getElementById('mmCryptoMarketStatus');
+ const requestStartedAt=performance.now();
  try{
   const result=await authenticatedRpc('mm_crypto_market_get_state');
   if(result?.error)throw result.error;
   const data=result?.data;
-  if(!data||!Number.isFinite(Number(data.torfin_price))||!Number.isFinite(Number(data.lalam_price)))throw new Error('invalid_market_state');
-  document.getElementById('mmTorfinPrice').textContent=mmCryptoFormat(data.torfin_price)+' سکه';
-  document.getElementById('mmLalamPrice').textContent=mmCryptoFormat(data.lalam_price)+' سکه';
+  if(!data||!Number.isFinite(Number(data.torfin_price))||!Number.isFinite(Number(data.lalam_price))||!data.server_time)throw new Error('invalid_market_state');
+  mmCryptoMarketData=data;
+  mmCryptoAnchorTorfin=Number(data.torfin_price);
+  mmCryptoAnchorLalam=Number(data.lalam_price);
+  const responseAt=performance.now();
+  mmCryptoPerfAnchor=requestStartedAt+(responseAt-requestStartedAt)/2;
+  mmCryptoLastTorfin=null;mmCryptoLastLalam=null;
   document.getElementById('mmTorfinHolding').textContent=mmCryptoFormat(data.torfin_units);
   document.getElementById('mmLalamHolding').textContent=mmCryptoFormat(data.lalam_units);
-  mmCryptoMarketData=data;
-  mmCryptoMarketEl.querySelectorAll('button[data-asset][data-side][data-units]').forEach(button=>{
-   const unitPrice=Number(button.dataset.asset==='TORFIN'?data.torfin_price:data.lalam_price);
-   const total=unitPrice*Number(button.dataset.units);
-   const action=button.dataset.side==='buy'?'خرید':'فروش';
-   button.dir='rtl';
-    button.innerHTML=action+' <bdi dir="ltr">'+mmCryptoButtonPrice(total)+'</bdi>';
-  });
-  mmCryptoSyncButtons();
+  mmCryptoRenderLivePrices(true);
   document.getElementById('mmTorfinChart').setAttribute('points',mmCryptoChartLine(data.history,'torfin'));
   document.getElementById('mmLalamChart').setAttribute('points',mmCryptoChartLine(data.history,'lalam'));
+  startMmCryptoLiveUpdates();
   if(status)status.textContent='';
   mmCryptoMarketLoaded=true;
  }catch(error){
