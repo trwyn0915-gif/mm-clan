@@ -645,6 +645,20 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
 .mm-bug-report button.is-error{background:#c62828}
 .mm-bug-report button.is-busy,.mm-bug-report button:disabled{background:#899ba3;opacity:1}
 
+
+/* Virtual crypto market in Community */
+.mm-crypto-market{width:100%;margin:0 0 14px;padding:13px;border:1px solid #d5e8ef;border-radius:16px;background:#eaf8fc;color:#164257;display:grid;gap:10px}
+.mm-crypto-market-head,.mm-crypto-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mm-crypto-market-head h3{margin:0;font-size:15px;font-weight:900}.mm-crypto-market-head>span{font-size:11px;color:#527181}
+.mm-crypto-cards{display:grid;gap:10px}.mm-crypto-card{min-width:0;padding:10px;border:1px solid #c9e2eb;border-radius:13px;background:#fff;display:grid;gap:7px}
+.mm-crypto-card-head strong{font-size:15px;direction:ltr}.mm-crypto-card-head span{font-size:12px;font-weight:900;font-variant-numeric:tabular-nums;direction:ltr}
+.mm-crypto-holdings{font-size:11px;color:#527181}.mm-crypto-holdings b{color:#164257;font-variant-numeric:tabular-nums}
+.mm-crypto-chart{display:block;width:100%;height:52px;overflow:visible}
+.mm-crypto-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;direction:ltr}
+.mm-crypto-side{display:grid;gap:6px}.mm-crypto-side button{min-width:0;min-height:39px;padding:6px 4px;border:0;border-radius:9px;color:#fff;font:800 11px Tahoma,Arial,sans-serif;white-space:nowrap}
+.mm-crypto-side.sell button{background:#c62828}.mm-crypto-side.buy button{background:#159447}
+.mm-crypto-side button:disabled{opacity:.55}.mm-crypto-market-status{margin:0;min-height:0;font-size:11px;line-height:1.7;color:#164257;text-align:center}.mm-crypto-market-status:empty{display:none}
+
 /* Community page: keep the final cards scrollable above the fixed bottom navigation. */
 #mmLeaderboardPage .mm-leaderboard-shell{padding-bottom:calc(136px + env(safe-area-inset-bottom));}
 
@@ -1229,6 +1243,24 @@ body:has(#mmMarketplacePage.mm-market-form-open) #mmSocialNav{display:none!impor
  <div class="mm-leaderboard-shell">
   <div id="mmLeaderboardStatus" class="mm-leaderboard-status" role="status" aria-live="polite">در حال دریافت رتبه‌بندی…</div>
   <ol id="mmLeaderboardList" class="mm-leaderboard-list" aria-label="۵ بازیکن برتر"></ol>
+  <section id="mmCryptoMarket" class="mm-crypto-market" aria-labelledby="mmCryptoMarketTitle">
+   <header class="mm-crypto-market-head"><h3 id="mmCryptoMarketTitle">بازار رمز ارزها</h3><span>قیمت روزانه</span></header>
+   <div class="mm-crypto-cards">
+    <article class="mm-crypto-card" data-asset="TORFIN">
+     <div class="mm-crypto-card-head"><strong>TORFIN</strong><span id="mmTorfinPrice">—</span></div>
+     <div class="mm-crypto-holdings">دارایی: <b id="mmTorfinHolding">0</b> واحد</div>
+     <svg class="mm-crypto-chart" viewBox="0 0 300 64" role="img" aria-label="نمودار قیمت TORFIN"><polyline id="mmTorfinChart" points="" fill="none" stroke="#168c48" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+     <div class="mm-crypto-actions"><div class="mm-crypto-side sell"><button type="button" data-asset="TORFIN" data-side="sell" data-units="1">فروش ۱ واحد</button><button type="button" data-asset="TORFIN" data-side="sell" data-units="10">فروش ۱۰ واحد</button></div><div class="mm-crypto-side buy"><button type="button" data-asset="TORFIN" data-side="buy" data-units="1">خرید ۱ واحد</button><button type="button" data-asset="TORFIN" data-side="buy" data-units="10">خرید ۱۰ واحد</button></div></div>
+    </article>
+    <article class="mm-crypto-card" data-asset="LALAMM">
+     <div class="mm-crypto-card-head"><strong>LALAMM</strong><span id="mmLalamPrice">—</span></div>
+     <div class="mm-crypto-holdings">دارایی: <b id="mmLalamHolding">0</b> واحد</div>
+     <svg class="mm-crypto-chart" viewBox="0 0 300 64" role="img" aria-label="نمودار قیمت LALAMM"><polyline id="mmLalamChart" points="" fill="none" stroke="#168c48" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+     <div class="mm-crypto-actions"><div class="mm-crypto-side sell"><button type="button" data-asset="LALAMM" data-side="sell" data-units="1">فروش ۱ واحد</button><button type="button" data-asset="LALAMM" data-side="sell" data-units="10">فروش ۱۰ واحد</button></div><div class="mm-crypto-side buy"><button type="button" data-asset="LALAMM" data-side="buy" data-units="1">خرید ۱ واحد</button><button type="button" data-asset="LALAMM" data-side="buy" data-units="10">خرید ۱۰ واحد</button></div></div>
+    </article>
+   </div>
+   <p id="mmCryptoMarketStatus" class="mm-crypto-market-status" role="status" aria-live="polite"></p>
+  </section>
   <section class="mm-bug-report" aria-labelledby="mmBugReportTitle">
    <h3 id="mmBugReportTitle" data-i18n="bugReportTitle">گزارش باگ</h3>
    <form id="mmBugReportForm" novalidate>
@@ -3233,6 +3265,71 @@ mmBugReportForm?.addEventListener('submit',async event=>{
 });
 renderMmBugReportButton();
 
+
+const mmCryptoMarketEl=document.getElementById('mmCryptoMarket');
+let mmCryptoMarketBusy=false,mmCryptoMarketLoaded=false;
+function mmCryptoFormat(value){return Number(value||0).toLocaleString('en-US');}
+function mmCryptoChartLine(rows,key){
+ const values=(Array.isArray(rows)?rows:[]).map(row=>Number(row?.[key]||0)).filter(Number.isFinite);
+ if(values.length<2)return '';
+ const min=Math.min(...values),max=Math.max(...values),range=Math.max(1,max-min);
+ return values.map((v,i)=>((i/(values.length-1))*296+2).toFixed(1)+','+(56-((v-min)/range)*48).toFixed(1)).join(' ');
+}
+async function loadMmCryptoMarket(){
+ if(!mmCryptoMarketEl||!onlineReady)return;
+ const status=document.getElementById('mmCryptoMarketStatus');
+ try{
+  const result=await authenticatedRpc('mm_crypto_market_get_state');
+  if(result?.error)throw result.error;
+  const data=result?.data;
+  if(!data||!Number.isFinite(Number(data.torfin_price))||!Number.isFinite(Number(data.lalam_price)))throw new Error('invalid_market_state');
+  document.getElementById('mmTorfinPrice').textContent=mmCryptoFormat(data.torfin_price)+' سکه';
+  document.getElementById('mmLalamPrice').textContent=mmCryptoFormat(data.lalam_price)+' سکه';
+  document.getElementById('mmTorfinHolding').textContent=mmCryptoFormat(data.torfin_units);
+  document.getElementById('mmLalamHolding').textContent=mmCryptoFormat(data.lalam_units);
+  document.getElementById('mmTorfinChart').setAttribute('points',mmCryptoChartLine(data.history,'torfin'));
+  document.getElementById('mmLalamChart').setAttribute('points',mmCryptoChartLine(data.history,'lalam'));
+  if(status)status.textContent='';
+  mmCryptoMarketLoaded=true;
+ }catch(error){
+  console.warn('Virtual crypto market state load failed',error);
+  if(status)status.textContent='دریافت اطلاعات بازار ناموفق بود؛ دوباره تلاش کن.';
+ }
+}
+function mmCryptoRequestId(){
+ if(crypto?.randomUUID)return crypto.randomUUID();
+ const bytes=new Uint8Array(16);crypto.getRandomValues(bytes);
+ bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
+ const h=Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('');
+ return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);
+}
+mmCryptoMarketEl?.addEventListener('click',async event=>{
+ const button=event.target.closest('button[data-asset][data-side][data-units]');
+ if(!button||mmCryptoMarketBusy)return;
+ const asset=button.dataset.asset,side=button.dataset.side,units=Number(button.dataset.units);
+ if(!['TORFIN','LALAMM'].includes(asset)||!['buy','sell'].includes(side)||![1,10].includes(units))return;
+ mmCryptoMarketBusy=true;
+ const buttons=[...mmCryptoMarketEl.querySelectorAll('button[data-asset]')];
+ buttons.forEach(item=>item.disabled=true);
+ const status=document.getElementById('mmCryptoMarketStatus');
+ if(status)status.textContent='در حال ثبت معامله…';
+ try{
+  const result=await authenticatedRpc('mm_crypto_market_trade',{p_asset:asset,p_side:side,p_units:units,p_request_id:mmCryptoRequestId()});
+  if(result?.error)throw result.error;
+  if(result?.data?.success!==true)throw new Error('market_trade_failed');
+  await refreshUpgradeState();
+  await loadMmCryptoMarket();
+  if(status)status.textContent='معامله با موفقیت ثبت شد.';
+ }catch(error){
+  console.warn('Virtual crypto trade failed',error);
+  const message=String(error?.message||error);
+  if(status)status.textContent=/insufficient_coins/.test(message)?'موجودی سکه کافی نیست.':/insufficient_asset_units/.test(message)?'موجودی این رمز ارز کافی نیست.':'معامله انجام نشد؛ دوباره تلاش کن.';
+ }finally{
+  mmCryptoMarketBusy=false;
+  buttons.forEach(item=>item.disabled=false);
+ }
+});
+
 const mmStoreText=(fa,en)=>mmSettings.language==='en'?en:fa;
 const mmValidityOverlay=document.getElementById('mmValidityOverlay'),mmValidityOptions=document.getElementById('mmValidityOptions'),mmValidityValue=document.getElementById('mmGiftDaysValue');
 function mmValidityLabel(days){return mmStoreText(days+' روز',days+' days');}
@@ -4528,6 +4625,7 @@ async function runOnlineGameInitialization(){
   if(document.getElementById('mmMarketplacePage')?.classList.contains('page-active'))void mmMarketplace?.load('all');
   startMmGuestActivityHeartbeat();
   loadMmLeaderboard();
+  void loadMmCryptoMarket();
   // Warm the settings and profile data while the player is already in the game.
   // Both loaders share the same player-ID request and never block game startup.
   void Promise.allSettled([loadDepositPage(),mmAvatarLoad()]);
