@@ -3287,6 +3287,12 @@ async function loadMmCryptoMarket(){
   document.getElementById('mmLalamPrice').textContent=mmCryptoFormat(data.lalam_price)+' سکه';
   document.getElementById('mmTorfinHolding').textContent=mmCryptoFormat(data.torfin_units);
   document.getElementById('mmLalamHolding').textContent=mmCryptoFormat(data.lalam_units);
+  mmCryptoMarketEl.querySelectorAll('button[data-asset][data-side][data-units]').forEach(button=>{
+   const unitPrice=Number(button.dataset.asset==='TORFIN'?data.torfin_price:data.lalam_price);
+   const total=unitPrice*Number(button.dataset.units);
+   const action=button.dataset.side==='buy'?'خرید':'فروش';
+   button.textContent=action+' '+(button.dataset.units==='1'?'۱':'۱۰')+' واحد · '+mmCryptoFormat(total)+' سکه';
+  });
   document.getElementById('mmTorfinChart').setAttribute('points',mmCryptoChartLine(data.history,'torfin'));
   document.getElementById('mmLalamChart').setAttribute('points',mmCryptoChartLine(data.history,'lalam'));
   if(status)status.textContent='';
@@ -3313,14 +3319,19 @@ mmCryptoMarketEl?.addEventListener('click',async event=>{
  buttons.forEach(item=>item.disabled=true);
  const status=document.getElementById('mmCryptoMarketStatus');
  if(status)status.textContent='در حال ثبت معامله…';
+ const requestId=button.dataset.mmRequestId||(button.dataset.mmRequestId=mmCryptoRequestId());
+ let serverResponded=false;
  try{
-  const result=await authenticatedRpc('mm_crypto_market_trade',{p_asset:asset,p_side:side,p_units:units,p_request_id:mmCryptoRequestId()});
-  if(result?.error)throw result.error;
-  if(result?.data?.success!==true)throw new Error('market_trade_failed');
+  const result=await authenticatedRpc('mm_crypto_market_trade',{p_asset:asset,p_side:side,p_units:units,p_request_id:requestId});
+  serverResponded=true;
+  if(result?.error){delete button.dataset.mmRequestId;throw result.error;}
+  if(result?.data?.success!==true){delete button.dataset.mmRequestId;throw new Error('market_trade_failed');}
+  delete button.dataset.mmRequestId;
   await refreshUpgradeState();
   await loadMmCryptoMarket();
   if(status)status.textContent='معامله با موفقیت ثبت شد.';
  }catch(error){
+  if(serverResponded)delete button.dataset.mmRequestId;
   console.warn('Virtual crypto trade failed',error);
   const message=String(error?.message||error);
   if(status)status.textContent=/insufficient_coins/.test(message)?'موجودی سکه کافی نیست.':/insufficient_asset_units/.test(message)?'موجودی این رمز ارز کافی نیست.':'معامله انجام نشد؛ دوباره تلاش کن.';
