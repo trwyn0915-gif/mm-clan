@@ -3260,6 +3260,37 @@ mmBugReportForm?.addEventListener('submit',async event=>{
 });
 renderMmBugReportButton();
 
+/* Keep the Community report field visible while Android's keyboard resizes the visual viewport. */
+(function keepBugReportVisibleOnKeyboard(){
+ const field=mmBugReportMessage;
+ const shell=field?.closest('.mm-leaderboard-shell');
+ const report=field?.closest('.mm-bug-report');
+ const viewport=window.visualViewport;
+ if(!field||!shell||!report||!viewport)return;
+ let pending=[];
+ function revealReport(){
+  if(document.activeElement!==field||!field.isConnected)return;
+  const visibleTop=viewport.offsetTop+10;
+  const visibleBottom=viewport.offsetTop+viewport.height-16;
+  const reportRect=report.getBoundingClientRect();
+  const fieldRect=field.getBoundingClientRect();
+  let delta=0;
+  if(reportRect.bottom>visibleBottom)delta=reportRect.bottom-visibleBottom;
+  if(fieldRect.top-delta<visibleTop)delta=fieldRect.top-visibleTop;
+  if(Math.abs(delta)>1)shell.scrollTop+=delta;
+ }
+ function scheduleReveal(){
+  pending.forEach(clearTimeout);
+  pending=[120,260,420].map(delay=>setTimeout(revealReport,delay));
+  requestAnimationFrame(revealReport);
+ }
+ field.addEventListener('focus',scheduleReveal);
+ viewport.addEventListener('resize',scheduleReveal,{passive:true});
+ viewport.addEventListener('scroll',scheduleReveal,{passive:true});
+ window.addEventListener('resize',scheduleReveal,{passive:true});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.activeElement===field)scheduleReveal()});
+})();
+
 
 const mmCryptoMarketEl=document.getElementById('mmCryptoMarket');
 let mmCryptoMarketBusy=false,mmCryptoMarketLoaded=false,mmCryptoMarketData=null;
