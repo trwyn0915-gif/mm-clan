@@ -3295,7 +3295,7 @@ function startMmCryptoLiveUpdates(){
   if(document.visibilityState!=='visible'||!mmCryptoMarketEl?.isConnected||!mmCryptoMarketEl.getClientRects().length||mmCryptoLiveLoading)return;
   mmCryptoLiveLoading=true;
   try{await loadMmCryptoMarket();}finally{mmCryptoLiveLoading=false;}
- },3000);
+ },1000);
 }
 async function loadMmCryptoMarket(){
  if(!mmCryptoMarketEl||!onlineReady)return;
