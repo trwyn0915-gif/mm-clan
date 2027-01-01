@@ -3308,26 +3308,55 @@ function mmCryptoSyncButtons(){
 }
 function mmCryptoFormat(value){return Number(value||0).toLocaleString('en-US');}
 function mmCryptoButtonPrice(value){const millions=Number(value)/1000000;return (Number.isInteger(millions)?String(millions):millions.toFixed(2).replace(/\.?0+$/,''))+'M';}
-function mmCryptoChartLine(rows,key,serverTime,livePrice){
+function mmCryptoChartLine(rows,key,serverTime,livePrice,liveTime,liveSamples){
  const serverDate=new Date(serverTime);
- if(!Number.isFinite(serverDate.getTime()))return '';
- const endDate=serverDate.toISOString().slice(0,10);
- const cutoffDate=new Date(Date.UTC(serverDate.getUTCFullYear(),serverDate.getUTCMonth(),serverDate.getUTCDate()-2)).toISOString().slice(0,10);
- const values=(Array.isArray(rows)?rows:[])
-  .filter(row=>typeof row?.date==='string'&&row.date>=cutoffDate&&row.date<=endDate)
-  .map(row=>Number(row?.[key])).filter(v=>Number.isFinite(v)&&v>0);
+ const currentTime=Number(liveTime);
+ if(!Number.isFinite(serverDate.getTime())||!Number.isFinite(currentTime))return '';
+ const cutoff=currentTime-3*86400000;
+ const points=[];
+ (Array.isArray(rows)?rows:[]).forEach(row=>{
+  if(typeof row?.date!=='string')return;
+  const time=Date.parse(row.date+'T00:00:00Z'),value=Number(row?.[key]);
+  if(Number.isFinite(time)&&time>=cutoff&&time<=currentTime&&Number.isFinite(value)&&value>0)points.push({time,value});
+ });
+ (Array.isArray(liveSamples)?liveSamples:[]).forEach(point=>{
+  const time=Number(point?.time),value=Number(point?.value);
+  if(Number.isFinite(time)&&time>=cutoff&&time<=currentTime&&Number.isFinite(value)&&value>0)points.push({time,value});
+ });
  const current=Number(livePrice);
- if(Number.isFinite(current)&&current>0)values.push(current);
- if(values.length<2)return '';
+ if(Number.isFinite(current)&&current>0)points.push({time:currentTime,value:current});
+ points.sort((x,y)=>x.time-y.time);
+ const unique=[];
+ points.forEach(point=>{
+  const last=unique[unique.length-1];
+  if(last&&last.time===point.time)last.value=point.value;
+  else unique.push(point);
+ });
+ if(unique.length<2)return '';
+ const values=unique.map(point=>point.value);
  const min=Math.min(...values),max=Math.max(...values),range=Math.max(1,max-min);
- return values.map((v,i)=>((i/(values.length-1))*300).toFixed(1)+','+(148-((v-min)/range)*136).toFixed(1)).join(' ');
+ const padding=range*.08;
+ const low=min-padding,high=max+padding,scale=Math.max(1,high-low);
+ return unique.map(point=>{
+  const x=((point.time-cutoff)/86400000*300);
+  const y=148-((point.value-low)/scale)*136;
+  return x.toFixed(1)+','+y.toFixed(1);
+ }).join(' ');
 }
-let mmCryptoChartRows=[],mmCryptoChartServerTime=null;
+let mmCryptoChartRows=[],mmCryptoChartServerTime=null,mmCryptoChartLiveSamples=[],mmCryptoChartLastSampleTime=0;
 function mmCryptoUpdateChart(livePrice){
  const chart=document.getElementById('mmTorfinChart');
  const area=document.getElementById('mmTorfinChartArea');
- if(!chart||!area||!mmCryptoChartServerTime)return;
- const points=mmCryptoChartLine(mmCryptoChartRows,'torfin',mmCryptoChartServerTime,livePrice);
+ if(!chart||!area||!mmCryptoChartServerTime||!mmCryptoPerfAnchor)return;
+ const liveTime=Date.parse(mmCryptoChartServerTime)+(performance.now()-mmCryptoPerfAnchor);
+ if(!Number.isFinite(liveTime))return;
+ if(Number.isFinite(Number(livePrice))&&Number(livePrice)>0&&liveTime-mmCryptoChartLastSampleTime>=10000){
+  mmCryptoChartLiveSamples.push({time:liveTime,value:Number(livePrice)});
+  mmCryptoChartLastSampleTime=liveTime;
+  const cutoff=liveTime-3*86400000;
+  mmCryptoChartLiveSamples=mmCryptoChartLiveSamples.filter(point=>point.time>=cutoff);
+ }
+ const points=mmCryptoChartLine(mmCryptoChartRows,'torfin',mmCryptoChartServerTime,livePrice,liveTime,mmCryptoChartLiveSamples);
  chart.setAttribute('points',points);
  area.setAttribute('points',points?'0,160 '+points+' 300,160':'');
 }
@@ -3386,6 +3415,8 @@ async function loadMmCryptoMarket(){
   if(cycleEnds.length){const wait=Math.max(100,Math.min(...cycleEnds)-serverBase);mmCryptoCycleTimer=window.setTimeout(()=>{mmCryptoCycleTimer=null;void loadMmCryptoMarket();},wait);}
   mmCryptoChartRows=Array.isArray(data.history)?data.history:[];
   mmCryptoChartServerTime=data.server_time;
+  mmCryptoChartLiveSamples=[];
+  mmCryptoChartLastSampleTime=0;
   mmCryptoUpdateChart(mmCryptoMarketData.torfin_price);
   startMmCryptoLiveUpdates();
   if(status)status.textContent='';
