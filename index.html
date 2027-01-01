@@ -3292,8 +3292,9 @@ let mmCryptoLiveTimer=null,mmCryptoLiveLoading=false,mmCryptoCycleTimer=null,mmC
 function mmCryptoRenderLivePrices(force=false){
  if(!mmCryptoMarketData||!mmCryptoPerfAnchor)return;
  const elapsed=Math.max(0,(performance.now()-mmCryptoPerfAnchor)/1000);
- const torfin=Math.max(1,mmCryptoAnchorTorfin+Number(mmCryptoMarketData.torfin_direction||1)*Math.floor(elapsed*50));
- const lalam=Math.max(1,mmCryptoAnchorLalam+Number(mmCryptoMarketData.lalam_direction||1)*Math.floor(elapsed*50));
+ const dailyLogRate=Math.log(1.25)/86400;
+ const torfin=Math.max(1,Math.floor(mmCryptoAnchorTorfin*Math.exp(Number(mmCryptoMarketData.torfin_direction||1)*dailyLogRate*elapsed)));
+ const lalam=Math.max(1,Math.floor(mmCryptoAnchorLalam*Math.exp(Number(mmCryptoMarketData.lalam_direction||1)*dailyLogRate*elapsed)));
  if(force||torfin!==mmCryptoLastTorfin||lalam!==mmCryptoLastLalam){
   mmCryptoLastTorfin=torfin;mmCryptoLastLalam=lalam;
   mmCryptoMarketData.torfin_price=torfin;mmCryptoMarketData.lalam_price=lalam;
