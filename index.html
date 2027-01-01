@@ -652,7 +652,7 @@ body:has(#mmMarketplacePage.page-active) .stage-track{display:none!important}
 .mm-crypto-market-head h3{margin:0;font-size:15px;font-weight:900}.mm-crypto-market-head>span{font-size:11px;color:#527181}
 .mm-crypto-cards{display:grid;gap:10px}.mm-crypto-card{min-width:0;padding:10px;border:1px solid #c9e2eb;border-radius:13px;background:#fff;display:grid;gap:7px}
 .mm-crypto-card-head strong{font-size:15px;direction:ltr}.mm-crypto-card-head span{font-size:12px;font-weight:900;font-variant-numeric:tabular-nums;direction:ltr}.mm-crypto-card-head span.mm-trend-up::after{content:' ▲';color:#16a34a}.mm-crypto-card-head span.mm-trend-down::after{content:' ▼';color:#dc2626}
-.mm-crypto-holdings{font-size:11px;color:#527181}.mm-crypto-holdings b{color:#164257;font-variant-numeric:tabular-nums}
+.mm-crypto-holdings{font-size:11px;color:#527181}.mm-crypto-holdings b{color:#164257;font-variant-numeric:tabular-nums}.mm-crypto-value{font-size:11px;color:#527181}.mm-crypto-value b{color:#164257;font-variant-numeric:tabular-nums}
 .mm-crypto-chart{display:block;width:100%;height:150px;min-height:150px;overflow:hidden}
 .mm-crypto-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;direction:ltr}
 .mm-crypto-side{display:grid;gap:6px}.mm-crypto-side button{min-width:0;min-height:39px;padding:6px 4px;border:0;border-radius:9px;color:#fff;font:800 13px Tahoma,Arial,sans-serif;white-space:nowrap}
@@ -1249,6 +1249,7 @@ body:has(#mmMarketplacePage.mm-market-form-open) #mmSocialNav{display:none!impor
     <article class="mm-crypto-card" data-asset="TORFIN">
      <div class="mm-crypto-card-head"><strong>TORFIN</strong><span id="mmTorfinPrice">—</span></div>
      <div class="mm-crypto-holdings">دارایی: <b id="mmTorfinHolding">0</b> واحد</div>
+     <div class="mm-crypto-value">ارزش دارایی به سکه: <b id="mmTorfinHoldingValue">0</b></div>
      <svg class="mm-crypto-chart" viewBox="0 0 300 160" preserveAspectRatio="none" role="img" aria-label="نمودار قیمت TORFIN"><polygon id="mmTorfinChartArea" points="" fill="#168c48" opacity=".10"/><polyline id="mmTorfinChart" points="" fill="none" stroke="#168c48" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
      <div class="mm-crypto-actions"><div class="mm-crypto-side sell"><button type="button" data-asset="TORFIN" data-side="sell" data-units="1">فروش</button><button type="button" data-asset="TORFIN" data-side="sell" data-units="10">فروش</button></div><div class="mm-crypto-side buy"><button type="button" data-asset="TORFIN" data-side="buy" data-units="1">خرید</button><button type="button" data-asset="TORFIN" data-side="buy" data-units="10">خرید</button></div></div>
     </article>
@@ -3329,6 +3330,8 @@ function mmCryptoRenderLivePrices(force=false){
  if(force||torfin!==mmCryptoLastTorfin){
   mmCryptoLastTorfin=torfin;
   mmCryptoMarketData.torfin_price=torfin;
+  const holdingValueEl=document.getElementById('mmTorfinHoldingValue');
+  if(holdingValueEl)holdingValueEl.textContent=mmCryptoFormat(Math.floor(torfin*Number(mmCryptoMarketData.torfin_units||0)));
   const torfinEl=document.getElementById('mmTorfinPrice');
   if(torfinEl){torfinEl.textContent=mmCryptoFormat(torfin)+' سکه';torfinEl.classList.toggle('mm-trend-up',Number(mmCryptoMarketData.torfin_direction)>0);torfinEl.classList.toggle('mm-trend-down',Number(mmCryptoMarketData.torfin_direction)<0);}
   mmCryptoMarketEl?.querySelectorAll('button[data-asset][data-side][data-units]').forEach(button=>{
