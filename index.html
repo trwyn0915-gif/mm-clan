@@ -3420,6 +3420,7 @@ async function loadMmCryptoMarket(){
   if(cycleEnds.length){const wait=Math.max(100,Math.min(...cycleEnds)-serverBase);mmCryptoCycleTimer=window.setTimeout(()=>{mmCryptoCycleTimer=null;void loadMmCryptoMarket();},wait);}
   mmCryptoChartRows=Array.isArray(data.history)?data.history:[];
   mmCryptoChartServerTime=data.server_time;
+  mmCryptoChartScale=null;
   mmCryptoUpdateChart(mmCryptoMarketData.torfin_price);
   if(mmCryptoHistoryPollTimer===null)mmCryptoHistoryPollTimer=window.setInterval(()=>{void loadMmCryptoMarket();},10000);
   startMmCryptoLiveUpdates();
