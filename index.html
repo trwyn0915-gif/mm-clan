@@ -3308,12 +3308,17 @@ function mmCryptoSyncButtons(){
 }
 function mmCryptoFormat(value){return Number(value||0).toLocaleString('en-US');}
 function mmCryptoButtonPrice(value){const millions=Number(value)/1000000;return (Number.isInteger(millions)?String(millions):millions.toFixed(2).replace(/\.?0+$/,''))+'M';}
+let mmCryptoChartScale=null;
 function mmCryptoChartLine(rows,key,serverTime,livePrice,liveTime){
  const currentTime=Number(liveTime);
  if(!Number.isFinite(currentTime))return '';
  const cutoff=currentTime-3*86400000;
  const points=(Array.isArray(rows)?rows:[])
-  .map(point=>({time:Number(point?.time??(point?.date?Date.parse(point.date):NaN)),value:Number(point?.torfin??point?.[key])}))
+  .map(point=>{
+   let time=Number(point?.time??(point?.date?Date.parse(point.date):NaN));
+   if(Number.isFinite(time)&&time>0&&time<1e12)time*=1000;
+   return {time,value:Number(point?.torfin??point?.[key])};
+  })
   .filter(point=>Number.isFinite(point.time)&&point.time>=cutoff&&point.time<=currentTime&&Number.isFinite(point.value)&&point.value>0);
  const current=Number(livePrice);
  if(Number.isFinite(current)&&current>0)points.push({time:currentTime,value:current});
@@ -3321,7 +3326,7 @@ function mmCryptoChartLine(rows,key,serverTime,livePrice,liveTime){
  const unique=[];
  points.forEach(point=>{
   const last=unique[unique.length-1];
-  if(last&&point.time-last.time<1)last.value=point.value;
+  if(last&&point.time-last.time<1000)last.value=point.value;
   else unique.push(point);
  });
  if(unique.length<2)return '';
@@ -3329,11 +3334,23 @@ function mmCryptoChartLine(rows,key,serverTime,livePrice,liveTime){
  const timeRange=Math.max(1,lastTime-firstTime);
  const values=unique.map(point=>point.value);
  const min=Math.min(...values),max=Math.max(...values),range=Math.max(1,max-min);
- const padding=Math.max(1,range*.12),low=min-padding,scale=Math.max(1,range+padding*2);
+ if(!mmCryptoChartScale){
+  const padding=Math.max(1,range*.12,Math.abs(max)*.001);
+  mmCryptoChartScale={low:Math.max(0,min-padding),high:max+padding};
+ }
+ if(min<mmCryptoChartScale.low){
+  const padding=Math.max(1,(mmCryptoChartScale.high-mmCryptoChartScale.low)*.12);
+  mmCryptoChartScale.low=Math.max(0,min-padding);
+ }
+ if(max>mmCryptoChartScale.high){
+  const padding=Math.max(1,(mmCryptoChartScale.high-mmCryptoChartScale.low)*.12);
+  mmCryptoChartScale.high=max+padding;
+ }
+ const low=mmCryptoChartScale.low,scale=Math.max(1,mmCryptoChartScale.high-low);
  return unique.map(point=>{
   const x=((point.time-firstTime)/timeRange)*300;
   const y=148-((point.value-low)/scale)*136;
-  return x.toFixed(1)+','+y.toFixed(1);
+  return x.toFixed(1)+','+Math.max(8,Math.min(148,y)).toFixed(1);
  }).join(' ');
 }
 let mmCryptoChartRows=[],mmCryptoChartServerTime=null;
@@ -3403,6 +3420,7 @@ async function loadMmCryptoMarket(){
   if(cycleEnds.length){const wait=Math.max(100,Math.min(...cycleEnds)-serverBase);mmCryptoCycleTimer=window.setTimeout(()=>{mmCryptoCycleTimer=null;void loadMmCryptoMarket();},wait);}
   mmCryptoChartRows=Array.isArray(data.history)?data.history:[];
   mmCryptoChartServerTime=data.server_time;
+  mmCryptoChartScale=null;
   mmCryptoUpdateChart(mmCryptoMarketData.torfin_price);
   if(mmCryptoHistoryPollTimer===null)mmCryptoHistoryPollTimer=window.setInterval(()=>{void loadMmCryptoMarket();},10000);
   startMmCryptoLiveUpdates();
