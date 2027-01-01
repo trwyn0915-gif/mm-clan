@@ -3369,7 +3369,7 @@ function mmCryptoRenderLivePrices(force=false){
  if(!mmCryptoMarketData||!mmCryptoPerfAnchor)return;
  const elapsed=Math.max(0,(performance.now()-mmCryptoPerfAnchor)/1000);
  const direction=Number(mmCryptoMarketData.torfin_direction||1);
- const dailyLogRate=direction>0?Math.log(2.5)/86400:Math.log(10)/86400;
+ const dailyLogRate=direction>0?Math.log(2.5)/86400:Math.log(1/0.3)/86400;
  const torfin=Math.max(1,Math.floor(mmCryptoAnchorTorfin*Math.exp(direction*dailyLogRate*elapsed)));
  if(force||torfin!==mmCryptoLastTorfin){
   mmCryptoLastTorfin=torfin;
